@@ -1449,3 +1449,33 @@ Interface references are XNU xnu-12377.121.6
 `osfmk/ipc/mach_msg.c` (mach_msg_receive_results),
 `osfmk/ipc/ipc_kmsg.c` (strict reply with a voucher) and
 `osfmk/mach/message.h` (arm64 trailer layout).
+
+### Dispatch manager and callback worker
+
+With `C05_CHILD_WORKER=1 C05_CHILD_KQUEUE=1`, add
+`C05_CHILD_DISPATCH=1` for a second K01 workqueue worker per child.
+The four F03 slots accommodate main, a detached pthread, the event
+manager and a callback. A per-boot counter assigns secondary thread
+IDs in the upper half of the 64-bit range so reuse of the retired main
+slot cannot alias another secondary thread. The main ID stays unchanged.
+The default profile still has a single worker.
+
+Darling libdispatch 23f70bf5 uses a nonreturning manager loop in
+`src/queue.c`. In `src/event/event_kevent.c`, an ordinary Mach receive
+source sets pending data on readiness and schedules its target queue.
+The manager can return to kevent without consuming the Mach message.
+A work request queued behind that manager cannot rely on THREAD_RETURN.
+
+Run `python3 -IB tools/child_worker.py "$OUT"` as above. H checks
+the readiness-only event, then issues one thread request and reenters
+374 with zero changes. A distinct worker checks its port, TSD, stack
+and thread identity before polling the service and sending the reply.
+With the #831 overlay and `C05_SPAWN=1`, V also tests this path with
+the spawned writer. In a #805 integration keep its live-worker check
+under the single-worker guard and its pending-batch accounting. The
+#805 overlay decodes priority 0x800008ff into upcall flags 0x254004.
+
+This is a bounded scheduling test. It explicitly requests callback work.
+An SDK trace with no request between the two waits needs the earlier
+request history and the dispatch root queue pending count to distinguish
+a stranded request from a source that never enqueued its handler.

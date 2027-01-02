@@ -11,6 +11,22 @@ static int drain_listener(unsigned service) {
   if (qos_call(3, 0, 0, out, 16, (u64)data, (u64)&avail, 0) != 1 || out[0].ident != service ||
       out[0].data != service || avail != sizeof data)
     return 184;
+  if (out[0].filter != -8 || out[0].flags != 0x180 || out[0].tag != add.tag ||
+      out[0].fflags || out[0].ext[1]) return 214;
+  if (readiness_only == 2) {
+    handle_service = service;
+    if (file_call(368, 0x20, 0, 1, 0x800008ff)) return 215;
+    // No rearm or inline drain. A second worker must run the handler.
+    qos_call(3, 0, 0, out, 16, (u64)data, (u64)&avail, 0);
+    return 216;
+  }
+  return handle_event(service);
+}
+
+static int handle_event(unsigned service) {
+  unsigned data[4096];
+  u64 avail = sizeof data;
+  struct event_qos add = {.ident = service, .filter = -8, .tag = 0x120109ec0UL}, out[16];
   if (transfer(data, 0x03000106, 0, sizeof data, service) || data[1] != 112 ||
       data[5] != 0x4c534400 || data[9] != 17u << 16 || !data[7] || data[29] != 52 ||
       data[38] == file_call(39, 0, 0, 0, 0) || !data[40])
@@ -96,9 +112,9 @@ static long drain_spawn(unsigned *out, const char **args) {
   return x0;
 }
 
-static int drain_client(int spawn) {
+static int drain_client(int spawn, int separate) {
   unsigned status = 0, reply = mach(-26, 0, 0), service = 0;
-  long child = launch_stage("=");
+  long child = launch_stage(separate ? "=H" : "=");
   if (child <= 0 || file_call(7, child, (u64)&status, 1, 0))
     return status ? status >> 8 : 194;
   register long reader __asm__("x0"), writer __asm__("x1"), nr __asm__("x16") = 42;

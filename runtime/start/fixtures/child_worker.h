@@ -3,6 +3,8 @@ static volatile u64 runs, worker_tid, saved_port, saved_self;
 static unsigned inbox;
 static volatile unsigned queue_work;
 static int queue_listener(void);
+static volatile unsigned handle_service;
+static int handle_event(unsigned service);
 static volatile unsigned last_work;
 static u64 offsets[3] = {2, 40, 72};
 
@@ -14,6 +16,13 @@ static void worker_entry(u64 self, u64 port, u64 bottom, u64 events, u64 flags, 
   u64 tsd;
   __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(tsd));
   u64 tid = file_call(372, 0, 0, 0, 0);
+  if (handle_service) {
+    if (!port || port == saved_port || !self || self == saved_self || !tid || tid == worker_tid ||
+        tsd != self + 224 || (flags & 0x264000) != 0x244000 || mach(-27,0,0) != port ||
+        events || count || self - bottom != 524288 + 12288)
+      file_call(1, 217, 0, 0, 0);
+    file_call(1, handle_event(handle_service), 0, 0, 0);
+  }
   if (!port || !self || tsd != self + 224 || self - bottom != 524288 + 12288 ||
       events || count || flags != (runs ? 0x264000 : 0x244000) ||
       tid == (1ul << 32 | current_pid()) || mach(-27, 0, 0) != port ||

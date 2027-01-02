@@ -39,6 +39,7 @@ codegen-units = 1
 [workspace]
 
 [features]
+child-dispatch = ["child-worker", "child-kqueue"]
 child-worker = ["single-child", "dep:tirol-signals", "dep:tirol-pthread", "dep:tirol-traps", "dep:tirol-kevent-ext"]
 child-kqueue = ["single-child", "dep:tirol-kevent-ext"]
 worker = ["unix", "dep:tirol-traps"]
