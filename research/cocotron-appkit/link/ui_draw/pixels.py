@@ -104,7 +104,7 @@ def fnv(raw):
     return f"{h:016x}"
 
 
-def scanout(dest, kernel):
+def scanout(dest, kernel, *, key=None):
     """Keep the display alive after PSCI shutdown, then read it via QMP."""
     serial = dest / "ramfb.log"
     ppm = dest / "screen.ppm"
@@ -139,9 +139,27 @@ def scanout(dest, kernel):
     for name, addr in [("launch.bin", 0x47FC0000), ("ram.bin", 0x48000000)]:
         cmd += ["-device", f"loader,file={dest / name},addr={addr:#x},force-raw=on"]
     host, guest = socket.socketpair()
-    with host, guest, subprocess.Popen(cmd, stdin=guest, stdout=guest) as proc:
+    sender, receiver = socket.socketpair()
+    passed = ()
+    if key is not None:
+        i = cmd.index("-serial")
+        passed = (receiver.fileno(),)
+        cmd[i : i + 2] = [
+            "-chardev",
+            f"socket,id=uart,fd={passed[0]},logfile={serial}",
+            "-serial",
+            "chardev:uart",
+        ]
+    with (
+        host,
+        guest,
+        sender,
+        receiver,
+        subprocess.Popen(cmd, stdin=guest, stdout=guest, pass_fds=passed) as proc,
+    ):
         try:
             guest.close()
+            receiver.close()
             host.settimeout(30)
             with host.makefile("rb") as events:
                 if "QMP" not in json.loads(events.readline()):
@@ -150,6 +168,15 @@ def scanout(dest, kernel):
                 if "return" not in json.loads(events.readline()):
                     raise RuntimeError("QMP negotiation failed")
                 host.sendall(b'{"execute":"cont"}\n')
+                if key is not None:
+                    sender.settimeout(20)
+                    output = bytearray()
+                    while b"key ready\n" not in output:
+                        chunk = sender.recv(4096)
+                        if not chunk or len(output) > 65536:
+                            raise ValueError("window did not request input")
+                        output.extend(chunk)
+                    sender.sendall(key)
                 while True:
                     event = json.loads(events.readline())
                     if "error" in event:

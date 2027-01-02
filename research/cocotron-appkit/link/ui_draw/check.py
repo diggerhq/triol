@@ -102,7 +102,9 @@ def appkit(a, repeat, baseline):
     return out
 
 
-def clients(a, providers, stock, *, sources=None, flags_extra=(), link_extra=()):
+def clients(
+    a, providers, stock, *, sources=None, flags_extra=(), link_extra=(), driver=None
+):
     tools = a.cache / "tc/usr/bin"
     res = a.runtime / "res"
     sdk = (
@@ -155,6 +157,8 @@ def clients(a, providers, stock, *, sources=None, flags_extra=(), link_extra=())
         check=True,
     )
     for name, flags in [("draw", []), ("stale", ["-DEXTRA_FLUSH"])]:
+        if driver and name == "stale":
+            continue
         main = a.work / (name + ".o")
         subprocess.run(
             [
@@ -169,7 +173,7 @@ def clients(a, providers, stock, *, sources=None, flags_extra=(), link_extra=())
                 "-DDARLING",
                 *flags,
                 "-c",
-                HERE / "main.m",
+                driver or HERE / "main.m",
                 "-o",
                 main,
             ],
@@ -222,6 +226,52 @@ def run(a):
     replay(a, pins, paths, stock, repeat, colors)
 
 
+def launch_command(a, pins, paths, slide, dest, client, backend, alt=False):
+    cmd = [
+        a.tstart,
+        "--aliases",
+        "--verify-signatures",
+        "--large-store",
+        "--main",
+        MAIN,
+        "--arg",
+        MAIN,
+    ]
+    if alt:
+        cmd += ["--arg", "alternate"]
+    cmd += [
+        "--interp",
+        DYLD + "=" + paths[DYLD],
+        "--interp-slide",
+        pins[DYLD][slide],
+        "--out",
+        dest,
+        "--image",
+        MAIN + "=" + str(client),
+        "--slide",
+        MAIN + "=" + ("0x100000000" if slide == "s1" else "0x723400000"),
+    ]
+    for name, pin in pins.items():
+        if name != DYLD:
+            path = str(backend) if name == APP else paths[name]
+            cmd += [
+                "--image",
+                name + "=" + path,
+                "--slide",
+                name + "=" + pin[slide],
+            ]
+    if slide == "s2":
+        cmd += [
+            "--store-va",
+            "0xb00004000",
+            "--handoff-va",
+            "0xc00000000",
+            "--stack-top",
+            "0x7fffffffc000",
+        ]
+    return cmd
+
+
 def replay(a, pins, paths, stock, repeat, colors, modes=("repeat", "stale", "stock")):
     hashes = [fnv(raw) for raw in colors]
 
@@ -232,48 +282,7 @@ def replay(a, pins, paths, stock, repeat, colors, modes=("repeat", "stale", "sto
         client = a.work / ("stale" if mode == "stale" else "draw")
         backend = stock if mode == "stock" else repeat
         kernel = a.stock_kernel if mode == "stock" else a.repeat_kernel
-        cmd = [
-            a.tstart,
-            "--aliases",
-            "--verify-signatures",
-            "--large-store",
-            "--main",
-            MAIN,
-            "--arg",
-            MAIN,
-        ]
-        if alt:
-            cmd += ["--arg", "alternate"]
-        cmd += [
-            "--interp",
-            DYLD + "=" + paths[DYLD],
-            "--interp-slide",
-            pins[DYLD][slide],
-            "--out",
-            dest,
-            "--image",
-            MAIN + "=" + str(client),
-            "--slide",
-            MAIN + "=" + ("0x100000000" if slide == "s1" else "0x723400000"),
-        ]
-        for name, pin in pins.items():
-            if name != DYLD:
-                path = str(backend) if name == APP else paths[name]
-                cmd += [
-                    "--image",
-                    name + "=" + path,
-                    "--slide",
-                    name + "=" + pin[slide],
-                ]
-        if slide == "s2":
-            cmd += [
-                "--store-va",
-                "0xb00004000",
-                "--handoff-va",
-                "0xc00000000",
-                "--stack-top",
-                "0x7fffffffc000",
-            ]
+        cmd = launch_command(a, pins, paths, slide, dest, client, backend, alt)
         dest.with_suffix(".args").write_text(json.dumps(list(map(str, cmd))))
         with dest.with_suffix(".log").open("w") as log:
             subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT)

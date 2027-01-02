@@ -193,6 +193,7 @@ def check_group(
     linked_objects=(),
     libraries=(),
     external=(),
+    keyboard=None,
 ):
     work = a.work
     work.mkdir()
@@ -229,6 +230,7 @@ def check_group(
         work,
         "-emit-object",
         here / "Client.swift",
+        *([keyboard / "Commands.swift"] if keyboard else []),
         "-o",
         "Client.o",
     )
@@ -243,6 +245,8 @@ def check_group(
         export_hash,
     )
     group = layout.read(here / "imports.txt")
+    if keyboard:
+        group |= layout.read(keyboard / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -267,7 +271,7 @@ def check_group(
         providers[i] = a.runtime / "install/lib/swift" / Path(ids[i]).name
     providers[3] = a.numeric / Path(ids[3]).name
     providers[9] = a.combine
-    objects = [a.base / "Shortcuts.o", a.base / "Constants.o"]
+    objects = [] if keyboard else [a.base / "Shortcuts.o", a.base / "Constants.o"]
     for p in [*providers, *objects]:
         require(p.name, digest(p), pins[p.name])
     for install_name, sha in libraries:
