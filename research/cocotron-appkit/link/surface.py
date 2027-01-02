@@ -11,6 +11,8 @@ INSTALL = "/System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface"
 NAMES = set("""_IOSurfaceCreate _IOSurfaceCreateMachPort _IOSurfaceLookupFromMachPort
 _IOSurfaceIncrementUseCount _IOSurfaceDecrementUseCount _IOSurfaceIsInUse _IOSurfaceGetWidth
 _IOSurfaceGetHeight _IOSurfaceGetSeed _IOSurfaceGetTypeID _IOSurfaceGetPixelFormat
+__IOSurfaceGPUDidWrite __IOSurfaceGPUDidWriteMemory __IOSurfaceGetDMABuf
+__IOSurfaceIsShared __IOSurfaceSetGPUCallbacks
 _IOSurfaceLock _IOSurfaceUnlock __IOSurfaceHasPendingGPUWrite _IOSurfaceSetPurgeable
 _IOSurfaceSetValue _IOSurfaceCopyValue _IOSurfaceGetBytesPerRow _IOSurfaceGetBaseAddress
 _kIOSurfaceWidth _kIOSurfaceHeight _kIOSurfaceBytesPerRow _kIOSurfaceBytesPerElement
@@ -51,7 +53,7 @@ def run(src, thin, work, graphics=None):
     require("public API", public, NAMES)
     require("Ghostty gaps", demand - public, set())
     require("surface imports", digest(work/"IOSurface.flat"),
-            "33091cf91dc89d0bc4654366909e94d27643b88063200c63c54b0ec2dd01d858")
+            "3d963685d3518906841370191e582450ee08a35556fd182620b4df5923c7ff64")
     require("strong imports", {(o, weak) for _, o, weak in binds}, {(-2, False)})
 
     if graphics:
