@@ -196,6 +196,7 @@ def check_group(
     keyboard=None,
     editor=None,
     scroll=None,
+    access=None,
 ):
     work = a.work
     work.mkdir()
@@ -234,6 +235,7 @@ def check_group(
         here / "Client.swift",
         *([keyboard / "Commands.swift"] if keyboard else []),
         *([editor / "Consumer.swift"] if editor else []),
+        *([access / "AccessDemand.swift"] if access else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -255,6 +257,8 @@ def check_group(
         group |= layout.read(editor / "imports.txt")
     if scroll:
         group |= layout.read(scroll / "imports.txt")
+    if access:
+        group |= layout.read(access / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -271,6 +275,23 @@ def check_group(
             True,
         )
         names.add(accessor)
+    demand = group
+    if access:
+        # The executable binds the conformance descriptor. Swift 6 emits a
+        # witness table reference for the independent existential conversion.
+        conformance = "_$s7SwiftUI31AccessibilityAttachmentModifierVAA04ViewE0AA"
+        support = {
+            conformance + "WP",
+            "_$s7SwiftUI19AccessibilityTraitsVMn",
+            "_$s7SwiftUI26AccessibilityChildBehaviorVMn",
+        }
+        require(
+            "accessibility support outside measured imports",
+            support & (strong | weak),
+            set(),
+        )
+        names |= support
+        demand = (group - {conformance + "Mc"}) | support
     layout.write_names(work / "exports", names)
     ids = [
         prior.CORE,
@@ -346,8 +367,8 @@ def check_group(
     )
     require(
         "separate client imports",
-        set(output("llvm-nm", "-uj", work / "Client.o")) & group,
-        group,
+        set(output("llvm-nm", "-uj", work / "Client.o")) & demand,
+        demand,
     )
     run(*ld, "-dylib", *objects, *providers, "Full.o", "Client.o", "-o", "Consumer")
     require(
@@ -358,7 +379,7 @@ def check_group(
         ),
         True,
     )
-    return image, group, src, flags, run
+    return image, demand, src, flags, run
 
 
 def build(a):

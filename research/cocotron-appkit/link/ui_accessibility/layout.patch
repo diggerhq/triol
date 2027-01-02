@@ -1,0 +1,6 @@
+--- Layout.swift
++++ Layout.swift
+@@ -9,0 +10 @@
++    case accessibility(AccessibilityAttachmentModifier, EnvironmentValues)
+@@ -123,0 +125 @@
++            case .accessibility: return measure(width, height)
