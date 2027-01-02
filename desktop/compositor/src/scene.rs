@@ -173,6 +173,11 @@ impl Compositor {
         }
     }
 
+    /// Mapped surface identities in painting order, back to front.
+    pub fn mapped_surfaces(&self) -> &[SurfaceId] {
+        &self.stack
+    }
+
     pub fn is_mapped(&self, id: SurfaceId) -> bool {
         self.views.get(&id).is_some_and(|v| v.mapped)
     }

@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 
-def model(mapped, hidpi):
+def model(mapped, hidpi, second=False):
     # Logical origin (32,24) on a 2x output. Clip the larger window at the right edge.
     fb = bytearray(b"\x36\x2b\x1d\xff" * (800 * 600))
     if mapped:
@@ -17,19 +17,30 @@ def model(mapped, hidpi):
             for x in range(800 - 64 if hidpi else 640):
                 off = 4 * ((48 + y) * 800 + 64 + x)
                 r, g = (x % 256, y % 256) if hidpi else ((x // 2) % 256, y // 2)
-                fb[off:off+4] = bytes((r ^ g, g, r, 255))
+                if second:
+                    r, g, b = 255 - r, 255 - g, 255 - (r ^ g)
+                else:
+                    b = r ^ g
+                fb[off:off+4] = bytes((b, g, r, 255))
     return fb
 
 
-def readback(mapped, hidpi):
-    fb = model(mapped, hidpi)
+def frame_hash(mapped, hidpi, second=False):
+    fb = model(mapped, hidpi, second)
     h = 0xcbf29ce484222325
     for byte in fb:
         h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
-    return f"C05 DISPLAY mapped={int(mapped)} hash={h:016x}"
+    return f"{h:016x}"
 
 
-def scanout(dest, kernel, mapped, hidpi):
+def check_frames(serial, hashes):
+    frames = [line for line in serial.splitlines() if line.startswith("C05 FRAME")]
+    expected = [f"C05 FRAME surface=1 hash={h}" for h in hashes]
+    if frames != expected:
+        raise RuntimeError((frames, expected))
+
+
+def scanout(dest, kernel, mapped, hidpi, hashes):
     """Keep the display alive after PSCI shutdown, then read it via QMP."""
     serial = dest / "ramfb.log"
     ppm = dest / "screen.ppm"
@@ -71,7 +82,8 @@ def scanout(dest, kernel, mapped, hidpi):
     lines = serial.read_text()
     if "C05 RAMFB ready" not in lines or "C05 K EXIT status=37 via=libSystem" not in lines:
         raise RuntimeError(lines[-1000:])
-    pixels = model(mapped, hidpi)
+    check_frames(lines, hashes)
+    pixels = model(mapped, hidpi, bool(hashes))
     expected = bytearray(800 * 600 * 3)
     for channel in range(3):
         expected[channel::3] = pixels[2-channel::4]
@@ -98,36 +110,49 @@ with tempfile.TemporaryDirectory() as tmp:
                     "--extern", f"tirol_compositor={out}/debug/libtirol_compositor.rlib",
                     "-o", out/"test-adapter"], check=True)
     subprocess.run([out/"test-adapter"], check=True)
-    subprocess.run(["sh", root/"harness/build.sh", out], check=True,
-                   env=dict(os.environ, C05_DISPLAY="1"))
-    for mapped, hidpi in [(True, False), (False, False), (True, True), (False, True)]:
-        want = readback(mapped, hidpi)
-        probe = out/(("display" if mapped else "uncommitted") + ("-2x" if hidpi else ""))
-        obj = probe.with_suffix(".o")
-        flags = [] if mapped else ["-DSKIP_COMMIT"]
-        if hidpi:
-            flags.append("-DHIDPI")
-        wire = probe.with_suffix(".wire.o")
-        for source, target in [("display.c", obj), ("xrgb.c", wire)]:
-            subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
-                            "-fno-stack-protector", *flags, "-c", root/"fixtures"/source,
-                            "-o", target], check=True)
-        subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj, wire,
-                             files["libSystem.B.dylib"]], check=True)
-        for label, slides in run["SLIDES"].items():
-            dest = out/(probe.name + "-" + label)
-            images = [(run["MAIN"], str(probe)), (run["LIBSYS"], files["libSystem.B.dylib"])]
-            rc, result, err = run["tstart"](str(dest), files, slides, images=images,
-                                           extra=["--aliases", "--verify-signatures"])
-            if rc:
-                raise RuntimeError((result, err))
-            if mapped:
-                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
-                if "C05 K EXIT status=78 via=libSystem" not in serial or "C05 DISPLAY" in serial:
-                    raise RuntimeError(("default kernel", label, serial[-1000:]))
-            serial = run["qemu"](str(dest), str(out/"kernel.elf"), 10)
-            seen = [line for line in serial.splitlines() if line.startswith("C05 DISPLAY")]
-            if seen != [want] or "C05 K EXIT status=37 via=libSystem" not in serial:
-                raise RuntimeError((label, want, serial[-1000:]))
-            print("PASS signed Wayland", label, want)
-            scanout(dest, out/"kernel.elf", mapped, hidpi)
+    for repeat in (False, True):
+        subprocess.run(["sh", root/"harness/build.sh", out], check=True,
+                       env=dict(os.environ, C05_DISPLAY="1", C05_REPEAT=str(int(repeat))))
+        cases = [(True, False), (True, True)]
+        if not repeat:
+            cases.extend([(False, False), (False, True)])
+        for mapped, hidpi in cases:
+            final = frame_hash(mapped, hidpi, repeat)
+            want = f"C05 DISPLAY mapped={int(mapped)} hash={final}"
+            hashes = [frame_hash(True, hidpi), final] if repeat else []
+            probe = out/(("display" if mapped else "uncommitted") + ("-2x" if hidpi else ""))
+            if repeat:
+                probe = probe.with_name("repeat-" + probe.name)
+            obj = probe.with_suffix(".o")
+            flags = [] if mapped else ["-DSKIP_COMMIT"]
+            if repeat:
+                flags.append("-DC05_REPEAT")
+            if hidpi:
+                flags.append("-DHIDPI")
+            wire = probe.with_suffix(".wire.o")
+            for source, target in [("display.c", obj), ("xrgb.c", wire)]:
+                subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+                                "-fno-stack-protector", *flags, "-c", root/"fixtures"/source,
+                                "-o", target], check=True)
+            subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj, wire,
+                                 files["libSystem.B.dylib"]], check=True)
+            for label, slides in run["SLIDES"].items():
+                dest = out/(probe.name + "-" + label)
+                images = [(run["MAIN"], str(probe)), (run["LIBSYS"], files["libSystem.B.dylib"])]
+                rc, result, err = run["tstart"](str(dest), files, slides, images=images,
+                                               extra=["--aliases", "--verify-signatures"])
+                if rc:
+                    raise RuntimeError((result, err))
+                if mapped:
+                    serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                    if "C05 K EXIT status=78 via=libSystem" not in serial or "C05 DISPLAY" in serial:
+                        raise RuntimeError(("default kernel", label, serial[-1000:]))
+                serial = run["qemu"](str(dest), str(out/"kernel.elf"), 10)
+                seen = [line for line in serial.splitlines() if line.startswith("C05 DISPLAY")]
+                if seen != [want] or "C05 K EXIT status=37 via=libSystem" not in serial:
+                    raise RuntimeError((label, want, serial[-1000:]))
+                print("PASS signed Wayland", label, want)
+                check_frames(serial, hashes)
+                if repeat:
+                    print("PASS repeat", label, hashes)
+                scanout(dest, out/"kernel.elf", mapped, hidpi, hashes)

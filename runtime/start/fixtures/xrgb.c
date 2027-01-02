@@ -66,8 +66,24 @@ int tirol_present_xrgb(const void *pixels, word bytes, unsigned width,
   word row = width * 4;
   if (stride < row || bytes < row || bytes - 1 > ~0UL - (word)pixels ||
       (height - 1) > (bytes - row) / stride) return 57;
+  long sock;
+  unsigned event[16];
+#ifdef C05_REPEAT
+  // Single-threaded, one boot. A protocol failure poisons this connection.
+  static int saved;
+  static unsigned frames, first_width, first_height, first_scale;
+  if (frames >= 2) return 59;
+  if (frames && (width != first_width || height != first_height || scale != first_scale))
+    return 57;
+  int second = frames == 1;
+  frames = 2;
+  if (second) {
+    sock = saved;
+    goto submit;
+  }
+#endif
   static const struct address name = {sizeof(name), 1, "/tmp/wayland-0"};
-  long sock = call(97, 1, 1, 0);
+  sock = call(97, 1, 1, 0);
   if (sock == -78) return 78;
   if (sock < 0 || call(98, sock, (word)&name, sizeof(name))) return 41;
 
@@ -75,7 +91,7 @@ int tirol_present_xrgb(const void *pixels, word bytes, unsigned width,
     DISPLAY, HEADER(12, 1), REGISTRY, DISPLAY, HEADER(12, 0), FIRST
   };
   if (!SEND(hello)) return 42;
-  unsigned event[16], globals[4][16];
+  unsigned globals[4][16];
   for (int i = 0; i < 4; ++i)
     if (!receive(sock, globals[i]) || globals[i][0] != REGISTRY) return 43;
   if (!receive(sock, event) || event[0] != FIRST || event[1] != HEADER(12, 0) ||
@@ -104,6 +120,10 @@ int tirol_present_xrgb(const void *pixels, word bytes, unsigned width,
   unsigned ack[] = {ROLE, HEADER(12, 4), event[2]};
   if (!SEND(ack)) return 49;
 
+#ifdef C05_REPEAT
+submit:
+  ;
+#endif
   const char *path = "/tmp/tirol-xrgb";
   long fd = call(5, (word)path, 0xa02, 0600);
   if (fd < 0) return 50;
@@ -150,6 +170,21 @@ int tirol_present_xrgb(const void *pixels, word bytes, unsigned width,
       !receive(sock, event) || event[0] != DISPLAY || event[1] != HEADER(12, 1) ||
       event[2] != LAST) return 54;
 #ifndef SKIP_COMMIT
+#ifdef C05_REPEAT
+  if (!second) {
+    // X01 copied the committed texture. Retire the immutable snapshot and
+    // wait for delete_id before reusing the buffer ID for a new file.
+    const unsigned destroy[] = {BUFFER, HEADER(8, 0)};
+    if (!SEND(destroy) || !receive(sock, event) || event[0] != DISPLAY ||
+        event[1] != HEADER(12, 1) || event[2] != BUFFER) return 56;
+    saved = sock;
+    first_width = width;
+    first_height = height;
+    first_scale = scale;
+    frames = 1;
+    return 0;
+  }
+#endif
   if (!receive(sock, event) || event[0] != TOP || event[1] != HEADER(8, 1)) return 55;
 #endif
   return 0;

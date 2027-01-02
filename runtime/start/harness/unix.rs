@@ -237,6 +237,20 @@ pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: 
 }
 
 #[cfg(feature = "display")]
+fn frame_hash(pixels: &[u8]) -> u64 {
+    pixels.iter().fold(0xcbf29ce484222325u64, |h, &byte| {
+        (h ^ u64::from(byte)).wrapping_mul(0x100000001b3)
+    })
+}
+
+#[cfg(feature = "repeat-display")]
+pub fn report_frame(surface: u32, pixels: &[u8]) {
+    let hash = frame_hash(pixels);
+    let line = alloc::format!("C05 FRAME surface={surface} hash={hash:016x}\n");
+    Guest.write(1, line.as_bytes());
+}
+
+#[cfg(feature = "display")]
 #[no_mangle]
 pub extern "C" fn c05_readback(files: &Files) {
     let Some(peer) = &files.unix.peer else { return };
@@ -245,13 +259,7 @@ pub extern "C" fn c05_readback(files: &Files) {
         Ok(false) => {}
         Err(()) => { Guest.write(2, b"C05 RAMFB failed\n"); }
     }
-    let hash = peer
-        .display
-        .pixels()
-        .iter()
-        .fold(0xcbf29ce484222325u64, |h, &byte| {
-            (h ^ u64::from(byte)).wrapping_mul(0x100000001b3)
-        });
+    let hash = frame_hash(peer.display.pixels());
     let line = alloc::format!(
         "C05 DISPLAY mapped={} hash={hash:016x}\n",
         u8::from(peer.display.mapped())
