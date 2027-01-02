@@ -153,11 +153,11 @@ Chained fixups use the same limit. The separate weak overlay stream keeps
 its original bound. The command selects a parsing budget only. Signature
 verification belongs to C03.
 
-The same large-store aliases policy allows 65,536 export trie nodes per
+The same large-store aliases policy allows 36,864 export trie nodes per
 dylib carrying `LC_CODE_SIGNATURE`. Ordinary walks keep the 32,768-node
 limit. Both reject repeated offsets, names over 1,024 bytes and paths
-deeper than 128 edges. The full ARM64 JavaScriptCore trie exceeded the
-ordinary node budget. The signed C05 regression adds 32,768 exported
+deeper than 128 edges. The full ARM64 JavaScriptCore trie had 33,819
+nodes and 22,277 distinct terminals. The signed C05 regression adds 32,768 exported
 functions to its fixture library and checks both layouts, the ordinary
 budget, an unsigned library and a modified signed page.
 

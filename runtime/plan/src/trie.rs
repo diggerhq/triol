@@ -17,7 +17,8 @@ pub const FLAG_STUB_AND_RESOLVER: u64 = 0x10;
 // Large Swift libraries exceed the old 16K limit. Keep a fixed per-image
 // budget and logarithmic offset lookups even for a wide export trie.
 const MAX_NODES: usize = 1 << 15;
-const LARGE_DYLIB_NODES: usize = 1 << 16;
+// ARM64 JavaScriptCore uses 33,819 nodes. Allow one extra block.
+const LARGE_DYLIB_NODES: usize = MAX_NODES + 4096;
 const MAX_DEPTH: usize = 128;
 const MAX_NAME: usize = 1024;
 
@@ -241,11 +242,11 @@ mod tests {
 
     #[test]
     fn signed_large_dylib_trie_is_bounded() {
-        let nodes = 65_536;
+        let nodes = 36_864;
         let out = walk(&binary_trie(nodes), 0, true, true).unwrap();
         assert_eq!(out.len(), nodes / 2);
-        assert_eq!(out[0].name, "a".repeat(16));
-        assert_eq!(out.last().unwrap().name, "b".repeat(15));
+        assert_eq!(out[0].name, "a".repeat(15));
+        assert_eq!(out.last().unwrap().name, "b".repeat(14));
         assert!(matches!(
             walk(&binary_trie(nodes + 1), 0, true, true),
             Err(TrieError::Malformed(Malformed {
