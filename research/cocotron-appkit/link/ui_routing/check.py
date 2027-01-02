@@ -267,6 +267,12 @@ elif keyboard:
 else:
     coverage, fixups = (654, 17, 479, 4), (340, {"rebase": 2543, "bind": 462})
 
+if shared:
+    # The shared-Foundation profile links no stand-in, so its fixups differ
+    # from the pins above. They come from its own ARM64 replay.
+    fixups = None
+    print("shared Foundation", button.digest(shared / "Foundation"), flush=True)
+
 UT = "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
 framework, group, *_ = button.check_group(
     a,
