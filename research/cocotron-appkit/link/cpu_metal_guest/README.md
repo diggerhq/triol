@@ -1,0 +1,60 @@
+# Independent CPU presentation probes
+
+Run from research/cocotron-appkit with unwrapped LLVM 21.1.8, the pinned
+source checkout used by cpu_metal.py (including darling-metal 2cf8e37c),
+and a fresh output path. Use the retained SDK with Metal 29d060c0,
+QuartzCore 4ee7fb27 and IOSurface 71ad90cb. The script checks those SHA-256
+prefixes, prints full direct input hashes, and requires strong two-level
+client bindings. It builds only the clients.
+
+```sh
+python3 -IB link/cpu_metal_guest/build.py "$src" "$out" --sdk "$sdk"
+```
+
+Use `--compile-only` instead of `--sdk "$sdk"` for the object check.
+The independent host pixel control needs only a C compiler.
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror link/cpu_metal_guest/test.c -o /tmp/pixels
+/tmp/pixels
+```
+
+Run `$out/surface` and `$out/metal` separately as main executables in the
+usual signed guest replay on both slides, preserving the retained providers
+and their dependency closure. Record the hashes after any guest signing,
+stderr or write traps, exit status and first fault PC. Both clients expect
+exit 0. A trap before the first marker needs loader or startup tracing.
+
+## Metal
+
+The last stderr marker identifies the operation entered. The tens digit
+identifies its stage. An Objective-C exception returns the stage number
+itself. The factory has no NSError parameter. A process abort, C++ failure
+or guest fault can prevent any exit code.
+
+| Marker | Nonzero results |
+| --- | --- |
+| device | 10 exception, 11 nil factory result |
+| drawable | 20 exception, 21 layer allocation, 22 drawable without device, 23 nil drawable, 24 texture identity or shape |
+| shared write | 30 exception, 31 backing or sharing, 32 stride, 33 CPU write or read |
+| present | 40 exception, 41 premature contents or time, 42 no image, 43 missing timestamp |
+| snapshot | 50 exception, 51 image format or shape, 52 no provider, 53 no data, 54 pixel or length mismatch |
+| snapshot verified | All six pixels matched before teardown |
+
+The client writes directly to the texture's shared buffer, presents only
+after CPU writes finish, then clears the source before reading the retained
+CGImage. The oracle checks every visible byte including alpha in native
+row order. Padding is excluded. No command queue, shader, GPU submission,
+window server or display scanout is tested. A missing device leaves all
+later Metal stages untested. There is no replacement device.
+
+## IOSurface
+
+The layer in ../cpu_metal.m uses a shared MTLBuffer. A separate IOSurface
+control runs even when the device is unavailable. It checks creation (71),
+geometry (72), write lock (73), write and unlock (74), read-only lock (75)
+and exact readback and unlock (76). It proves only local CPU storage.
+
+Original test code using the public interfaces from Darling Metal (MPL-2.0),
+Cocotron QuartzCore and Darling IOSurface (GPL-3.0-or-later headers), and
+the local CPU provider contracts in ../cpu_metal.md and ../surface.md.
