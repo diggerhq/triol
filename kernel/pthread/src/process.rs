@@ -170,7 +170,7 @@ impl Default for Process {
 
 impl Process {
     /// `max_wq_threads` is the workqueue pool cap (at most [`WQ_SLOTS`]).
-    pub fn new(max_wq_threads: usize) -> Self {
+    pub const fn new(max_wq_threads: usize) -> Self {
         assert!(max_wq_threads > 0 && max_wq_threads <= WQ_SLOTS);
         Self {
             #[cfg(feature = "drop-waiter")]
@@ -203,7 +203,13 @@ impl Process {
     ) -> Outcome {
         let a = [f.x[0], f.x[1], f.x[2], f.x[3], f.x[4], f.x[5]];
         match f.x[16] {
-            sys::BSDTHREAD_REGISTER => self.register(env, f, a),
+            sys::BSDTHREAD_REGISTER => {
+                match self.register(env.mem, a) {
+                    Ok(()) => ok(f, pth::TIROL_FEATURES as u64),
+                    Err(e) => err(f, e),
+                }
+                Outcome::Resume
+            }
             sys::BSDTHREAD_CREATE => self.create(env, f, a),
             sys::BSDTHREAD_TERMINATE => self.terminate(env, f, a),
             sys::THREAD_SELFID => {
@@ -236,19 +242,15 @@ impl Process {
 
     // ---- bsdthread_register ------------------------------------------------
 
-    fn register<T: Threads, P: Ports, M: UserMem, V: Vm>(
-        &mut self,
-        env: &mut Env<'_, T, P, M, V>,
-        f: &mut TrapFrame,
-        a: [u64; 6],
-    ) -> Outcome {
+    /// Register user entry points once. The caller reports the feature
+    /// mask for the services actually wired into its syscall dispatcher.
+    pub fn register<M: UserMem>(&mut self, mem: &mut M, a: [u64; 6]) -> Result<(), u64> {
         use pth::reg::*;
         let (threadstart, wqthread) = (a[0], a[1]);
         let pthsize = a[2] as u32 as i32;
         let (data, data_size, dq_offset) = (a[3], a[4], a[5]);
         if pthsize < 0 || pthsize as u64 > pth::MAX_PTHREAD_SIZE {
-            err(f, EINVAL);
-            return Outcome::Resume;
+            return Err(EINVAL);
         }
         let pthsize = pthsize as u64;
         let mut r = Registration {
@@ -261,11 +263,11 @@ impl Process {
         let mut sz = 0;
         if data != 0 {
             if data_size < 8 {
-                err(f, EINVAL);
-                return Outcome::Resume;
+                return Err(EINVAL);
             }
             sz = data_size.min(SIZE);
-            let m = &*env.mem;
+            data.checked_add(sz - 1).ok_or(EFAULT)?;
+            let m = &*mem;
             let rd32 = |off: u64| {
                 if off + 4 <= sz {
                     m.read_u32(data + off)
@@ -292,12 +294,10 @@ impl Process {
                 ))
             })();
             let Ok((version, dq, tsd, rtk, mts, wqe)) = read else {
-                err(f, EFAULT);
-                return Outcome::Resume;
+                return Err(EFAULT);
             };
             if version != data_size {
-                err(f, EINVAL);
-                return Outcome::Resume;
+                return Err(EINVAL);
             }
             r.dispatch_queue_offset = dq;
             r.tsd_offset = tsd;
@@ -306,8 +306,7 @@ impl Process {
             r.wq_quantum_expiry_offset = wqe;
         }
         if self.reg.is_some() {
-            err(f, EINVAL);
-            return Outcome::Resume;
+            return Err(EINVAL);
         }
         // Offsets must leave one 8-byte TSD slot inside the pthread_t.
         let max = if pthsize >= 8 && (r.tsd_offset as u64) <= pthsize - 8 {
@@ -329,7 +328,7 @@ impl Process {
             }
         }
         if data != 0 {
-            let m = &mut *env.mem;
+            let m = &mut *mem;
             let mut put = || {
                 let w64 = |m: &mut M, off: u64, v: u64| {
                     if off + 8 <= sz {
@@ -354,13 +353,11 @@ impl Process {
                 w32(m, TSD_OFFSET, r.tsd_offset)
             };
             if put().is_err() {
-                err(f, EINVAL);
-                return Outcome::Resume;
+                return Err(EINVAL);
             }
         }
         self.reg = Some(r);
-        ok(f, pth::TIROL_FEATURES as u64);
-        Outcome::Resume
+        Ok(())
     }
 
     // ---- bsdthread_create / terminate ---------------------------------------

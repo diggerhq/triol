@@ -764,6 +764,16 @@ open F01 files return EOPNOTSUPP. Zero-timeout scans may return zero.
 If no entry is ready and the timeout requests a wait, the single-task
 profile returns EAGAIN, including for an infinite timeout.
 
+The Unix profile routes bsdthread_register (366) through K01 once per
+process. The signed CoreVideo trace supplied a 52-byte packed record with
+TSD at byte 224 of the pthread and the thread port at byte 24 of the TSD.
+K01 reports its 56-byte layout but limits reads and writes to the caller's
+record. The signed Unix fixture checks a guard immediately after byte 52,
+inaccessible addresses, a version mismatch and a second registration.
+C05 returns a zero feature mask because it provides no priority or workqueue
+controls. Thread creation (360) and termination (361) remain unsupported.
+The separate K01 dispatcher retains its own feature mask.
+
 The signed HIToolbox queue probe reached workq_kernreturn (368)
 after registering a user event. In this single-task profile the
 WQOPS_SETUP_DISPATCH operation (0x400) accepts the 24-byte version 2
