@@ -57,7 +57,7 @@ static unsigned nexited;
 
 static struct context {
   u64 id, parent, group, tid, tsd, frame[34], *arena, deadline;
-  u32 bank, tables, signing, alt, version, deferred;
+  u32 bank, tables, signing, alt, version, deferred, signal_wait;
   struct tirol_fp_state fp;
 } parked, second;
 static u64 stream_ino, receive_deadline;
@@ -135,7 +135,7 @@ static void rotate_parked(void) {
 }
 
 static void capture(struct context *c, u64 *f) {
-  c->deferred = 0;
+  c->signal_wait = c->deferred = 0;
   c->id = pid;
   c->deadline = receive_deadline;
   c->version = pidversion;
@@ -206,30 +206,33 @@ u64 c05_swap_receive(u64 next) {
 extern u32 c05_defer_retry(struct files *);
 // Rust has restored the waiting pthread. Only now may we move the
 // task's worker table, IPC space and descriptors to a parked slot.
-static void yield_deferred(u64 *f) {
+static void yield_deferred(u64 *f, int signal_wait) {
   // A second fork/exec may be waiting alongside an earlier listener.
   // Both need private banks before returning to the suspended launcher.
   if (replaced == 2 && parked.id && parked.bank == 1 && !second.id &&
-      (parked.deferred || parked.deadline)) rotate_parked();
+      (parked.deferred || parked.deadline || parked.signal_wait)) rotate_parked();
   if (replaced && suspended.parent_pid && !parked.id) {
-    f[31] -= 4;
+    if (!signal_wait) f[31] -= 4;
     capture(&parked, f);
-    parked.deferred = 1;
+    parked.deferred = !signal_wait;
+    parked.signal_wait = signal_wait;
     c05_park(&C05_FILES, &C05_PORTS);
     if (second.id) rotate_parked();
     return_to_shell(f);
     return;
   }
-  // A timed receiver can advance independently. Two indefinite
+  // A signal waiter can also return control to its launcher. Two indefinite
   // receivers or a parent blocked in wait4 cannot wake one another.
   if (second.id && second.deadline && !parked.deadline) rotate_parked();
-  if (parked.id && parked.deadline) {
-    f[31] -= 4;
+  if (parked.id && (parked.deadline || (signal_wait && !parked.bank))) {
+    if (!signal_wait) f[31] -= 4;
     exchange(f, 0);
-    parked.deferred = 1;
+    parked.deferred = !signal_wait;
+    parked.signal_wait = signal_wait;
     if (second.id) rotate_parked();
     return;
   }
+  if (signal_wait) die("signal wait without runnable task");
   f[0] = 35; // EAGAIN, with PC still after the original SVC
   f[32] |= 1ul << 29;
 }
@@ -252,7 +255,7 @@ static int yield_receive(u64 *f, u32 ms) {
 #endif
   /* With a waiting listener in bank 1, detach the client in bank 2
    * from the fork snapshot too. Resume the parent once, as fork requires. */
-  if (replaced == 2 && parked.id && parked.bank == 1 && parked.deadline && !second.id)
+  if (replaced == 2 && parked.id && parked.bank == 1 && (parked.deadline || parked.signal_wait) && !second.id)
     rotate_parked();
   if (!parked.id && replaced && suspended.parent_pid) {
     f[31] -= 4;
@@ -272,7 +275,7 @@ static int yield_receive(u64 *f, u32 ms) {
   }
   /* With no other Mach waiter, this single thread cannot receive
    * asynchronously. Do not convert an unrelated pipe wait to a wakeup. */
-  if (parked.id && parked.frame[16] != 7 && parked.frame[16] != 400) {
+  if (parked.id && !parked.signal_wait && parked.frame[16] != 7 && parked.frame[16] != 400) {
     receive_deadline = 0;
     f[0] = 0x10000010;
     return 1;
@@ -290,7 +293,7 @@ static int yield_pipe(u64 nr, u64 *f) {
   if (!writing && replaced && c05_defer_retry(&C05_FILES)) return 1;
 #endif
   if (parked.id) {
-    if (ino != stream_ino || writing != (replaced == 1)) return 0;
+    if (parked.signal_wait || ino != stream_ino || writing != (replaced == 1)) return 0;
     if (writing && (parked.frame[16] == 7 || parked.frame[16] == 400)) {
       /* A blocking wait with no running reader cannot make progress. */
       parked.frame[31] += 4;
@@ -314,12 +317,12 @@ static void finish_child(u64 *f, u32 status) {
   exited[nexited++] = (struct exited_child){pid, suspended.child_group, status};
   if (second.id) {
     // Prefer a parent blocked in wait4 so it can reap this exit.
-    if (!second.bank) rotate_parked();
+    if (!second.bank || parked.signal_wait) rotate_parked();
     exchange(f, 1);
     rotate_parked();
     return;
   }
-  if (parked.id && (replaced == 1 || (replaced == 2 && !parked.bank))) {
+  if (parked.id && !parked.signal_wait && (replaced == 1 || (replaced == 2 && !parked.bank))) {
     exchange(f, 1);
     return;
   }
@@ -329,6 +332,27 @@ static void finish_child(u64 *f, u32 status) {
 
 static int child_call(u64 nr, u64 *f) {
   u32 err = 0;
+#ifdef C05_CHILD_WORKER
+  // Bounded parent kill of an exec child stopped in sigsuspend. The
+  // wait status contains the signal number, not an exit code shifted by 8.
+  if (nr == 37 && !suspended.parent_pid && (int)f[0] > 0 && (int)f[1] == 9) {
+    extern u32 c05_kill_waiter(struct files *, struct ports *, int);
+    int target = (int)f[0];
+    if (second.id == (u64)target && second.signal_wait) rotate_parked();
+    if (parked.id != (u64)target) err = 78;
+    else if (!parked.signal_wait || !c05_kill_waiter(&C05_FILES, &C05_PORTS, target)) err = 78;
+    else {
+#ifdef C05_CHILD_KQUEUE
+      extern void c05_reap_kqueues(struct files *);
+      c05_reap_kqueues(&C05_FILES);
+#endif
+      exited[nexited++] = (struct exited_child){parked.id, parked.group, 9};
+      parked.id = parked.signal_wait = 0;
+      if (second.id) rotate_parked();
+      f[0] = 0;
+    }
+  } else
+#endif
   if (nr == 2) {
     err = start_child(f);
   } else if (nr == 59 && suspended.parent_pid) {
@@ -365,6 +389,7 @@ static int child_call(u64 nr, u64 *f) {
          (!target && parked.group == pid) || target == -(int)parked.group)) {
       if (f[3] || ((u32)f[2] & ~0x13u)) err = 78;
       else if (f[2] & 1) { f[0] = f[1] = 0; err = 0; }
+      else if (parked.signal_wait) err = 35; // no runnable sender
       else {
         f[31] -= 4;
         exchange(f, 0);

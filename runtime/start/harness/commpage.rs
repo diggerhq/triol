@@ -421,6 +421,24 @@ mod child {
         }
     }
 
+    #[cfg(feature = "child-worker")]
+    #[no_mangle]
+    pub extern "C" fn c05_kill_waiter(files: &mut Files, ports: &mut Ports, pid: i32) -> u32 {
+        // SAFETY: the sole EL1 dispatcher selected a stopped child by PID.
+        // No borrowed worker or file state crosses a scheduler transition.
+        unsafe {
+            let workers = &mut *ptr::addr_of_mut!(PARKED_WORKERS);
+            if !workers.pair.as_mut().is_some_and(|pair| pair.signals.terminate(pid)) {
+                return 0;
+            }
+            *workers = child_worker::Local::EMPTY;
+            let mut proc = (*ptr::addr_of_mut!(PARKED)).take().unwrap();
+            files.fs.exit_proc(&mut proc);
+            (*ptr::addr_of_mut!(SAVED_PORTS)).destroy(ports);
+        }
+        1
+    }
+
     #[no_mangle]
     pub extern "C" fn c05_exchange(files: &mut Files, ports: &mut Ports, exiting: u32) {
         if exiting != 0 {
