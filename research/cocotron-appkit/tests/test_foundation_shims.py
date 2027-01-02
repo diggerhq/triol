@@ -93,7 +93,7 @@ class Strip(unittest.TestCase):
         kept = shims.modules(text)
         self.assertIn("module TirolURLInterop", kept)
         self.assertNotIn("Foundation", kept)
-        self.assertNotIn("Darwin", kept)
+        self.assertIn('module Darwin [system] {\n  header "libc.h"', kept)
         coding = 'module TirolCoding {\n    requires objc\n    header "Coding.h"\n    export *\n}\n'
         self.assertEqual(shims.modules(coding), coding)
         several = 'module X {\n  requires objc, !cplusplus\n  header "a.h"\n}\n'
@@ -120,6 +120,26 @@ class Strip(unittest.TestCase):
             self.assertEqual((out / "underlying/module.modulemap").read_text(), "")
             self.assertFalse((out / "URL.swift").exists())
             self.assertIn("@interface NSURL :", (source / "Interop.h").read_text())
+
+    def test_darwin(self):
+        with tempfile.TemporaryDirectory() as work:
+            work = Path(work)
+            source = work / "darwin"
+            source.mkdir()
+            libc = "#include <stdlib.h>\nextern int NSLibcCount;\n"
+            (source / "libc.h").write_text(libc)
+            (source / "module.modulemap").write_text('module Darwin [system] {\n  header "libc.h"\n  export *\n}\n')
+            (out,) = shims.build([source], work / "shims")
+            self.assertEqual((out / "libc.h").read_text(), libc)
+            self.assertIn("module Darwin", (out / "module.modulemap").read_text())
+
+    def test_foundation_owned(self):
+        owned = ["_$s10Foundation3URLVMa", "_$s10Foundation4DateVMn",
+                 "_$s10Foundation16AttributedStringVMn", "_$s10Foundation15AttributeScopesO0B10AttributesVMn"]
+        swiftui = ["_$s10Foundation15AttributeScopesO7SwiftUIE0D12UIAttributesVMn",
+                   "_$s10Foundation15AttributeScopesO7SwiftUIE7swiftUIAC0D12UIAttributesVmvgZ",
+                   "_$s7SwiftUI4TextVMn"]
+        self.assertEqual([shims.foundation_owned(n) for n in owned + swiftui], [True] * 4 + [False] * 3)
 
     def test_header_only(self):
         with tempfile.TemporaryDirectory() as work:

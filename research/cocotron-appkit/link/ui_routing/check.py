@@ -325,11 +325,14 @@ client = a.work / "StrictClient"
 cmd = [*ld, "-dylib", a.work / "Client.o", *providers]
 subprocess.run([*cmd, "-o", client], check=True)
 bindings = button.probe.chained(client.read_bytes())
-require("strict client", {n for n, o, w in bindings if o == 1 and not w} & group, group)
 require("client ordinals", all(o > 0 and not w for n, o, w in bindings), True)
 FD = button.prior.FD
 swiftui = button.probe.macho.read(framework.read_bytes())["id"]
 dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
+# Every group name binds by library: SwiftUI's to SwiftUI, and with the
+# shared Foundation, Foundation's (URL and Date metadata) to Foundation.
+require("strict client", {n: dylibs[o - 1]["name"] for n, o, w in bindings if n in group},
+        {n: FD if shared and shims.foundation_owned(n) else swiftui for n in group})
 # Ghostty binds URL and Date metadata from Foundation (ordinal 4, checked in
 # check_group). With the shared Foundation the strict client binds them to it;
 # otherwise it has no Foundation and the SwiftUI stand-in exports them.
@@ -352,9 +355,9 @@ if timeline:
 if shared:
     # No Foundation definition may be linked into SwiftUI itself.
     require("SwiftUI Foundation definitions",
-            sorted(n for n in button.prior.exports(framework) if n.startswith("_$s10Foundation")), [])
+            sorted(n for n in button.prior.exports(framework) if shims.foundation_owned(n)), [])
     require("SwiftUI Foundation binds", all(
-        o == 6 for n, o, _ in button.probe.chained(framework.read_bytes()) if n.startswith("_$s10Foundation")), True)
+        o == 6 for n, o, _ in button.probe.chained(framework.read_bytes()) if shims.foundation_owned(n)), True)
 failure = subprocess.run(
     [*cmd[:-1], "-o", a.work / "missing"], capture_output=True, text=True, check=False
 )

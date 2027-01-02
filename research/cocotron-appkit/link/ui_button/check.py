@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 from link.check import digest, output, probe
 from link.ui_modifier import check as layout
 from link.ui_representable import check as prior
+from link.ui_routing import shims
 
 require = probe.require_equal
 
@@ -435,7 +436,7 @@ def check_group(
         providers[5] = foundation
         require("shared Foundation install name", probe.macho.read(foundation.read_bytes())["id"], prior.FD)
         direct = prior.exports(foundation)
-        require("shared Foundation definitions", sorted(n for n in demand if n.startswith("_$s10Foundation") and n not in direct), [])
+        require("shared Foundation definitions", sorted(n for n in demand if shims.foundation_owned(n) and n not in direct), [])
     for p in [*providers, *objects]:
         if p != foundation:
             require(p.name, digest(p), pins[p.name])

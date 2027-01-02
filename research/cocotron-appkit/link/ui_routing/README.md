@@ -46,9 +46,13 @@ In this mode no URL.o is built. SwiftUI compiles with `-I OUT` and links
 OUT/Foundation as ordinal 6 in place of the SDK stub. That provider must
 carry Foundation's install name and define every Foundation name the
 client needs. SwiftUI must not export or send URLWithString:, and it
-must not define any `$s10Foundation` symbol. Every Foundation bind
+must not define any Foundation-owned `$s10Foundation` symbol; its own
+extensions, such as the `AttributeScopes.SwiftUIAttributes` keys
+(`$s10Foundation15AttributeScopesO7SwiftUIE…`), are SwiftUI's
+(`shims.foundation_owned`). Every Foundation bind
 must be at ordinal 6. The strict client links OUT/Foundation and binds
-URL and Date metadata there. Dropping that provider must break the link
+URL and Date metadata there; each group name is checked by the library it
+binds to, not by ordinal. Dropping that provider must break the link
 on both Date names.
 
 Those interop modules declare their own narrow NSString, NSURL, NSDate
@@ -60,7 +64,9 @@ and rewrites every header there. The rewritten header imports
 `<Foundation/Foundation.h>` and drops NS-named class interfaces, protocols,
 typedefs, enums and externs. It keeps categories, helpers and module
 names. Module maps named for an SDK module, such as `Foundation`, are
-dropped. Other module maps keep `header`, `export *`, `link` and
+dropped. The SDK profiles have no Darwin module, so
+swift_data/darwin's `Darwin` libc module is kept with its header
+unchanged. Other module maps keep `header`, `export *`, `link` and
 `requires` members (TirolCoding `requires objc`); any other member is an
 error. A directory with headers and no module map, such as
 `swift_string/shared`, is passed with `-I` only. The Swift references in Foundation.swiftmodule then resolve to

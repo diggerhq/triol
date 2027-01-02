@@ -19,7 +19,10 @@ from pathlib import Path
 SDK_HEADER = "Foundation/Foundation.h"
 # Module maps with these names stand for the SDK itself; the SDK's modules
 # satisfy them, so the shim leaves them out.
-SDK_MODULES = {"Foundation", "Darwin", "ObjectiveC", "CoreFoundation", "Dispatch"}
+SDK_MODULES = {"Foundation", "ObjectiveC", "CoreFoundation", "Dispatch"}
+# The SDK profiles have no Darwin module of their own, and Foundation.swiftmodule
+# requires one, so swift_data/darwin's libc module stays, header unchanged.
+RETAINED = {"Darwin"}
 
 _NS = r"_?NS[A-Za-z0-9_]*"
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -115,12 +118,33 @@ def build(directories, destination, sdk_header=SDK_HEADER):
         source = Path(source)
         target = Path(destination) / f"{index}-{source.name}"
         shutil.copytree(source, target, ignore=shutil.ignore_patterns("*.swift*", "*.o", "*.a"))
-        for header in sorted(target.rglob("*.h")):
-            header.write_text(strip(header.read_text(), sdk_header))
+        kept = set()
         for modulemap in sorted(target.rglob("module.modulemap")):
-            modulemap.write_text(modules(modulemap.read_text()))
+            text = modulemap.read_text()
+            for m in _MODULE.finditer(text):
+                if m.group(1) in RETAINED:
+                    kept.update((modulemap.parent / h).resolve() for h in re.findall(r'header\s+"([^"]+)"', m.group(3)))
+            modulemap.write_text(modules(text))
+        for header in sorted(target.rglob("*.h")):
+            if header.resolve() not in kept:
+                header.write_text(strip(header.read_text(), sdk_header))
         result.append(target)
     return result
+
+
+def foundation_owned(name):
+    """Whether a `$s10Foundation` symbol belongs to Foundation. SwiftUI's
+    extensions of Foundation types, such as the AttributeScopes.SwiftUIAttributes
+    keys (`$s10Foundation15AttributeScopesO7SwiftUIE...`), are SwiftUI's."""
+    prefix = "_$s10Foundation"
+    if not name.startswith(prefix):
+        return False
+    rest = name[len(prefix):]
+    length = re.match(r"\d+", rest)
+    if not length:
+        return True
+    rest = rest[length.end() + int(length.group()):]
+    return not re.match(r"[OVCP]7SwiftUIE", rest)
 
 
 def flags(directories):
