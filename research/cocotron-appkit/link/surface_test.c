@@ -40,11 +40,32 @@ static void check_sync(void) {
     assert(calls == 1312 && !p.pending && p.seed == 1 && *(unsigned char *)p.data == 45);
     assert(access_pixels(&p, 1, 0, NULL));
     gpu_write(&p, 0);
-    assert(access_pixels(&p, 0, 0, NULL) && p.pending && p.seed == 2);
+    assert(access_pixels(&p, 0, 0, NULL) && !p.pending && p.seed == 2);
     gpu_write(&p, 1);
     assert(!p.pending && p.seed == 3);
     forget_copies(&list, &p);
     assert(calls == 13124);
+
+    // Only the legacy observer remains. It declines to copy anything.
+    struct listeners observers = {0};
+    subscribe(&observers, &old);
+    gpu_write(&p, 0);
+    uint64_t observed = p.reported;
+    synchronize_copies(&observers, &p, 0);
+    assert(calls == 131241 && p.pending);
+    assert(complete_sync(&p, observed, 1, NULL) && !p.pending);
+    assert(access_pixels(&p, 0, 1, NULL));
+    assert(access_pixels(&p, 1, 3, NULL) && p.seed == 3);
+    assert(access_pixels(&p, 0, 1, NULL));
+
+    // A report during synchronization survives an ordinary read lock.
+    observed = p.reported;
+    gpu_write(&p, 0);
+    assert(complete_sync(&p, observed, 1, NULL) && p.pending);
+    assert(access_pixels(&p, 0, 1, NULL) && p.pending);
+    assert(!access_pixels(&p, 1, 3, NULL));
+    assert(complete_sync(&p, p.reported, 1, NULL) && !p.pending);
+    assert(access_pixels(&p, 0, 1, NULL));
     free(p.data);
 }
 
@@ -71,7 +92,7 @@ int main(void) {
     uint32_t seed = 99, old = 99;
     assert(!access_pixels(&p, 0, 0, &seed) && seed == 99);
     assert(!access_pixels(&p, 1, 4, &seed));
-    assert(access_pixels(&p, 1, 0, &seed) && !seed);
+    assert(access_pixels(&p, 1, 0, &seed) && seed == 1);
     assert(!access_pixels(&p, 1, 3, NULL));
     assert(!purge_pixels(&p, 2, &old) && old == 99);
     assert(data[256] == 0);

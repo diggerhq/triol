@@ -8,7 +8,7 @@ struct pixels {
     uint32_t format, seed, purge;
     int32_t users;
     unsigned lock, pending;
-    uint64_t reported, writing;
+    uint64_t reported;
     size_t chroma_offset, chroma_stride;
     void *data;
 };
@@ -84,17 +84,21 @@ static int access_pixels(struct pixels *p, int begin, uint32_t flags, uint32_t *
         if (p->lock) return 0;
         if (p->pending && (flags & 2u)) return 0;
         p->lock = mode;
-        p->writing = p->reported;
+        if (mode == 1) ++p->seed;
     } else {
         if (p->lock != mode) return 0;
         p->lock = 0;
-        if (mode == 1) {
-            ++p->seed;
-            if (p->writing == p->reported) p->pending = 0;
-        }
+        if (mode == 1) p->pending = 0;
     }
     if (seed) *seed = p->seed;
     return 1;
+}
+
+// A client may have destroyed its texture or chosen to keep CPU contents.
+// A later GPU report still needs its own synchronization.
+static int complete_sync(struct pixels *p, uint64_t observed, uint32_t flags, uint32_t *seed) {
+    if (p->reported == observed) p->pending = 0;
+    return access_pixels(p, 1, flags, seed);
 }
 
 static int purge_pixels(struct pixels *p, uint32_t next, uint32_t *old) {

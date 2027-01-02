@@ -129,12 +129,14 @@ fail:
 - (kern_return_t)lockWithOptions:(IOSurfaceLockOptions)flags seed:(uint32_t *)seed {
     if (flags & ~3u) return KERN_FAILURE;
     pthread_t caller = pthread_self();
+    uint64_t observed;
     @synchronized(self) {
         if (PIXELS.lock || (STORE->syncing && STORE->syncing != caller))
             return kIOReturnCannotLock;
         if (STORE->syncing)
-            return access_pixels(&PIXELS, 1, flags, seed) ? KERN_SUCCESS : kIOReturnCannotLock;
+            return access_pixels(&PIXELS, 1, flags & ~kIOSurfaceLockAvoidSync, seed) ? KERN_SUCCESS : kIOReturnCannotLock;
         if (PIXELS.pending && (flags & kIOSurfaceLockAvoidSync)) return kIOReturnCannotLock;
+        observed = PIXELS.reported;
         STORE->syncing = caller;
     }
     // A writeback may acquire a nested write lock on this surface.
@@ -142,8 +144,7 @@ fail:
     synchronize_copies(&list, (IOSurfaceRef)self, flags & kIOSurfaceLockAvoidSync);
     @synchronized(self) {
         STORE->syncing = NULL;
-        if (PIXELS.pending) return kIOReturnCannotLock;
-        return access_pixels(&PIXELS, 1, flags, seed) ? KERN_SUCCESS : kIOReturnCannotLock;
+        return complete_sync(&PIXELS, observed, flags, seed) ? KERN_SUCCESS : kIOReturnCannotLock;
     }
 }
 - (kern_return_t)unlockWithOptions:(IOSurfaceLockOptions)flags seed:(uint32_t *)seed {

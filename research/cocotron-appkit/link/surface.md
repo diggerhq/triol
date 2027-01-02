@@ -23,16 +23,19 @@ Bi-planar surfaces report two. Width and height count samples, independent
 of row padding. A chroma sample takes two bytes. Invalid indices return
 zero for width, height and bytes per element.
 
-The five private Metal entry points follow the pinned Darling
-IOSurfacePriv.h callback contract for local surfaces. Heap allocations
+The five private Metal entry points use the pinned Darling
+IOSurfacePriv.h callback interface for local surfaces. Heap allocations
 have no DMA-BUF or remote holders, so export and sharing queries return
 false. Metal must use a texture copy. Up to four clients can register.
 A lock calls writeback outside the registry and surface monitors. Its
 owning thread can acquire a nested lock to update pixels. Other callers
-get kIOReturnCannotLock until synchronization ends. A reported copy stays
-pending until a write lock completes without a newer report, a direct
-memory write is reported, or storage is purged. Avoid-sync locks reject
-pending copies and otherwise use finish for version 2 clients. The new
+get kIOReturnCannotLock until synchronization ends. A normal sync consumes
+the observed report even if the client discarded its texture and skips
+writeback. A newer report survives a read lock. A CPU write lock advances
+the seed on acquisition and its unlock clears pending reports. Direct
+memory writes and purging also clear pending reports. Outside callbacks,
+avoid-sync locks reject pending copies and otherwise use finish for
+version 2 clients. The new
 import is pthread_self for identifying recursive calls.
 
 Overlapping or out-of-range storage and other keys are rejected. The surface supports exclusive CPU locks,
