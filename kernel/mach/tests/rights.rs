@@ -620,3 +620,30 @@ fn moving_receive_removes_membership_even_when_send_name_survives() {
     assert_eq!(ipc.change_member(t, p, set, false), KERN_NOT_IN_SET);
     ok(&ipc);
 }
+
+#[test]
+fn set_status_reports_only_live_members() {
+    let (mut ipc, a, b) = two();
+    let set = ipc.alloc_set(a).unwrap();
+    let p = ipc.alloc_receive(a).unwrap();
+    let q = ipc.alloc_receive(a).unwrap();
+    let mut names = [0; MAX_NAMES];
+    assert_eq!(ipc.set_members(b, set, &mut names), Err(KERN_INVALID_NAME));
+    assert_eq!(ipc.set_members(a, p, &mut names), Err(KERN_INVALID_RIGHT));
+    assert_eq!(ipc.set_members(a, set, &mut names), Ok(0));
+    assert_eq!(ipc.change_member(a, q, set, true), 0);
+    assert_eq!(ipc.change_member(a, p, set, true), 0);
+    assert_eq!(ipc.set_members(a, set, &mut names), Ok(2));
+    assert_eq!(&names[..2], &[p, q]);
+    assert_eq!(ipc.destroy_name(a, p), 0);
+    let new = ipc.alloc_receive(a).unwrap();
+    assert_ne!(new, p);
+    assert_eq!(ipc.set_members(a, set, &mut names), Ok(1));
+    assert_eq!(names[0], q);
+    assert_eq!(ipc.change_member(a, new, set, true), 0);
+    assert_eq!(ipc.set_members(a, set, &mut names), Ok(2));
+    assert_eq!(names[0], new);
+    assert_eq!(ipc.destroy_name(a, set), 0);
+    assert_eq!(ipc.set_members(a, set, &mut names), Err(KERN_INVALID_NAME));
+    ok(&ipc);
+}

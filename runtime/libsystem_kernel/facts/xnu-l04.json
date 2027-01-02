@@ -8008,6 +8008,12 @@
    "line": 152,
    "value": 2147483648
   },
+  "MACH_MSG_OOL_DESCRIPTOR": {
+   "expr": "1",
+   "file": "osfmk/mach/message.h",
+   "line": 383,
+   "value": 1
+  },
   "MACH_MSG_OPTION_NONE": {
    "expr": "0x00000000",
    "file": "osfmk/mach/message.h",
@@ -11534,6 +11540,33 @@
      "kind": "routine",
      "line": 154,
      "name": "mach_port_destroy"
+    },
+    {
+     "args": [
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "task",
+       "type": "ipc_space_read_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "name",
+       "type": "mach_port_name_t"
+      },
+      {
+       "dir": "out",
+       "flags": [],
+       "name": "members",
+       "type": "mach_port_name_array_t"
+      }
+     ],
+     "id": 3211,
+     "index": 11,
+     "kind": "routine",
+     "line": 254,
+     "name": "mach_port_get_set_status"
     },
     {
      "args": [
@@ -16755,6 +16788,10 @@
    "kind": "name",
    "name": "mach_port_t"
   },
+  "ipc_space_read_t": {
+   "kind": "name",
+   "name": "mach_port_t"
+  },
   "ipc_space_t": {
    "kind": "name",
    "name": "mach_port_t"
@@ -16876,6 +16913,15 @@
   "mach_port_move_send_t": {
    "kind": "name",
    "name": "MACH_MSG_TYPE_MOVE_SEND"
+  },
+  "mach_port_name_array_t": {
+   "kind": "array",
+   "max": null,
+   "of": {
+    "kind": "name",
+    "name": "mach_port_name_t"
+   },
+   "var": true
   },
   "mach_port_name_t": {
    "kind": "name",

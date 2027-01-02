@@ -230,7 +230,16 @@ def mig_plan(f, r):
         flags = set(a["flags"]) - {"CountInOut"}
         if flags:
             raise Unsupported("flag " + ",".join(sorted(flags)))
-        ty = resolve(types, consts, a["type"])
+        if r["name"] == "mach_port_get_set_status" and a["type"] == "mach_port_name_array_t":
+            # A single out-of-line name array with an inline count (LP64).
+            if (a["dir"] != "out" or a["name"] != "members" or len(r["args"]) != 3
+                    or types[a["type"]] != {"kind": "array", "max": None, "var": True,
+                                            "of": {"kind": "name", "name": "mach_port_name_t"}}
+                    or resolve(types, consts, "mach_port_name_t") != {"k": "scalar", "size": 4}):
+                raise Unsupported("port set result shape")
+            ty = {"k": "names"}
+        else:
+            ty = resolve(types, consts, a["type"])
         if "CountInOut" in a["flags"] and not (a["dir"] == "out" and ty["k"] == "var"):
             raise Unsupported("CountInOut on " + ty["k"])
         if ty["k"] == "port" and a["dir"] != "in" and ty["disp"] not in (
@@ -249,6 +258,9 @@ def mig_plan(f, r):
     for x in args[1:]:
         t = x["ty"]
         if t["k"] == "port":
+            continue
+        if t["k"] == "names":
+            rep_max = 28 + 16 + 8 + 4  # header and body, OOL, NDR, count
             continue
         size = {"scalar": lambda: pad4(t["size"]), "fixed": lambda: pad4(t["size"]),
                 "var": lambda: 4 + pad4(t["elem"] * t["max"])}[t["k"]]()
@@ -275,6 +287,8 @@ def c_params(plan):
             ps.append("u32 " + n if d == "in" else "u32 *" + n)
         elif t["k"] == "scalar":
             ps.append(("%s " if d == "in" else "%s *") % CTYPE[t["size"]] + n)
+        elif t["k"] == "names":
+            ps.extend(["u32 **" + n, "u32 *" + n + "Cnt"])
         elif t["k"] == "fixed":
             ps.append(("const void *" if d == "in" else "void *") + n)
         else:
@@ -350,6 +364,18 @@ def gen_routine(name, mid, plan, consts, mutant):
             mid + 100, C("MACH_NOTIFY_SEND_ONCE"), C("MIG_SERVER_DIED"), C("MIG_REPLY_MISMATCH")))
     w("  bits = g32(m, 0); size = g32(m, 4);")
     TE = C("MIG_TYPE_ERROR")
+    if args[-1]["ty"]["k"] == "names":
+        w("  if (!(bits & 0x%xu)) return (size == 36 && g32(m, 32)) ? (kern_return_t)g32(m, 32) : %d;" %
+          (C("MACH_MSGH_BITS_COMPLEX"), TE))
+        w("  if (size != 56 || g32(m, 24) != 1 || m[39] != %d || g32(m, 44) || g32(m, 48) != %d) return %d;" %
+          (C("MACH_MSG_OOL_DESCRIPTOR"), C("NDR_INT_LITTLE_ENDIAN"), TE))
+        w("  u64 addr = g64(m, 28); n = g32(m, 52);")
+        w("  if ((u64)n * 4 != g32(m, 40) || (!addr != !n) || (addr & 3) ||")
+        w("      addr >= (1ul << 47) || (u64)n * 4 > (1ul << 47) - addr) return %d;" % TE)
+        w("  *a_members = (u32 *)addr; *a_membersCnt = n; return 0;")
+        w("}")
+        return "\n".join(L)
+
     if plan["rep_ports"]:
         nd = len(plan["rep_ports"])
         w("  if (!(bits & 0x%xu)) return (size == 36 && g32(m, 32) != 0) ? (kern_return_t)g32(m, 32) : %d;" % (
@@ -406,7 +432,7 @@ def sweep_args(plan):
             out.append("0x103" if (t["k"] == "port" and d == "in") else ("0" if d == "in" else "(void *)scratch"))
         else:
             out.append("(void *)scratch")
-            if t["k"] == "var":
+            if t["k"] in ("var", "names"):
                 out.append("0" if d == "in" else "(u32 *)cnt")
     return out
 
