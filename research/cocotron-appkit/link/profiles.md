@@ -38,3 +38,18 @@ cc -I src -I tests/host tests/ICCBuilderTest.c src/ICCBuilder.c src/ICCProfile.c
 ```
 
 This tests ICC data on the host. It does not exercise a guest display.
+
+## CoreGraphics profile type
+
+Add `--graphics "$scratch/graphics"` using the original 79 objects from
+[the graphics probe](graphics.md). This first links CoreGraphics with
+the four-export ColorSync subset and then exposes the existing
+`ColorSyncProfileGetTypeID` implementation as a fifth export. The same
+objects are used in both runs. The checker requires the profile data
+call to stay bound and only the type ID to move from flat lookup to
+ColorSync. Onyx2D still requests the original four names.
+
+With only ColorSync supplied, the CoreGraphics diagnostic retains 1,567
+exports and goes from 704 to 703 flat imports. With `--sdk` the five-export
+ColorSync library must also link strictly. CoreGraphics remains a host
+diagnostic in both modes.
