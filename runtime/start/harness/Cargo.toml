@@ -10,6 +10,7 @@ path = "commpage.rs"
 crate-type = ["staticlib"]
 
 [dependencies]
+tirol-pthread = { path = "../../../kernel/pthread", optional = true }
 tirol-events = { path = "../../../kernel/events", optional = true }
 tirol-kevent-ext = { path = "../../../kernel/kevent-ext", optional = true }
 tirol-compositor = { path = "../../../desktop/compositor", optional = true }
@@ -39,4 +40,4 @@ ext2 = ["dep:tirol-virt-disk", "dep:tirol-ext2", "dep:tirol-fs-api", "single-chi
 sample-files = []
 serial-stdin = []
 single-child = []
-unix = ["dep:tirol-kevent-ext", "dep:tirol-events", "dep:tirol-net", "dep:tirol-network"]
+unix = ["dep:tirol-pthread", "dep:tirol-kevent-ext", "dep:tirol-events", "dep:tirol-net", "dep:tirol-network"]

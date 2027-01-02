@@ -8,6 +8,7 @@ use tirol_net::{
     sys::{Bsd, Proc, Ret, UserMem},
 };
 use tirol_network::{mmio::Mmio, virtio_net::VirtioNet, Env, Policy};
+use tirol_pthread::dispatch::{setup_dispatch, DispatchOffsets, SetupError};
 
 type LocalBsd = Bsd<VirtioNet<Mmio>, Clock>;
 
@@ -58,6 +59,7 @@ mod peer;
 #[path = "queue.rs"]
 mod queue;
 pub struct Local {
+    dispatch_offsets: Option<DispatchOffsets>,
     queues: queue::Queues,
     #[cfg(feature = "display")]
     peer: Option<peer::Peer>,
@@ -68,6 +70,7 @@ pub struct Local {
 impl Local {
     pub const fn new() -> Self {
         Self {
+            dispatch_offsets: None,
             queues: queue::Queues::new(125, 3),
             bsd: None,
             #[cfg(feature = "display")]
@@ -147,8 +150,32 @@ pub extern "C" fn c05_unix_init(files: &mut Files, pid: i32) -> u32 {
     0
 }
 
+// WQOPS_SETUP_DISPATCH registers queue inspection offsets, not workers.
+// Keep the values per task. Never retain or dereference a guest pointer.
+fn register_dispatch(local: &mut Local, addr: u64, size: u64) -> i64 {
+    const EBUSY: i32 = 16;
+    match setup_dispatch(local.dispatch_offsets, addr, size, |at| {
+        let mut bytes = [0; 8];
+        Guest
+            .copyin(at, &mut bytes)
+            .then(|| u64::from_le_bytes(bytes))
+    }) {
+        Ok(offsets) => {
+            local.dispatch_offsets = Some(offsets);
+            0
+        }
+        Err(SetupError::Invalid) => -i64::from(EINVAL),
+        Err(SetupError::Fault) => -i64::from(EFAULT),
+        Err(SetupError::Busy) => -i64::from(EBUSY),
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: &mut i64) -> i32 {
+    if nr == tirol_events::abi::SYS_WORKQ_KERNRETURN && regs[0] == 0x400 {
+        *result = register_dispatch(&mut files.unix, regs[1], regs[2]);
+        return 1;
+    }
     if let Some(r) = files.unix.queue_call(nr, regs) {
         *result = r.map(|v| v as i64).unwrap_or_else(|e| -i64::from(e));
         return 1;

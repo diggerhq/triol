@@ -77,6 +77,20 @@ int main(void) {
   if (listener == -78) return 78;
   int failure = check_queue();
   if (failure) return failure;
+  struct { unsigned version, flags; word serial, label; } cfg = {2, 0, 32, 48};
+  if (call(368, 0x400, 1, sizeof(cfg)) != -14 ||
+      call(368, 0x400, (word)&cfg, sizeof(cfg)-1) != -22) return 71;
+  cfg.flags = 1;
+  if (call(368, 0x400, (word)&cfg, sizeof(cfg)) != -22) return 72;
+  cfg.flags = 0;
+  cfg.version = 3;
+  if (call(368, 0x400, (word)&cfg, sizeof(cfg)) != -22) return 73;
+  cfg.version = 2;
+  if (call(368, 0x400, (word)&cfg, sizeof(cfg))) return 74;
+  if (call(368, 0x400, (word)&cfg, sizeof(cfg))) return 75;
+  cfg.label++;
+  if (call(368, 0x400, (word)&cfg, sizeof(cfg)) != -16 ||
+      call(368, 0x20, 0, 1) != -78 || call(367, 0, 0, 0) != -78) return 76;
   if (listener != 3 || call(97, 2, 1, 0) != -47 || call(97, 1, 2, 0) != -43) return 41;
   long client = call(97, 1, 1, 0);
   if (client != 4 || call(98, client, 1, sizeof(name)) != -14 ||
