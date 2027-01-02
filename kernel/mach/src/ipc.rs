@@ -680,6 +680,25 @@ impl Ipc {
         }
     }
 
+    /// Darwin MACH_PORT_TYPE(right) bits for a live name in this space.
+    pub fn port_type(&self, t: TaskId, name: u32) -> Result<u32, u32> {
+        let i = self.lookup(t, name).ok_or(KERN_INVALID_NAME)?;
+        let e = self.spaces[t.0 as usize].entries[i];
+        let mut bits = 0;
+        for (right, present) in [
+            (RIGHT_SEND, e.send != 0),
+            (RIGHT_RECEIVE, e.recv),
+            (RIGHT_SEND_ONCE, e.once),
+            (RIGHT_PORT_SET, e.set),
+            (RIGHT_DEAD_NAME, e.dead != 0),
+        ] {
+            if present {
+                bits |= 1 << (16 + right);
+            }
+        }
+        Ok(bits)
+    }
+
     /// `mach_port_mod_refs`.
     pub fn mod_refs(&mut self, t: TaskId, name: u32, right: u32, delta: i32) -> u32 {
         if right > RIGHT_DEAD_NAME {
@@ -1053,6 +1072,18 @@ impl Ipc {
         write: &mut dyn FnMut(&[u8]) -> bool,
     ) -> Result<(), MsgErr> {
         self.deliver(t, name, rcv_size, true, None, write)
+    }
+
+    /// A LARGE receive without the optional audit trailer.
+    pub fn receive_large(
+        &mut self,
+        t: TaskId,
+        name: u32,
+        rcv_size: u32,
+        required: &mut u32,
+        write: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<(), MsgErr> {
+        self.deliver(t, name, rcv_size, false, Some(required), write)
     }
 
     /// MACH_RCV_LARGE with a format-0 audit trailer. On RCV_TOO_LARGE

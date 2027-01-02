@@ -153,3 +153,36 @@ fn large_reports_body_and_preserves_queued_identity_across_sender_exit() {
     assert_eq!(ipc.queued(receiver, port), Some(0));
     ipc.audit().unwrap();
 }
+
+#[test]
+fn short_large_receive_preserves_send_once_and_reports_peer_death() {
+    let mut ipc = Ipc::new();
+    let server = ipc.create_task().unwrap();
+    let client = ipc.create_task().unwrap();
+    let rx = ipc.alloc_receive(server).unwrap();
+    let dest = ipc.insert_send(server, rx, client).unwrap();
+    let reply = ipc.alloc_receive(client).unwrap();
+    let bytes: Vec<_> = [0x1513u32, 24, dest, reply, 0, 1]
+        .into_iter()
+        .flat_map(u32::to_le_bytes)
+        .collect();
+    ipc.send(client, &parse_send(&bytes).unwrap()).unwrap();
+    let mut size = 0;
+    assert_eq!(
+        ipc.receive_large(server, rx, 31, &mut size, &mut |_| panic!()),
+        Err(MsgErr::Ret(RCV_TOO_LARGE))
+    );
+    assert_eq!(size, 24);
+    let mut once = 0;
+    ipc.receive_large(server, rx, 32, &mut size, &mut |bytes| {
+        once = u32::from_le_bytes(bytes[8..12].try_into().unwrap());
+        true
+    })
+    .unwrap();
+    assert_eq!(ipc.port_type(server, once), Ok(1 << 18));
+    assert_eq!(ipc.mod_refs(client, reply, RIGHT_RECEIVE, -1), 0);
+    assert_eq!(ipc.port_type(server, once), Ok(1 << 20));
+    assert_eq!(ipc.deallocate(server, once), 0);
+    assert_eq!(ipc.port_type(server, once), Err(KERN_INVALID_NAME));
+    ipc.audit().unwrap();
+}

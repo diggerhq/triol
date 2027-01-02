@@ -8,7 +8,7 @@ static const unsigned char ax_plist[68] = {
 static int queue_ax(unsigned service, unsigned receiver) {
   unsigned msg[28] = {0x80000013,112,service,0,0,0x4c534400,1,receiver,0,20u<<16,68};
   for (unsigned i=0; i<sizeof ax_plist; ++i) ((unsigned char *)(msg+11))[i] = ax_plist[i];
-  if (timed_transfer(msg,0x11,sizeof msg,0,0,1001) != 0x10000010) return 68;
+  if (timed_transfer(msg,0x11,sizeof msg,0,0,1501) != 0x10000010) return 68;
   // Populate the default queue before starting the listener.
   for (unsigned i=0; i<5; ++i)
     if (timed_transfer(msg,0x11,sizeof msg,0,0,1000)) return 69;
@@ -20,7 +20,7 @@ static int queue_ax(unsigned service, unsigned receiver) {
   return hz && (end-start)*1000 >= 2*hz ? 0 : 71;
 }
 
-static unsigned drain_ax(unsigned service, unsigned pid) {
+static unsigned drain_ax(unsigned service, unsigned pid, unsigned *version) {
   const unsigned poll = 0x03000106;
   unsigned m[4096], task = mach(-28,0,0), endpoint = 0;
   m[0] = m[1] = m[2] = m[3] = 0xfeed;
@@ -42,6 +42,7 @@ static unsigned drain_ax(unsigned service, unsigned pid) {
     if (!seq) {
       unsigned peer = check_live_name(m[38],m[40]);
       if (!peer || mach(-18,task,peer)) return 0;
+      if (version) *version = m[40];
       endpoint = m[7];
     } else if (m[7] != endpoint || mach(-18,task,m[7])) return 0;
   }

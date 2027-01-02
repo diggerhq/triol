@@ -435,18 +435,44 @@ against task_info and uses the received right for an independent test
 message. The production registration itself has no acknowledgement.
 
 Run `bash runtime/start/check.sh` for both layouts with one and two
-bootstrap names. A 0x11 send accepts up to 1000 ms. The probe fills the
+bootstrap names. A 0x11 send accepts up to 1500 ms. The probe fills the
 queue, measures a 2 ms timeout using the guest counter, then verifies five
 deliveries and an empty poll. With a suspended or parked peer a full queue
 rejects a nonzero wait because this scheduler cannot park a Mach sender.
-No timeout pseudo-receive or blocking receive is provided. The signed
+There is no timeout pseudo-receive. The signed
 fixture checks wire bytes and rights directly. It does not start AppKit,
 dispatch death handlers or an AX server.
 
-The next lookup uses a fresh receive right, MAKE_SEND_ONCE and a timed
-unaudited LARGE receive (0x106). AXTransport.c needs timed audited replies,
-a default 1.5 s budget and PID/version verification. Both require peer
-scheduling. AXServerCreateElement and AXServerGetToken are local only.
+### Timed Mach lookup and AX replies
+
+In the single-child profile, a -31 receive with options 0x106 (LS lookup),
+0x03000106 (audited AX reply) or 0x03000102 (retry) may wait up to
+1500 ms. A zero timeout still polls. The scheduler parks an exec image on
+an empty queue, restores the parent or exchanges with a parked Mach caller
+and retries SVC in the original address space. Each waiting context keeps
+its original counter deadline. Trap -19 releases a self receive right and
+-76 returns the local right type so a provider can check for SEND_ONCE
+before answering. This is cooperative scheduling. It has no preemption,
+indefinite waits or simultaneous Unix worker support.
+
+Signed P/I/K mode in `bash runtime/start/check.sh` uses three processes.
+The parent registers a receive port, an exec listener validates the
+registration and a second exec client requests its parent's port. The
+listener validates the PID version via task_info before returning a
+COPY_SEND descriptor and that version. It exits before the client sends
+the AXRole query to the parent. The parent checks the live send-once
+right and returns kAXErrorAttributeUnsupported. The client authenticates
+that error and rejects mismatched sender and version. The test also checks
+short-buffer retry, cleanup, one-shot consumption and actual elapsed time
+for an empty receive.
+
+The fixture uses canonical binary plists (16-bit PID and 8-bit version)
+and the pinned AXMessage encoding. It tests transport only. It does not
+start the real listener or validate a role. A persistent listener plus
+two peers needs another parked context. A live AXServerStart needs its
+receive thread and CFRunLoop in the same process.
+
+ AXServerCreateElement and AXServerGetToken are local only.
 AXCodec.c:561 uses hidden axElementCreate for authenticated remote
 elements. Token zero names the application and cannot identify a window.
 

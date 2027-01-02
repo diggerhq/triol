@@ -56,7 +56,7 @@ static int service_child(int mode) {
         mach(-18,mach(-28,0,0),rx) || mach(-18,mach(-28,0,0),loop)) return 66;
   }
   unsigned parent = file_call(39,0,0,0,0);
-  unsigned dest = mode == 'J' ? drain_ax(rx,parent) : take_right(rx,181,0,parent,1);
+  unsigned dest = mode == 'J' ? drain_ax(rx,parent,0) : take_right(rx,181,0,parent,1);
   return dest && !send_right(dest,182,rx,20) ? 37 : 53;
 }
 

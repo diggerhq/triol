@@ -666,6 +666,7 @@ with tempfile.TemporaryDirectory() as tmp:
         print("PASS 128 MiB aligned VM regions, 32 KiB pipe, WNOHANG, nonblocking and broken reader", label)
         for mode, cases in [("B", [(child, 54), (registry, 37)]),
                             ("A", [(registry, 37), (dual, 37)]),
+                            ("P", [(registry, 37), (dual, 37)]),
                             ("X", [(registry, 64), (dual, 37)])]:
             dest = out / ("bootstrap-" + mode + label)
             rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
