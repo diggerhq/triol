@@ -15,6 +15,7 @@ Keep everything in a fresh private scratch directory outside Git.
 B=$(mktemp -d)
 python3 -IB fetch.py "$B"
 JOBS=3 bash build.sh "$B"
+python3 -IB link.py "$B" --test-imports
 python3 -IB link.py "$B" --measure
 ```
 
@@ -60,6 +61,10 @@ Both modes first require exact strict omission failures for exports.txt
 (client without reader) and undefined.txt (reader without SDK). Strict mode
 uses -Z, -ignore_auto_link, -syslibroot and -undefined error. See
 `$B/strict/provider.log` and sorted `provider.txt` for remaining errors.
+The linked strict image must add exactly one import to the 93 object names.
+LLD emits a `dyld_stub_binder` GOT binding through libSystem for classic lazy
+stubs. The validator checks this in bindings.txt. In sizing mode the same GOT
+slot uses flat lookup and llvm-nm lists only the original 93 names.
 On success inspect `initializers.txt` for each unslid initializer pointer
 resolved through link.map in section order, plus the printed dylib loads,
 size, hash, pages and counts. Use a fresh output directory for a new replay.

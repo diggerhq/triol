@@ -12,6 +12,7 @@ parser.add_argument("work", type=Path)
 mode = parser.add_mutually_exclusive_group(required=True)
 mode.add_argument("--measure", action="store_true")
 mode.add_argument("--sdk", type=Path)
+mode.add_argument("--test-imports", action="store_true")
 args = parser.parse_args()
 work = args.work.resolve()
 out = work/("sizing-only" if args.measure else "strict")
@@ -65,6 +66,40 @@ def run(cmd, label, expected=None):
         print(label, len(names), "exact undefined symbols")
 
 
+def validate_imports(names, bindings, strict):
+    # LLD emits a GOT bind in both modes, but only strict nm lists it.
+    # It must never become an allowed extra in the object omission report.
+    binder = "dyld_stub_binder"
+    expected = sorted(imports + [binder]) if strict else imports
+    check(names == expected, "unexpected provider imports")
+    rows = [line.split() for line in bindings.splitlines() if binder in line.split()]
+    owner = "libSystem" if strict else "flat-namespace"
+    check(len(rows) == 1 and len(rows[0]) == 7 and rows[0][1] == "__got" and
+          rows[0][3:] == ["pointer", "0", owner, binder],
+          f"expected exactly one {owner} GOT binding for {binder}")
+
+
+if args.test_imports:
+    strict_names = sorted(imports + ["dyld_stub_binder"])
+    got = "__DATA_CONST __got 0x001C0030 pointer 0 libSystem dyld_stub_binder"
+    flat = got.replace("libSystem", "flat-namespace")
+    validate_imports(imports, flat, False)
+    validate_imports(strict_names, got, True)
+    for case in [(strict_names, flat, False), (imports, got, True),
+                 (strict_names, flat, True), (imports, got, False),
+                 (strict_names, "", True), (strict_names, got+"\n"+got, True),
+                 (strict_names, got.replace("libSystem", "libc++"), True),
+                 (strict_names, got.replace("__got", "__data"), True),
+                 (sorted(strict_names + ["_extra"]), got, True)]:
+        try:
+            validate_imports(*case)
+        except SystemExit:
+            continue
+        raise SystemExit(f"accepted invalid import case {case[1:]}")
+    print("PASS sizing and strict imports, nine negative controls")
+    raise SystemExit(0)
+
+
 check((work/"exports.txt").read_bytes() == (here/"exports.txt").read_bytes(), "client changed")
 run(client + ["-o", out/"absent-client"], "omit-reader", exports)
 run(provider + ["-undefined", "error", "-o", out/"absent-provider"], "omit-sdk", imports)
@@ -86,7 +121,9 @@ text = headers(image, install)
 direct = sorted(re.findall(r"^0x[0-9A-Fa-f]+\s+(\S+)$", dump(image, "--exports-trie"), re.M))
 check(direct == exports, "unexpected direct exports")
 names = sorted(sp.check_output(["llvm-nm", "-ju", image], text=True).splitlines())
-check(names == imports, "unexpected provider imports")
+bindings = dump(image, "--bind")
+(out/"bindings.txt").write_text(bindings)
+validate_imports(names, bindings, strict=not args.measure)
 check("__init_offsets" not in text, "unsupported initializer format")
 sizes = [int(x, 16) for x in re.findall(r"\bvmsize (0x\w+)", text)]
 # Classic rebases retain the unslid pointers in the file. Resolve each to
