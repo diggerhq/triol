@@ -10,7 +10,11 @@ root = Path(__file__).resolve().parents[4]
 out = Path(sys.argv[1]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 if os.environ.get("C05_CPU_FRAMES") == "1":
-    raise SystemExit("launcher does not support CPU frames")
+    if any(os.environ.get(k) == "1" for k in ("C05_DISPLAY_CHILD", "C05_SINGLE_CHILD", "C05_EXT2")):
+        raise SystemExit("CPU launcher requires standalone display")
+    # Fail closed when applied without the matching CPU harness.
+    if "#define CPU_PAGES 34816u" not in (root / "runtime/start/harness/kernel.c").read_text():
+        raise SystemExit("CPU launcher requires the 544 MiB standalone harness")
 with tempfile.TemporaryDirectory() as temp:
     stage = Path(temp)
     shutil.copy(root / "rust-toolchain.toml", stage)

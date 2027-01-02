@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 import runpy
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -13,16 +14,20 @@ import tempfile
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 run = runpy.run_path(str(root / "tools/run.py"))
-base, child, absent, live = map(lambda s: Path(s).resolve(), sys.argv[1:])
+cpu = sys.argv[1:2] == ["--cpu"]
+if cpu:
+    base, absent, live = map(lambda s: Path(s).resolve(), sys.argv[2:])
+else:
+    base, child, absent, live = map(lambda s: Path(s).resolve(), sys.argv[1:])
 files = {n: str(base / "build" / n) for n in ("libSystem.B.dylib", "dyld")}
 files["tstart"] = os.environ.get("TSTART", str(root / "target/debug/tstart"))
 
 
 def boot(dest, kernel, capture):
     cmd = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt", "-cpu", "max",
-           "-m", "512", "-display", "none", "-device", "ramfb", "-nic", "none",
+           "-m", "672" if cpu else "512", "-display", "none", "-device", "ramfb", "-nic", "none",
            "-no-reboot", "-monitor", "none", "-serial", "stdio", "-kernel", str(kernel)]
-    for name, addr in [("launch.bin", run["DESC_PA"]), ("ram.bin", run["RAM_PA"])]:
+    for name, addr in [("launch.bin", 0x47f00000 if cpu else run["DESC_PA"]), ("ram.bin", run["RAM_PA"])]:
         cmd += ["-device", f"loader,file={dest/name},addr={addr:#x},force-raw=on"]
     # QMP over an inherited socket avoids any socket discovery race.
     host, guest = socket.socketpair()
@@ -77,6 +82,42 @@ def boot(dest, kernel, capture):
                 proc.kill()
 
 
+def capacity(out, slides, probe, flags):
+    # Grow zero-fill away from the executable's demand arena and high stack.
+    # Re-sign the fixture library for every size. Calibrate with one page
+    # because section alignment may consume part of the first page.
+    lib = out/"padded.dylib"
+    images = [(run["MAIN"], str(probe)), (run["LIBSYS"], str(lib))]
+    def stage(pages, case):
+        asm = f".zerofill __DATA,__bss,Lpad,{pages * 16384},3\n"
+        subprocess.run(["clang", "--target=arm64-apple-macos14", "-x", "assembler",
+                        "-c", "-", "-o", out/"pad.o"], input=asm, text=True, check=True)
+        subprocess.run(["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
+                        "-adhoc_codesign", "-no_uuid", "-fixup_chains", "-dylib", "-install_name",
+                        run["LIBSYS"], "-compatibility_version", "1", "-current_version", "1",
+                        "-o", lib, base/"build/libsystem.o", out/"pad.o"], check=True)
+        dest = out/case
+        rc, info, err = run["tstart"](str(dest), files, slides, images=images, extra=flags)
+        if case == "over":
+            if rc != 1 or dest.exists() or "OutOfMemory" not in info.get("detail", ""):
+                raise RuntimeError((case, rc, info, err))
+        elif rc:
+            raise RuntimeError((case, info, err))
+        return info.get("pages")
+
+    extra = 34816 - stage(1, "initial")
+    if stage(extra + 1, "full") != 34816:
+        raise RuntimeError("CPU frame count")
+    stage(extra + 2, "over")
+    full = out/"full"
+    data = (full/"launch.bin").read_bytes()
+    h = struct.unpack_from("<16Q", data)
+    if (len(data) != 835712 or h[5:7] != (34816, 6) or h[12:14] != (0x48000000, 544 << 20)
+            or h[15] & 0x20000001 != 0x20000001 or (full/"ram.bin").stat().st_size != h[13]):
+        raise RuntimeError("CPU launch descriptor")
+    return full
+
+
 def check(out, capture):
     objects = []
     for source in ("probe", "display", "xrgb", "core_dock"):
@@ -112,13 +153,28 @@ def check(out, capture):
     # C05 fixture libSystem has no CoreFoundation. Run the same provider
     # source in the signed client after the separate umbrella link check.
     subprocess.run(ld + objects + [lib], check=True)
+    flags = ["--aliases", "--verify-signatures"]
+    if cpu:
+        flags += ["--large-store", "--cpu-frames"]
     for label, slides in run["SLIDES"].items():
         dest = out / label
         images = [(run["MAIN"], str(probe)), (run["LIBSYS"], lib)]
         rc, result, err = run["tstart"](str(dest), files, slides, images=images,
-                                        extra=["--aliases", "--verify-signatures"])
+                                        extra=flags)
         if rc:
             raise RuntimeError((result, err))
+        if cpu:
+            if (dest/"ram.bin").stat().st_size != 544 << 20:
+                raise RuntimeError("CPU frame file")
+            disabled = run["qemu"](str(dest), str(live/"kernel.elf"), 15, cpu_frames=True)
+            if "C05 K EXIT status=79 via=libSystem" not in disabled:
+                raise RuntimeError(("missing ramfb", disabled[-500:]))
+            serial = boot(dest, absent/"kernel.elf", False)
+            if "C05 K EXIT status=78 via=libSystem" not in serial:
+                raise RuntimeError(("missing service", serial[-500:]))
+            print("PASS absent ramfb and service", label, 79, 78)
+            dest = capacity(dest, slides, probe, flags)
+            print("PASS CPU frames 34816, refused 34817", label)
         if not capture:
             disabled = run["qemu"](str(dest), str(child/"kernel.elf"), 12)
             if "C05 K EXIT status=79 via=libSystem" not in disabled:
@@ -132,6 +188,6 @@ def check(out, capture):
             print("PASS", folder, label, status, flush=True)
 
 
-for mode in (False, True):
+for mode in ((True,) if cpu else (False, True)):
     with tempfile.TemporaryDirectory() as temp:
         check(Path(temp), mode)

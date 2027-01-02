@@ -15,7 +15,7 @@ output directory and the existing signed C05 tools/run.py output BASE
 build.py assembles the harness and the pinned production X03 library in
 scratch. Cargo resolves local paths offline. No X01 test adapter. The
 existing display profile, its syscall restrictions and the single Wayland
-session are unchanged. Requires QEMU virt ramfb. CPU frames are excluded.
+session are unchanged. Requires QEMU virt ramfb. Child mode excludes CPU frames.
 
 Each control connection to /tmp/tirol-launcher carries one little-endian
 12-byte request and one 52-byte response. See launcher.h. Two connections
@@ -54,3 +54,33 @@ Interface facts only from Ghostty 83fb9562 macos/Sources/Helpers/Private/Dock.sw
 and asmagill/hammerspoon_asm.undocumented 85ab33aa coredock/coredock.h
 (left 3, start 1), both MIT. Original Codex integration. Uses this repo's
 X03 21bdb75e, display_child.c trap convention, X01, and V01 Canvas.
+
+## Standalone signed CPU display
+
+Combine this change on #881 with #878 (9fa68f44) and #877 (124ceba9).
+Keep #872 at 21bdb75e available to git archive. From runtime/start, BASE
+is the ordinary tools/run.py output including build/libsystem.o. Use a
+clean environment with no child, disk or serial-stdin flags.
+
+```sh
+cargo build --release --locked --bin tstart
+out=$(mktemp -d)
+mkdir "$out/off"
+C05_DISPLAY=1 C05_DISPLAY_INPUT=1 C05_WORKER=1 C05_CPU_FRAMES=1 \
+    sh harness/build.sh "$out/off"
+C05_DISPLAY_INPUT=1 C05_WORKER=1 C05_CPU_FRAMES=1 \
+    python3 -IB tools/launcher/build.py "$out/live"
+TSTART="$PWD/target/release/tstart" python3 -IB tools/launcher/check.py \
+    --cpu "$BASE" "$out/off" "$out/live"
+```
+
+The live kernel uses the same launcher socket and X03 implementation as
+the ordinary display. Use the signed host flags `--aliases --verify-signatures
+--large-store --cpu-frames`, descriptor at 0x47f00000, full 544 MiB RAM
+file at 0x48000000, QEMU virt with one CPU, 672 MiB RAM and -device ramfb.
+No catalog or child. The test checks absent scanout (79), absent service
+(78), and grows only signed fixture libSystem zero-fill to exercise live
+redraw at 34,816 frames (37) and host rejection at 34,817. Both layouts
+check all five captured frames. The signed client uses the same provider
+source as the strict ApplicationServices link above. No SDK rebuild or
+application launch is part of this test.
