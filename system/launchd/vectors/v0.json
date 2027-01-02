@@ -1,0 +1,84 @@
+{
+  "v": 0,
+  "component": "Y01 system/launchd",
+  "about": "Bootstrap check_in2/look_up2 outcomes. Replayed through F04 by tests/vectors.rs and checked by the independent model vectors/model.py. Codes: 0 success, 1100 NOT_PRIVILEGED, 1102 UNKNOWN_SERVICE, 1103 SERVICE_ACTIVE. 'from' is a domain (a process launchd did not start, on that domain's bootstrap port) or job:<domain>/<label> (a process launchd started as that job).",
+  "sessions": [501],
+  "cases": [
+    {
+      "name": "declared_then_undeclared",
+      "jobs": [{"domain": "system", "label": "a", "services": [{"name": "svc.a"}]}],
+      "steps": [
+        {"op": "look_up", "from": "system", "name": "svc.a", "expect": 0},
+        {"op": "look_up", "from": "system", "name": "svc.none", "expect": 1102},
+        {"op": "look_up", "from": "gui/501", "name": "svc.a", "expect": 0}
+      ]
+    },
+    {
+      "name": "check_in_owner_only_once",
+      "jobs": [{"domain": "system", "label": "a", "services": [{"name": "svc.a"}]},
+               {"domain": "system", "label": "b", "services": [{"name": "svc.b"}]}],
+      "steps": [
+        {"op": "check_in", "from": "system", "name": "svc.a", "expect": 1100},
+        {"op": "check_in", "from": "job:system/b", "name": "svc.a", "expect": 1100},
+        {"op": "check_in", "from": "job:system/a", "name": "svc.a", "expect": 0},
+        {"op": "check_in", "from": "job:system/a", "name": "svc.a", "expect": 1103},
+        {"op": "check_in", "from": "job:system/a", "name": "svc.b", "expect": 1100},
+        {"op": "look_up", "from": "system", "name": "svc.a", "expect": 0}
+      ]
+    },
+    {
+      "name": "hide_until_check_in",
+      "jobs": [{"domain": "system", "label": "h", "services": [{"name": "svc.h", "hide": true}]}],
+      "steps": [
+        {"op": "look_up", "from": "system", "name": "svc.h", "expect": 1102},
+        {"op": "check_in", "from": "job:system/h", "name": "svc.h", "expect": 0},
+        {"op": "look_up", "from": "system", "name": "svc.h", "expect": 0}
+      ]
+    },
+    {
+      "name": "session_visibility",
+      "jobs": [{"domain": "gui/501", "label": "g", "services": [{"name": "svc.g"}]},
+               {"domain": "user/501", "label": "u", "services": [{"name": "svc.u"}]},
+               {"domain": "system", "label": "s", "services": [{"name": "svc.s"}]}],
+      "steps": [
+        {"op": "look_up", "from": "gui/501", "name": "svc.g", "expect": 0},
+        {"op": "look_up", "from": "gui/501", "name": "svc.u", "expect": 0},
+        {"op": "look_up", "from": "user/501", "name": "svc.g", "expect": 1102},
+        {"op": "look_up", "from": "user/501", "name": "svc.s", "expect": 0},
+        {"op": "look_up", "from": "system", "name": "svc.u", "expect": 1102},
+        {"op": "look_up", "from": "job:gui/501/g", "name": "svc.s", "expect": 0},
+        {"op": "check_in", "from": "job:gui/501/g", "name": "svc.s", "expect": 1102}
+      ]
+    },
+    {
+      "name": "same_name_nearest_domain_wins",
+      "jobs": [{"domain": "system", "label": "s", "services": [{"name": "svc.x"}]},
+               {"domain": "gui/501", "label": "g", "services": [{"name": "svc.x"}]}],
+      "steps": [
+        {"op": "check_in", "from": "job:gui/501/g", "name": "svc.x", "expect": 0},
+        {"op": "check_in", "from": "job:system/s", "name": "svc.x", "expect": 0},
+        {"op": "check_in", "from": "job:gui/501/g", "name": "svc.x", "expect": 1103}
+      ]
+    },
+    {
+      "name": "disabled_hides_service",
+      "jobs": [{"domain": "system", "label": "d", "services": [{"name": "svc.d"}]}],
+      "steps": [
+        {"op": "disable", "target": "system/d"},
+        {"op": "look_up", "from": "system", "name": "svc.d", "expect": 1102},
+        {"op": "enable", "target": "system/d"},
+        {"op": "look_up", "from": "system", "name": "svc.d", "expect": 0}
+      ]
+    },
+    {
+      "name": "bootout_removes",
+      "jobs": [{"domain": "system", "label": "a", "services": [{"name": "svc.a"}, {"name": "svc.a2"}]}],
+      "steps": [
+        {"op": "look_up", "from": "system", "name": "svc.a2", "expect": 0},
+        {"op": "bootout", "target": "system/a"},
+        {"op": "look_up", "from": "system", "name": "svc.a", "expect": 1102},
+        {"op": "look_up", "from": "system", "name": "svc.a2", "expect": 1102}
+      ]
+    }
+  ]
+}

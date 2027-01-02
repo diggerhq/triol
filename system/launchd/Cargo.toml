@@ -1,0 +1,19 @@
+[package]
+name = "tirol-launchd"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+publish = false
+
+# launchd reaches the kernel only through the `Host`/`Mach` traits and files through `Fs`.
+# Host tests drive it through F04's real trap layer on A06 memory.
+[dependencies]
+tirol-mig = { path = "../../runtime/mig" }
+
+[dev-dependencies]
+tirol-mach = { path = "../../kernel/mach" }
+tirol-memory = { path = "../../kernel/memory" }
+
+# Standalone until the coordinator links crates.
+[workspace]

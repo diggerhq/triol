@@ -1,0 +1,20 @@
+launchd-842
+Upstream: https://github.com/apple-oss-distributions/launchd
+Revision: 49a9c79b2949192dfca697b1054245cdfb645788
+Imported into system/launchd/third_party/launchd-842 by policy/imports/imports.py v0
+
+Licence Apache-2.0: 32 files; text: LICENSES/Apache-2.0.txt
+
+Copyright (c) 1999-2005 Apple Computer, Inc. All rights reserved.
+Copyright (c) 2007 Apple Inc. All rights reserved.
+Copyright (c) 2005 Apple Computer, Inc. All rights reserved.
+Copyright (c) 2007-2012 Apple Inc. All rights reserved.
+Copyright (c) 2005-2012 Apple Inc. All rights reserved.
+Copyright (c) 1999-2012 Apple Inc. All rights reserved.
+Copyright (c) 2006 Apple Computer, Inc. All rights reserved.
+Copyright (c) 2006-2007 Apple Inc. All rights reserved.
+Copyright (c) 2006-2012 Apple Inc. All rights reserved.
+Copyright (c) 1999-2004 Apple Computer, Inc. All rights reserved.
+Copyright (c) 1999-2006 Apple Computer, Inc. All rights reserved.
+Copyright (c) 1999-2008 Apple Computer, Inc. All rights reserved.
+Copyright (c) 2005-2011 Apple Inc. All rights reserved.
