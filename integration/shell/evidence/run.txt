@@ -1,0 +1,7 @@
+rustc 1.90.0 (1159e78c4 2025-09-14)
+Python 3.12.3
+QEMU emulator version 11.1.2
+300d7e5f2018baa82a8ccc6c890fef1a497558b9ac1c5b1a22353b7a7de849e5  session.json
+QEMU probe matched 234 bytes e86ec155676070a845b3155585e81e0001a65f5ecef40ab4011660bc9c7b4cda
+drop-tail rejected at byte 121: expected b'last-buffer\r\n$ cat &\r\n[1', got b'$ cat &\r\n[1] stopped cat'
+T0 UNSUPPORTED 1 shell_exec (expected, test dispatcher)
