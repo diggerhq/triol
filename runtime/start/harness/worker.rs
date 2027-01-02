@@ -1,4 +1,4 @@
-//! Opt-in C05 scheduler for one main thread and one detached or reusable worker.
+//! Opt-in C05 scheduler for bounded per-task threads.
 //! EL0 is stopped and interrupts masked for the entire handoff.
 #[cfg(feature = "child-worker")]
 use super::ticks;
@@ -13,6 +13,14 @@ use tirol_pthread::env::{Ports as ThreadPorts, Threads, Tid, Vm};
 use tirol_pthread::process::{Env, Outcome};
 use tirol_pthread::threads::{F03Threads, Next};
 use tirol_traps::TrapFrame;
+
+// The standalone profile retains its original two-thread limit. A child
+// can keep its workqueue worker parked while running a detached pthread.
+const SLOTS: usize = if cfg!(feature = "child-worker") { 3 } else { 2 };
+
+fn slot(tid: Tid) -> usize {
+    tid as u8 as usize // F03 packs the slot below the generation.
+}
 
 const WAIT_UNTIL: u64 = (-90i64) as u64;
 
@@ -110,14 +118,16 @@ impl Pair {
         let address = x[0];
         let ticket = x[1] as u32 & COUNT;
         let completed = (x[1] >> 32) as u32 & COUNT;
-        let slot = usize::from(self.threads.current() != self.main);
+        let slot = slot(self.threads.current());
         if x[16] == CVBROAD {
-            let peer = 1 - slot;
-            if x[3] != 0
-                || x[4] != 0
-                || ticket.wrapping_sub(completed) != INC
-                || x[2] as u32 != INC
-                || self.conditions[peer] != Some((address, ticket))
+            let Some(peer) = self
+                .conditions
+                .iter()
+                .position(|c| *c == Some((address, ticket)))
+            else {
+                return Err(ENOSYS);
+            };
+            if x[3] != 0 || x[4] != 0 || ticket.wrapping_sub(completed) != INC || x[2] as u32 != INC
             {
                 return Err(ENOSYS);
             }
@@ -146,7 +156,7 @@ impl Pair {
         if ns >= 1_000_000_000 || (x[6] as i64) < 0 {
             return Err(EINVAL);
         }
-        if x[6] != 0 || ns == 0 || self.conditions[1 - slot].is_some_and(|c| c.0 == address) {
+        if x[6] != 0 || ns == 0 || self.conditions.iter().flatten().any(|c| c.0 == address) {
             return Err(ENOSYS);
         }
         if x[3] != 0 {
@@ -169,35 +179,57 @@ pub extern "C" fn c05_retry_peer(files: &mut Files, deadline: u64) -> u32 {
     let Some(pair) = &local.pair else { return 0 };
     // After another process ran, either receive might now have a message.
     // Probe both once, then let the earlier deadline govern process parking.
-    let recheck = core::mem::take(&mut local.recheck_peer);
-    u32::from(pair.threads.runnable() != 0 && (recheck || pair.other_deadline < deadline))
+    let current = slot(pair.threads.current());
+    local.recheck_peer &= !(1 << current);
+    u32::from(pair.saved.iter().enumerate().any(|(i, saved)| {
+        saved.tid.is_some_and(|tid| {
+            i != current
+                && pair.threads.state(tid) == tirol_pthread::threads::St::Runnable
+                && (local.recheck_peer & (1 << i) != 0 || saved.deadline < deadline)
+        })
+    }))
+}
+
+#[derive(Clone, Copy)]
+struct Saved {
+    tid: Option<Tid>,
+    receive: u32,
+    fp: [u64; 66],
+    tls: u64,
+    #[cfg(feature = "child-worker")]
+    deadline: u64,
+}
+impl Saved {
+    const EMPTY: Self = Self {
+        tid: None,
+        receive: 0,
+        fp: [0; 66],
+        tls: 0,
+        #[cfg(feature = "child-worker")]
+        deadline: 0,
+    };
 }
 
 pub struct Pair {
-    #[cfg(feature = "child-worker")]
-    other_deadline: u64,
     queue: Option<(Tid, tirol_kevent_ext::calls::Pending)>,
     mutex: Option<(Tid, u64, u32)>,
-    conditions: [Option<(u64, u32)>; 2],
-    waits: [Option<(Tid, u64)>; 2],
-    threads: F03Threads<2>,
+    conditions: [Option<(u64, u32)>; SLOTS],
+    waits: [Option<(Tid, u64)>; SLOTS],
+    threads: F03Threads<SLOTS>,
     main: Tid,
-    main_receive: u32,
-    worker_receive: Option<u32>,
-    // The inactive thread's B08 image and writable TLS register.
-    fp: [u64; 66],
-    tls: u64,
+    detached: Option<Tid>,
+    saved: [Saved; SLOTS],
 }
 
 struct Rights<'a> {
     ports: &'a mut Ports,
-    receive: &'a mut Option<u32>,
+    created: Option<(Tid, u32)>,
 }
 
 impl ThreadPorts for Rights<'_> {
-    fn thread_port(&mut self, _: Tid) -> Option<u32> {
+    fn thread_port(&mut self, tid: Tid) -> Option<u32> {
         let (owner, _, task) = self.ports.thread?;
-        if self.receive.is_some() {
+        if self.created.is_some() {
             return None;
         }
         let ipc = &mut self.ports.ipc;
@@ -206,7 +238,7 @@ impl ThreadPorts for Rights<'_> {
             ipc.destroy_name(owner, receive);
             return None;
         };
-        *self.receive = Some(receive);
+        self.created = Some((tid, receive));
         Some(send)
     }
     fn deallocate(&mut self, name: u32) -> bool {
@@ -267,7 +299,7 @@ pub extern "C" fn c05_has_peer(files: &Files) -> u32 {
         local
             .pair
             .as_ref()
-            .is_some_and(|p| p.threads.live() > 1 && local.pthread.wq.idle() == 0),
+            .is_some_and(|p| p.threads.live() > 1 + local.pthread.wq.idle()),
     )
 }
 
@@ -300,19 +332,18 @@ pub extern "C" fn c05_reschedule(
     let pair = local.pair.get_or_insert_with(|| {
         let mut threads = F03Threads::new();
         let main = threads.adopt_main(frame);
+        let mut saved = [Saved::EMPTY; SLOTS];
+        saved[slot(main)].tid = Some(main);
+        saved[slot(main)].receive = receive;
         Pair {
-            #[cfg(feature = "child-worker")]
-            other_deadline: 0,
             queue: None,
             mutex: None,
-            waits: [None; 2],
-            conditions: [None; 2],
+            waits: [None; SLOTS],
+            conditions: [None; SLOTS],
             threads,
             main,
-            main_receive: receive,
-            worker_receive: None,
-            fp: [0; 66],
-            tls: 0,
+            detached: None,
+            saved,
         }
     });
     let psynch = matches!(nr, MUTEXWAIT | MUTEXDROP | CVBROAD | CVWAIT);
@@ -340,16 +371,16 @@ pub extern "C" fn c05_reschedule(
         if deadline.saturating_sub(now) > hz {
             frame.x[0] = KERN_INVALID_ARGUMENT as u64;
         } else if deadline > now {
-            pair.waits[usize::from(current != pair.main)] = Some((current, deadline));
+            pair.waits[slot(current)] = Some((current, deadline));
             threads.park_current();
         }
     } else if dispatch && !psynch {
         if nr == BSDTHREAD_CREATE && invalid_stack(raw[2], raw[3]) {
             frame.x[0] = 14;
             frame.spsr_el1 |= 1 << 29;
-        } else if nr == BSDTHREAD_TERMINATE
-            && (current == pair.main || local.pthread.wq.live() != 0)
-        {
+        } else if nr == BSDTHREAD_CREATE && pair.detached.is_some() {
+            result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
+        } else if nr == BSDTHREAD_TERMINATE && pair.detached != Some(current) {
             frame.x[0] = 78;
             frame.spsr_el1 |= 1 << 29;
         } else if request
@@ -363,7 +394,7 @@ pub extern "C" fn c05_reschedule(
         } else {
             let mut rights = Rights {
                 ports,
-                receive: &mut pair.worker_receive,
+                created: None,
             };
             let mut env = Env {
                 threads,
@@ -383,6 +414,22 @@ pub extern "C" fn c05_reschedule(
                 local.pthread.wq.pending = 0;
                 result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
             }
+            if let Some((tid, receive)) = rights.created {
+                // K01 discards a fresh pthread if writing its TSD failed.
+                // Release only its right, even when another worker is live.
+                if frame.spsr_el1 & tirol_traps::frame::SPSR_C != 0 {
+                    rights.ports.ipc.destroy_name(owner, receive);
+                } else {
+                    pair.saved[slot(tid)] = Saved {
+                        tid: Some(tid),
+                        receive,
+                        ..Saved::EMPTY
+                    };
+                    if nr == BSDTHREAD_CREATE {
+                        pair.detached = Some(tid);
+                    }
+                }
+            }
         }
     }
     #[cfg(feature = "child-worker")]
@@ -396,12 +443,20 @@ pub extern "C" fn c05_reschedule(
             c05_task_audit(audit.as_mut_ptr());
         }
         let pid = u64::from(audit[5]);
-        // Preserve the child ABI for main. The one worker slot uses F03's
-        // generation (bits 8..40) and a separate high-bit namespace.
+        // Preserve the child ABI for main. Use a distinct high word for
+        // each secondary slot, preserving all 32 generation bits. Slot 2
+        // maps PID 1 to 0 to keep high word 1 reserved for main threads.
         frame.x[0] = if current == pair.main {
             (1 << 32) | pid
         } else {
-            (1 << 63) | (pid << 32) | (current >> 8)
+            let namespace = if slot(current) == 1 {
+                pid | (1 << 31)
+            } else if pid == 1 {
+                0
+            } else {
+                pid
+            };
+            (namespace << 32) | (current >> 8)
         };
     }
     if exited || parked {
@@ -456,32 +511,28 @@ pub extern "C" fn c05_reschedule(
             }
         }
     };
-    // A failed TSD copy may discard a worker before its first instruction.
-    if threads.live() == 1 {
-        if let Some(port) = pair.worker_receive.take() {
-            ports.ipc.destroy_name(owner, port);
-        }
-    }
     if current != next {
+        let from = slot(current);
+        let to = slot(next);
         #[cfg(feature = "child-worker")]
         {
             extern "C" {
                 fn c05_swap_receive(next: u64) -> u64;
             }
-            // SAFETY: both EL0 threads are stopped during this frame swap.
-            pair.other_deadline = unsafe { c05_swap_receive(pair.other_deadline) };
+            // SAFETY: EL0 is stopped throughout this frame switch.
+            pair.saved[from].deadline = unsafe { c05_swap_receive(pair.saved[to].deadline) };
         }
-        core::mem::swap(&mut pair.fp, fp);
-        core::mem::swap(&mut pair.tls, &mut tls[1]);
         if exited {
-            pair.fp.fill(0);
-            pair.tls = 0;
-        }
-        ports.thread.as_mut().unwrap().1 = if next == pair.main {
-            pair.main_receive
+            ports.ipc.destroy_name(owner, pair.saved[from].receive);
+            pair.saved[from] = Saved::EMPTY;
+            pair.detached = None;
         } else {
-            pair.worker_receive.unwrap()
-        };
+            pair.saved[from].fp = *fp;
+            pair.saved[from].tls = tls[1];
+        }
+        *fp = pair.saved[to].fp;
+        tls[1] = pair.saved[to].tls;
+        ports.thread.as_mut().unwrap().1 = pair.saved[to].receive;
     }
     tls[0] = threads.tpidrro(next);
     let saved = threads.frame_mut(next);

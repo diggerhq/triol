@@ -1231,18 +1231,21 @@ can register pthread entry points (366), copy v2 dispatch offsets
 pre-exec child retain their original single-thread behavior.
 
 Each exec starts with a fresh K01 process. A failed exec leaves the active
-state intact. The F03 pair, thread rights, saved TLS and floating-point
-state and inactive receive deadline move with the task. Both parked slots
-rotate with their VFS and Mach spaces. Exit discards the outgoing pair
-before the slot is reused. Main keeps its PID-based thread ID. Worker IDs
-combine a high-bit tag, PID and the generation of the sole worker slot.
+state intact. The F03 thread table, Mach rights, TLS, floating-point
+state and receive deadlines move with the task. Both parked slots
+rotate with their VFS and Mach spaces. Exit discards the outgoing threads
+before the slot is reused. Main keeps its PID-based thread ID. Each secondary ID
+combines a slot-specific PID namespace with the F03 generation.
 
 An empty timed Mach receive retries the SVC after a runnable local peer
 gets a turn. The absolute deadline follows the receiving thread. When
-both threads are receiving, the earlier deadline governs parking and
-both can retry after a task exchange. This is cooperative scheduling with
-at most one detached or reusable worker per exec. Child kevent_qos and
-multiple concurrent workers are outside this profile.
+all runnable threads are receiving, the earliest deadline governs parking.
+Each can retry after a task exchange. A child can start one custom-stack
+pthread after starting its sole reusable workqueue worker. THREAD_RETURN
+parks that worker and keeps its port and stack for reuse while the detached
+pthread runs. A second detached pthread fails with ENOMEM. The standalone
+worker profile retains its original two slots. Child kevent_qos, a second
+workqueue worker and general pthread scheduling remain outside this test.
 
 Run `python3 -I tools/child_worker.py "$C05_OUT"` after tools/run.py.
 The signed S stream probe uses distinct offsets in each bank and across
@@ -1251,6 +1254,10 @@ setup, an invalid guest pointer, workqueue open, reuse, thread identity
 and a worker sending to its main thread during an empty receive. The
 disabled build must return ENOSYS for 366, 367 and 368. The P probe runs
 both exec peers through the three-task registry and dead-name sequence,
-then reuses each worker with its original offsets. Each enabled probe
+then reuses each worker with its original offsets. After THREAD_RETURN
+each peer starts and terminates three successive custom-stack pthreads
+with the listener's 0x090008ff flags, reactivating the workqueue while
+the pthread is live. It checks distinct ports, thread IDs, TSD copyout
+failure, slot exhaustion and reuse after termination. Each enabled probe
 must exit 37 with zero EL1 traps on both slide sets. These are wire-level
 controls. They do not establish AppKit or LSDMachListener startup.

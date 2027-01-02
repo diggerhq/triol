@@ -318,6 +318,7 @@ int main(int argc, char **argv) {
       if (err) return err;
       int result = argv[1][0] == 'I' ? lookup_listener() : lookup_client();
       err = worker_round(1);
+      if (!err) err = thread_after_return();
       return err ? err : result;
     }
 #else
