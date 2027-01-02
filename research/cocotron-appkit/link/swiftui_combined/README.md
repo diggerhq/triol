@@ -43,3 +43,46 @@ No dynamic lookup fallback is enabled.
 
 Original Apache-2.0 checker using the existing Triol probes and component
 harnesses. No SDK or third-party implementation included.
+
+## Strict L15 host build
+
+For a separate signed ARM64 link, use the [L15 concurrency installation](../../../../runtime/swift/README.md#optional-darwin-concurrency-build),
+its original compiler cache, a guest SDK root containing the real signed
+libobjc, libSystem and libsystem_malloc, and LLVM 21.1.8. From
+`research/cocotron-appkit`, supply a fresh output directory per run.
+
+```sh
+python3 -IB link/swiftui_combined/sdk.py "$L15_CACHE" "$CONCURRENCY_OUT" \
+    "$GUEST_ROOT" "$THIN" "$scratch/base"
+python3 -IB link/swiftui_combined/sdk.py "$L15_CACHE" "$CONCURRENCY_OUT" \
+    "$GUEST_ROOT" "$THIN" "$scratch/extended" \
+    --values "$VALUES_CHECKOUT/research/cocotron-appkit/link/ui_values/Values.swift"
+```
+
+The base compiles the existing shortcut source with its Builtin ABI
+declarations and assembles Constants.S and Values.S. BindingState.swift
+uses the installed ARM64 Swift and concurrency modules in Swift 6 mode.
+The optional second command adds #707 at 1aed0017 with Sendable
+SubmitTriggers, also in Swift 6 mode. The compiler trace checks module
+provenance for both standard-library consumers. Neither
+link uses Core.tbd, a retargeted Linux interface or recording bindings.
+
+| Measurement | Base | With #707 |
+| --- | ---: | ---: |
+| Unrestricted exports | 85 | 242 |
+| Exact ordinal 22 strong exports | 70 | 101 |
+| Strong names still missing of 654 | 584 | 553 |
+| Chained bind sites | 24 | 82 |
+| Rebases | 54 | 191 |
+| Repeated SwiftUI SHA-256 prefix | 134b1bea | 5cd35aa9 |
+
+The base names cover 32 shortcuts, 24 layout values and 14 Binding and
+State imports. All 62 weak imports remain outside these sets. Swift Core
+supplies 22 or 80 names, libobjc supplies `__objc_empty_cache` and libSystem
+reexports `_free` from libsystem_malloc. Each group and each direct provider
+is omitted separately. The link must fail on exactly its missing names.
+
+Inspect `exports`, `extra`, `bindings`, `remaining`, `weak` and `inputs.json`
+in each output directory. The binaries are host analysis artifacts only.
+Keep both out of guest images. These checks measure names and fixups.
+They do not test SwiftUI ABI compatibility, rendering or app startup.
