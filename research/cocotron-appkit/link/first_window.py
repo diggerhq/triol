@@ -15,28 +15,33 @@ WINDOW = {"initWithContentRect:styleMask:backing:defer:", "isVisible", "windowNu
           "setTitle:", "makeKeyAndOrderFront:", "display", "flushWindow", "orderOut:"}
 
 
-def run(src, appkit, work, screen=False):
+def compile_probe(src, work, source, obj, *, screen=False):
     pins = measure.load("pins.json")
     for name, pin in dict(pins["repos"], darling=pins["darling"], objc4=pins["objc4"]).items():
         require(name, output("git", "-C", src/name, "rev-parse", "HEAD"), [pin["rev"]])
     work.mkdir()
     profile = measure.load("profile.json")
     flags = measure.header_map(str(src), str(work), profile)
+    if screen:
+        flags.append("-DTIROL_CHECK_SCREEN")
+    subprocess.run(measure.command(str(src), str(work), profile, None, "clang",
+                                   str(source), str(obj), flags), check=True)
+    require("object architecture", output("llvm-lipo", "-archs", obj)[0].strip(), "arm64")
+    names = output("llvm-objdump", "--macho", "--section=__TEXT,__objc_methname", obj)
+    selectors = {line.split()[1] for line in names if re.match(r"^[0-9a-f]{16}\s", line)}
+    return selectors
+
+
+def run(src, appkit, work, screen=False):
     classes = CLASSES.copy()
     extra = set()
     if screen:
-        flags.append("-DTIROL_CHECK_SCREEN")
         classes.add("_OBJC_CLASS_$_NSScreen")
         extra = {"mainScreen", "screens", "count", "frame", "visibleFrame",
                  "backingScaleFactor", "convertRectToBacking:"}
     obj = work/"window.o"
-    source = Path(__file__).with_suffix(".m")
-    subprocess.run(measure.command(str(src), str(work), profile, None, "clang",
-                                   str(source), str(obj), flags), check=True)
-    require("object architecture", output("llvm-lipo", "-archs", obj)[0].strip(), "arm64")
+    selectors = compile_probe(src, work, Path(__file__).with_suffix(".m"), obj, screen=screen)
     require("external calls", set(output("llvm-nm", "-u", obj)), classes | RUNTIME)
-    names = output("llvm-objdump", "--macho", "--section=__TEXT,__objc_methname", obj)
-    selectors = {line.split()[1] for line in names if re.match(r"^[0-9a-f]{16}\s", line)}
     require("selector coverage", selectors, WINDOW | extra | {"sharedApplication", "activateIgnoringOtherApps:", "run"})
     require("AppKit install name", output("llvm-objdump", "--macho", "--dylib-id", appkit)[-1], AK)
     require("missing exports", classes - exports(appkit), set())
