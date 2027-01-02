@@ -1,0 +1,29 @@
+[package]
+name = "tirol-l06-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone QEMU guest for runtime/libpthread only (L06). Not the Tirol kernel:
+# it loads the L06 dylib and one EL0 test program and serves their calls with
+# K01's Process::dispatch (kernel/pthread) plus a small mmap arena.
+[[bin]]
+name = "tirol-l06-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-pthread = { path = "../../../kernel/pthread" }
+tirol-traps = { path = "../../../kernel/traps" }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]
