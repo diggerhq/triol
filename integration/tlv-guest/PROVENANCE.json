@@ -1,0 +1,33 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-l01-2-guest",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original fixture, link declarations from public ABI facts, verifier and local QEMU observations. Uses existing L01 harness and pinned C02 acquisition recipe. No SDK, external source or binaries included."
+    }
+  ]
+}
