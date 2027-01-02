@@ -55,6 +55,15 @@ class AppKit(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_delta(before, after, set(), 2)
 
+    def test_allocator_lookup(self):
+        before = [("__Znwm", -2, False)]
+        after = [("__Znwm", -3, False)]
+        check_delta(before, after, set(), 6, {"__Znwm"})
+        with self.assertRaises(ValueError):
+            check_delta(before, after, set(), 6)
+        with self.assertRaises(ValueError):
+            check_delta(before, [("__Znwm", -3, True)], set(), 6, {"__Znwm"})
+
     def test_client_names(self):
         direct = {f"direct{i}" for i in range(84)}
         required = direct | KEYS

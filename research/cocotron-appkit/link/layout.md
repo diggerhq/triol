@@ -15,7 +15,8 @@ weak lookup. There are 72 and 17 additional flat imports respectively.
 The second command also attempts strict links. Use the source-built I02
 root from the [text probe](README.md) with libc++.1.dylib and its reexports
 at their install paths. No default library search paths are used.
-The check requires the same exports, unchanged local weak lookups and a
-positive library ordinal for every formerly flat import. It checks the
-load list but does not pin which of those libraries supplies each name.
-This does not test layout behavior or install anything in a guest.
+The check pins both strict images, their exports and their import ordinals.
+CollectionViewCore binds all 17 external names directly. CoreAutoLayout
+binds 70 directly, retains the 312 local weak lookups and uses weak lookup
+for the C++ operators __Znwm and __ZdlPvm. These are required imports.
+Neither library has a flat lookup. No guest installation or layout execution.
