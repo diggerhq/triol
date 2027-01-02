@@ -20,6 +20,10 @@ if [ "${C05_UNIX:-0}" = 1 ]; then
   [ "${C05_SINGLE_CHILD:-0}" != 1 ] && [ "${C05_SERIAL_STDIN:-0}" != 1 ] || { echo "Unix profile needs one task and no serial input" >&2; exit 1; }
   KF="$KF -DC05_UNIX"
 fi
+if [ "${C05_CPU_FRAMES:-0}" = 1 ]; then
+  [ "${C05_SINGLE_CHILD:-0}" != 1 ] || { echo "CPU frames require standalone" >&2; exit 1; }
+  KF="$KF -DC05_CPU_FRAMES"
+fi
 clang $KF -I "$fp/include" -c "$here/kernel.c" -o "$out/kernel.o"
 clang --target=aarch64-none-elf -c "$here/boot.S" -o "$out/boot.o"
 clang --target=aarch64-none-elf -c "$here/enter_el0.S" -o "$out/enter_el0.o"
@@ -37,6 +41,7 @@ if [ "${C05_WORKER:-0}" = 1 ]; then set -- "$@" --features worker; fi
 if [ "${C05_UNIX:-0}" = 1 ]; then set -- "$@" --features unix; fi
 if [ "${C05_DISPLAY:-0}" = 1 ]; then set -- "$@" --features display; fi
 if [ "${C05_DISPLAY_INPUT:-0}" = 1 ]; then set -- "$@" --features display-input; fi
+if [ "${C05_CPU_FRAMES:-0}" = 1 ]; then set -- "$@" --features cpu-frames; fi
 cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target "$target" \
   --target-dir "$out/el1"
 # Other fixtures link kernel.c alone, so its Rust references are weak.
@@ -46,7 +51,9 @@ set -- -uc05_commpage -uc05_thread_init -uc05_self_trap -uc05_entropy -uc05_sysc
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- "$@" -uc05_seed; fi
 stack=0x40000
 if [ "${C05_UNIX:-0}" = 1 ]; then stack=0x800000; fi
-ld.lld --defsym=EL1_STACK=$stack --gc-sections "$@" -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o" "$out/el1/$target/release/libc05_el1.a"
+desc=0x47fc0000
+if [ "${C05_CPU_FRAMES:-0}" = 1 ]; then desc=0x47f00000; fi
+ld.lld --defsym=DESC_START=$desc --defsym=EL1_STACK=$stack --gc-sections "$@" -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o" "$out/el1/$target/release/libc05_el1.a"
 llvm-nm --defined-only "$out/kernel.elf" > "$out/kernel.symbols"
 for flag in "$@"; do
   grep -q " ${flag#-u}$" "$out/kernel.symbols" || { echo "missing ${flag#-u}" >&2; exit 1; }

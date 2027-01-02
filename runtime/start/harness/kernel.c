@@ -18,12 +18,28 @@ typedef unsigned char u8;
 #define DESC_PA 0x47ff0000ul
 #define DESC_MAGIC 0x3048434e55414c54ul /* "TLAUNCH0" */
 #define ENT 2048u
+#ifdef C05_CPU_FRAMES
+#if defined(C05_SINGLE_CHILD) || defined(C05_EXT2)
+#error "CPU frames require standalone"
+#endif
+#define CPU_PAGES 33792u
+#define CPU_SIGNED_VALID 0x20000001ul /* K08 CS_SIGNED | CS_VALID */
+#define CPU_DESC_PA 0x47f00000ul
+#define RAM_END 0x6a000000ul
+#define NTAB 192u
+_Static_assert(0x48000000ul + CPU_PAGES * 16384ul <= RAM_END, "CPU frames exceed RAM");
+_Static_assert((16 + 3 * CPU_PAGES) * sizeof(u64) <= 0x48000000ul - CPU_DESC_PA,
+               "CPU descriptor overlaps frames");
+static u8 claimed[CPU_PAGES];
+#else
+#define RAM_END 0x60000000ul
 #ifdef C05_EXT2
 #define NTAB 49u /* one extra L3 table for the virtio-mmio window */
 #elif !defined(C05_SINGLE_CHILD)
 #define NTAB 144u /* 128 image windows plus kernel, interpreter, store and stack */
 #else
 #define NTAB 48u
+#endif
 #endif
 #define MAX_PAGES 1536u
 #define LARGE_DESC_PA 0x47fc0000ul
@@ -206,7 +222,7 @@ static void install_initial_thread(u64 tsd) {
 
 static void map_kernel(void) {
   u64 *l2 = next_table(l1, 0);
-  /* 32 MiB blocks: UART region (device) and RAM 0x40000000..0x60000000 (normal). */
+  /* 32 MiB blocks: UART region (device) and RAM 0x40000000..RAM_END (normal). */
   l2[UART >> 25] = (UART & ~((1ul << 25) - 1)) | VALID | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
 #ifdef C05_EXT2
   /* Reserve only the 32 QEMU virtio-mmio slots. map_user rejects
@@ -214,8 +230,15 @@ static void map_kernel(void) {
   u64 *io = next_table(l2, 0x0a000000ul >> 25);
   io[0] = 0x0a000000ul | PAGE | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
 #endif
-  for (u64 a = 0x40000000ul; a < 0x60000000ul; a += 1ul << 25)
-    l2[a >> 25] = a | VALID | AF | SH_INNER | ATTR_MEM | AP_EL1RW | UXN;
+  for (u64 a = 0x40000000ul; a < RAM_END; a += 1ul << 25) {
+    u64 attrs = AP_EL1RW | UXN;
+#ifdef C05_CPU_FRAMES
+    // The loader has finished all writes. Keep the identity alias of
+    // program frames EL1-only, read-only and non-executable at both levels.
+    if (a >= 0x48000000ul) attrs = (2ul << 6) | PXN | UXN;
+#endif
+    l2[a >> 25] = a | VALID | AF | SH_INNER | ATTR_MEM | attrs;
+  }
 }
 
 #define VM_BASE 0x120000000ul
@@ -905,6 +928,16 @@ void trap(u64 kind, u64 *f) {
 }
 
 void kmain(void) {
+#ifdef C05_CPU_FRAMES
+  const u64 *large = (const u64 *)CPU_DESC_PA;
+  const u64 *d = large;
+  const u64 limit = CPU_PAGES;
+  puts_("C05 K BOOT\n");
+  if (d[0] != DESC_MAGIC || d[4] || d[6] != 6 || d[15] > 0xfffffffful ||
+      (d[15] & CPU_SIGNED_VALID) != CPU_SIGNED_VALID ||
+      d[12] != 0x48000000ul || d[13] != CPU_PAGES * 16384ul)
+    die("bad CPU launch");
+#else
   const u64 *d = (const u64 *)DESC_PA;
   puts_("C05 K BOOT\n");
   /* Only one descriptor is loaded. The large array may span DESC_PA. */
@@ -922,11 +955,23 @@ void kmain(void) {
 #endif
   }
   if (d[0] != DESC_MAGIC) die("bad launch descriptor");
+#endif
   u64 pc = d[1], sp = d[2], x0 = d[3], spsr = d[4], n = d[5], flags = d[6];
   exit_lo = d[7];
   exit_hi = d[8];
   pid = d[11];
   if (n > limit) die("too many pages");
+#ifdef C05_CPU_FRAMES
+  // Never permit an EL0 alias of another frame (including RX through RW),
+  // the descriptor, private EL1 pools, or the reserved tail of RAM.
+  for (u64 i = 0; i < n; i++) {
+    u64 va = d[16 + 3 * i], pa = d[17 + 3 * i];
+    if (((va | pa) & 16383) || pa - d[12] >= d[13]) die("bad CPU page");
+    u64 index = (pa - d[12]) >> 14;
+    if (claimed[index]) die("duplicate CPU frame");
+    claimed[index] = 1;
+  }
+#endif
   map_kernel();
   if (flags & 2) map_commpage();
   for (u64 i = 0; i < n; i++) map_user(d[16 + 3 * i], d[17 + 3 * i], d[18 + 3 * i]);
@@ -985,6 +1030,11 @@ void kmain(void) {
   else
     tirol_fpsimd_enable_el0();
   tirol_fpsimd_restore(&task_fp);
+#ifdef C05_CPU_FRAMES
+  puts_("C05 K CPU tables=");
+  putdec(ntab);
+  puts_("\n");
+#endif
   puts_("C05 K ENTER pages=");
   putdec(n);
   puts_(flags & 1 ? " fp=off\n" : " fp=on\n");

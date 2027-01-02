@@ -79,14 +79,25 @@ def tstart(out, files, s, extra=(), images=None, interp=None, main=MAIN, args=AR
     return p.returncode, json.loads(line), p.stderr
 
 
-def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None, catalog=None, disk=None):
+def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None, catalog=None, disk=None, cpu_frames=False):
     ram_bytes = os.path.getsize(os.path.join(out, "ram.bin"))
     if catalog and RAM_PA + ram_bytes > 0x50000000:
         raise ValueError("guest frames overlap child catalog")
     desc_pa = 0x47FC0000 if ram_bytes > 24 << 20 else DESC_PA
-    if os.path.getsize(os.path.join(out, "launch.bin")) > RAM_PA - desc_pa:
+    size = os.path.getsize(os.path.join(out, "launch.bin"))
+    if cpu_frames:
+        if disk or catalog or ram_bytes != 528 << 20:
+            raise ValueError("CPU frames require standalone 528 MiB image")
+        desc_pa = 0x47F00000
+        with open(os.path.join(out, "launch.bin"), "rb") as launch:
+            count = int.from_bytes(launch.read(48)[40:48], "little")
+        if size != 128 + 24 * count:
+            raise ValueError("CPU descriptor length")
+    elif ram_bytes > 144 << 20:
+        raise ValueError("oversized guest frames")
+    if size > RAM_PA - desc_pa:
         raise ValueError("descriptor overlaps guest frames")
-    cmd = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt", "-cpu", "max", "-m", "512", "-nographic",
+    cmd = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt", "-cpu", "max", "-m", "672" if cpu_frames else "512", "-nographic",
            "-monitor", "none", "-serial", "stdio", "-nic", "none", "-no-reboot", "-kernel", kernel,
            "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "launch.bin"), desc_pa),
            "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "ram.bin"), RAM_PA)]
