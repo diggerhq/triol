@@ -1,0 +1,3 @@
+T0 UNSUPPORTED 0 responder_cycle
+T0 UNSUPPORTED 0 appkit_event
+PASS host replay; rejected rear-window click

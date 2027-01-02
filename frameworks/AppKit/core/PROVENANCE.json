@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u01-appkit-core",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U01 worker"],
+    "generated": "yes",
+    "generated_by": "OpenAI Codex, U01, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Public AppKit selector and enum facts from model knowledge. No SDK or reference capture. Compatibility unverified."],
+    "notes": "Original Objective-C and synthetic tests under the repository license. No source imports or artwork. Clang and GNU libobjc are external host tools only."
+  }]
+}
