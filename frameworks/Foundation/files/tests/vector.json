@@ -1,0 +1,11 @@
+{
+  "v": 0,
+  "info": {"CFBundleIdentifier":"org.tirol.N04","CFBundleDevelopmentRegion":"en"},
+  "resources": {"fr":"Bonjour","en":"Hello"},
+  "cases": [
+    [["fr","en"], "Bonjour"],
+    [["en","fr"], "Hello"],
+    [["fr-CA","en"], "Bonjour"],
+    [["es"], "Hello"]
+  ]
+}
