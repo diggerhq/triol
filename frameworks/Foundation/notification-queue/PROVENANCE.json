@@ -1,0 +1,29 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-n03-2-foundation-notification-queue",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts", "model-generated"],
+    "status": "recorded",
+    "unknowns": [
+      "Posting order and coalescing on a real Mac not observed: tests/vectors.json is hand-derived",
+      "Whether macOS keeps the earlier or the new notification when coalescing",
+      "Whether PostNow outside its modes is dropped on macOS"
+    ],
+    "notes": "Original code written from public interface facts: Apple's NSNotificationQueue documentation (posting styles, coalescing mask values, modes) and CFRunLoopObserver activity values, and from the model's background knowledge of the behaviour of swift-corelibs-foundation (Apache-2.0) NotificationQueue (coalescing removes earlier matches then appends; PostNow posts only in its modes). No source was fetched, vendored or translated. No SDK, headers or private inputs."
+  }]
+}
