@@ -4,10 +4,22 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from link.hitoolbox import check_delta, NAMES
+from link.hitoolbox import check_delta, NAMES, PROCESS
 
 
 class Events(unittest.TestCase):
+    def test_process_bindings(self):
+        names = sorted(PROCESS)
+        self.assertEqual(len(names), 5)
+        before = [(n, -2, False) for n in names]
+        after = [(n, 3, False) for n in names]
+        check_delta(before, after, PROCESS, 3)
+        for bad in [after[:-1], before, after + after[:1],
+                    [(names[0], 3, True)] + after[1:],
+                    [(names[0], 8, False)] + after[1:]]:
+            with self.assertRaises(ValueError):
+                check_delta(before, bad, PROCESS, 3)
+
     def test_exact_change(self):
         names = set(NAMES.read_text().splitlines())
         self.assertEqual(len(names), 19)
