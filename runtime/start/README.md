@@ -1026,9 +1026,11 @@ H03 checks the XML application metadata and chooses the unmodified ARM64
 slice of `Contents/MacOS/<CFBundleExecutable>`. The entire slice must equal
 the executable at the requested main path in GuestStore. The file limits
 are 130 MiB for the universal or thin file, 1 MiB for Info.plist and
-16 MiB for Contents/_CodeSignature/CodeResources. The reader rejects
-symlink components from the supplied root down. It snapshots each input
-once and does not protect against concurrent directory replacement.
+16 MiB for the initial CodeResources read. The recursive pass requires
+manifests at most 512 KiB, other nested files at most 16 MiB, up to 2048
+entries and 160 MiB of regular files. It reads each file once and never
+follows bundle aliases. Use a stable local directory. The inventory
+does not guard against concurrent replacement.
 
 C03 runs K08 on the same immutable GuestStore bytes, checks executable
 coverage and compares the original Info.plist and CodeResources bytes
@@ -1037,14 +1039,32 @@ against slots 1 and 3 of every CodeDirectory. K08 handles embedded slots
 `Report.entitlements` records presence even for a rejected signing profile
 and remains `None` if signature preflight fails.
 
-These are unauthenticated claims. CMS trust, timestamp and revocation
-policy, recursive bundle sealing, library validation and entitlement
+The recursive pass implements the ARM64 inventory of #900 at aeac1582
+in process. It requires one SHA-256 CodeDirectory per image. H03 checks
+the full universal container and selects each expected ARM64 file type.
+K08 checks the code pages and embedded slots. Each child CodeDirectory
+must match its own parent's 20-byte cdhash. This covers DockTilePlugin,
+Sparkle, Autoupdate, Updater, Installer and Downloader. If supplied under
+the Sparkle.framework/Versions/B/Sparkle path suffix, the corresponding
+store image must equal the selected framework slice. This check does
+not resolve the dependency graph.
+
+Only the direct files and files2 dictionaries get a 1024-key parser limit.
+All other dictionaries retain the 256-key bound. The inventory verifies
+files2 SHA-256 hashes, including optional localizations, both PkgInfo
+values and all six expected framework symlink targets. Missing, repeated
+and unlisted files fail. The pinned bundle yields 939 resource hashes,
+six nested cdhashes and 1424 ARM64 code pages. This profile checks the
+observed bundle layout, not general packaging rules or x86 code pages.
+
+These claims remain unauthenticated. CMS trust, timestamp and revocation
+policy, signer requirements, library validation and entitlement
 authorization remain unavailable. No grant or diagnostic state crosses
 the guest boundary. The ordinary ad hoc loader, child exec and dependency
 verification paths do not consume bundle inputs.
 
 For the local pinned Ghostty 1.4.0 fixture set APP to the unpacked
-Ghostty.app and run from runtime/start. The Python suite checks refusal
+Ghostty.app with symlinks preserved and run from runtime/start. The Python suite checks refusal
 and absence of output. It mutates only temporary copies. The separate
 C03 test calls the shared verifier directly with the main, the same
 claims in dependency mode, and the real Sparkle dylib.

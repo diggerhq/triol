@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Diagnostic only. There is deliberately no launch-success return type.
+mod seal;
 use std::fs;
 use std::io::Read;
 use std::path::Path;
@@ -10,7 +11,7 @@ fn denied(why: &str) -> StartError {
 }
 
 // Read once, without normalizing plist bytes or adding them to TST0.
-// This is not a bundle walk or a guarantee against concurrent replacement.
+// Requires a stable local directory during inventory and reads.
 fn read(path: &Path, limit: u64, why: &'static str) -> Result<Vec<u8>, StartError> {
     if !fs::symlink_metadata(path).is_ok_and(|m| m.is_file() && m.len() <= limit) {
         return Err(denied(why));
@@ -76,11 +77,23 @@ pub(super) fn preflight(store: &GuestStore, main: &str, root: &Path) -> StartErr
             Ok(sig) => sig,
             Err(e) => return StartError::Load(e),
         };
-    // No CMS trust, recursive resource seal or entitlement policy yet.
+    let inventory = match seal::check(
+        root,
+        store,
+        &entry.bytes,
+        &signature,
+        &info,
+        &resources,
+        executable,
+    ) {
+        Ok(result) => result,
+        Err(error) => return error,
+    };
+    // No CMS trust, requirement evaluation or entitlement policy yet.
     // A successful hash comparison is never a substitute for these decisions.
     let claims = match tirol_codesign::privacy::classify(&signature) {
         Ok(requests) => format!("{} paired privacy requests", requests.keys.len()),
         Err(error) => format!("unsupported privacy profile ({error:?})"),
     };
-    denied(&format!("CMS trust, bundle seal and entitlement policy unavailable; unauthenticated {claims}, no grants"))
+    denied(&format!("{inventory}. CMS trust, requirement evaluation and entitlement policy unavailable. Unauthenticated {claims}, no grants"))
 }

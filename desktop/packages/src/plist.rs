@@ -140,7 +140,7 @@ impl<'a> P<'a> {
         Ok((s, e))
     }
 
-    fn value(&mut self, depth: usize) -> Result<Node<'a>> {
+    fn value<const LIMIT: usize>(&mut self, depth: usize, manifest_root: bool) -> Result<Node<'a>> {
         if depth >= MAX_DEPTH {
             return Err(bad("depth"));
         }
@@ -175,7 +175,7 @@ impl<'a> P<'a> {
         }
         match kind {
             Kind::Dict => {
-                let mut keys = [(0usize, 0usize); MAX_KEYS];
+                let mut keys = [(0usize, 0usize); LIMIT];
                 let mut n = 0;
                 loop {
                     self.ws();
@@ -193,21 +193,33 @@ impl<'a> P<'a> {
                     } else {
                         self.text(b"key")?
                     };
-                    for &(a, b) in &keys[..n] {
-                        if text_eq(&self.d[a..b], &self.d[k.0..k.1]) {
-                            return Err(bad("duplicate key"));
+                    // LIMIT=0 is used only to iterate a previously validated document.
+                    if LIMIT != 0 {
+                        for &(a, b) in &keys[..n] {
+                            if text_eq(&self.d[a..b], &self.d[k.0..k.1]) {
+                                return Err(bad("duplicate key"));
+                            }
                         }
+                        if n == LIMIT {
+                            return Err(Error::Capacity("plist dict keys"));
+                        }
+                        keys[n] = k;
+                        n += 1;
                     }
-                    if n == MAX_KEYS {
-                        return Err(Error::Capacity("plist dict keys"));
-                    }
-                    keys[n] = k;
-                    n += 1;
                     self.ws();
                     if self.starts(b"</") {
                         return Err(bad("key without value"));
                     }
-                    self.value(depth + 1)?;
+                    // Only the two direct manifest dictionaries get a larger
+                    // key table. Descendants always revert to the normal bound.
+                    let key = &self.d[k.0..k.1];
+                    if manifest_root && (text_eq(key, b"files") || text_eq(key, b"files2")) {
+                        self.value::<1024>(depth + 1, false)?;
+                    } else if LIMIT == 0 {
+                        self.value::<0>(depth + 1, false)?;
+                    } else {
+                        self.value::<MAX_KEYS>(depth + 1, false)?;
+                    }
                 }
             }
             Kind::Array => loop {
@@ -217,7 +229,11 @@ impl<'a> P<'a> {
                     self.close(name)?;
                     return Ok(node(end));
                 }
-                self.value(depth + 1)?;
+                if LIMIT == 0 {
+                    self.value::<0>(depth + 1, false)?;
+                } else {
+                    self.value::<MAX_KEYS>(depth + 1, false)?;
+                }
             },
             Kind::True | Kind::False => {
                 let end = self.i;
@@ -464,6 +480,16 @@ fn base64_decode(t: &[u8], out: &mut [u8]) -> Result<usize> {
 impl<'a> Plist<'a> {
     /// Validate a whole document.
     pub fn parse(doc: &'a [u8]) -> Result<Plist<'a>> {
+        Self::bounded(doc, false)
+    }
+
+    /// Host resource manifests may have 1024 keys in the root's `files`
+    /// and `files2` dictionaries. Every other dictionary retains MAX_KEYS.
+    pub fn parse_manifest(doc: &'a [u8]) -> Result<Plist<'a>> {
+        Self::bounded(doc, true)
+    }
+
+    fn bounded(doc: &'a [u8], manifest_root: bool) -> Result<Plist<'a>> {
         if doc.starts_with(b"bplist") {
             return Err(Error::Unsupported("binary plist"));
         }
@@ -514,7 +540,7 @@ impl<'a> Plist<'a> {
         }
         p.expect(b">", "plist attribute")?;
         p.ws();
-        let root = p.value(0)?;
+        let root = p.value::<MAX_KEYS>(0, manifest_root)?;
         p.ws();
         p.close(b"plist")?;
         p.ws();
@@ -563,7 +589,7 @@ impl<'a> Iterator for Items<'a> {
         } else {
             None
         };
-        let v = self.p.value(0).ok()?;
+        let v = self.p.value::<0>(0, false).ok()?;
         Some((key, v))
     }
 }
@@ -669,6 +695,40 @@ mod tests {
 </dict>
 </plist>
 "#;
+
+    #[test]
+    fn large_manifest_is_opt_in_and_checks_duplicates() {
+        let mut entries = String::new();
+        for n in 0..1024 {
+            entries.push_str(&format!("<key>{n}</key><true/>"));
+        }
+        for count in [256, 257] {
+            let keys = entries
+                .split_inclusive("<true/>")
+                .take(count)
+                .collect::<String>();
+            let bounded = format!("<plist><dict>{keys}</dict></plist>");
+            assert_eq!(Plist::parse(bounded.as_bytes()).is_ok(), count == 256);
+            assert_eq!(
+                Plist::parse_manifest(bounded.as_bytes()).is_ok(),
+                count == 256
+            );
+        }
+        let manifest = |extra: &str| {
+            format!("<plist><dict><key>files2</key><dict>{entries}{extra}</dict></dict></plist>")
+        };
+        let doc = manifest("");
+        assert!(Plist::parse(doc.as_bytes()).is_err());
+        let root = Plist::parse_manifest(doc.as_bytes()).unwrap().root();
+        assert_eq!(root.get("files2").unwrap().items().count(), 1024);
+        assert!(Plist::parse_manifest(manifest("<key>1024</key><true/>").as_bytes()).is_err());
+        assert!(Plist::parse_manifest(doc.replace("files2", "files").as_bytes()).is_ok());
+        assert!(Plist::parse_manifest(doc.replace("files2", "rules2").as_bytes()).is_err());
+        let nested = format!("<plist><dict><key>files2</key><dict><key>child</key><dict>{entries}</dict></dict></dict></plist>");
+        assert!(Plist::parse_manifest(nested.as_bytes()).is_err());
+        let dup = doc.replace("<key>1023</key>", "<key>&#48;</key>");
+        assert!(Plist::parse_manifest(dup.as_bytes()).is_err());
+    }
 
     #[test]
     fn parses_and_navigates() {

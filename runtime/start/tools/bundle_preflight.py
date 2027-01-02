@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import sys
@@ -77,9 +78,67 @@ with tempfile.TemporaryDirectory() as tmp:
     reject("duplicate-main", "duplicate --main", extra=("--main", "/other"), status=2)
     reject("duplicate-input", "duplicate path", extra=("--image", f"/bin/app={thin}"))
     reject("wrong-kind", "bundle executable missing", image=dylib)
-    denied = "CMS trust, bundle seal and entitlement policy unavailable; unauthenticated 7 paired privacy requests, no grants"
+    # Start with a fresh copy, keeping release aliases as aliases. Only
+    # mutate known regular files under the temporary directory.
+    bundle = scratch / "complete.app"
+    shutil.copytree(app, bundle, symlinks=True)
+    executable = bundle / exe
+    denied = ("939 resource hashes, 6 nested cdhashes, 1424 ARM64 pages. "
+              "CMS trust, requirement evaluation and entitlement policy unavailable. "
+              "Unauthenticated 7 paired privacy requests, no grants")
     reject("bound-but-untrusted", denied)
-    reject("extra-dependency", denied, extra=("--image", f"/lib={dylib}"))
+    framework = bundle / "Contents/Frameworks/Sparkle.framework"
+    version = framework / "Versions/B"
+    install = "/Applications/Ghostty.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"
+    reject("extra-dependency", denied, extra=("--image", f"{install}={dylib}"))
+    reject("stored-sparkle", "conflicting stored Sparkle", extra=("--image", f"{install}={thin}"))
+
+    def substitute(label, path, data, why):
+        if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(bundle):
+            raise ValueError(path)
+        before = path.read_bytes()
+        path.write_bytes(data)
+        reject(label, why)
+        path.write_bytes(before)
+
+    asset = bundle / "Contents/Resources/Assets.car"
+    substitute("main-resource", asset, b"bad", "resource SHA-256 mismatch")
+    dock = bundle / "Contents/PlugIns/DockTilePlugin.plugin/Contents"
+    substitute("plugin-resource", dock / "Resources/Assets.car", b"bad", "resource SHA-256 mismatch")
+    substitute("nested-info", version / "Resources/Info.plist", b"bad", "nested external slot mismatch")
+    substitute("nested-manifest", dock / "_CodeSignature/CodeResources", b"bad", "nested external slot mismatch")
+    substitute("package", version / "Updater.app/Contents/PkgInfo", b"bad", "unexpected PkgInfo")
+    updater = version / "Autoupdate"
+    substitute("swapped-code", updater, (version / "Updater.app/Contents/MacOS/Updater").read_bytes(),
+               "nested cdhash mismatch")
+    plugin = dock / "MacOS/DockTilePlugin"
+    substitute("wrong-code-kind", plugin, (version / "Sparkle").read_bytes(), "invalid nested ARM64 selection")
+    nested = version / "XPCServices/Downloader.xpc/Contents/MacOS/Downloader"
+    damaged = bytearray(nested.read_bytes())
+    arm = struct.unpack_from(">I", damaged, 36)[0]
+    damaged[arm + 0x4000] ^= 1
+    substitute("nested-page", nested, damaged, "nested signature preflight denied")
+    asset.rename(scratch / "saved")
+    reject("missing-resource", "missing or repeated bundle file")
+    (scratch / "saved").rename(asset)
+    optional = version / "Resources/ar.lproj"
+    optional.rename(scratch / "optional")
+    reject("missing-localization", "missing or repeated bundle file")
+    (scratch / "optional").rename(optional)
+    plugin.parent.rename(scratch / "plugin")
+    reject("absent-plugin", "missing or repeated bundle file")
+    (scratch / "plugin").rename(plugin.parent)
+    alias = framework / "Versions/Current"
+    alias.rename(scratch / "alias")
+    reject("missing-alias", "missing bundle alias")
+    alias.symlink_to(app.resolve())
+    reject("escape-alias", "unexpected bundle alias")
+    alias.rename(scratch / "outside")
+    (scratch / "alias").rename(alias)
+    extra = version / "unlisted"
+    extra.write_bytes(b"extra")
+    reject("unlisted", "unlisted file or unvisited nested code")
+    extra.rename(scratch / "extra")
     changed = bytearray(original)
     changed[0x4000] ^= 1
     executable.write_bytes(changed)
