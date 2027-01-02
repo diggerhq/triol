@@ -1018,16 +1018,20 @@ discarded with its name space. The signed child_worker.py mode `%` probes
 the dispatch 0x31 options with a zero limit through MIG 3226, including
 duplicate membership, same-name guards across fork, teardown and rollback.
 The original probe uses the ABI sources in PROVENANCE.json and the observed
-CF trap arguments. Timer dispatch remains Unix-only.
+CF trap arguments. The same probe inserts a timer alongside the guarded
+port, checks independent deadlines for equal names across fork, and
+cycles through timer destroy, task RPC destroy and receive-right removal.
 
-The Unix mk_timer subset creates a receive right
+Both profiles implement the mk_timer subset that creates a receive right
 (-91), arms or replaces an absolute virtual-counter deadline (-93),
 cancels and returns the prior unexpired deadline or zero (-94), and
 destroys the timer (-92). Leeway (-95) remains unsupported. Each timer
 keeps one pending expiration. Cancellation preserves a due notification
-and repeated expirations coalesce until successful delivery.
+and repeated expirations coalesce until successful delivery. The child
+profile tracks deadlines and pending state on rearm and cancel. Child
+expiry delivery and scheduler wakeups are outside this implementation.
 
-Receive-only mach_msg (-31) accepts zero-time polls (0x102, 0x07000906)
+In the Unix profile, receive-only mach_msg (-31) accepts zero-time polls (0x102, 0x07000906)
 and the CFRunLoop wait (0x07000806) with zero send size and notify name.
 An empty poll returns MACH_RCV_TIMED_OUT without writing the buffer.
 Invalid names return MACH_RCV_INVALID_NAME. The earliest timer on the

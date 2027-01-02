@@ -663,11 +663,8 @@ static void serve_inner(u64 kind, u64 *f) {
     }
 #endif
 #if defined(C05_UNIX) || defined(C05_SINGLE_CHILD)
-    int runloop_trap = nr == (u64)-24 || nr == (u64)-25;
-#ifdef C05_UNIX
-    runloop_trap |= nr >= (u64)-95 && nr <= (u64)-91;
-#endif
-    if (thread_ready && runloop_trap) {
+    if (thread_ready && (nr == (u64)-24 || nr == (u64)-25 ||
+                         (nr >= (u64)-95 && nr <= (u64)-91))) {
       extern u32 c05_runloop(struct ports *, long, const u64 *, const u32 *, u32 *, u64 *);
       u32 opts[6] = {0}, name = 0;
       if ((nr == (u64)-24 && (c05_copyin(f[1], (u8 *)opts, sizeof opts) ||

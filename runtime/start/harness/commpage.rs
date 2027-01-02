@@ -225,10 +225,7 @@ pub extern "C" fn c05_self_trap(
         -19 if ipc.task_of_name(task, x0) == Some(task)
             && x2 == tirol_mach::abi::RIGHT_RECEIVE && x3 == u32::MAX =>
         {
-            if ports.runloop.iter().flatten().any(|(name, _)| *name == x1) {
-                return tirol_mach::abi::KERN_INVALID_RIGHT;
-            }
-            ipc.mod_refs(task, x1, x2, -1)
+            ports.drop_receive(task, x1)
         }
         -21 if ipc.task_of_name(task, x0) == Some(task) => {
             if x1 != x2 || x3 != u32::from(tirol_mach::abi::MAKE_SEND) {

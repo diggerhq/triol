@@ -29,6 +29,16 @@ static int construct_probe(void) {
     if (port4(-76,task,port,(u64)&type,0) || type != 0x30000) return 213;
     if (member_rpc(task,reply,port,reply) != 17 || member_rpc(task,reply,port,set) ||
         member_rpc(task,reply,port,set) != 11) return 214;
+    // CF inserts the timer into the same set as the guarded dispatch port.
+    unsigned timer = mach(-91,0,0);
+    u64 remaining = 123;
+    if (!timer || timer == 78 || timer == port ||
+        port4(-76,task,timer,(u64)&type,0) || type != (1u<<17)) return 224;
+    if (member_rpc(task,reply,timer,set) || member_rpc(task,reply,timer,set) != 11 ||
+        mach(-92,port,0) != 17 || mach(-93,port,1) != 17 ||
+        mach(-95,timer,0) != 46 || mach(-94,timer,(u64)&remaining) || remaining)
+      return 225;
+    if (mach(-93,timer,~0ul) || mach(-93,timer,~7ul)) return 226;
     if (!i) {
       // Allocate in the same order in the new namespace, with a different guard.
       long parent = current_pid(), child = file_call(2,0,0,0,0);
@@ -38,12 +48,29 @@ static int construct_probe(void) {
         if (port4(-16,t,3,(u64)&s,0) ||
             port4(-24,t,(u64)&opts,guard+1,(u64)&p) || p != port ||
             member_rpc(t,r,p,s) || port4(-25,t,p,-1,guard) != 4 ||
-            port4(-25,t,p,-1,guard+1)) return 222;
+            port4(-76,t,p,(u64)&type,0) || type != 0x30000) return 222;
+        // Let exit reap an armed timer with the same numeric name.
+        unsigned local = mach(-91,0,0);
+        if (local != timer || member_rpc(t,r,local,s) ||
+            mach(-94,local,(u64)&remaining) || remaining || mach(-93,local,1) ||
+            port4(-25,t,p,-1,guard+1)) return 227;
         return 37;
       }
       unsigned status = 0;
       if (file_call(7,child,(u64)&status,0,0) != child || status != 37*256) return 223;
     }
+    if (mach(-94,timer,1) != 1 || mach(-94,timer,(u64)&remaining) ||
+        remaining != ~7ul || mach(-94,timer,(u64)&remaining) || remaining ||
+        mach(-93,timer,1) || mach(-94,timer,(u64)&remaining) || remaining ||
+        mach(-93,timer,~0ul) || mach(-94,timer,0) ||
+        mach(-94,timer,(u64)&remaining) || remaining || mach(-93,timer,~0ul)) return 228;
+    if (i % 3 == 0 ? mach(-92,timer,0) :
+        i % 3 == 1 ? member_rpc(task,reply,timer,0) : port4(-19,task,timer,1,-1))
+      return 229;
+    remaining = 123;
+    if (mach(-92,timer,0) != 15 || mach(-93,timer,0) != 15 ||
+        mach(-94,timer,(u64)&remaining) != 15 || remaining != 123 ||
+        member_rpc(task,reply,timer,set) != 15) return 230;
     if (member_rpc(task,reply,port,0) != 17 || port4(-19,task,port,1,-1) != 17 ||
         port4(-25,task,port,-1,guard ^ (1ul<<40)) != 4 ||
         port4(-25,task,port,-2,guard) != 46) return 215;
