@@ -1,0 +1,127 @@
+--- a/Layout.swift
++++ b/Layout.swift
+@@ -28,6 +28,10 @@
+     case position(Double, Double)
+     case fixedSize(Bool, Bool)
+     case aspectRatio(Double?, ContentMode)
++    case spacer(Double)
++    case divider
++    case zIndex(Double)
++    case trait
+ }
+ 
+ @_spi(Tirol) public struct Placement {
+@@ -99,30 +103,88 @@
+             }
+             if case .stack(let axis, let alignment, let spacing) = rule {
+                 guard spacing.isFinite else { return nil }
+-                var parts: [Self] = []
+-                var w = 0.0, h = 0.0
+-                for child in children {
+-                    guard let part = fit(child, width: axis == .horizontal ? nil : width,
++                let horizontal = axis == .horizontal, lined = axis != .overlay
++                // In a lined stack, spacers share the main-axis space the other
++                // children leave and dividers span the cross extent, so both are
++                // measured after the others.
++                func spacer(_ node: _ViewOutputs.Node) -> Double? {
++                    guard lined, case .layout(.spacer(let length), let inner) = node, inner.isEmpty else { return nil }
++                    return length
++                }
++                func divider(_ node: _ViewOutputs.Node) -> _ViewOutputs.Node? {
++                    guard lined, case .layout(.divider, let inner) = node, inner.count == 1 else { return nil }
++                    return inner[0]
++                }
++                func main(_ part: Self) -> Double { horizontal ? part.width : part.height }
++                func cross(_ part: Self) -> Double { horizontal ? part.height : part.width }
++                var slots = [Self?](repeating: nil, count: children.count)
++                for (i, child) in children.enumerated() where spacer(child) == nil && divider(child) == nil {
++                    guard let part = fit(child, width: horizontal ? nil : width,
+                                          height: axis == .vertical ? nil : height, text: text) else { return nil }
+-                    let gap = parts.isEmpty ? 0 : spacing
+-                    w = axis == .horizontal ? w + gap + part.width : max(w, part.width)
++                    slots[i] = part
++                }
++                let fixedCross = slots.compactMap { $0.map(cross) }.max() ?? 0
++                for (i, child) in children.enumerated() {
++                    guard let line = divider(child) else { continue }
++                    guard let part = horizontal ? fit(line, width: 1, height: height ?? fixedCross, text: text)
++                                                : fit(line, width: width ?? fixedCross, height: 1, text: text)
++                    else { return nil }
++                    slots[i] = part
++                }
++                let gaps = spacing * Double(max(0, children.count - 1))
++                var remaining = ((horizontal ? width : height) ?? 0) - gaps - slots.compactMap { $0.map(main) }.reduce(0, +)
++                let flexible = children.indices.compactMap { i in spacer(children[i]).map { (i, $0) } }
++                    .sorted { ($0.1, $1.0) > ($1.1, $0.0) }
++                for (n, (i, length)) in flexible.enumerated() {
++                    guard valid(length) else { return nil }
++                    let share = (horizontal ? width : height) == nil ? length
++                              : max(length, remaining / Double(flexible.count - n))
++                    remaining -= share
++                    slots[i] = horizontal ? Self(width: share, height: 0, leaves: []) : Self(width: 0, height: share, leaves: [])
++                }
++                let parts = slots.compactMap { $0 }
++                guard parts.count == children.count else { return nil }
++                var w = 0.0, h = 0.0
++                for (index, part) in parts.enumerated() {
++                    let gap = index == 0 ? 0 : spacing
++                    w = horizontal ? w + gap + part.width : max(w, part.width)
+                     h = axis == .vertical ? h + gap + part.height : max(h, part.height)
+-                    parts.append(part)
+                 }
+                 guard valid(w), valid(h) else { return nil }
+-                var leaves: [Placement] = []
++                // Children paint in ascending zIndex, ties in declaration order;
++                // positions and preference order stay in declaration order.
++                func z(_ node: _ViewOutputs.Node) -> Double {
++                    guard case .layout(let rule, let inner) = node, inner.count == 1 else { return 0 }
++                    switch rule {
++                    case .zIndex(let value): return value
++                    case .stack, .scroll, .decoration: return 0
++                    default: return z(inner[0])
++                    }
++                }
++                var placed = [[Placement]](repeating: [], count: parts.count)
+                 var cursor = 0.0
+                 var preferences = Preferences()
+                 var targets: [ScrollTarget] = []
+                 for (index, part) in parts.enumerated() {
+                     preferences.append(part.preferences, index: index)
+-                    let x = axis == .horizontal ? cursor : alignment.dx(w - part.width)
++                    let x = horizontal ? cursor : alignment.dx(w - part.width)
+                     let y = axis == .vertical ? cursor : alignment.dy(h - part.height)
+-                    leaves += part.placed(x, y)
++                    placed[index] = part.placed(x, y)
+                     targets += part.translated(x, y)
+-                    cursor += spacing + (axis == .horizontal ? part.width : part.height)
++                    cursor += spacing + main(part)
+                 }
+-                return Self(width: w, height: h, leaves: leaves, preferences: preferences, targets: targets)
++                let order = children.indices.sorted { (z(children[$0]), $0) < (z(children[$1]), $1) }
++                return Self(width: w, height: h, leaves: order.flatMap { placed[$0] }, preferences: preferences, targets: targets)
++            }
++            if case .spacer(let length) = rule {
++                // Outside a lined stack a spacer takes what it is offered.
++                guard children.isEmpty, valid(length) else { return nil }
++                return Self(width: width ?? length, height: height ?? length, leaves: [])
++            }
++            if case .divider = rule {
++                // Outside a lined stack a divider is a horizontal line.
++                guard children.count == 1 else { return nil }
++                return fit(children[0], width: width, height: 1, text: text)
+             }
+             if case .decoration(let alignment, let behind) = rule {
+                 // The decoration is proposed exactly the content's size and never
+@@ -238,7 +300,11 @@
+                 else if let ph = height { w = ph * r }
+                 guard valid(w), valid(h) else { return nil }
+                 return measure(w, h)
+-            case .stack, .reader, .shape, .bitmap, .decoration: return nil
++            case .zIndex(let value):
++                guard !value.isNaN else { return nil }
++                return measure(width, height)
++            case .trait: return measure(width, height)
++            case .stack, .reader, .shape, .bitmap, .decoration, .spacer, .divider: return nil
+             }
+         }
+     }

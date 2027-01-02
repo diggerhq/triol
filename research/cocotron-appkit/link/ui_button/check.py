@@ -198,6 +198,7 @@ def check_group(
     scroll=None,
     access=None,
     layer=None,
+    items=None,
 ):
     work = a.work
     work.mkdir()
@@ -238,6 +239,7 @@ def check_group(
         *([editor / "Consumer.swift"] if editor else []),
         *([access / "AccessDemand.swift"] if access else []),
         *([layer / "LayerDemand.swift"] if layer else []),
+        *([items / "ItemsDemand.swift"] if items else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -263,6 +265,8 @@ def check_group(
         group |= layout.read(access / "imports.txt")
     if layer:
         group |= layout.read(layer / "imports.txt")
+    if items:
+        group |= layout.read(items / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -314,6 +318,27 @@ def check_group(
         require("layering support outside measured imports", support & (strong | weak), set())
         names |= support
         demand = (demand - {hidden + "Mc"}) | support
+    if items:
+        # Ghostty instantiates these generics from mangled names; the separate
+        # client calls accessors, inlinable initializers and witness tables.
+        support = {
+            "_$s5Value7SwiftUI13_ViewTraitKeyPTl",
+            "_$s7SwiftUI13_ViewTraitKeyTL",
+            "_$s7SwiftUI14ZIndexTraitKeyVAA05_ViewdE0AAWP",
+            "_$s7SwiftUI14ZIndexTraitKeyVMa",
+            "_$s7SwiftUI21_TraitWritingModifierV5valueACyxG5ValueQz_tcfC",
+            "_$s7SwiftUI21_TraitWritingModifierVMa",
+            "_$s7SwiftUI6IDViewVMa",
+            "_$s7SwiftUI6IDViewV_2idACyxq_Gx_q_tcfC",
+            "_$s7SwiftUI6SpacerVAA4ViewAAWP",
+            "_$s7SwiftUI6SpacerVN",
+            "_$s7SwiftUI7DividerVAA4ViewAAWP",
+            "_$s7SwiftUI7ForEachVMa",
+            "_$s7SwiftUI7ForEachVyxq_q0_GAA4ViewA2aER0_rlMc",
+        }
+        require("items support outside measured imports", support & (strong | weak), set())
+        names |= support
+        demand |= support
     layout.write_names(work / "exports", names)
     ids = [
         prior.CORE,
