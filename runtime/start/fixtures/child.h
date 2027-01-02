@@ -11,7 +11,7 @@ static long query(u64 mib, u64 count, u64 dst, u64 len, u64 newp) {
   return (long)x0;
 }
 
-static int redirect_probe(void) {
+static int sysctl_probe(void) {
   int mib[2] = {6, 7};
   u64 len = 0;
   int out[2] = {-1, 91};
@@ -28,6 +28,12 @@ static int redirect_probe(void) {
       out[0] != 17 || len != 3) return 189;
   mib[1] = 2;
   if (query((u64)mib, 2, 0, 0, 0) != -78) return 190;
+  return 37;
+}
+
+static int redirect_probe(void) {
+  int result = sysctl_probe();
+  if (result != 37) return result;
   if (file_call(12, (u64)"sample", 0, 0, 0) ||
       file_call(12, (u64)"message", 0, 0, 0) != -20 ||
       file_call(12, (u64)"missing", 0, 0, 0) != -2 ||

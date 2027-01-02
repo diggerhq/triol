@@ -41,7 +41,7 @@ cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target 
   --target-dir "$out/el1"
 # Other fixtures link kernel.c alone, so its Rust references are weak.
 # Force archive extraction here even when Rust changes codegen units.
-set -- -uc05_commpage -uc05_thread_init -uc05_self_trap -uc05_entropy -uc05_rpc \
+set -- -uc05_commpage -uc05_thread_init -uc05_self_trap -uc05_entropy -uc05_sysctl -uc05_rpc \
   -uC05_PORTS -uC05_FILES -uc05_close -uc05_output -uc05_file
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- "$@" -uc05_seed; fi
 stack=0x40000
