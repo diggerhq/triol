@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from link.layout_order import FD, LAYOUT, foundation_upward, probe
+from link.layout_order import FD, LAYOUT, check_pair, foundation_upward, probe
 
 
 def dylib(*loads):
@@ -30,3 +30,13 @@ class LayoutOrder(unittest.TestCase):
                       dylib((12, "/usr/lib/Other"), (12, FD))):
             with self.assertRaises(ValueError):
                 foundation_upward(image)
+
+    def test_linker_pair(self):
+        other = "/usr/lib/Other"
+        normal = dylib((12, other), (12, FD))
+        upward = dylib((12, other), (0x80000023, FD))
+        check_pair(normal, upward)
+        for wrong in (normal, upward + b"x", upward[:-1], b"x" + upward[1:],
+                      dylib((0x80000023, other), (12, FD)), dylib((12, other), (13, FD))):
+            with self.assertRaises(ValueError):
+                check_pair(normal, wrong)

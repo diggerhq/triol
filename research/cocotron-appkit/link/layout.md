@@ -35,3 +35,12 @@ retaining Foundation as the provider at ordinal one. The ordinary load
 would require the opposite order. These are host comparisons only. They
 do not establish a valid order for the rest of the graph or test that
 initializers execute successfully. Do not stage the diagnostic outputs.
+
+For a direct linker check, pass `--ld64 PATH` with the SDK command.
+Use I02's `build/src/external/cctools-port/cctools/ld64/src/aarch64-apple-darwin20-ld`.
+This builds two additional unsigned images from the same eight objects.
+The second link passes `-upward_library` for Foundation. No edits are
+made to either file. The test requires identical bytes apart from that
+load command, the same exports as the strict LLD image and the same 73
+undefined symbol rows from `llvm-nm -um`. These rows include provider
+names and are distinct from the chained binding records checked above.
