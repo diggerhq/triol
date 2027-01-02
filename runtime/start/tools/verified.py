@@ -581,6 +581,28 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
                          files["libSystem.B.dylib"]], check=True)
     for label, slides in run["SLIDES"].items():
+        # Force the large descriptor, keeping the high stack below the TSD.
+        wide = dict(slides, stack_top=min(slides["stack_top"], 0x7ffff0000000))
+        expanded = opts + ["--large-store", "--stack-size", "0x2000000"]
+        slides = dict(wide, handoff=0x12fffc000)
+        reject("wide-overlap-" + label, inputs, expanded, "Mach VM arena overlap")
+        slides = run["SLIDES"][label]
+        for mode in ("s", "w", "z"):
+            dest = out / ("sparse-" + label + mode)
+            rc, result, err = run["tstart"](str(dest), inputs, wide,
+                                           extra=opts if mode == "s" else expanded,
+                                           args=[run["MAIN"], mode])
+            if rc:
+                raise RuntimeError((result, err))
+            serial = run["qemu"](str(dest), files["kernel.elf"], 15)
+            expected = "C05 K EXIT status=37 via=libSystem"
+            if mode == "z":
+                expected = "C05 K FAULT ec=0x24 iss=0x47"
+                if "far=0x12a000000" not in serial:
+                    raise RuntimeError((label, mode, serial[-500:]))
+            if expected not in serial or "el1_traps=0" not in serial:
+                raise RuntimeError((label, mode, serial[-500:]))
+            print("PASS sparse arena", label, mode)
         for mode, expected in [("b", "C05 K EXIT status=37 via=libSystem"),
                                ("p", "C05 K EXIT status=37 via=libSystem"),
                                ("x", "ec=0x20 iss=0xf elr=0x120000000 far=0x120000000"),

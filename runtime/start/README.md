@@ -346,9 +346,11 @@ inheritance. Placement starts at the page containing the hint or the arena
 base, whichever is higher, then retries from the base. Each candidate
 start must satisfy the next power of two at least as large as mask + 1,
 with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
-from a private 32 MiB pool. The initial process has a 32 MiB virtual
-window starting at 0x120000000. Each exec image instead has a 256 MiB
-window at that address, excluded from catalog frames and stack guards.
+from a private 32 MiB pool. A normal launch has a 32 MiB virtual
+window starting at 0x120000000. A verified launch using the large descriptor
+and each exec image have a 256 MiB window at that address, excluded from
+image mappings and stack guards. A small launch packed with `--large-store`
+still uses the normal descriptor and window when its frames fit.
 For requests below 128 MiB, the allocator first tries the lower half
 with the hint and then from the base, before searching the whole window.
 This keeps a large aligned range free when small hints are scattered.
