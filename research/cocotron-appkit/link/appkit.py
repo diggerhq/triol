@@ -49,7 +49,7 @@ def sources(root):
             yield path
 
 
-def build(a):
+def build(a, *, layout_only=False):
     dar = a.src/"darling"
     pins = measure.load("pins.json")
     repos = {a.src/n: p["rev"] for n, p in dict(pins["repos"], darling=pins["darling"],
@@ -79,6 +79,8 @@ def build(a):
 
     jobs, objects = [], {}
     for install, count in [(LAYOUT, 8), (COLLECTION, 1), (UI, 48), (QUARTZ, 50)]:
+        if layout_only and install not in (LAYOUT, COLLECTION):
+            continue
         name = Path(install).name
         root = (dar/"src/private-frameworks" if install == UI else a.src/"darling-cocotron")/name
         target = a.work/"obj"/name

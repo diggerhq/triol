@@ -37,6 +37,33 @@ int main(void) {
     assert(purge_pixels(&p, 0, &old) && old == 2 && !p.purge);
     free(p.data);
     assert(allocate_pixels(&p, 7, 9, 4, 0, 0, 0));
+    assert(!plane_base(&p, 1) && !plane_stride(&p, 1));
     assert(p.size == 252 && p.stride == 28);
     free(p.data);
+
+    struct plane planes[2] = {{5, 3, 1, 64, 0, 192}, {3, 2, 2, 64, 192, 128}};
+    for (unsigned full = 0; full < 2; ++full) {
+        assert(allocate_420(&p, 5, 3, 4096, full ? 0x34323066 : 0x34323076, planes));
+        assert(plane_base(&p, 0) == p.data && plane_stride(&p, 0) == 64);
+        unsigned char *uv = plane_base(&p, 1);
+        assert(uv == (unsigned char *)p.data + 192 && plane_stride(&p, 1) == 64);
+        assert(!plane_base(&p, 2) && !plane_stride(&p, SIZE_MAX));
+        uv[127] = 45;
+        assert(purge_pixels(&p, 2, NULL) && !uv[127]);
+        free(p.data);
+    }
+    assert(!allocate_420(&p, 5, 3, 319, 0x34323076, planes));
+    assert(!allocate_420(&p, 5, 3, 320, 0, planes));
+    assert(!allocate_420(&p, SIZE_MAX, 3, 320, 0x34323076, planes));
+    const struct plane bad[] = {
+        {2, 2, 2, 64, 192, 128}, {3, 1, 2, 64, 192, 128},
+        {3, 2, 1, 64, 192, 128}, {3, 2, 2, 5, 192, 128},
+        {3, 2, 2, 64, 191, 128}, {3, 2, 2, 64, 192, 127},
+        {3, 2, 2, 64, SIZE_MAX, 128}, {3, 2, 2, 64, 192, SIZE_MAX},
+        {3, 2, 2, SIZE_MAX, 192, 128}
+    };
+    for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); ++i) {
+        planes[1] = bad[i];
+        assert(!allocate_420(&p, 5, 3, 4096, 0x34323076, planes));
+    }
 }
