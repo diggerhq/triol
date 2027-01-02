@@ -1,0 +1,2 @@
+// SPDX-License-Identifier: Apache-2.0
+module CoreFoundation { header "Bridge.h" export * }

@@ -147,7 +147,7 @@ dyld and rejects a 130th entry before writing a launch. Lookup runs with
 index 3 through the final image. Both slides must reach exit 37 and
 reject a duplicate of the final index (79, 106 or 127) with exit 101.
 Adding native Swift and Combine to the Ghostty preflight exceeded the
-previous 80 MiB input limit. The new ceiling matches the large frame pool
+previous 80 MiB input limit. The ceiling matches the 128 MiB frame pool
 so the planner can diagnose dependencies before mapping. A store near the
 ceiling cannot launch in that pool. Its read-only copy must share guest RAM
 with the mapped images, stack and startup state.
@@ -169,6 +169,19 @@ The larger frame pool ends at 0x50000000. It overlaps the child replacement
 area, so the single-child kernel rejects this layout before mapping.
 Single-child and disk builds retain their 48 and 49 translation tables. A signed fixture fills the
 larger pool with stack pages and tests rejection at 8,193 pages.
+
+For standalone launches only, add `--extended-frames` to
+`--aliases --verify-signatures --large-store` at the default RAM base.
+This permits 9,216 frames (144 MiB) ending at 0x51000000. The last
+16 MiB overlap the child catalog, so tools/run.py refuses that combination.
+The single-child kernel continues to reject large descriptors. The
+221,312-byte maximum descriptor still fits at 0x47fc0000. The input store
+limit and 24 MiB fallback are unchanged.
+
+The signed C05 fixture models an 8,647-page hosting workload with stack
+pages and boots at the 9,216-page limit. The launcher and kernel each
+reject 9,217 pages. These are frame capacity checks only. They do not
+exercise SwiftUI or prove that a particular image layout fits the page tables.
 
 The startup check runs capacity.py at 16 MiB library spacing. With 42
 images plus dyld it grows the stack to model the 1,222 and 1,317 mapped
@@ -209,14 +222,16 @@ profiles and guest mutations cannot be combined with this verification flag.
 The verified launch JSON reports main signing slots and compared text bytes.
 Its `fixup_counts` array reports applied actions per image in load order,
 excluding the interpreter. Sum the counts for the aggregate. The verified
-aliases limit is 196,608 actions, or 294,912 with `--large-store`. A loader
+aliases limit is 196,608 actions, or 303,104 with `--large-store`. A loader
 refusal reports `too_many` with detail `fixups`. A planner refusal reports
 `too_many_fixups` and the image. Only signed dylibs in the large profile
 may exceed the default 65,536 per image. The 69,632 limit covers the
 67,303 actions in signed AppKit. The L04 view and window --screen clients
 plan 272,630 and 272,624 fixups respectively after decoding 280,222 and
 280,216 raw actions. The signed generic Swift NSView subclass probe with L15 Core
-plans 291,914 fixups across 105 images. The aggregate limit rounds this up to a
+plans 291,914 fixups across 105 images. A host-only plan for the signed generic
+NSHostingView label client with Combine and concurrency needs 301,724 across
+109 images. The aggregate limit rounds this up to a
 multiple of 4,096.
 `launch_verified_aliases` returns pending main task state to its caller.
 After successful loading, tstart publishes the verified main in a temporary
@@ -532,8 +547,16 @@ The host's SYSTEM_CLOCK service (206) issues a send right for
 clock_get_time (1000), using the ARM virtual counter and its frequency.
 Task semaphore_create (3418) supports eight simultaneous FIFO counting
 semaphores. Signal (-33) increments the count and wait (-36) consumes a
-permit. A wait that would block returns KERN_NOT_SUPPORTED in this
-single-thread harness. Timed waits and clock alarms remain unsupported.
+permit. An empty untimed wait returns KERN_NOT_SUPPORTED. Mach trap -38
+takes a port, relative seconds and nanoseconds in w0, w1 and w2. It rejects
+nanoseconds >= 1 billion with KERN_INVALID_VALUE (18) before consuming a permit. With no permit it
+returns KERN_OPERATION_TIMED_OUT (49) immediately for a zero interval.
+For positive waits up to one second a lone thread polls the
+ARM virtual counter in EL1, rounding fractional ticks up. Longer blocking
+waits and positive blocking waits with a live cooperative peer return
+KERN_NOT_SUPPORTED (46). No peer wakeups or clock alarms are implemented.
+The signed RPC fixture in tools/verified.py checks invalid and stale names,
+permit consumption, zero and over-limit intervals and a 5 ms lower bound.
 EL1 retains the receive endpoints and reuses semaphore slots only after
 the last guest right is released. The probe checks clock progress, right
 lifetime, independent counts, exhaustion and failed reply copyout.
@@ -875,8 +898,11 @@ files received via SCM_RIGHTS with pread and releases the references.
 Finish writing before sending the descriptor. Later writes are invisible.
 The display profile enables F01's display-pools feature. One file may
 use all 4096 blocks (2 MiB). The compositor still caps each snapshot at
-800 × 600 × 4 bytes. Other profiles keep the 512-block store. The 16 MiB allocation arena lasts one boot and never reclaims
-space. Use only short, trusted tests. X01 requests close after the first
+800 × 600 × 4 bytes. Other profiles keep the 512-block store. The display
+arena reuses released storage within a fixed 16 MiB payload. First-fit
+allocation rounds up to 128 bytes and uses a separate 512 KiB run table.
+Fragmentation and exhaustion remain possible. Use only short, trusted tests.
+X01 requests close after the first
 mapped frame. At exit the serial log gives the mapping flag and FNV-1a
 hash of the 800×600 BGRA output.
 

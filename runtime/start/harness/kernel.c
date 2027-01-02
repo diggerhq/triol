@@ -28,7 +28,11 @@ typedef unsigned char u8;
 #define MAX_PAGES 1536u
 #define LARGE_DESC_PA 0x47fc0000ul
 #define LARGE_PAGES 8192u
-_Static_assert((16 + 3 * LARGE_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
+/* Standalone only. No child catalog occupies 0x50000000 in this mode. */
+#define EXTENDED_PAGES 9216u
+_Static_assert(0x48000000ul + EXTENDED_PAGES * 16384ul <= 0x60000000ul,
+               "extended frames must fit in identity-mapped RAM");
+_Static_assert((16 + 3 * EXTENDED_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
                "large launch descriptor must fit before guest frames");
 _Static_assert(0x48000000ul + LARGE_PAGES * 16384ul <= 0x50000000ul,
                "large frames must fit before the catalog");
@@ -315,6 +319,30 @@ static u64 ticks_now(void) {
   return SYSREG_R(CNTVCT_EL0);
 }
 
+/* Mach -38 takes three 32-bit arguments. Use the same port lookup and
+ * atomic permit consumption as -36. Only an empty semaphore needs a timer. */
+static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
+  const u32 unsupported = 46, timed_out = 49;
+  if (nsec >= 1000000000u) return 18; /* KERN_INVALID_VALUE */
+  u32 unused = 0;
+  u32 status = c05_self_trap(&C05_PORTS, -36, port, 0, 0, 0, &unused);
+  if (status != unsupported) return status;
+  if (!sec && !nsec) return timed_out;
+#ifdef C05_WORKER
+  /* A peer could signal. Never spin with that peer unable to run. */
+  extern u32 c05_has_peer(const struct files *);
+  if (c05_has_peer(&C05_FILES)) return unsupported;
+#endif
+  /* Bound synchronous EL1 work as in runloop.rs. With a 32-bit frequency
+   * the product fits in u64. Round up so a partial tick never expires early. */
+  if (sec > 1 || (sec && nsec)) return unsupported;
+  if (!hz || hz > 0xfffffffful) return 5; /* KERN_FAILURE */
+  const u64 duration = sec ? hz : (hz * nsec + 999999999ul) / 1000000000ul;
+  const u64 start = ticks_now();
+  while (ticks_now() - start < duration) __asm__ volatile("yield");
+  return timed_out;
+}
+
 static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {
   const u64 now = ticks_now();
   if (!hz || hz > 0xfffffffful || now < wall_ticks) return 5;
@@ -599,6 +627,10 @@ static void serve(u64 kind, u64 *f) {
       f[0] = task_rpc(f);
       return;
     }
+    if (thread_ready && nr == (u64)-38) {
+      f[0] = semaphore_timedwait((u32)f[0], (u32)f[1], (u32)f[2]);
+      return;
+    }
     if (thread_ready && (nr == (u64)-16 || nr == (u64)-21 || nr == (u64)-22 || nr == (u64)-23 ||
                          nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
                          nr == (u64)-29 || nr == (u64)-18 || nr == (u64)-33 || nr == (u64)-36)) {
@@ -826,10 +858,11 @@ void kmain(void) {
 #ifdef C05_SINGLE_CHILD
     die("large launch overlaps child memory");
 #else
-    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul ||
-        large[13] != LARGE_PAGES * 16384ul) die("bad large launch");
+    if (large[13] == EXTENDED_PAGES * 16384ul) limit = EXTENDED_PAGES;
+    else if (large[13] == LARGE_PAGES * 16384ul) limit = LARGE_PAGES;
+    else die("bad large launch");
+    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul) die("bad large launch");
     d = large;
-    limit = LARGE_PAGES;
 #endif
   }
   if (d[0] != DESC_MAGIC) die("bad launch descriptor");

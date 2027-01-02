@@ -44,7 +44,10 @@ static word now(void) {
   __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(ticks) :: "memory");
   return ticks;
 }
+static unsigned sem;
 static void work(word arg) {
+  if (arg == 4 && call(-38,sem,0,1000000,0,0,0) != 46)
+    call(1,188,0,0,0,0,0);
   if (arg == 1) {
     if (!sleeping) call(1,175,0,0,0,0,0);
     word deadline = now() + 10000;
@@ -87,6 +90,11 @@ int main(void) {
   if (call(-90,0,0,0,0,0,0) || call(-90,~0ul,0,0,0,0,0) != 4) return 174;
   unsigned ratio[2];
   if (call(-89,(word)ratio,0,0,0,0,0) || !ratio[0] || !ratio[1]) return 183;
+  unsigned task = call(-28,0,0,0,0,0,0), reply = call(-26,0,0,0,0,0,0);
+  unsigned msg[14] = {0x1513,40,task,reply,0,3418,0,1,0,0};
+  if (call(-31,(word)msg,3,40,56,reply,0) || msg[5] != 3518 || !msg[7]) return 187;
+  sem = msg[7];
+  if (call(-38,sem,0,1000000,0,0,0) != 49) return 189;
   word begin = now();
   if (timed_wait(0x100000100ul, 1000000) != -(60 + 256) ||
       (now() - begin) * ratio[0] < 1000000ul * ratio[1]) return 178;
@@ -133,5 +141,6 @@ int main(void) {
     if (done != i || !tid || tid == previous || tid == main_tid ||
         marker() != 77 || tsd() != base || call(-27,0,0,0,0,0,0) != initial_port) return 171;
   }
+  if (call(-38,sem,0,1000000,0,0,0) != 49) return 190;
   return 37;
 }

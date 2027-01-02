@@ -218,6 +218,19 @@ impl Vm for Arena {
     }
 }
 
+// EL0 is stopped. No peer can appear between this check and a bounded
+// synchronous wait in the same trap.
+#[no_mangle]
+pub extern "C" fn c05_has_peer(files: &Files) -> u32 {
+    u32::from(
+        files
+            .unix
+            .pair
+            .as_ref()
+            .is_some_and(|p| p.threads.live() > 1),
+    )
+}
+
 // C05 vectors store PC, status, SP in that order after the GPRs.
 // A07 uses SP, PC, status instead. Never cast between the two layouts.
 #[no_mangle]
