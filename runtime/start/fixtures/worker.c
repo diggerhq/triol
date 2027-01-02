@@ -44,7 +44,10 @@ static word now(void) {
   __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(ticks) :: "memory");
   return ticks;
 }
+static unsigned sem;
 static void work(word arg) {
+  if (arg == 4 && call(-38,sem,0,1000000,0,0,0) != 46)
+    call(1,188,0,0,0,0,0);
   if (arg == 1) {
     if (!sleeping) call(1,175,0,0,0,0,0);
     word deadline = now() + 10000;
@@ -78,6 +81,21 @@ static void start(word self, word port, void (*fn)(word), word arg, word stack, 
   call(1,164,0,0,0,0,0);
 }
 
+static volatile word runs, saved_self, saved_port;
+static void queue_start(word self, word port, word bottom, word events, word flags, word count) {
+  word sp;
+  __asm__ volatile("mov %0, sp" : "=r"(sp));
+  if (sp <= bottom || sp > self || self - bottom != 524288 + 12288 ||
+      !port || port == initial_port || events || count || tsd() != self + 224 ||
+      flags != (runs ? 0x264000 : 0x244000)) call(1,191,0,0,0,0,0);
+  if (runs && (saved_self != self || saved_port != port)) call(1,192,0,0,0,0,0);
+  saved_self = self;
+  saved_port = port;
+  runs++;
+  call(368,4,0,0,0,0,0);
+  call(1,193,0,0,0,0,0);
+}
+
 int main(void) {
   if (getpid() <= 0) return 165;
   word self = (word)memory + 16384;
@@ -87,6 +105,11 @@ int main(void) {
   if (call(-90,0,0,0,0,0,0) || call(-90,~0ul,0,0,0,0,0) != 4) return 174;
   unsigned ratio[2];
   if (call(-89,(word)ratio,0,0,0,0,0) || !ratio[0] || !ratio[1]) return 183;
+  unsigned task = call(-28,0,0,0,0,0,0), reply = call(-26,0,0,0,0,0,0);
+  unsigned msg[14] = {0x1513,40,task,reply,0,3418,0,1,0,0};
+  if (call(-31,(word)msg,3,40,56,reply,0) || msg[5] != 3518 || !msg[7]) return 187;
+  sem = msg[7];
+  if (call(-38,sem,0,1000000,0,0,0) != 49) return 189;
   word begin = now();
   if (timed_wait(0x100000100ul, 1000000) != -(60 + 256) ||
       (now() - begin) * ratio[0] < 1000000ul * ratio[1]) return 178;
@@ -95,7 +118,7 @@ int main(void) {
   if (timed_wait(0x100000100ul, 1000000000) != -22 ||
       timed_wait(0x100000000ul, 1000000) != -22) return 179;
   word data[] = {52,160,0,224ul | (40ul << 32),24,0,392};
-  if (call(366,(word)start,(word)start,16384,(word)data,52,160)) return 167;
+  if (call(366,(word)start,(word)queue_start,16384,(word)data,52,160)) return 167;
   if (call(360,(word)work,0,self,0,0x90008ff,0) != -14) return 168;
   if (call(360,(word)work,0,1,self,0x90008ff,0) != -14 ||
       call(360,(word)work,0,self,~0ul,0x90008ff,0) != -14) return 172;
@@ -133,5 +156,12 @@ int main(void) {
     if (done != i || !tid || tid == previous || tid == main_tid ||
         marker() != 77 || tsd() != base || call(-27,0,0,0,0,0,0) != initial_port) return 171;
   }
+  if (call(-38,sem,0,1000000,0,0,0) != 49) return 190;
+  if (call(368,0x20,0,1,0x2000000,0,0) != -22 || call(367,0,0,0,0,0,0) ||
+      call(368,4,0,0,0,0,0) != -22 || call(368,0x20,0,2,0,0,0) != -22) return 194;
+  for (word i = 1; i <= 3; ++i)
+    if (call(368,0x20,0,1,0x2000000,0,0) || runs != i || marker() != 77 ||
+        tsd() != base || call(301,(word)mutex,0x102,0,0,0x20a0,0) != -78) return 195;
+  if (call(-38,sem,0,1000000,0,0,0) != 49) return 196;
   return 37;
 }
