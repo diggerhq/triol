@@ -66,7 +66,9 @@ generated -ldl dependency resolved and a review of signing and imports.
 The ARM64 client object measured 6,296 bytes. Selected objects and two
 archives totaled 666,392 bytes. Neither is a linked provider size.
 The first local client link failed because the open header tree lacks
-usr/lib/libSystem.B.dylib. Guest execution and driver size are unknown.
+usr/lib/libSystem.B.dylib. The SDK owner linked a 33,888-byte client.
+On both signed layouts, default and --missing-path each exited 10
+with 82 EL0 traps and zero EL1 traps. No driver was present.
 The 44-gap Ghostty graph has 7,938,024 packed bytes and 962 frames left.
 Measure a standalone closure first, including mapped store, BSS and
 alignment. Shader JIT and additional threads remain separate constraints.
@@ -78,3 +80,54 @@ Khronos Vulkan headers (Apache-2.0 OR MIT) and third-party components
 under separate licenses. The scripts verify the Darling and libc++ pins
 and use open headers from those projects. Mesa Lavapipe is a local test
 dependency. No third-party sources or binaries are distributed here.
+
+## Full driver objects and SDK link
+
+Reuse the partial directory created by darwin.sh without SDK. Keep it at
+the original path so CMake's paths stay valid. The first command
+finishes the 35 direct objects and ten static archives, including
+SwiftShader's bundled LLVM 10 backend. It does not build Iridium's LLVM 21.
+Adjust the job count for the machine.
+
+```sh
+python3 -IB driver.py "$work/partial" --omit-providers -j 14
+python3 -IB driver.py "$work/partial" --sdk "$retained" -j 14
+```
+
+The second command belongs on the SDK machine after a local source build.
+Each mode writes a fresh directory (`omit` or `strict`) under the build
+root and refuses to overwrite an earlier run. Both use ld64.lld with
+undefined-symbol errors, the upstream export list, dead stripping,
+chained fixups and ad hoc signing. Omission deliberately supplies no
+system libraries. It must fail solely on unresolved names. The SDK
+attempt supplies the real libc++.1, libc++abi and libSystem.B images
+explicitly. No implicit -ldl, host libraries or framework search is used.
+The script rejects a missing direct entry point, weak or special imports
+and unexpected dependencies. A successful link still requires independent
+signature, closure and guest checks.
+
+Run the saved `command.txt` from the Ninja build directory. See
+`errors.txt` and `missing.txt` for diagnostics and `loads.txt` for archive
+selection. Inputs in `sections.txt`, `units.txt` and `constructors.txt`
+are counted before dead stripping, include zero-fill and omit final
+alignment and linkedit. Archive members with ambiguous basenames are
+reported as an upper bound. Only a linked image has final section
+counts in `linked/` and chained bindings in `imports.txt`.
+
+### ARM64 omission result
+
+All 45 inputs compiled with LLVM 21.1.8, totaling 77,902,008 bytes.
+The provider-free ld64.lld run selected 1,131 units with 32,148,029
+section bytes before dead stripping, including 26,632,877 from LLVM 10.
+It reported 369 distinct unresolved names with no other link errors.
+Of those, 189 were C++ mangled names. Other references include
+`_shm_open`, `_shm_unlink`, `_mmap`, `_mprotect`, `_pthread_create` and
+`__tlv_bootstrap`. This measures demand with all providers omitted.
+Only the SDK run can identify actual missing exports.
+
+The selected inputs contained six TLV descriptors and 245 initializer
+pointers. LLVM 10 contributed 241, with one each from libVulkan,
+VkGetProcAddress, LLVMReactor and marl memory. Compare the final linked
+initializer count plus the rest of the closure against the 64-entry
+limit in runtime/start/src/handoff.rs before guest replay. The section
+totals cannot establish whether the sealed image fits.
