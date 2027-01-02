@@ -165,8 +165,18 @@ static void checkPrivacy(void) {
     nw_release(remote);
 }
 
+#ifdef TIROL_NETWORK_CONNECTIONS
+#include "connection_test.inc"
+#endif
+
 int main(void) {
     checkPrivacy();
+#ifdef TIROL_NETWORK_CONNECTIONS
+    checkReports();
+    loopback(false);
+    loopback(true);
+    puts("PASS TCP v4/v6 loopback, queue, lifetime, EOF, cancellation, refusal, privacy and proxy report");
+#endif
     assert(!nw_endpoint_create_host("", "0"));
     assert(!nw_resolver_create_with_path(nil));
     check("localhost", 4, AF_INET, false);

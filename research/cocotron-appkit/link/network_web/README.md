@@ -78,3 +78,68 @@ callback queue, self-cancel and cancellation on a suspended queue.
 ARM64 object comparison passed using the Darwin libc headers distributed
 with Zig 0.14.0-dev.2456. No strict SDK, guest run, external DNS or full
 WebCore link verified here.
+
+## Optional TCP loopback and WebKit imports
+
+The default build keeps the DNS inventory above. Use the extended profile
+for the nine Network imports referenced by the pinned WebKit build.
+
+```sh
+export TIROL_NETWORK_CONNECTIONS=1
+./check.sh
+ASAN_OPTIONS=detect_leaks=0 CFLAGS=-fsanitize=address,undefined ./check.sh
+./cross.sh "$headers" - "$OUT"
+./cross.sh "$headers" "$SDK" "$OUT"
+```
+
+For a separate SDK build compile network.m with
+`-DTIROL_NETWORK_CONNECTIONS` and combine exports.txt and connection.exports
+with `LC_ALL=C sort`. The twelve additional exports comprise the nine in
+nine.m plus a connection constructor, port accessor and producer bridge.
+The socket, pthread, Blocks, dispatch and Objective-C imports are recorded
+in platform.api by the omission check. A real SDK build must supply them.
+
+### Scope and provenance
+
+* NetworkDataTaskCocoa.mm:301 and PAL NetworkSPI.h use a host-order
+  numeric port, including zero. NetworkSessionCocoa.mm:870 copies a
+  recorded proxy endpoint. A metrics producer can use
+  `tirol_nw_establishment_report_create` with the actual proxy or nil for
+  a direct route. The report retains that endpoint. This does not add a
+  proxy transport or attach reports to CFNetwork metrics.
+* NetworkTransportStreamCocoa.mm:55–111,203,242 and
+  NetworkTransportSessionCocoa.mm:256,412,526 use callbacks on a serial
+  queue and obtain connections from WebTransport groups. Darling
+  libnetwork 4526b4c2 has its own connection classes, protocol stack and
+  TLS dependencies. Those objects cannot be treated as Tirol objects.
+  The new implementation uses its own handles. Invalid connection or
+  report addresses are checked against live objects before access.
+  A foreign send or receive fails synchronously without a callback queue.
+* Only explicit 127.0.0.1 and ::1 TCP connections with a nonzero port
+  and default privacy are admitted. No DNS fallback, proxy rerouting,
+  UDP, TLS, QUIC, WebTransport or imported connection adoption. The
+  caller must own the inputs, set a serial queue and handler before
+  start, and submit data after ready. Each direction uses its own FIFO
+  queue. Default message completion does not send a TCP FIN. Receive
+  reports stream EOF and accepts minimum lengths through 1 MiB. Cancel
+  shuts down pending socket I/O. The system connect call can finish in
+  the background. State and completion errors are opaque objects.
+
+### Checks
+
+The extended host client runs the original privacy, resolver and
+cancellation controls alongside IPv4 and IPv6 socket exchanges. It tests
+refusal, rejection of protected and non-loopback routes, callback queue,
+invalid receive sizes, wrong contexts, EOF, cancellation, report ownership
+and foreign handles with unreadable addresses. It does not require an
+external server. GNUstep and Clang 19 passed normally and with ASan/UBSan
+(leak detection disabled).
+
+The ARM64 consumer references exactly nine symbols. Each individual
+omission must fail its strict link on that name alone. Three additional
+link probes require the QUIC and WebTransport group entry points to be
+absent. LLVM 21.1.8 passed these checks in SDK-free mode. In that mode
+only, the temporary producer allows unresolved platform symbols via
+`-U`. It is unsuitable for execution. With an SDK, both the provider
+and each omission build require strict platform resolution. The ABI
+probe alone does not verify a full WebKit link or guest socket behavior.

@@ -10,11 +10,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef TIROL_NETWORK_CONNECTIONS
+#include "ownership.inc"
+#else
+#define TirolProviderObject NSObject
+#endif
+
 // WebCore's dynamicOSObjectCast looks up this protocol by name.
 @protocol OS_nw_endpoint
 @end
 
-@interface TirolEndpoint : NSObject <OS_nw_endpoint> {
+@interface TirolEndpoint : TirolProviderObject <OS_nw_endpoint> {
 @public
     char *host, *service, *trackerName;
     struct sockaddr_storage address;
@@ -44,21 +50,33 @@ id nw_endpoint_create_host(const char *host, const char *service) {
 }
 
 int nw_endpoint_get_type(id object) {
+#ifdef TIROL_NETWORK_CONNECTIONS
+    if (!ownsHandle(object, [TirolEndpoint class])) return 0;
+#endif
     TirolEndpoint *e = object;
     return !e ? 0 : e->host ? 2 : 1;
 }
 
 const char *nw_endpoint_get_hostname(id object) {
+#ifdef TIROL_NETWORK_CONNECTIONS
+    if (!ownsHandle(object, [TirolEndpoint class])) return NULL;
+#endif
     TirolEndpoint *e = object;
     return e ? e->host : NULL;
 }
 
 const char *nw_endpoint_get_known_tracker_name(id object) {
+#ifdef TIROL_NETWORK_CONNECTIONS
+    if (!ownsHandle(object, [TirolEndpoint class])) return NULL;
+#endif
     TirolEndpoint *e = object;
     return e ? e->trackerName : NULL;
 }
 
 const struct sockaddr *nw_endpoint_get_address(id object) {
+#ifdef TIROL_NETWORK_CONNECTIONS
+    if (!ownsHandle(object, [TirolEndpoint class])) return NULL;
+#endif
     TirolEndpoint *e = object;
     return e && !e->host ? (const struct sockaddr *)&e->address : NULL;
 }
@@ -100,7 +118,7 @@ void nw_context_set_privacy_level(id context, int level) {
     if (c) c->privacy = level;
 }
 
-@interface TirolParameters : NSObject {
+@interface TirolParameters : TirolProviderObject {
 @public
     TirolContext *context;
     NWToken token;
@@ -320,3 +338,7 @@ bool nw_resolver_cancel(id resolver) {
     if (discarded) Block_release(discarded);
     return true;
 }
+
+#ifdef TIROL_NETWORK_CONNECTIONS
+#include "connection.inc"
+#endif
