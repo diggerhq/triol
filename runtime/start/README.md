@@ -615,7 +615,13 @@ kevent_qos (374) to K04 for EVFILT_USER only, up to 64 registrations.
 Each call takes all eight saved argument registers. K04 retains the
 registrations until deletion or descriptor close. A wait that cannot
 complete immediately is cancelled with EAGAIN. No worker thread is
-started. Workq requests and other filters return ENOTSUP. Classic
+started. Workq requests return ENOTSUP. For other filters, K04 reports
+ENOTSUP in an EV_ERROR record when an output slot is available, or as
+a syscall error otherwise. This lets a mixed changelist register USER
+events even when an unsupported filter is rejected. A bad guest address
+still returns EFAULT. The signed test covers the EVFILT_MEMORYSTATUS
+change seen in libdispatch, including KEVENT_FLAG_ERROR_EVENTS. It does
+not simulate memory pressure or claim subscription success. Classic
 kevent and kevent_id remain unsupported. Queue descriptors support
 close and close-on-exec flags, not file I/O, duplication, descriptor
 passing or poll. Their private file tag is outside the F01 fd range.

@@ -19,12 +19,12 @@ struct event_qos {
   unsigned fflags, xflags;
   word data, ext[4];
 };
-static long submit(long nr, long fd, void *in, void *out, word flags) {
+static long changes(long nr, long fd, void *in, word count, void *out, word capacity, word flags) {
   register long x0 __asm__("x0") = fd;
   register word x1 __asm__("x1") = (word)in;
-  register word x2 __asm__("x2") = in != 0;
+  register word x2 __asm__("x2") = count;
   register word x3 __asm__("x3") = (word)out;
-  register word x4 __asm__("x4") = out != 0;
+  register word x4 __asm__("x4") = capacity;
   register word x5 __asm__("x5") = nr == 369 ? flags : 0;
   register word x6 __asm__("x6") = 0;
   register word x7 __asm__("x7") = nr == 374 ? flags : 0;
@@ -33,12 +33,30 @@ static long submit(long nr, long fd, void *in, void *out, word flags) {
                    : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(x6), "r"(x7), "r"(x16) : "cc", "memory");
   return x0;
 }
+static long submit(long nr, long fd, void *in, void *out, word flags) {
+  return changes(nr, fd, in, in != 0, out, out != 0, flags);
+}
+static int check_errors(long fd) {
+  struct event_qos in[2] = {
+    {.filter=-14, .flags=0x185, .qos=0x02000000, .tag=123, .fflags=0xf0000037},
+    {.ident=55, .filter=-10, .flags=0x11, .tag=456, .fflags=0x01000000}
+  }, out[16];
+  if (changes(374, fd, in, 1, out, 16, 3) != 1 || out[0].flags != 0x4000 ||
+      out[0].data != 45 || out[0].tag != 123 || out[0].filter != -14) return 80;
+  if (changes(374, fd, in, 2, out, 16, 3) != 1 || out[0].data != 45 ||
+      submit(374, fd, 0, out, 1) != 1 || out[0].tag != 456 || out[0].ident != 55) return 81;
+  if (submit(374, fd, in, 0, 3) != -45 || submit(374, fd, (void*)1, out, 3) != -14 ||
+      submit(374, fd, in, (void*)1, 3) != -14) return 82;
+  return 0;
+}
 static long events(long fd, struct event64 *in, struct event64 *out, word flags) {
   return submit(369, fd, in, out, flags);
 }
 static int check_queue(void) {
   long kq = call(362, 0, 0, 0);
   if (kq != 4 || call(92, kq, 2, 1) || call(92, kq, 1, 0) != 1) return 61;
+  int failure = check_errors(kq);
+  if (failure) return failure;
   struct event64 change = {.ident=42, .filter=-10, .flags=0x21, .tag=77}, result = {0};
   struct event_qos q = {.ident=21, .filter=-10, .flags=0x11, .fflags=0x01000000, .tag=99};
   if (submit(374, -1, 0, 0, 0x20) != -45 || submit(374, kq, &q, &q, 1) != 1 ||

@@ -68,7 +68,7 @@ pub struct Local {
 impl Local {
     pub const fn new() -> Self {
         Self {
-            queues: queue::Queues::new(125, 3),
+            queues: queue::user_queues(),
             bsd: None,
             #[cfg(feature = "display")]
             peer: None,
