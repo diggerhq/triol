@@ -1,0 +1,35 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "location": "repo",
+      "origin": "original",
+      "authors": [
+        "OpenComputer R03-1 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex for R03-1 (2027-01-01)",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "GitHub Actions",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "status": "recorded",
+      "unknowns": [],
+      "lane": "original-support",
+      "id": "r03-1-cf-vectors",
+      "kind": "source",
+      "paths": [
+        "README.md",
+        "check.py",
+        "suite.c",
+        "mutant.c",
+        "compare.tsv",
+        "imports.json"
+      ],
+      "note": "Original tests from public CF API facts. imports.json records symbol names from nm on suite.o. See README.md for sources and test-only inputs."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+case-sensitive	Orbit	orbit	0	-1
+case-fold	Orbit	orbit	1	0
+accent-sensitive	café	cafe	0	1
+accent-fold	café	cafe	128	0
+both-fold	CAFÉ	cafe	129	0
+lexical	file2	file10	0	1
+numeric-file2-file10	file2	file10	64	-1
