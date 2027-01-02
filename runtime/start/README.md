@@ -448,6 +448,15 @@ EOF to the guest. Send an explicit exit command and bound automated runs
 with a timeout. The verified probe sends two bytes through QEMU and checks
 both read calls, a zero-length request, failed copyout and closed stdin.
 
+BSD mmap (197) accepts a null address, nonzero length, read/write,
+MAP_PRIVATE | MAP_ANON with optional MAP_UNIX03, fd -1 and offset zero.
+The harness uses the first free run of 16 KiB pages in the Mach VM arena.
+Unsupported forms return ENOTSUP. An exhausted arena returns ENOMEM.
+BSD munmap (73) accepts page-aligned starts and rounds nonempty lengths
+up within the arena. Reuse zeroes the backing pages. There is no file
+mapping or executable mapping. The signed RPC fixture checks a 256,000
+byte buffer alongside a Mach allocation in both ordinary and sparse arenas.
+
 BSD mprotect (74) supports NONE, read and read/write on pages initially
 mapped RW/NX. Write implies read. EL1 checks the full page range before
 changing access bits and invalidating translations. PROT_NONE retains the
