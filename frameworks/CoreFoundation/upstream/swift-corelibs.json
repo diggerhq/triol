@@ -1,0 +1,18 @@
+{
+  "v": 0,
+  "name": "swift-corelibs-foundation CoreFoundation",
+  "repo": "https://github.com/swiftlang/swift-corelibs-foundation",
+  "tag": "swift-6.2.4-RELEASE",
+  "commit": "f3a7a34302317a95665bf4ff1a62ee1b459c1695",
+  "subdir": "Sources/CoreFoundation",
+  "tree_sha256": "41751eae632581280b0bc1f5cae2cd5749c9bd901042229b2a3ac6d953858612",
+  "license": "Apache-2.0 WITH Swift-exception",
+  "license_file": "LICENSE",
+  "class": "permissive-oss-source",
+  "vendored": false,
+  "role": "comparator: read for facts and compared with Darling; never built into the image",
+  "digest_paths": [
+    "Sources/CoreFoundation",
+    "LICENSE"
+  ]
+}
