@@ -99,9 +99,13 @@ from the repository root. This separate diagnostic follows the pinned release's
 explicit ARM64 inventory through Sparkle, its four helpers and DockTilePlugin.
 It compares 1,424 SHA-256 code pages across seven images, the primary CodeDirectory
 special slots, six nested code hashes and 939 files2 resource digests, including
-optional localizations present in this release. Three in-memory controls require
-specific failures for inconsistent executable, Info.plist and plugin asset bytes.
+optional localizations present in this release. A separate walk checks the six Sparkle
+symlink targets and both PkgInfo files against this release's observed layout
+and rejects unlisted regular files or special files. Those layout checks do
+not establish a cryptographic seal. Empty directories are ignored.
+Six in-memory controls cover changed executable, Info.plist, plugin asset
+and PkgInfo bytes, a redirected alias and an extra file.
 
 This measures internal consistency only. It does not evaluate CMS trust,
 timestamps, designated requirements, entitlement policy, resource exclusion
-rules or unlisted files. It cannot authorize a launch or write launch files.
+rules or other architectures. It cannot authorize a launch or write launch files.
