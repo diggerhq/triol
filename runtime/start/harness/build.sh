@@ -30,6 +30,7 @@ root=$(cd "$here/../../.." && pwd -P)
 export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$root=/triol"
 set --
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
+if [ "${C05_LOOPBACK_HOSTS:-0}" = 1 ]; then set -- "$@" --features loopback-hosts; fi
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then set -- "$@" --features serial-stdin; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi
@@ -43,7 +44,7 @@ cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target 
 # Force archive extraction here even when Rust changes codegen units.
 set -- -uc05_commpage -uc05_thread_init -uc05_self_trap -uc05_entropy -uc05_sysctl -uc05_rpc \
   -uC05_PORTS -uC05_FILES -uc05_close -uc05_output -uc05_file
-if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- "$@" -uc05_seed; fi
+if [ "${C05_SAMPLE_FILES:-0}" = 1 ] || [ "${C05_LOOPBACK_HOSTS:-0}" = 1 ]; then set -- "$@" -uc05_seed; fi
 stack=0x40000
 if [ "${C05_UNIX:-0}" = 1 ]; then stack=0x800000; fi
 ld.lld --defsym=EL1_STACK=$stack --gc-sections "$@" -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o" "$out/el1/$target/release/libc05_el1.a"

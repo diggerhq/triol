@@ -443,6 +443,35 @@ filesystem starts empty. To seed the public test file at `sample/message`,
 run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output
 directory. Guest paths never reach the host filesystem.
 
+Set `C05_LOOPBACK_HOSTS=1` on the same build command to seed the in-memory
+`/etc/hosts` before the initial thread runs. This independent option works
+with or without sample files. It creates the file exclusively, preserving
+existing contents. Only 127.0.0.1 and ::1 map to localhost. There is no
+host file import, resolver hook or external DNS setup.
+
+Run `cargo test --locked --manifest-path harness/Cargo.toml --test hosts`
+for creation, close and preservation. For the signed guest check, compile
+`fixtures/loopback_hosts.c` against the configured Darling headers and
+the L04 SDK with LLVM 21.1.8 from this directory:
+
+```sh
+clang -target arm64-apple-macos14 -O2 -fblocks -Wall -Werror -DDARLING \
+  -isysroot "$HEADERS" -c fixtures/loopback_hosts.c -o "$OUT/main.o"
+ld64.lld -arch arm64 -platform_version macos 14 27 -Z -syslibroot "$SDK" \
+  -ignore_auto_link -fixup_chains -no_uuid -adhoc_codesign -undefined error \
+  --error-limit=0 -pagezero_size 0x4000 "$OUT/main.o" \
+  "$SDK/usr/lib/libSystem.B.dylib" -o "$OUT/client"
+```
+
+Boot the same signed client with the ui_draw slides and Foundation closure
+on C05 worker/display kernels. With the option off, both layouts reported
+ENOENT and localhost returned EAI_NONAME (8), exit 1. With it on, both
+reported fd 3 and localhost returned one IPv4 and one IPv6 loopback, exit 0.
+Check the printed counts and bad=0. Both numeric controls passed on all
+four boots with service 4321. These observations use the combined L04
+timing image a57cf426 and client 416ed146.
+
+
 On F01 files and directories, fstatfs64 (346) returns the 2168-byte Darwin
 volume record with live block and node counts. The case-sensitive RAM root
 reports local and root flags, without volume-relative object lookup.
