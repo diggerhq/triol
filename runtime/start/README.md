@@ -127,6 +127,16 @@ object as a provider behind a separate umbrella. Both slides must reject
 the default launch and missing provider, then run the provider initializer
 and exit through libSystem under QEMU with opt-in.
 
+To exercise four return dependencies with signed ARM64 constructors, run
+`python3 -I tools/ordered.py target/c05-run` after `cargo build --locked`
+and `python3 -I tools/run.py`. This optional test uses ldid 2.1.5 with
+explicit ad hoc signing. It sets the upward command on freshly linked
+unsigned leaf fixtures before signing. For each slide, 15 profiles must
+fail planning with a dependency cycle. With all four edges upward, each
+leaf sets a different bit in its parent before the parent records its PID.
+The guest must report a matching PID and exit 37. The test exercises the
+ordering rule using original C05 fixtures. It does not load AppKit.
+
 For larger inputs, `tstart --aliases --verify-signatures --large-store`
 raises the aggregate store input limit from 16 to 64 MiB, including the
 entry table, paths and padding allowance. It keeps signature enforcement
@@ -705,14 +715,22 @@ mapped frame. At exit the serial log gives the mapping flag and FNV-1a
 hash of the 800×600 BGRA output.
 
 `tools/display.py` runs in check.sh. Its signed ARM64 wire client uses
-the fixture libSystem and sends a 320×200 XRGB pattern in a 256800-byte
+the fixture libSystem and sends a 320×200 XRGB pattern in a 256000-byte
 unlinked file. Both layouts must match an independent full-frame model
 and receive buffer release, sync and close. A second case uses an
-800×480 buffer at scale two for a 400×240 logical window. Its 1,537,920-byte
-file includes padding. The output clips the rightmost 64 pixels because the
+800×480 buffer at scale two for a 400×240 logical window. Its 1,536,000-byte
+file contains packed rows. The output clips the rightmost 64 pixels because the
 window starts at physical x=64. Omitting the final commit
 must leave the background unchanged. This exercises the Wayland protocol
 directly. Running a libwayland application is a separate check.
+
+The one-frame C05 adapter in `fixtures/xrgb.c` takes a caller-owned
+top-down XRGB8888 bitmap with explicit byte length, stride and scale.
+It sends only visible row bytes. The client poisons source padding with
+magenta and rejects invalid stride, short buffers, address wrap, invalid
+scale and fractional logical dimensions before opening the socket.
+Use it once per process. A protocol or transport error ends the test.
+The display connection stays open for final readback.
 
 With QEMU virt TCG and `-device ramfb`, the display profile also publishes
 the final compositor frame at client exit. It uses V01's fw_cfg helpers,

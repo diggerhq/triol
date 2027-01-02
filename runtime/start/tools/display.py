@@ -107,10 +107,12 @@ with tempfile.TemporaryDirectory() as tmp:
         flags = [] if mapped else ["-DSKIP_COMMIT"]
         if hidpi:
             flags.append("-DHIDPI")
-        subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
-                        "-fno-stack-protector", *flags, "-c", root/"fixtures/display.c",
-                        "-o", obj], check=True)
-        subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
+        wire = probe.with_suffix(".wire.o")
+        for source, target in [("display.c", obj), ("xrgb.c", wire)]:
+            subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+                            "-fno-stack-protector", *flags, "-c", root/"fixtures"/source,
+                            "-o", target], check=True)
+        subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj, wire,
                              files["libSystem.B.dylib"]], check=True)
         for label, slides in run["SLIDES"].items():
             dest = out/(probe.name + "-" + label)
