@@ -574,11 +574,11 @@ fn workq_requires_register_and_open() {
         "workq_kevent_return"
     );
     assert_eq!(
-        k.unsupported(
+        k.errno(
             sys::WORKQ_KERNRETURN,
             &[WQOPS_SETUP_DISPATCH as u64, 0, 0, 0]
         ),
-        "workq_setup_dispatch"
+        EINVAL
     );
 }
 
@@ -694,4 +694,60 @@ fn model_scenarios_pass_a_few_seeds() {
             }
         }
     }
+}
+
+#[test]
+fn dispatch_setup_trace() {
+    let mut k = K::new();
+    let args = [WQOPS_SETUP_DISPATCH as u64, WORD, 24, 0];
+    assert_eq!(k.errno(sys::WORKQ_KERNRETURN, &args), EINVAL);
+    k.register();
+    // Signed HIToolbox probe, both slides. Only the data address differs.
+    for (i, word) in [2, 0, 64, 0, 0, 0].into_iter().enumerate() {
+        k.wr32(WORD + 4 * i as u64, word);
+    }
+    assert_eq!(k.ok(sys::WORKQ_KERNRETURN, &args), 0);
+    assert_eq!(k.ok(sys::WORKQ_KERNRETURN, &args), 0);
+    assert_eq!(k.proc_.wq.live(), 0);
+}
+
+#[test]
+fn dispatch_setup_checks_copy_and_conflicts() {
+    use crate::dispatch::DispatchOffsets;
+    let mut k = K::new();
+    k.register();
+    let op = WQOPS_SETUP_DISPATCH as u64;
+    let nr = sys::WORKQ_KERNRETURN;
+    for len in [23, 25, 24 + (1u64 << 32)] {
+        assert_eq!(k.errno(nr, &[op, WORD, len]), EINVAL);
+    }
+    for ptr in [0, u64::MAX - 7, DATA + 0x20_0000 - 16] {
+        assert_eq!(k.errno(nr, &[op, ptr, 24]), EFAULT);
+    }
+    let ptr = WORD + 1;
+    let args = [op, ptr, 24, 0];
+    for (version, flags) in [(3, 0), (2, 1)] {
+        k.wr32(ptr, version);
+        k.wr32(ptr + 4, flags);
+        assert_eq!(k.errno(nr, &args), EINVAL);
+    }
+    assert_eq!(k.proc_.wq.dispatch_offsets, None);
+    k.wr32(ptr + 4, 0);
+    k.wr32(ptr + 8, 64);
+    k.wr32(ptr + 20, 1);
+    assert_eq!(k.ok(nr, &args), 0);
+    for offset in [8, 16] {
+        let old = k.rd32(ptr + offset);
+        k.wr32(ptr + offset, old + 1);
+        assert_eq!(k.errno(nr, &args), EBUSY);
+        k.wr32(ptr + offset, old);
+    }
+    assert_eq!(
+        k.proc_.wq.dispatch_offsets,
+        Some(DispatchOffsets {
+            serial: 64,
+            label: 1 << 32
+        })
+    );
+    assert_eq!(K::new().proc_.wq.dispatch_offsets, None);
 }

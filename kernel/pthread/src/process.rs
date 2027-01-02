@@ -6,6 +6,7 @@
 //! clear, as xnu does.
 
 use crate::abi::{errno::*, pth, sys, ulock::*, wq::*};
+use crate::dispatch::{setup_dispatch, DispatchOffsets, SetupError};
 use crate::env::{Ports, Threads, Tid, UserMem, Vm};
 use tirol_traps::frame::SPSR_C;
 use tirol_traps::TrapFrame;
@@ -78,6 +79,7 @@ pub struct Workq {
     pub prio: u32,
     pub manager_prio: u64,
     pub serialno_offset: u64,
+    pub dispatch_offsets: Option<DispatchOffsets>,
     pub max_threads: usize,
     threads: [Option<WqThread>; WQ_SLOTS],
 }
@@ -181,6 +183,7 @@ impl Process {
                 prio: 0,
                 manager_prio: 0,
                 serialno_offset: 0,
+                dispatch_offsets: None,
                 max_threads: max_wq_threads,
                 threads: [None; WQ_SLOTS],
             },
@@ -636,7 +639,19 @@ impl Process {
             WQOPS_QUEUE_REQTHREADS2 => return unsupported(f, "workq_reqthreads2"),
             WQOPS_THREAD_KEVENT_RETURN => return unsupported(f, "workq_kevent_return"),
             WQOPS_THREAD_WORKLOOP_RETURN => return unsupported(f, "workq_workloop_return"),
-            WQOPS_SETUP_DISPATCH => return unsupported(f, "workq_setup_dispatch"),
+            WQOPS_SETUP_DISPATCH => {
+                match setup_dispatch(self.wq.dispatch_offsets, a[1], a[2], |addr| {
+                    env.mem.read_u64(addr).ok()
+                }) {
+                    Ok(offsets) => {
+                        self.wq.dispatch_offsets = Some(offsets);
+                        ok(f, 0);
+                    }
+                    Err(SetupError::Invalid) => err(f, EINVAL),
+                    Err(SetupError::Fault) => err(f, EFAULT),
+                    Err(SetupError::Busy) => err(f, EBUSY),
+                }
+            }
             _ => err(f, EINVAL),
         }
         Outcome::Resume
