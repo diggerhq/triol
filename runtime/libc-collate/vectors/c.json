@@ -1,0 +1,13 @@
+{
+ "name": "C",
+ "order": "bytes",
+ "note": "C/POSIX: strcoll is byte order (strcmp); each list is strictly increasing unless marked '='.",
+ "vectors": [
+  {"name": "latin-lowercase", "list": ["a", "b", "c", "m", "y", "z"]},
+  {"name": "case", "list": ["A", "B", "Z", "a", "b", "z"]},
+  {"name": "prefix", "list": ["", "a", "aa", "ab", "b"]},
+  {"name": "ascii-classes", "list": [" ", "!", "-", ".", "0", "9", "@", "A", "[", "_", "a", "{", "~"]},
+  {"name": "high-bytes", "list": ["z", "\u00c9", "\u00e9", "\u4e00", "\ud83d\ude00"]},
+  {"name": "equal", "list": ["abc", ["=", "abc"]]}
+ ]
+}
