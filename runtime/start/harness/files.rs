@@ -198,6 +198,22 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
             }
             return fs.fchdir(p, fd).map(|()| 0);
         }
+        346 => {
+            use tirol_vfs_darwin::{statfs, Case, VolInfo};
+            let stat = fs.fstat(p, fd)?;
+            if stat.file_type() == S_IFIFO {
+                return Err(Error::Unsupported("pipe_statfs"));
+            }
+            let root = VolInfo {
+                name: b"root",
+                mount_on: b"/",
+                mount_from: b"ram",
+                fsid: [DEV, statfs::FSTYPE as i32],
+                root: true,
+            };
+            let record = statfs::encode_volume(fs, root, Case::Sensitive, false);
+            return Ok(if copy(b, &record) { 0 } else { -14 });
+        }
         339 => match p.slot(fd) {
             // All three initial streams refer to the same serial device.
             // Report its transfer bound as the preferred I/O size.

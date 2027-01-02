@@ -403,6 +403,10 @@ filesystem starts empty. To seed the public test file at `sample/message`,
 run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output
 directory. Guest paths never reach the host filesystem.
 
+On F01 files and directories, fstatfs64 (346) returns the 2168-byte Darwin
+volume record with live block and node counts. The case-sensitive RAM root
+reports local and root flags, without volume-relative object lookup.
+
 Directory reads (344) return complete Darwin arm64 records for dot, dot-dot
 and the F01 entries in creation order. Each call stages at most
 8192 bytes. Buffers of 1024 bytes or more reserve the final four bytes

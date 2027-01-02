@@ -208,6 +208,15 @@ static int check_files(int seeded) {
       file_call(199, fd, 0, 1, 0) != 14 ||
       file_call(3, fd, (u64)data, 1, 0) != 1 || data[0] != '\n' ||
       file_call(199, fd, 0, 0, 0)) return 146;
+  u64 volume[272];
+  volume[271] = 123;
+  if (file_call(346, fd, (u64)volume, 0, 0) ||
+      volume[0] != (4096ul << 32 | 4096) || volume[1] != 64 ||
+      volume[2] != 63 || volume[3] != 63 || volume[4] != 96 || volume[5] != 93 ||
+      (unsigned)volume[6] != 0x7469726f || volume[8] != (1ul << 32 | 0x5000) ||
+      volume[9] != 0x73666c6f726974ul || volume[11] != '/' || volume[139] != 0x6d6172 ||
+      volume[270] != 0 || volume[271] != 123 ||
+      file_call(346, fd, 0, 0, 0) != -14 || file_call(346, -1, 0, 0, 0) != -9) return 148;
   if (fd != 2 || file_call(13, fd, 0, 0, 0) != -20 || file_call(339, fd, (u64)stat, 0, 0) ||
       file_call(54, fd, 0x40487413, (u64)terminal, 0) != -25 ||
       stat[12] != 15 || file_call(396, fd, 0, 3, 0) != -14 ||

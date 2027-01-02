@@ -21,6 +21,7 @@ dependencies = [
  "tirol-pthread",
  "tirol-tty",
  "tirol-vfs",
+ "tirol-vfs-darwin",
  "tirol-virt-disk",
  "tirol-vmapi",
 ]
@@ -149,6 +150,14 @@ dependencies = [
 [[package]]
 name = "tirol-vfs"
 version = "0.1.0"
+
+[[package]]
+name = "tirol-vfs-darwin"
+version = "0.1.0"
+dependencies = [
+ "tirol-vfs",
+ "tirol-virtio",
+]
 
 [[package]]
 name = "tirol-virt-disk"
