@@ -36,7 +36,7 @@ FLAT = {
 }
 
 
-def build(a):
+def build(a, extra=()):
     dar = a.src/"darling"
     libcxx = "src/external/libcxx"
     require("libcxx", output("git", "-C", dar/libcxx, "rev-parse", "HEAD"),
@@ -55,6 +55,8 @@ def build(a):
         if path.suffix == ".cpp":
             modern = path.name in ("Resources.cpp", "ResourcesImpl.cpp", "UnicodeUtilities.cpp")
             flags += ["-isystem", str(dar/libcxx/"include"), "-std=c++17" if modern else "-std=c++14"]
+        if path.name == "FileManagerVolumes.cpp":
+            flags += ["-I" + str(dar/"src/external/darling-dmg/include")]
         if path.name == "UnicodeUtilities.cpp":
             flags += ["-DU_SHOW_CPLUSPLUS_API=1", "-DU_USING_ICU_NAMESPACE=1"]
         cmd = measure.command(str(a.src), str(a.work), profile, None, "clang",
@@ -67,6 +69,7 @@ def build(a):
     if a.resources:
         carbon += ["CarbonCore/" + n for n in ("Resources.cpp", "ResourcesImpl.cpp",
                                                "UnicodeUtilities.cpp", "FileManager.cpp", "Files.cpp")]
+    carbon += ["CarbonCore/" + n for n in extra]
     events = ["AE/AEDescriptors.c", "AE/AEEvents.c", "LaunchServices/LSDMach.c"]
     with ThreadPoolExecutor(4) as pool:
         return list(pool.map(compile_one, carbon)), list(pool.map(compile_one, events))
