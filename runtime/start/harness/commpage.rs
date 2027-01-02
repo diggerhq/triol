@@ -1,6 +1,9 @@
 //! C05 EL1 bridges to the kernel commpage builder and Mach port space.
 #![no_std]
 #![deny(unsafe_op_in_unsafe_fn)]
+#[cfg(feature = "display")] extern crate alloc;
+#[cfg(feature = "display")] mod arena;
+#[cfg(feature = "display")] mod display;
 
 use tirol_commpage::{caps, layout, page};
 use tirol_mach::{Ipc, TaskId};

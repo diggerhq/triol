@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer F01 worker thread", "Codex via OpenComputer F01 redirection and pipe follow-up"],
+   "authors": ["Codex via OpenComputer display buffer capacity", "Claude via OpenComputer F01 worker thread", "Codex via OpenComputer F01 redirection and pipe follow-up"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer F01 worker thread) and Codex (F01 redirection and pipe follow-up), 2027-01-01",
    "upstream": {},

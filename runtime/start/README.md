@@ -621,3 +621,28 @@ ENOSYS. The Unix kernel checks an absent listener, connects a client
 and server, and transfers an unlinked buffer via sendmsg and recvmsg.
 After the sender closes its handle, the receiver reads the pixel and
 checks peer EOF and descriptor closure. This tests transport only.
+
+### One-frame Wayland test
+
+From runtime/start, create an output directory and run
+`C05_DISPLAY=1 sh harness/build.sh OUT`. This opts into the Unix profile
+and starts the X01 software compositor inside EL1. For a libwayland
+client set the guest's `XDG_RUNTIME_DIR=/tmp` and use the default
+`wayland-0` display. No host socket, NIC or GPU is involved.
+
+One EL0 client connects to a separate K06 descriptor table. The harness
+services the peer synchronously after network calls. It snapshots regular
+files received via SCM_RIGHTS with pread and releases the references.
+Finish writing before sending the descriptor. Later writes are invisible.
+A single file may use all 512 existing F01 blocks (256 KiB) in this
+profile. The 16 MiB allocation arena lasts one boot and never reclaims
+space. Use only short, trusted tests. X01 requests close after the first
+mapped frame. At exit the serial log gives the mapping flag and FNV-1a
+hash of the 800×600 BGRA output.
+
+`tools/display.py` runs in check.sh. Its signed ARM64 wire client uses
+the fixture libSystem and sends a 320×200 XRGB pattern in a 256800-byte
+unlinked file. Both layouts must match an independent full-frame model
+and receive buffer release, sync and close. Omitting the final commit
+must leave the background unchanged. This exercises the Wayland protocol
+directly. Running a libwayland application is a separate check.

@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Codex via OpenComputer (Mach port destruction)", "Claude via OpenComputer C05 worker thread", "Codex via OpenComputer A12-1-2", "Codex via OpenComputer C03 and C05 image capacity"],
+   "authors": ["Codex via OpenComputer C05 Wayland adapter and wire fixture", "Codex via OpenComputer (Mach port destruction)", "Claude via OpenComputer C05 worker thread", "Codex via OpenComputer A12-1-2", "Codex via OpenComputer C03 and C05 image capacity"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer C05 worker thread), 2027-01-01",
    "upstream": {},

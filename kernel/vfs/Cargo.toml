@@ -6,6 +6,9 @@ rust-version = "1.85"
 publish = false
 license = "Apache-2.0"
 
+[features]
+large-files = []
+
 [dependencies]
 
 [dev-dependencies]
