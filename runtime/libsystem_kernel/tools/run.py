@@ -398,6 +398,7 @@ def main():
         fails = [l for l in serial.splitlines() if " FAIL " in l or "L04 K " in l and any(
             w in l for w in ("MISMATCH", "BAD", "FAULT", "PANIC", "MIG_", "TOO", "CTL_FROM_LIB"))]
         if fails:
+            ok = False
             detail += "; " + " | ".join(fails[:6])
         step("guest_slide_0x%x" % slide, ok, detail)
     step("guest_slides_identical", len(transcripts) == 2 and transcripts[0] == transcripts[1])

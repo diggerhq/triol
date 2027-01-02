@@ -447,6 +447,13 @@ RPC 3218 accepts MACH_PORT_LIMITS_INFO and checks the count and packed
 length before changing that port. The 112-byte buffer fits the 17-word
 interface maximum. Other attribute flavors return KERN_NOT_SUPPORTED.
 
+RPC 3223 returns the caller’s fixed IPC table for CoreFoundation’s process
+port count. The 33 rows include reserved slot zero and unused slots. Each
+active row carries a generation-tagged name, right bits and user references.
+Object identifiers and internal links are zero. The second descriptor is
+empty because this table has no overflow tree. The guest checks a short
+receive, snapshot independence and release via vm_deallocate.
+
 For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
 so the reply carries one null send-port descriptor. Other selectors return
 KERN_NOT_SUPPORTED. The task RPC probe
