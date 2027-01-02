@@ -28,7 +28,7 @@
       ],
       "status": "recorded",
       "unknowns": [],
-      "notes": "Original host code and tests using RFC 5652, RFC 3161 and Apple Developer ID CPS v5.0 section 4.11.2 (https://www.apple.com/certificateauthority/). Release observations from the pinned Ghostty 1.4.0 DMG in research/v2-targets/corpus.json (ghostty-org/ghostty, MIT). Uses in-tree tirol-codesign and crates.io dependencies pinned in Cargo.lock. Direct third-party dependencies asn1-rs, cms, der and x509-tsp are MIT OR Apache-2.0, openssl and system OpenSSL 3 are Apache-2.0. No external source, certificates, SDK or binaries vendored."
+      "notes": "Original host code and tests using RFC 5652, RFC 3161 and Apple Developer ID CPS v5.0 section 4.11.2 (https://www.apple.com/certificateauthority/). SHA-256 fingerprints computed 2027-01-02 from https://www.apple.com/appleca/AppleIncRootCertificate.cer and https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer independently of the release. Release observations from the pinned Ghostty 1.4.0 DMG in research/v2-targets/corpus.json (ghostty-org/ghostty, MIT). Uses in-tree tirol-codesign and crates.io dependencies pinned in Cargo.lock. Direct third-party dependencies asn1-rs, cms, der, x509-cert and x509-tsp are MIT OR Apache-2.0, openssl and system OpenSSL 3 are Apache-2.0. No external source, certificates, SDK or binaries vendored."
     }
   ]
 }

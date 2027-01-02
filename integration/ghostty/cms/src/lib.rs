@@ -3,6 +3,8 @@
 //! Neither a valid signature nor a matching timestamp imprint establishes trust.
 #![forbid(unsafe_code)]
 
+mod chain;
+
 use asn1_rs::{Any, Class, FromBer, Tag};
 use cms_format::{content_info::ContentInfo, signed_data::SignedData};
 use der::{asn1::OctetString, oid::ObjectIdentifier as Oid, Decode, Encode};
@@ -14,6 +16,7 @@ use x509_tsp::TstInfo;
 pub enum Error {
     Image,
     Signature,
+    Validity,
     Timestamp,
     Unsupported,
 }
@@ -29,6 +32,18 @@ const TST_INFO: Oid = Oid::new_unwrap("1.2.840.113549.1.9.16.1.4");
 const SHA256: Oid = Oid::new_unwrap("2.16.840.1.101.3.4.2.1");
 
 pub fn verify(image: &[u8], signature: &Signature<'_>) -> Result<AuthenticatedSigner, Error> {
+    let at = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|_| Error::Unsupported)?
+        .as_secs();
+    verify_at(image, signature, at)
+}
+
+fn verify_at(
+    image: &[u8],
+    signature: &Signature<'_>,
+    at: u64,
+) -> Result<AuthenticatedSigner, Error> {
     let range = find_signature(image).map_err(|_| Error::Image)?;
     let actual = Signature::parse(image, range).map_err(|_| Error::Image)?;
     // Public parsed fields are caller-controlled. Use only the fresh parse below.
@@ -52,10 +67,10 @@ pub fn verify(image: &[u8], signature: &Signature<'_>) -> Result<AuthenticatedSi
     actual.verify_all_pages(image).map_err(|_| Error::Image)?;
     let team = primary.team_id.ok_or(Error::Signature)?;
     let (token, signature_bytes) =
-        detached(actual.cms.ok_or(Error::Signature)?, primary.bytes, team)?;
+        detached(actual.cms.ok_or(Error::Signature)?, primary.bytes, team, at)?;
     timestamp(&token, &signature_bytes)?;
 
-    // No approved anchor, Developer ID/Team policy, TSA chain, time or
+    // No application authorization policy, trusted TSA time or
     // revocation policy yet. Never promote integrity alone to a signer.
     Err(Error::Unsupported)
 }
@@ -87,78 +102,14 @@ fn signed_data(cms: &CmsContentInfo, kind: Oid) -> Option<SignedData> {
         .then_some(data)
 }
 
-// Narrow leaf profile from Apple's Developer ID CPS v5.0 §4.11.2.
-// Check only claims here. The issuer and the team still need independent
-// authentication. No critical extension can be silently ignored.
-fn leaf_profile(data: &SignedData, team: &[u8]) -> Result<(), Error> {
-    use cms_format::{cert::CertificateChoices, signed_data::SignerIdentifier};
-    let si = data.signer_infos.0.get(0).ok_or(Error::Signature)?;
-    let SignerIdentifier::IssuerAndSerialNumber(id) = &si.sid else {
-        return Err(Error::Unsupported);
-    };
-    let mut matches = data
-        .certificates
-        .iter()
-        .flat_map(|certs| certs.0.iter())
-        .filter_map(|c| {
-            let CertificateChoices::Certificate(cert) = c else {
-                return None;
-            };
-            let tbs = &cert.tbs_certificate;
-            (tbs.issuer == id.issuer && tbs.serial_number == id.serial_number).then_some(tbs)
-        });
-    let leaf = matches.next().ok_or(Error::Signature)?;
-    if matches.next().is_some() {
-        return Err(Error::Signature);
-    }
-    if leaf.signature.oid != Oid::new_unwrap("1.2.840.113549.1.1.11")
-        || leaf.subject_public_key_info.algorithm.oid != Oid::new_unwrap("1.2.840.113549.1.1.1")
-    {
-        return Err(Error::Unsupported);
-    }
-    let mut ous = leaf
-        .subject
-        .0
-        .iter()
-        .flat_map(|rdn| rdn.0.iter())
-        .filter(|a| a.oid == Oid::new_unwrap("2.5.4.11"));
-    if team.is_empty()
-        || ous.next().map(|ou| ou.value.value()) != Some(team)
-        || ous.next().is_some()
-    {
-        return Err(Error::Signature);
-    }
-    // Exact DER for CA=false, digitalSignature alone, codeSigning alone,
-    // and the Developer ID Application marker (NULL).
-    let required: [(Oid, &[u8]); 4] = [
-        (Oid::new_unwrap("2.5.29.19"), &[0x30, 0]),
-        (Oid::new_unwrap("2.5.29.15"), &[3, 2, 7, 0x80]),
-        (
-            Oid::new_unwrap("2.5.29.37"),
-            &[0x30, 10, 6, 8, 43, 6, 1, 5, 5, 7, 3, 3],
-        ),
-        (Oid::new_unwrap("1.2.840.113635.100.6.1.13"), &[5, 0]),
-    ];
-    let mut seen = [false; 4];
-    for ext in leaf.extensions.iter().flatten() {
-        if let Some(i) = required.iter().position(|(oid, _)| *oid == ext.extn_id) {
-            if seen[i] || !ext.critical || ext.extn_value.as_bytes() != required[i].1 {
-                return Err(Error::Signature);
-            }
-            seen[i] = true;
-        } else if ext.critical {
-            return Err(Error::Unsupported);
-        }
-    }
-    if seen.contains(&false) {
-        return Err(Error::Signature);
-    }
-    Ok(())
-}
-
 // NO_SIGNER_CERT_VERIFY isolates the cryptographic operation. This helper
 // cannot return an authenticated identity or a trusted signing time.
-fn detached(bytes: &[u8], directory: &[u8], team: &[u8]) -> Result<(Vec<u8>, Vec<u8>), Error> {
+fn detached(
+    bytes: &[u8],
+    directory: &[u8],
+    team: &[u8],
+    at: u64,
+) -> Result<(Vec<u8>, Vec<u8>), Error> {
     let flags = CMSOptions::BINARY | CMSOptions::NO_SIGNER_CERT_VERIFY;
     let mut cms = parse_cms(bytes).ok_or(Error::Signature)?;
     let data = signed_data(&cms, DATA).ok_or(Error::Signature)?;
@@ -171,7 +122,7 @@ fn detached(bytes: &[u8], directory: &[u8], team: &[u8]) -> Result<(Vec<u8>, Vec
     }
     cms.verify(None, None, Some(directory), None, flags)
         .map_err(|_| Error::Signature)?;
-    leaf_profile(&data, team)?;
+    chain::check(&data, team, at)?;
     let mut tokens = signer
         .unsigned_attrs
         .iter()
@@ -225,6 +176,8 @@ fn timestamp(raw: &[u8], signature: &[u8]) -> Result<(), Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Independent test instant, 2027-01-01 UTC. Never taken from CMS.
+    pub(crate) const AT: u64 = 1_798_761_600;
 
     #[test]
     fn consumes_exactly_one_ber_sequence() {
@@ -245,7 +198,10 @@ mod tests {
 
     #[test]
     fn invalid_cms() {
-        assert_eq!(detached(&[0x30, 0], b"cd", b"team"), Err(Error::Signature));
+        assert_eq!(
+            detached(&[0x30, 0], b"cd", b"team", AT),
+            Err(Error::Signature)
+        );
         assert_eq!(timestamp(&[], b"sig"), Err(Error::Timestamp));
     }
 
@@ -258,13 +214,13 @@ mod tests {
         let cd = sig.cds[0].unwrap().bytes;
         eprintln!("{}", openssl::version::version());
         let team = sig.cd.team_id.unwrap();
-        let (token, value) = detached(cms, cd, team).unwrap();
+        let (token, value) = detached(cms, cd, team, AT).unwrap();
         for invalid in [
             &cms[..cms.len() - 1],
             &[cms, &[0]].concat(),
             &[cms, cms].concat(),
         ] {
-            assert_eq!(detached(invalid, cd, team), Err(Error::Signature));
+            assert_eq!(detached(invalid, cd, team, AT), Err(Error::Signature));
         }
         assert_eq!(
             timestamp(&token[..token.len() - 1], &value),
@@ -280,20 +236,20 @@ mod tests {
         );
         assert_eq!(timestamp(&token, &value), Err(Error::Unsupported));
         assert_eq!(timestamp(&token, b"unrelated"), Err(Error::Timestamp));
-        assert_eq!(detached(cms, cd, b"wrong team"), Err(Error::Signature));
+        assert_eq!(detached(cms, cd, b"wrong team", AT), Err(Error::Signature));
         let oid = [0x06, 11, 42, 134, 72, 134, 247, 13, 1, 9, 16, 2, 14];
         let pos = cms.windows(oid.len()).position(|w| w == oid).unwrap();
         let mut missing = cms.to_vec();
         missing[pos + oid.len() - 1] = 15;
-        assert_eq!(detached(&missing, cd, team), Err(Error::Timestamp));
+        assert_eq!(detached(&missing, cd, team, AT), Err(Error::Timestamp));
         let mut bad = cd.to_vec();
         bad[0] ^= 1;
-        assert_eq!(detached(cms, &bad, team), Err(Error::Signature));
-        assert_eq!(verify(&image, &sig).unwrap_err(), Error::Unsupported);
+        assert_eq!(detached(cms, &bad, team, AT), Err(Error::Signature));
+        assert_eq!(verify_at(&image, &sig, AT).unwrap_err(), Error::Unsupported);
         let mut changed = image.clone();
-        assert_eq!(verify(&changed, &sig).unwrap_err(), Error::Image);
+        assert_eq!(verify_at(&changed, &sig, AT).unwrap_err(), Error::Image);
         changed[0x4000] ^= 1;
         let other = Signature::parse(&changed, find_signature(&changed).unwrap()).unwrap();
-        assert_eq!(verify(&changed, &other).unwrap_err(), Error::Image);
+        assert_eq!(verify_at(&changed, &other, AT).unwrap_err(), Error::Image);
     }
 }

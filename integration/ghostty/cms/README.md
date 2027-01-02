@@ -22,7 +22,7 @@ cargo clippy --manifest-path integration/ghostty/cms/Cargo.toml --locked --all-t
 The first command permits acquisition through [probe.py](../probe.py).
 The second requires the cached DMG. Both check the archive and ARM64 slice
 against [baseline.json](../baseline.json), use a temporary directory and
-run all three tests, including the otherwise ignored release test. The
+run all four tests, including the two otherwise ignored release tests. The
 release is never executed. Cargo may fetch locked crates on first use.
 For just the synthetic framing and malformed-input tests, run
 `cargo test --locked --manifest-path integration/ghostty/cms/Cargo.toml`.
@@ -37,10 +37,35 @@ the claimed team and the RFC 3161 imprint over the signature bytes.
 Tests cover truncated and extra data, a mismatched team, a missing token,
 a wrong imprint, a changed directory, a different buffer and a changed page.
 
-OpenSSL's `NO_SIGNER_CERT_VERIFY` isolates signature integrity. Embedded
-certificates and team IDs remain untrusted. The SHA-1 token stops before
-timestamp signature verification. Even a supported digest cannot produce
-an authenticated signer. Independent Apple trust anchors, issuer and
-application policy, trusted timestamp validation and revocation policy
-remain unresolved. This diagnostic does not verify external bundle seals,
-nested code or entitlement authorization.
+## Developer ID path
+
+The diagnostic accepts only a three-certificate path. It selects the leaf
+by CMS issuer and serial, checks the team OU, requires a critical Developer
+ID Application marker, digitalSignature and codeSigning only, and rejects
+unknown critical extensions. The G2 issuer must be a CA with path length
+zero, certificate and CRL signing usage and the noncritical Developer ID
+issuer marker. OpenSSL checks both issuer relationships and certificate
+signatures. The root is identified by its pin without relying on its SHA-1
+self-signature. No OS trust settings are read or changed.
+
+The pins are SHA-256 digests of complete DER certificates downloaded
+independently from [Apple PKI](https://www.apple.com/certificateauthority/)
+on 2027-01-02. Replay uses these pins offline.
+
+- [Apple Root CA](https://www.apple.com/appleca/AppleIncRootCertificate.cer)
+  `b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024`
+- [Developer ID G2](https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer)
+  `f16cd3c54c7f83cea4bf1a3e6a0819c8aaa8e4a1528fd144715f350643d2df3a`
+
+The public diagnostic checks all three validity windows at host time.
+Replay uses 2027-01-01 00:00 UTC independently of the CMS timestamp.
+Controls cover the inclusive leaf boundaries, one second outside each,
+changed certificates, a wrong issuer, a different EKU and an unknown
+critical extension.
+
+OpenSSL's `NO_SIGNER_CERT_VERIFY` isolates the detached signature check.
+The separate fixed path check confers no launch authority. The SHA-1
+timestamp token stops before timestamp signature verification. Trusted TSA
+time, revocation and an independent team and bundle authorization policy
+remain unresolved. No authenticated signer can be returned. The diagnostic
+does not verify external bundle seals, nested code or entitlement grants.
