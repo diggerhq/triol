@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "i07-libsystem-gaps",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer I07 worker"],
+    "generated": "yes",
+    "generated_by": "Codex in OpenComputer, rebuild.sh and freeze.py",
+    "license": "Apache-2.0",
+    "status": "recorded",
+    "upstream": {},
+    "notices": [],
+    "object_only": false,
+    "unknowns": [],
+    "classes": [],
+    "sdk_access": "none",
+    "redistribution": "owner-decision",
+    "service_use": "Local analysis of pinned open-source builds and the frozen jq release.",
+    "notes": "Original scripts and observed interface facts only. Input revisions, existing import policies and licences in README.md. No upstream code or binaries included."
+  }]
+}
