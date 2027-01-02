@@ -31,3 +31,30 @@ All images use dynamic lookup after confirming strict failure. Do not
 stage them in a guest. This tests symbol resolution only. MacWorkspace
 also looks up an optional classic data reader at runtime. No reader,
 icon conversion or visible icon was tested.
+
+## File types and default handlers
+
+After adding the icon providers, the combined link first stopped at
+`_kUTTypeDiskImage` in `-[MacWorkspace iconForFileType:]`. To include
+Darling's constants.c, LSInfo.m and UTType.m, initialize the header
+dependencies alongside libcxx and use a fresh output directory.
+
+```sh
+git -C "$scratch/src/darling" submodule update --init --depth 1 src/external/fmdb src/external/sqlite
+python3 -IB link/icons.py --types "$scratch/src" "$scratch/work" "$scratch/types"
+```
+
+The script checks Darling's gitlinks for FMDB (06ccf5a9, see its LICENSE)
+and SQLite (bff9af06, public domain). Only headers are used from these
+two projects. LaunchServices 26a157f3 exports 26 names. AppKit 652d8df9
+binds 11 additional constants, seven LS functions and five UTType
+functions, preserving 5,444 exports and leaving 1,032 flat imports in
+this isolated link. Removing `_kUTTypeDiskImage` from the provider's
+export list fails the AppKit residual check.
+
+LaunchServices itself has 81 strong flat imports and two weak CFURL
+package hooks. It still needs FMDatabaseQueue, FSGetCatalogInfo,
+FSPathMakeRef, _LSIsClassicApplicationURL and _LSWaitForRegistrations,
+among others. The code expects /private/var/db/launchservices.db.
+No database access or file association behavior was tested. The same
+host-only restriction applies.
