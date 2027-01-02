@@ -4,6 +4,7 @@
 #[cfg(feature = "display")] extern crate alloc;
 #[cfg(feature = "display")] mod arena;
 #[cfg(feature = "display")] mod display;
+#[cfg(feature = "display")] mod scanout;
 
 use tirol_commpage::{caps, layout, page};
 use tirol_mach::{Ipc, TaskId};

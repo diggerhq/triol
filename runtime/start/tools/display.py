@@ -1,13 +1,15 @@
 """Boot signed Darwin clients against X01 and verify the whole framebuffer."""
 from pathlib import Path
 import os
+import json
+import socket
 import runpy
 import subprocess
 import sys
 import tempfile
 
 
-def readback(mapped):
+def model(mapped):
     # X01 places the first unscaled buffer at logical (32,24) on a 2x output.
     fb = bytearray(b"\x36\x2b\x1d\xff" * (800 * 600))
     if mapped:
@@ -16,10 +18,66 @@ def readback(mapped):
                 off = 4 * ((48 + y) * 800 + 64 + x)
                 r, g = (x // 2) % 256, y // 2
                 fb[off:off+4] = bytes((r ^ g, g, r, 255))
+    return fb
+
+
+def readback(mapped):
+    fb = model(mapped)
     h = 0xcbf29ce484222325
     for byte in fb:
         h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
     return f"C05 DISPLAY mapped={int(mapped)} hash={h:016x}"
+
+
+def scanout(dest, kernel, mapped):
+    """Keep the display alive after PSCI shutdown, then read it via QMP."""
+    serial = dest / "ramfb.log"
+    ppm = dest / "screen.ppm"
+    cmd = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt", "-cpu", "max",
+           "-m", "512", "-display", "none", "-device", "ramfb", "-nic", "none",
+           "-S", "-no-shutdown", "-no-reboot", "-monitor", "none", "-qmp", "stdio",
+           "-serial", f"file:{serial}", "-kernel", str(kernel)]
+    for name, addr in [("launch.bin", run["DESC_PA"]), ("ram.bin", run["RAM_PA"])]:
+        cmd += ["-device", f"loader,file={dest/name},addr={addr:#x},force-raw=on"]
+    host, guest = socket.socketpair()
+    with host, guest, subprocess.Popen(
+            cmd, stdin=guest, stdout=guest) as proc:
+        try:
+            guest.close()
+            host.settimeout(10)
+            with host.makefile("rb") as events:
+                if "QMP" not in json.loads(events.readline()):
+                    raise RuntimeError("missing QMP greeting")
+                host.sendall(b'{"execute":"qmp_capabilities"}\n')
+                if "return" not in json.loads(events.readline()):
+                    raise RuntimeError("QMP negotiation failed")
+                host.sendall(b'{"execute":"cont"}\n')
+                while True:
+                    event = json.loads(events.readline())
+                    if "error" in event:
+                        raise RuntimeError(event)
+                    if event.get("event") == "SHUTDOWN":
+                        break
+                command = {"execute": "screendump", "arguments": {"filename": str(ppm)}, "id": 1}
+                host.sendall(json.dumps(command).encode() + b"\n")
+                while True:
+                    result = json.loads(events.readline())
+                    if result.get("id") == 1:
+                        if "return" not in result:
+                            raise RuntimeError(result)
+                        break
+        finally:
+            proc.kill()
+    lines = serial.read_text()
+    if "C05 RAMFB ready" not in lines or "C05 K EXIT status=37 via=libSystem" not in lines:
+        raise RuntimeError(lines[-1000:])
+    pixels = model(mapped)
+    expected = bytearray(800 * 600 * 3)
+    for channel in range(3):
+        expected[channel::3] = pixels[2-channel::4]
+    if ppm.read_bytes() != b"P6\n800 600\n255\n" + expected:
+        raise RuntimeError(f"wrong screen {ppm.read_bytes()[:32]!r}")
+    print("PASS ramfb", dest.name, "480000 RGB pixels")
 
 
 root = Path(__file__).resolve().parents[1]
@@ -68,3 +126,4 @@ with tempfile.TemporaryDirectory() as tmp:
             if seen != [want] or "C05 K EXIT status=37 via=libSystem" not in serial:
                 raise RuntimeError((label, want, serial[-1000:]))
             print("PASS signed Wayland", label, want)
+            scanout(dest, out/"kernel.elf", mapped)
