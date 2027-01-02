@@ -38,6 +38,7 @@ codegen-units = 1
 [workspace]
 
 [features]
+cpu-frames = []
 worker = ["unix", "dep:tirol-traps"]
 display-input = ["display"]
 display = ["dep:tirol-bootscreen", "unix", "dep:tirol-compositor", "tirol-vfs/display-pools"]

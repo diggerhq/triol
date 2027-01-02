@@ -24,8 +24,10 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
     }
 }
 
+const RAM_BYTES: u64 = if cfg!(feature = "cpu-frames") { 672 } else { 512 } << 20;
+
 // Called once by kmain with disjoint, zeroed, aligned BSS frames and a
-// six-word register snapshot. QEMU virt runs one CPU with 512 MiB of RAM.
+// six-word register snapshot. QEMU virt runs one CPU with identity-mapped RAM.
 #[no_mangle]
 pub extern "C" fn c05_commpage(
     regs: &[u64; 6],
@@ -44,7 +46,7 @@ pub extern "C" fn c05_commpage(
         mmfr0,
         ctr,
         ncpu: 1,
-        memsize: 512 << 20,
+        memsize: RAM_BYTES,
     };
     let Ok(pages) = page::build(&facts, &page::TimeInit::default()) else {
         return 0;

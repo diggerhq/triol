@@ -453,7 +453,7 @@ pub extern "C" fn c05_sysctl(
     let platform = platform::Platform {
         page_shift: 14,
         ncpu: 1,
-        memsize: 512 << 20,
+        memsize: crate::RAM_BYTES,
         dcache_line: platform::dcache_line(ctr),
         counter_hz: hz,
     };
