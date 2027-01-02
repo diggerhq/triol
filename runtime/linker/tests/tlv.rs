@@ -257,3 +257,39 @@ fn imported_descriptor_is_bound_and_rechecked() {
         }
     }
 }
+
+#[test]
+fn weak_local_pointer_maps_to_its_own_descriptor() {
+    use tirol_linker::{load_c05_profile, LinkProfile};
+    let st = store(fixture("weak-local"));
+    for delta in [0, 0x1234_4000] {
+        let req = Request {
+            main: REQ.main,
+            slides: &[(REQ.slides[0].0, SLIDE + delta), REQ.slides[1]],
+        };
+        let plan = LinkProfile::Aliases.plan(&st[..], &req).unwrap();
+        let mut m = Machine::new();
+        let mut space = m.space();
+        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+        let p = load_c05_profile(
+            LinkProfile::Aliases,
+            &plan,
+            &st[..],
+            &mut space,
+            &mut m.frames,
+            &mut mem,
+            &mut m.hw,
+        )
+        .unwrap();
+        let rec = p.images[1].tlv_v0.as_ref().unwrap();
+        assert_eq!(
+            (rec.count, rec.template.init_size, rec.template.total_size),
+            (1, 0, 16)
+        );
+        let desc = rec.descriptors;
+        let cpu = Interp::new(&space, &mut mem);
+        assert_eq!(cpu.read_u64(desc), Some(PROVIDER + bootstrap_offset()));
+        assert_eq!(cpu.read_u64(desc + 24), Some(desc));
+        assert_eq!(cpu.read_u64(rec.template.va), Some(0));
+    }
+}

@@ -62,3 +62,19 @@ for chained in (False, True):
         install="/usr/lib/libvars.dylib", deps=[(gen["LC_LOAD_DYLIB"], provider)],
         exports={"_thread": (1, 0x4200)}, tlv=dict(offsets=[0], data=bytes(8), bss=0),
         binds=[("tlv", 0, 1, "__tlv_bootstrap", False, 0)]))
+
+# Let the ARM64 linker choose the weak lookup ordinal and section layout.
+out = Path(sys.argv[1]) / "weak-local"
+out.mkdir(parents=True, exist_ok=True)
+(out / "tplan").write_bytes(gen["exe"](binds=[("got", 0, 1, "_read_shared", False, 0)]))
+(out / "libSystem.B.dylib").write_bytes(system)
+with tempfile.TemporaryDirectory() as tmp:
+    obj = Path(tmp) / "shared.o"
+    subprocess.run(["clang", "-target", "arm64-apple-macos14", "-O2", "-ffreestanding",
+                    "-x", "c", "-c", "-", "-o", obj], check=True, text=True,
+                   input="__attribute__((weak)) __thread long shared[2];\n"
+                         "long read_shared(void) { return shared[0]; }\n")
+    subprocess.run(["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
+                    "-fixup_chains", "-Z", "-no_uuid", "-no_adhoc_codesign", "-dylib",
+                    "-install_name", gen["LIB"], obj, out / "libSystem.B.dylib",
+                    "-o", out / "libtplan.dylib"], check=True)

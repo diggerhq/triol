@@ -151,6 +151,9 @@ fn chained_provider(
             symbol,
         )
     };
+    // Never coalesce storage from different TLV templates. The caller also
+    // checks the slot, the defining image and the validated descriptor.
+    let mut local_tlv = None;
     let mut first_weak = None;
     let mut strong = None;
     for (i, list) in exports.iter().enumerate() {
@@ -158,8 +161,15 @@ fn chained_provider(
             continue;
         };
         let e = &list[k];
-        if e.alias.is_some() || e.absolute || e.thread_local {
+        if e.alias.is_some() || e.absolute || local_tlv.is_some() {
             return Err(reject());
+        }
+        if e.thread_local {
+            if !e.weak_def || strong.is_some() || first_weak.is_some() {
+                return Err(reject());
+            }
+            local_tlv = Some(i);
+            continue;
         }
         let value = planned[i].base.checked_add(e.offset).ok_or_else(reject)?;
         if !planned[i]
@@ -175,7 +185,7 @@ fn chained_provider(
             return Err(reject());
         }
     }
-    Ok(strong.or(first_weak))
+    Ok(local_tlv.or(strong).or(first_weak))
 }
 
 // Main-image run paths only. Expand against guest names, without any
@@ -807,6 +817,7 @@ fn build<S: Store + ?Sized>(
         let mut addend_addrs = Vec::new();
         // A pointer section must consist entirely of eager descriptor imports.
         // Count slots without allocating from an untrusted section length.
+        let mut local_threads = alloc::collections::BTreeSet::new();
         let mut remaining = 0_u64;
         let bad_pointer = || {
             err(
@@ -939,9 +950,16 @@ fn build<S: Store + ?Sized>(
                     }
                     let found = from.and_then(|root| resolve(root, symbol));
                     match found {
-                        Some((_, e))
-                            if e.thread_local
-                                && (ordinal <= 0
+                        Some((t, e)) => {
+                            if e.thread_local {
+                                let valid_source = if e.weak_def {
+                                    ordinal == -3
+                                        && t == ii
+                                        && l.img.flags & macho::MH_WEAK_DEFINES != 0
+                                } else {
+                                    ordinal > 0
+                                };
+                                if !valid_source
                                     || weak_import
                                     || lazy
                                     || addend != 0
@@ -949,16 +967,17 @@ fn build<S: Store + ?Sized>(
                                         s.segment == f.segment
                                             && addr % 8 == 0
                                             && (s.addr..s.addr + s.size).contains(&(addr - slide))
-                                    })) =>
-                        {
-                            return Err(err(
-                                &l.path,
-                                ErrorKind::Unsupported(Unsupported::TlvExport),
-                                symbol,
-                            ))
-                        }
-                        Some((t, e)) => {
-                            if e.thread_local {
+                                    })
+                                {
+                                    return Err(err(
+                                        &l.path,
+                                        ErrorKind::Unsupported(Unsupported::TlvExport),
+                                        symbol,
+                                    ));
+                                }
+                                if e.weak_def {
+                                    local_threads.insert(e.name.as_str());
+                                }
                                 remaining = remaining.checked_sub(1).ok_or_else(bad_pointer)?;
                             }
                             let v = if e.absolute {
@@ -1127,7 +1146,10 @@ fn build<S: Store + ?Sized>(
                         .is_ok()
                 })
             });
-            if l.img.kind != Kind::Dylib || !descriptor {
+            if l.img.kind != Kind::Dylib
+                || !descriptor
+                || (e.weak_def && !local_threads.contains(e.name.as_str()))
+            {
                 return Err(err(
                     &l.path,
                     ErrorKind::Unsupported(Unsupported::TlvExport),
