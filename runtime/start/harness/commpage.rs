@@ -132,6 +132,7 @@ pub extern "C" fn c05_self_trap(
     x0: u32,
     x1: u32,
     x2: u32,
+    x3: u32,
     allocated: &mut u32,
 ) -> u32 {
     use tirol_mach::abi::SEND_INVALID_DEST;
@@ -156,6 +157,12 @@ pub extern "C" fn c05_self_trap(
             };
             *allocated = name;
             0
+        }
+        -21 if ipc.task_of_name(task, x0) == Some(task) => {
+            if x1 != x2 || x3 != u32::from(tirol_mach::abi::MAKE_SEND) {
+                return tirol_machvm::abi::KERN_NOT_SUPPORTED;
+            }
+            ipc.make_send_local(task, x1)
         }
         -22 | -23 if ipc.task_of_name(task, x0) == Some(task) => {
             ipc.change_member(task, x1, x2, selector == -22)

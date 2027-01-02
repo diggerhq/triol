@@ -74,7 +74,10 @@ or returns `*_TIMED_OUT` after the deadline, or `MACH_RCV_PORT_DIED` when the po
 - Receive: a message larger than `rcv_size` is dequeued and destroyed with its rights
   (`MACH_RCV_TOO_LARGE`, XNU without `MACH_RCV_LARGE`). The trailer is the 8-byte
   `mach_msg_trailer_t` (type 0, size 8).
-- Queue limit 5 (`MACH_PORT_QLIMIT_DEFAULT`).
+- Queue limits default to 5. A receive-right holder can set 0–1024 via
+  `MACH_PORT_LIMITS_INFO`. A smaller limit preserves pending messages and
+  blocks new sends while occupancy meets or exceeds it. The independent
+  shared pool of 32 messages still bounds all queues together.
 
 ## Divergences and limits (reported, not hidden)
 

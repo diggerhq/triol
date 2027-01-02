@@ -647,3 +647,66 @@ fn set_status_reports_only_live_members() {
     assert_eq!(ipc.set_members(a, set, &mut names), Err(KERN_INVALID_NAME));
     ok(&ipc);
 }
+
+#[test]
+fn receive_limit_controls_admission_without_losing_queued_messages() {
+    let (mut ipc, a, b) = two();
+    let p = ipc.alloc_receive(a).unwrap();
+    let s = ipc.insert_send(a, p, b).unwrap();
+    assert_eq!(ipc.set_queue_limit(b, s, 1), KERN_INVALID_RIGHT);
+    assert_eq!(ipc.set_queue_limit(a, p, QLIMIT_MAX), KERN_SUCCESS);
+    for i in 0..8 {
+        send(&mut ipc, b, (s, COPY_SEND), (0, 0), None, &[i]).unwrap();
+    }
+    assert_eq!(ipc.set_queue_limit(a, p, 1), KERN_SUCCESS);
+    assert_eq!(
+        ipc.set_queue_limit(a, p, QLIMIT_MAX + 1),
+        KERN_INVALID_VALUE
+    );
+    for i in 0..8 {
+        assert!(matches!(
+            send(&mut ipc, b, (s, COPY_SEND), (0, 0), None, b"x"),
+            Err(MsgErr::Wait(_))
+        ));
+        assert_eq!(recv(&mut ipc, a, p).unwrap().data, [i, 0, 0, 0]);
+        ok(&ipc);
+    }
+    for _ in 0..MAX_KMSGS + 1 {
+        send(&mut ipc, b, (s, COPY_SEND), (0, 0), None, b"x").unwrap();
+        assert!(matches!(
+            send(&mut ipc, b, (s, COPY_SEND), (0, 0), None, b"y"),
+            Err(MsgErr::Wait(_))
+        ));
+        recv(&mut ipc, a, p).unwrap();
+    }
+    assert_eq!(ipc.set_queue_limit(a, p, 0), KERN_SUCCESS);
+    assert!(matches!(
+        send(&mut ipc, b, (s, COPY_SEND), (0, 0), None, b"x"),
+        Err(MsgErr::Wait(_))
+    ));
+    assert_eq!(ipc.destroy_name(a, p), KERN_SUCCESS);
+    assert_eq!(ipc.set_queue_limit(a, p, 1), KERN_INVALID_NAME);
+    let q = ipc.alloc_receive(a).unwrap();
+    for _ in 0..QLIMIT_DEFAULT {
+        send(&mut ipc, a, (q, MAKE_SEND), (0, 0), None, b"x").unwrap();
+    }
+    ok(&ipc);
+}
+
+#[test]
+fn make_send_requires_receive_and_reuses_a_full_table() {
+    let (mut ipc, a, b) = two();
+    let p = ipc.alloc_receive(a).unwrap();
+    let s = ipc.insert_send(a, p, b).unwrap();
+    assert_eq!(ipc.make_send_local(b, s), KERN_INVALID_RIGHT);
+    while ipc.alloc_receive(a).is_some() {}
+    assert_eq!(ipc.live_names(a), MAX_NAMES);
+    assert_eq!(ipc.make_send_local(a, p), KERN_SUCCESS);
+    assert_eq!(ipc.make_send_local(a, p), KERN_SUCCESS);
+    ok(&ipc);
+    send(&mut ipc, a, (p, MOVE_SEND), (0, 0), None, b"test").unwrap();
+    assert_eq!(ipc.deallocate(a, p), KERN_SUCCESS);
+    assert_eq!(ipc.deallocate(a, p), KERN_INVALID_RIGHT);
+    assert_eq!(recv(&mut ipc, a, p).unwrap().data, b"test");
+    ok(&ipc);
+}

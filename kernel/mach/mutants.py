@@ -37,7 +37,7 @@ MUTANTS = [
     ("receive waiter misses port death", I, "                    w.died = true;", ""),
     ("circular receive rights accepted", I, "if self.circular(dest, p) {", "if false {"),
     ("kernel-object messages queued", I, "if self.ports[dest as usize].kobject.is_some() {", "if false {"),
-    ("queue limit off by one", I, "if port.qlen as usize == QLIMIT_DEFAULT {", "if port.qlen as usize == QLIMIT_DEFAULT - 1 {"),
+    ("queue limit off by one", I, "if u16::from(port.qlen) >= port.qlimit {", "if u16::from(port.qlen) + 1 >= port.qlimit {"),
     ("too-large message left queued", I,
      "            self.dequeue(p);\n            self.destroy_kmsg(k, &mut work, &mut n);\n            while n > 0 {",
      "            while n > 0 {"),
