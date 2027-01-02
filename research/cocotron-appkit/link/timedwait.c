@@ -26,7 +26,7 @@ int main(void) {
   unsigned msg[14] = {0x1513,40,task,reply,0,3418,0,1,0,1};
   if (trap(-31,(word)msg,3,40,56,reply) || msg[5] != 3518 || !msg[7]) return 10;
   unsigned port = msg[7];
-  if (timed(port, (interval){0,1000000000}) != 4) return 11;
+  if (timed(port, (interval){0,1000000000}) != 18) return 11;
   if (timed(port, (interval){0,0}) || timed(port, (interval){0,0}) != 49) return 12;
   if (timed(port, (interval){2,0}) != 46) return 13;
   word hz;

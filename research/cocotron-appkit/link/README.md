@@ -214,14 +214,14 @@ nanoseconds. The variant unpacks only the public wrapper. The raw trap,
 the four previous dylibs and their pins remain unchanged.
 
 Use the L04 build above. Set START to an absolute runtime/start path at
-#752 commit 2de99d8d in a separate checkout, with C05 dependencies installed.
+#752 commit 98248db8 in a separate checkout, with C05 dependencies installed.
 
     (cd "$START" && bash check.sh)
     python3 -IB research/cocotron-appkit/link/timedwait.py "$START" "$out/obj" "$START/target/c05-run/build/kernel.elf"
 
 The same signed caller leaves 13 in w2. The original image returns 11
 from the client because invalid nanoseconds consumed a permit. The new
-one rejects the interval, preserves the permit, checks a zero poll and
+one rejects the interval with KERN_INVALID_VALUE (18), preserves the permit, checks a zero poll and
 a two-second refusal, and waits at least five milliseconds on an empty
 semaphore. Both layouts must exit 37 with the new provider. This tests
 the wrapper only. It does not exercise delayed Dispatch callbacks.
