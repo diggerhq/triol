@@ -116,8 +116,10 @@ def wide_store(out, lib, opts, lookup=False):
         if rc != 1 or "too many entries" not in str(error) or dest.exists():
             raise RuntimeError(("default store overflow", error))
         flags = opts + ["--large-store"]
+        # At 64 MiB spacing each leaf needs its own 32 MiB L3 window.
+        base, stride = (0x1000000000, 0x4000000) if count > 80 else (0x400000000, 0x1000000)
         for i, (name, _) in enumerate(libs):
-            flags += ["--slide", f"{name}={0x400000000 + i * 0x1000000:#x}"]
+            flags += ["--slide", f"{name}={base + i * stride:#x}"]
         if count == 128:
             # One extra store entry must fail before writing a launch.
             dest = out / "wide-overflow"
@@ -125,6 +127,20 @@ def wide_store(out, lib, opts, lookup=False):
                                          images=images + [("/extra", libs[0][1])])
             if rc != 1 or "too many entries" not in str(error) or dest.exists():
                 raise RuntimeError(("large store overflow", error))
+            # A distinct L2 and L3 per leaf still exceeds the fixed table pool.
+            sparse = opts + ["--large-store"]
+            for i, (name, _) in enumerate(libs):
+                sparse += ["--slide", f"{name}={(i + 2) << 36:#x}"]
+            dest = out / "table-overflow"
+            rc, launch, err = run["tstart"](str(dest), files, run["SLIDES"]["s1"],
+                                            extra=sparse, images=images,
+                                            interp=[(run["DYLD"], str(build / "dyld-lookup"))])
+            if rc:
+                raise RuntimeError((launch, err))
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if "C05 K PANIC out of page tables" not in serial or "C05 K ENTER" in serial:
+                raise RuntimeError(serial[-500:])
+            print("PASS refused sparse table overflow before EL0")
         for label, slides in run["SLIDES"].items():
             dest = out / f"wide-{count}-{label}"
             interp = [(run["DYLD"], str(build / "dyld-lookup"))] if lookup else None

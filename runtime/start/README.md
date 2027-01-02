@@ -151,10 +151,13 @@ larger than the default store. Successful launch still requires the
 mapped images, read-only store copy and startup state to fit in guest RAM.
 
 By default the C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
-additional virtual slot for the stack guard. Its standalone QEMU harness allows 96
+additional virtual slot for the stack guard. Its standalone QEMU harness allows 144
 translation tables and 1,536 mapped pages. A full descriptor occupies
 36,992 bytes of the 64 KiB gap before the default RAM base. The table
-budget depends on virtual spacing as well as page count.
+budget depends on virtual spacing as well as page count. The 107- and
+128-image fixtures place the extra libraries 64 MiB apart so each uses a
+separate L3 table. At 64 GiB spacing each also needs its own L2 table.
+The harness detects exhaustion and stops before entering EL0.
 
 For verified standalone launches, `--large-store` also allows 8,192 frames
 (128 MiB). If all mappings fit the default pool, the launcher emits the
