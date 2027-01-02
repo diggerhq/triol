@@ -1,0 +1,40 @@
+{
+ "v": 0,
+ "note": "L02-3 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l02-3-dyld-exec",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L02-3 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L02-3 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "interface_sources": {
+    "note": "No Apple source was read for this ticket. Syscall numbers, dyld messages and the TDH0 handoff layout are taken from L02's runtime/dyld at the pinned commit (pins.json); kernel/link.ld, kernel/src/entry.S, kernel/src/main.rs and the boot/MMU/console head of kernel/src/guest.rs are copied from worker/L07 runtime/libmalloc/guest (original Tirol code)."
+   },
+   "unknowns": [
+    "No Mac observation: the expected transcripts are L02's harness and vectors/v0.json, not a device capture.",
+    "getpid is the harness constant 77; the shim has no process table.",
+    "evidence/ is the observed output of one QEMU run, not a reference result."
+   ]
+  }
+ ]
+}

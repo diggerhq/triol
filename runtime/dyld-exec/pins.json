@@ -1,0 +1,8 @@
+{
+ "L02": {"branch": "worker/L02", "commit": "c000f5ac80735262a8ca8419a5cf1daa9b8f723a",
+         "paths": ["runtime/dyld", "runtime/tlv", "kernel/fpsimd"]},
+ "L02-1": {"branch": "worker/L02-1", "commit": "e10eacc0f525b490344c158dea08d30cb8a35e80",
+           "paths": ["runtime/dyld-fixups"]},
+ "L02-2": {"branch": "worker/L02-2", "commit": "35c46a3a6e3472158038e26f35f10f043a411e01",
+           "paths": ["runtime/dyld-paths"]}
+}
