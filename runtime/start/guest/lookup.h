@@ -42,6 +42,22 @@ static _Bool process_is_restricted(void) { return store_only; }
 static const u8 *bound_images;
 static u32 bound_count;
 
+// Keep the original read-only launch path separate from the public image
+// records and writable argument vector. The handoff size is a u32.
+static const char *executable_path;
+static u32 executable_size;
+
+static int get_executable_path(char *buffer, u32 *capacity) {
+  if (!capacity) return -1;
+  if (!buffer || *capacity < executable_size) {
+    *capacity = executable_size;
+    return -1;
+  }
+  for (u32 i = 0; i < executable_size; ++i)
+    buffer[i] = executable_path[i];
+  return 0;
+}
+
 // LP64 Dl_info for the exact Mach header case. No symbol search or
 // dereference of the caller's candidate address is needed.
 struct address_info {
@@ -189,6 +205,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)fork_prepare;
   else if (matches(name, "__dyld_fork_child"))
     *result = (void *)fork_child;
+  else if (matches(name, "__dyld__NSGetExecutablePath"))
+    *result = (void *)get_executable_path;
   else if (matches(name, "__dyld_dladdr"))
     *result = (void *)header_address;
   else if (matches(name, "__dyld_process_is_restricted"))
@@ -266,6 +284,10 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count,
                     &kind, &data, &len) || kind != (i ? KIND_DYLIB : KIND_EXEC) ||
         len < 32 || !same(data, records[i].header, 32))
       fail(3);
+    if (i == 0) {
+      executable_path = records[i].path;
+      executable_size = (u32)(at - start + 1);
+    }
     at++;
   }
   if (at != end || *(volatile u64 *)slot)

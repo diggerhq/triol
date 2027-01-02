@@ -17,6 +17,7 @@ dependencies = [
  "tirol-mig",
  "tirol-net",
  "tirol-network",
+ "tirol-pthread",
  "tirol-tty",
  "tirol-vfs",
  "tirol-virt-disk",
@@ -109,6 +110,25 @@ dependencies = [
 
 [[package]]
 name = "tirol-network"
+version = "0.1.0"
+
+[[package]]
+name = "tirol-pthread"
+version = "0.1.0"
+dependencies = [
+ "tirol-threads",
+ "tirol-traps",
+]
+
+[[package]]
+name = "tirol-threads"
+version = "0.1.0"
+dependencies = [
+ "tirol-traps",
+]
+
+[[package]]
+name = "tirol-traps"
 version = "0.1.0"
 
 [[package]]
