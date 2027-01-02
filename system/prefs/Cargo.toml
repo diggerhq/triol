@@ -1,0 +1,23 @@
+[package]
+name = "tirol-prefs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Guest runtime code: `no_std` + `alloc` (the daemon runs on the guest's malloc).
+# The only dependency is F05's MIG crate (itself dependency-free) for the `Mach` trait,
+# the message codec and the bootstrap client.
+[dependencies]
+tirol-mig = { path = "../../runtime/mig" }
+
+# Host tests drive the daemon and its clients through F04's real trap layer.
+[dev-dependencies]
+tirol-mach = { path = "../../kernel/mach" }
+tirol-memory = { path = "../../kernel/memory" }
+
+# Standalone until the coordinator links crates.
+[workspace]
+
+[features]
+unix-fs = []

@@ -1,0 +1,70 @@
+rustc 1.90.0 (1159e78c4 2025-09-14)
+Python 3.12.3
+23e058a008f533292ec25a5384866762e52a0ab4d2b903fe7a3901f7733460d9  vectors/bplist.json
+    Checking tirol-prefs v0.1.0 (/workspace/triol/system/prefs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+   Compiling tirol-prefs v0.1.0 (/workspace/triol/system/prefs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests src/lib.rs (target/debug/deps/tirol_prefs-c43479840f9a8c75)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bplist.rs (target/debug/deps/bplist-7c3a7a1e90c6f8b4)
+
+running 6 tests
+test reader_rejects ... ok
+test pinned_encodings_and_round_trip ... ok
+test layout_rules ... ok
+test random_round_trips ... ok
+test reader_is_total ... ok
+test shared_subtrees_have_a_decode_budget ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/disk.rs (target/debug/deps/disk-4bd6516b114d6dca)
+
+running 1 test
+test reopen_binary_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/smoke.rs (target/debug/deps/smoke-9fc8c73f76ee3074)
+
+running 7 tests
+test notices_refresh_cache_and_release_dead_rights ... ok
+test unknown_rpc_is_observable ... ok
+test refused_changes_leave_files_untouched ... ok
+test boots_and_tears_down ... ok
+test precedence_and_paths ... ok
+test multi_chunk_domain ... ok
+test retry_merges_external_edits_and_tombstones ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stress.rs (target/debug/deps/stress-ad79aef30fa6f55c)
+
+running 1 test
+test overlapping_sync ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests tirol_prefs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+ok   empty_dict
+ok   scalars
+ok   strings
+ok   uniquing
+ok   nested
+ok   count15
+ok   prefs_like
+plist_check: 7/7 match plistlib (reader and writer)
+caught stale whole-domain writeback: overlapping_sync (lost write in round 1)
+caught discard dirty keys on failed replace: retry_merges_external_edits_and_tombstones (assertion `left == right` failed)
+caught drop notices: notices_refresh_cache_and_release_dead_rights (assertion `left == right` failed)
