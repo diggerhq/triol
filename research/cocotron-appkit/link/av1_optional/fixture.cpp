@@ -9,17 +9,20 @@
 #define SUPPRESS_UNRETAINED_LOCAL
 #define _STORE_IN_DLSYM_SECTION
 #define ASSERT(ok) do { if (!(ok)) std::exit(81); } while (0)
-#define RELEASE_ASSERT_WITH_MESSAGE(ok, ...) do { if (!(ok)) std::exit(80); } while (0)
+#define RELEASE_ASSERT_WITH_MESSAGE(ok, ...) do { if (!(ok)) std::exit(later ? 82 : 80); } while (0)
 using Boolean = unsigned char;
 using CMVideoCodecType = uint32_t;
 using CFStringRef = const char*;
 using CFDictionaryRef = const char*;
-extern int opens, lookups, calls;
+extern int opens, lookups, calls, refs, closes;
+extern bool later;
 extern char scenario;
 #include "macros.inc"
 
-#ifdef LOADER
 #define RTLD_NOW 2
+void* dlopen(const char*, int);
+int dlclose(void*);
+#ifdef LOADER
 using dispatch_once_t = int;
 static void dispatch_once(int* state, void (^body)()) {
     if (!*state) {
@@ -27,10 +30,19 @@ static void dispatch_once(int* state, void (^body)()) {
         body();
     }
 }
-static void* dlopen(const char* path, int mode) {
-    ASSERT(++opens == 1 && mode == RTLD_NOW);
+void* dlopen(const char* path, int mode) {
+    ++opens;
+    ASSERT(mode == RTLD_NOW);
     ASSERT(!strcmp(path, "/System/Library/Frameworks/VideoToolbox.framework/VideoToolbox"));
-    return strchr("aw", scenario) ? nullptr : &opens;
+    if (strchr("aw", scenario)) return nullptr;
+    ++refs;
+    return &opens;
+}
+int dlclose(void* handle) {
+    ASSERT(handle == &opens && refs > 0);
+    ++closes;
+    --refs;
+    return 0;
 }
 static Boolean hardware(CMVideoCodecType codec) {
     ASSERT(codec == 'av01');
@@ -44,7 +56,7 @@ static CFDictionaryRef capabilities() {
 static void* dlsym(void* handle, const char* name) {
     ++lookups;
     if (!handle) return nullptr;
-    ASSERT(handle == &opens);
+    ASSERT(handle == &opens && refs > 0);
     if (scenario == 'm') return nullptr;
     if (!strcmp(name,"VTIsHardwareDecodeSupported")) return reinterpret_cast<void*>(hardware);
     if (!strcmp(name,"VTCopyAV1DecoderCapabilitiesDictionary")) return reinterpret_cast<void*>(capabilities);
@@ -58,7 +70,8 @@ static void* dlsym(void* handle, const char* name) {
 }
 #include "source.inc"
 #else
-int opens, lookups, calls;
+int opens, lookups, calls, refs, closes;
+bool later;
 char scenario;
 #include "header.inc"
 namespace WebCore {
@@ -113,7 +126,11 @@ int main(int argc, char** argv) {
     using namespace WebCore;
     ASSERT(argc == 2);
     scenario = argv[1][1];
-    if (scenario == 'w') ASSERT(!isVideoToolboxFrameworkAvailable());
+    if (scenario == 'w') {
+        ASSERT(!isVideoToolboxFrameworkAvailable());
+        // A pre-existing optional miss consumes the shared once token.
+        ASSERT(!VideoToolboxLibrary(false) && opens == 1);
+    }
     if (*argv[1] == 'h') {
         setAV1HardwareDecoderAvailable(true);
         ASSERT(av1HardwareDecoderAvailable() && opens == (scenario == 'w'));
@@ -127,11 +144,29 @@ int main(int argc, char** argv) {
         ASSERT(calls == !!strchr("ynu9", scenario));
         if (scenario >= '2' && scenario <= '9') ASSERT(lookups == scenario - '0');
     }
-    ASSERT(opens == !strchr("il",scenario));
+    bool skipped = strchr("il",scenario);
+#ifdef GUARDED
+    ASSERT(opens == (skipped ? 0 : scenario == 'a' ? 1 : 2));
+    ASSERT(closes == !strchr("awil", scenario));
+#else
+    ASSERT(opens == !skipped && !closes);
+#endif
+    ASSERT(refs == !strchr("awil", scenario));
     if (strchr("il",scenario)) ASSERT(!lookups);
     if (scenario == 'm') ASSERT(lookups == 1);
 #ifdef GUARDED
     if (strchr("aw",scenario)) ASSERT(!lookups);
+    if (scenario == 'a' && argv[1][2] == 'r') {
+        later = true;
+        VideoToolboxLibrary(false); // must still enter the required-load assertion
+        return 83;
+    }
+    if (scenario == 'a' && argv[1][2] == 'p') {
+        scenario = 'y'; // simulate later availability in the host fixture
+        ASSERT(VideoToolboxLibrary(false) && opens == 2 && refs == 1);
+    }
+    if (scenario == 'y')
+        ASSERT(VideoToolboxLibrary(false) && opens == 2 && refs == 1);
 #endif
 }
 #endif

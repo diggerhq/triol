@@ -69,7 +69,9 @@ for variant, flags in [
     (out / "av1.inc").write_text(
         text[
             text.index(
-                "std::optional<MediaCapabilitiesInfo> validateAV1Parameters"
+                "static bool videoToolboxAvailableForAV1()"
+                if flags
+                else "std::optional<MediaCapabilitiesInfo> validateAV1Parameters"
             ) : text.rindex("\n}\n\n#endif")
         ]
     )
@@ -84,3 +86,9 @@ for variant, flags in [
             if status != expected:
                 sys.exit(f"{variant} {path}{case}: got {status}, expected {expected}")
         print(variant, path, "PASS", len(cases))
+        if flags:
+            for suffix, expected in [("ar", 82), ("ap", 0)]:
+                status = sp.run([exe, path + suffix], check=False).returncode
+                if status != expected:
+                    sys.exit(f"{path}{suffix}: got {status}, expected {expected}")
+            print(path, "later required load PASS")
