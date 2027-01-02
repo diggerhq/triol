@@ -416,6 +416,23 @@ static u64 *user_leaf(u64 va) {
   return (*p & 3) == PAGE ? p : 0;
 }
 
+/* Replace a private launch page with zero-filled anonymous memory in place.
+ * EL0 is stopped. Never change permissions, touch the arena or replace a
+ * permanent mapping. Launch pages outside the arena cannot be deallocated. */
+#define PERMANENT (1ul << 56)
+u32 c05_replace_page(u64 va, u64 reply) {
+  if (va >= (1ul << 47) || (va & 0x3fff)) return 4;
+  if (va - VM_BASE < ARENA_COUNT * 16384ul) return 46;
+  if (reply < va + 16384 && reply + 52 > va) return 4;
+  u64 *p = user_leaf(va);
+  if (!p) return 1;
+  if ((*p & (PERMANENT | ORIGINAL_RW | UXN | AP_RO)) != (ORIGINAL_RW | UXN | AP_RW))
+    return 2;
+  for (u64 i = 0; i < 16384; ++i) ((volatile u8 *)va)[i] = 0;
+  *p |= PERMANENT;
+  return 0;
+}
+
 /* Only change access bits on originally writable, non-executable pages.
  * EL1-only leaves retain ownership when EL0 requests PROT_NONE. */
 static u32 protect_user(u64 addr, u64 len, u32 prot) {
@@ -503,7 +520,10 @@ static u32 task_rpc(const u64 *f) {
   if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
   volatile u8 *user = (volatile u8 *)addr;
   for (u32 i = 0; i < send; ++i) msg[i] = user[i];
-  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, recv >= 56 && user_writable(addr, 56));
+  /* Check the complete reply before borrowing the arena for dispatch. */
+  u32 writable = recv >= 56 && user_writable(addr, 56) ? 56 :
+                 recv >= 52 && user_writable(addr, 52) ? 52 : 0;
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, writable);
   if (status) return status;
   u64 capacity = ARENA_COUNT * 16384ul;
   if (out[4] > sizeof names / sizeof names[0] || (out[4] && (out[1] != 0x4000 || out[3])) ||

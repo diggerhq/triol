@@ -711,7 +711,7 @@ with tempfile.TemporaryDirectory() as tmp:
         slides = dict(wide, handoff=0x12fffc000)
         reject("wide-overlap-" + label, inputs, expanded, "Mach VM arena overlap")
         slides = run["SLIDES"][label]
-        for mode in ("s", "w", "z"):
+        for mode in ("s", "w", "z", "m"):
             dest = out / ("sparse-" + label + mode)
             rc, result, err = run["tstart"](str(dest), inputs, wide,
                                            extra=opts if mode == "s" else expanded,
@@ -727,7 +727,8 @@ with tempfile.TemporaryDirectory() as tmp:
             if expected not in serial or "el1_traps=0" not in serial:
                 raise RuntimeError((label, mode, serial[-500:]))
             print("PASS sparse arena", label, mode)
-        for mode, expected in [("b", "C05 K EXIT status=37 via=libSystem"),
+        for mode, expected in [("m", "C05 K EXIT status=37 via=libSystem"),
+                               ("b", "C05 K EXIT status=37 via=libSystem"),
                                ("p", "C05 K EXIT status=37 via=libSystem"),
                                ("x", "ec=0x20 iss=0xf elr=0x120000000 far=0x120000000"),
                                ("r", "far=0x120000000"),
