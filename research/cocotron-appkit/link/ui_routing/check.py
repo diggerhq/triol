@@ -333,9 +333,9 @@ if shared:
     # The shared-Foundation profile links no stand-in, so its fixups differ
     # from the pins above. They come from its own ARM64 replay (SDK, scratch
     # 0228e344 of this checker for the timeline).
-    fixups = (None if popover
+    fixups = ((452, {"rebase": 3844, "bind": 673}) if popover  # SDK, #889 86c1e93d with ColorKit
               else (448, {"rebase": 3677, "bind": 647}) if transition  # SDK, #889 676f6412
-              else None if selection
+              else (448, {"rebase": 3633, "bind": 638}) if selection  # SDK, #889 86c1e93d
               else (445, {"rebase": 3567, "bind": 627}) if attributed  # SDK, scratch 57bc4d52
               else (419, {"rebase": 3554, "bind": 599}) if timeline else None)
     print("shared Foundation", button.digest(shared / "Foundation"), flush=True)

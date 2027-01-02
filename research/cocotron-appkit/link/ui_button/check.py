@@ -437,6 +437,12 @@ def check_group(
         require("transition support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
+    if popover:
+        # The optimized client takes Edge's descriptor for arrowEdge (SDK replay).
+        support = {"_$s7SwiftUI4EdgeOMn"}
+        require("popover support outside measured imports", support & (strong | weak), set())
+        names |= support
+        demand |= support
     layout.write_names(work / "exports", names)
     ids = [
         prior.CORE,

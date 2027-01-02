@@ -101,8 +101,12 @@ TransitionDemand.swift, five imports and three support exports. Both
 need FOUNDATION_OUTPUT. The SDK replay of 676f6412 pins the shared
 `--transition` fixups at 448 imports, 647 binds and 3677 rebases (SDK
 SwiftUI 189eb210, strict client 77f948d8, 621 of 654 strong plus 4 weak).
-`--selection` alone is not pinned yet.
+`--selection` alone pins at 448 imports, 638 binds and 3633 rebases (SDK
+SwiftUI 6f993192, strict client a585e0b7).
 
 `--popover` (implies `--transition`) adds [ui_popover](../ui_popover/README.md):
-Popover.swift, its Linux host, PopoverDemand.swift and five imports. No
-patches. `--transition` alone builds exactly as before.
+Popover.swift, its Linux host, PopoverDemand.swift, five imports and one
+support export, Edge's descriptor. No patches. `--transition` alone builds
+exactly as before. Shared fixups: 452 imports, 673 binds and 3844 rebases
+(SDK SwiftUI 46b5a23c, strict client db681832, 626 of 654 strong plus 4
+weak).

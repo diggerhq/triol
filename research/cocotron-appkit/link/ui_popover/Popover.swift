@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import CoreGraphics
-#if !os(macOS)
+#if os(macOS)
+// CGRect comes from the AppKit headers behind HostingKit, as CGPoint does for position(_:).
+import HostingKit
+import ColorKit
+#else
 import struct Foundation.CGRect
 #endif
 
@@ -22,11 +26,7 @@ import struct Foundation.CGRect
 extension Anchor.Source where Value == CGRect {
     public static var bounds: Self { Self(storage: AnchorStorage(nil)) }
     public static func rect(_ r: CGRect) -> Self {
-        #if os(macOS)
         let rect = (r.origin.x.native, r.origin.y.native, r.size.width.native, r.size.height.native)
-        #else
-        let rect = (Double(r.origin.x), Double(r.origin.y), Double(r.size.width), Double(r.size.height))
-        #endif
         return Self(storage: AnchorStorage(rect))
     }
 }

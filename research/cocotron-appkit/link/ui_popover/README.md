@@ -11,7 +11,8 @@ opaque descriptor out of line. See imports.txt: five strong names.
 - `Anchor` and `Anchor.Source` are frozen around one retained reference; no
   `Anchor` metadata is imported. `PopoverAttachmentAnchor` stays resilient.
 - CGRect mangles as `So6CGRectV` on ARM64, where it comes from
-  CoreGraphics like CGPoint in `position(_:)`. The Linux build uses
+  the AppKit headers behind HostingKit, like CGPoint in `position(_:)`, so
+  Popover.swift imports HostingKit and ColorKit on macOS as ui_layering does. The Linux build uses
   Foundation's CGRect, so only the ARM64 check proves those two names.
 - Result builders are not in this stack; `content` takes a closure as the
   client already built it. The attribute does not affect the ABI.
@@ -42,7 +43,8 @@ Popovers inside popover content are not collected.
 
 Part of the shared routing build: `python3 link/ui_routing/check.py --popover`
 (implies `--transition`) adds Popover.swift, the Linux host and
-PopoverDemand.swift. Host.swift covers placement on all four edges, flipping,
+PopoverDemand.swift, and exports `_$s7SwiftUI4EdgeOMn` outside the measured
+group because the optimized client takes Edge's descriptor. Host.swift covers placement on all four edges, flipping,
 sliding, the arrow, the three anchor forms, an invalid rect, unchanged
 window pixels, buttons, outside presses and Escape. Each of these mutations
 fails it: no flip, no slide, no layout target, no dismissal outside, Escape
