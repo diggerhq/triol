@@ -1,0 +1,30 @@
+##
+# Host Database (guest). localhost as on the reference profile.
+##
+127.0.0.1	localhost
+255.255.255.255	broadcasthost
+::1             localhost
+10.0.2.15	tirol-guest.local tirol-guest   # guest-local name
+fe80::1%lo0	linklocal
+not-an-address	bogus
+10.0.2.16
+10.1.0.0 many
+10.1.0.1 many
+10.1.0.2 many
+10.1.0.3 many
+10.1.0.4 many
+10.1.0.5 many
+10.1.0.6 many
+10.1.0.7 many
+10.1.0.8 many
+10.1.0.9 many
+10.1.0.10 many
+10.1.0.11 many
+10.1.0.12 many
+10.1.0.13 many
+10.1.0.14 many
+10.1.0.15 many
+10.1.0.16 many
+10.1.0.17 many
+10.1.0.18 many
+10.1.0.19 many

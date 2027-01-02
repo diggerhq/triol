@@ -1,0 +1,32 @@
+pw root name=root uid=0 gid=0 dir=/var/root shell=/bin/sh gecos=System Administrator errno=unchanged
+pw uid 1 name=daemon uid=1 gid=1 dir=/var/root shell=/usr/bin/false gecos=System Services errno=unchanged
+pw nobody name=nobody uid=4294967294 gid=4294967294 dir=/var/empty shell=/usr/bin/false gecos=Unprivileged User errno=unchanged
+pw tirol-l11-absent NULL errno=unchanged
+pw uid 4242 NULL errno=unchanged
+gr wheel name=wheel gid=0 mem=root errno=unchanged
+gr gid 20 name=staff gid=20 mem=root errno=unchanged
+gr tirol-l11-absent NULL errno=unchanged
+host localhost name=localhost type=2 len=4 addr=127.0.0.1 errno=unchanged
+host tirol-l11-absent.invalid NULL h_errno=1 errno=unchanged
+ai localhost 80 family=0 rc=0
+  family=30 socktype=2 proto=17 len=28 addr=0:0:0:0:0:0:0:1 port=80
+  family=30 socktype=1 proto=6 len=28 addr=0:0:0:0:0:0:0:1 port=80
+  family=2 socktype=2 proto=17 len=16 addr=127.0.0.1 port=80
+  family=2 socktype=1 proto=6 len=16 addr=127.0.0.1 port=80
+ai localhost http family=2 rc=0
+  family=2 socktype=2 proto=17 len=16 addr=127.0.0.1 port=80 canon=localhost
+  family=2 socktype=1 proto=6 len=16 addr=127.0.0.1 port=80
+ai 127.0.0.1 NULL family=2 rc=0
+  family=2 socktype=2 proto=17 len=16 addr=127.0.0.1 port=0
+  family=2 socktype=1 proto=6 len=16 addr=127.0.0.1 port=0
+ai localhost NULL family=2 rc=8 nodename nor servname provided, or not known
+ai tirol-l11-absent.invalid 80 family=0 rc=8 nodename nor servname provided, or not known
+ai localhost tirol-l11-no-such-service family=0 rc=9 servname not supported for ai_socktype
+ai errno=unchanged
+notify register 0 valid=1
+notify check 0 1
+notify check 0 0
+notify post 0
+notify check 0 1
+notify cancel 0 valid=0
+notify check cancelled 2 errno=unchanged
