@@ -139,15 +139,15 @@ The guest must report a matching PID and exit 37. The test exercises the
 ordering rule using original C05 fixtures. It does not load AppKit.
 
 For larger inputs, `tstart --aliases --verify-signatures --large-store`
-raises the aggregate store input limit from 16 to 64 MiB, including the
+raises the aggregate store input limit from 16 to 80 MiB, including the
 entry table, paths and padding allowance. It keeps signature enforcement
 and allows 129 entries. The signed regression boots 72 and 80 images plus
 dyld and rejects a 130th entry before writing a launch. Lookup runs with
 80, 107 and 128 signed program images include Objective-C events from
 index 3 through the final image. Both slides must reach exit 37 and
 reject a duplicate of the final index (79, 106 or 127) with exit 101.
-This allows planning and diagnostics for images
-larger than the default store. Successful launch still requires the
+The 78,501,614-byte Ghostty preflight input fits this budget. This allows
+planning and diagnostics beyond the default store. Launch still requires the
 mapped images, read-only store copy and startup state to fit in guest RAM.
 
 By default the C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
