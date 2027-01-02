@@ -1,0 +1,118 @@
+{
+ "import": {
+  "excluded": [],
+  "license_text_missing": [],
+  "modifications": [],
+  "name": "ucd-15.1.0",
+  "revision": "sha256:cb1c663d053926500cd501229736045752713a066bd75802098598b7a7056177",
+  "tool": "policy/imports/imports.py v0",
+  "tree_sha256": "c30b0717855f6e4ef474a3264a71108b7c0e0bf5d54ffd9d8aa74687e3ddda28",
+  "url": "https://www.unicode.org/Public/15.1.0/ucd/UCD.zip"
+ },
+ "note": "I01 import of https://www.unicode.org/Public/15.1.0/ucd/UCD.zip at sha256:cb1c663d053926500cd501229736045752713a066bd75802098598b7a7056177. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 A11 question 3 (Unicode-3.0 on the approved allowlist) and licence policy widened (pinned source, notices and PROVENANCE.json required)",
+   "authors": [
+    "Unicode, Inc."
+   ],
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "generated": "no",
+   "id": "ucd-15.1.0-unicode-3.0",
+   "kind": "source",
+   "lane": "external-oss",
+   "license": "Unicode-3.0",
+   "license_evidence": "per-file SPDX scan, see SPDX.json",
+   "location": "repo",
+   "notices": [
+    "NOTICE",
+    "LICENSES/Unicode-3.0.txt"
+   ],
+   "object_only": false,
+   "origin": "third-party",
+   "paths": [
+    "EastAsianWidth.txt",
+    "LICENSES/Unicode-3.0.txt",
+    "LineBreak.txt",
+    "auxiliary/LineBreakTest.txt",
+    "emoji/emoji-data.txt",
+    "extracted/DerivedGeneralCategory.txt"
+   ],
+   "redistribution": "allowed-with-notices",
+   "sdk_access": "none",
+   "service_use": "source fetched from upstream by the I01 pipeline",
+   "sha256": {
+    "frameworks/AppKit/linebreak-ucd/third_party/ucd/EastAsianWidth.txt": "sha256:b08191401dc125f4e84ef262a95754faae6b737c79538e17ea9664a63434e94e",
+    "frameworks/AppKit/linebreak-ucd/third_party/ucd/LICENSES/Unicode-3.0.txt": "sha256:f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1",
+    "frameworks/AppKit/linebreak-ucd/third_party/ucd/LineBreak.txt": "sha256:a55cdc118493491e0a9c885b48eda953a6258a1e218f6050a11891231c79683f",
+    "frameworks/AppKit/linebreak-ucd/third_party/ucd/auxiliary/LineBreakTest.txt": "sha256:ae7af38ceb2d34e8382b43f08abce0835b1d44aba3b98a1d17ea8f5252284376",
+    "frameworks/AppKit/linebreak-ucd/third_party/ucd/emoji/emoji-data.txt": "sha256:d7aef489c8fe4c14f09ea5695200277c6b93ac82ac60845cdd2161b0d6835cc1",
+    "frameworks/AppKit/linebreak-ucd/third_party/ucd/extracted/DerivedGeneralCategory.txt": "sha256:760720ac034f96b630a3055879a744e0907184e8aa811e89ba34583a7a487e85"
+   },
+   "status": "approved",
+   "unknowns": [],
+   "upstream": {
+    "revision": "sha256:cb1c663d053926500cd501229736045752713a066bd75802098598b7a7056177",
+    "url": "https://www.unicode.org/Public/15.1.0/ucd/UCD.zip"
+   }
+  },
+  {
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 A11 question 3 (Unicode-3.0 on the approved allowlist) and licence policy widened (pinned source, notices and PROVENANCE.json required)",
+   "authors": [
+    "Unicode, Inc."
+   ],
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "generated": "no",
+   "id": "ucd-15.1.0-notice",
+   "kind": "doc",
+   "lane": "external-oss",
+   "license": "Unicode-3.0",
+   "license_evidence": "aggregated upstream notices",
+   "location": "repo",
+   "notices": [],
+   "object_only": false,
+   "origin": "third-party",
+   "paths": [
+    "NOTICE"
+   ],
+   "redistribution": "allowed-with-notices",
+   "sdk_access": "none",
+   "service_use": "source fetched from upstream by the I01 pipeline",
+   "status": "approved",
+   "unknowns": [],
+   "upstream": {
+    "revision": "sha256:cb1c663d053926500cd501229736045752713a066bd75802098598b7a7056177",
+    "url": "https://www.unicode.org/Public/15.1.0/ucd/UCD.zip"
+   }
+  },
+  {
+   "authors": [
+    "Tirol I01 import pipeline"
+   ],
+   "generated": "yes",
+   "generated_by": "policy/imports/imports.py v0",
+   "id": "ucd-15.1.0-import-report",
+   "kind": "data",
+   "lane": "original-support",
+   "license": "Apache-2.0",
+   "location": "repo",
+   "notices": [],
+   "object_only": false,
+   "origin": "original",
+   "paths": [
+    "SPDX.json"
+   ],
+   "redistribution": "owner-decision",
+   "sdk_access": "none",
+   "service_use": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "upstream": {}
+  }
+ ],
+ "v": 0
+}

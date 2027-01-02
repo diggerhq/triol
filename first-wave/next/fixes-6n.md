@@ -37,6 +37,9 @@ Report: [PR #313](https://github.com/diggerhq/triol/pull/313) ready at 5eb74141.
 The verifier gave PASS-HOLD @34a9a3f5. The reference loader accepts overlapping ranges: the script prints `diverges` but still exits 0. Make overlapping ranges or any divergence a hard failure, and add a negative vector with an overlap that must fail. Record the licence classification of `rune.c` in the provenance record, with its upstream licence text.
 
 ## U04-2-1 (PR #347, branch worker/U04-2-1)
+Claim: cs_kdyvn424xwrns2fw on worker/U04-2-1, 2027-01-01.
+Report: [PR #347](https://github.com/diggerhq/triol/pull/347) rebased onto b98ccfcb, implementation c5a19c85. Adapter suite uses UAX #14 rev 51 LB18 (LineBreakTest 15.1.0 line 6202). Legacy U04-2 vector rejected at scalar 2. frameworks/AppKit/linebreak-ucd/check.sh passed normally and under ASan/UBSan, 10274/10274 UTF-32 and UTF-16, 56 linebreak, 19 layout, 3000 fuzz edits, all 34 rule negatives. make verify and repo provenance passed.
+
 The verifier gave PASS-HOLD. It waits on U04-2 #334, which is queued to merge, and on a vector update for LB15 (quote, space, open punctuation). Rebase onto main once #334 lands, update the LB15-qu-sp-op vectors to the pinned UAX #14 revision with the source cited, and rerun the full conformance suite.
 
 ## L06-5 (PR #441, branch worker/L06-5)

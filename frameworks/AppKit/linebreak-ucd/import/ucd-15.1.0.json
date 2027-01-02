@@ -1,0 +1,26 @@
+{
+ "name": "ucd-15.1.0",
+ "type": "tarball",
+ "url": "https://www.unicode.org/Public/15.1.0/ucd/UCD.zip",
+ "revision": "sha256:cb1c663d053926500cd501229736045752713a066bd75802098598b7a7056177",
+ "strip": 0,
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 A11 question 3 (Unicode-3.0 on the approved allowlist) and licence policy widened (pinned source, notices and PROVENANCE.json required)",
+ "authors": ["Unicode, Inc."],
+ "class": "permissive-oss-source",
+ "subset": [
+  "LineBreak.txt",
+  "auxiliary/LineBreakTest.txt",
+  "EastAsianWidth.txt",
+  "extracted/DerivedGeneralCategory.txt",
+  "emoji/emoji-data.txt"
+ ],
+ "exclude": [],
+ "overrides": [
+  {"glob": "**", "license": "Unicode-3.0", "evidence": "Every UCD data file header reads 'For terms of use, see https://www.unicode.org/terms_of_use.html', which grants the data files under the Unicode License v3 (SPDX Unicode-3.0); the licence text is pinned from spdx/license-list-data below."}
+ ],
+ "license_texts": {
+  "Unicode-3.0": {"url": "https://raw.githubusercontent.com/spdx/license-list-data/67703f3a37fea2bb626dd88c4ac8adb7f8113209/text/Unicode-3.0.txt", "sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1"}
+ },
+ "modifications": [],
+ "note": "I01's tarball fetch runs GNU tar, which cannot read UCD.zip. import/fetch.py verifies the zip against `revision`, stages only `subset` plus the pinned licence text, then runs `imports.py import --source`. See README 'Stubs'."
+}
