@@ -22,9 +22,9 @@ cargo clippy --manifest-path integration/ghostty/cms/Cargo.toml --locked --all-t
 The first command permits acquisition through [probe.py](../probe.py).
 The second requires the cached DMG. Both check the archive and ARM64 slice
 against [baseline.json](../baseline.json), use a temporary directory and
-run all four tests, including the two otherwise ignored release tests. The
+run all five tests, including the two otherwise ignored release tests. The
 release is never executed. Cargo may fetch locked crates on first use.
-For just the synthetic framing and malformed-input tests, run
+For just the synthetic framing, malformed-input and signed CRL tests, run
 `cargo test --locked --manifest-path integration/ghostty/cms/Cargo.toml`.
 
 ## What the result means
@@ -69,3 +69,39 @@ timestamp token stops before timestamp signature verification. Trusted TSA
 time, revocation and an independent team and bundle authorization policy
 remain unresolved. No authenticated signer can be returned. The diagnostic
 does not verify external bundle seals, nested code or entitlement grants.
+
+## Offline revocation evidence
+
+Supply a local DER root CRL to the pinned replay. With the DMG and Cargo
+dependencies cached, run from the repository root.
+
+```sh
+CARGO_NET_OFFLINE=true python3 -B integration/ghostty/cms/replay.py --root-crl /path/to/root.crl
+```
+
+The optional diagnostic exits nonzero even if G2 is absent from a valid
+list. The root covers the Developer ID G2 intermediate only. The application
+leaf has no CRL distribution point. Apple’s [Developer ID CPS v5.0](https://images.apple.com/certificateauthority/pdf/Apple_Developer_ID_CPS_v5.0.pdf)
+specifies OCSP in §4.10 and marks the CRL profile in §4.12 inapplicable.
+No certificate-specific request is made. Leaf status remains unknown.
+
+`revocation::check_g2` checks the pinned path, direct issuer name, key
+identifier, OpenSSL CRL signature, scope and serial. It requires an explicit
+next update and uses `thisUpdate <= host time < nextUpdate`. It accepts only
+SHA-256 with RSA and complete direct lists. It rejects indirect, delta,
+partitioned and unrecognized extensions. There is no fallback, network
+lookup, persistent CRL cache or rollback tracking. Neither the timestamp
+policy nor the launch decision consumes this diagnostic.
+
+### Public issuer observations on 2027-01-02
+
+- The [G2 distribution point](http://crl.apple.com/root.crl) returned a
+  signed root list covering 2026-12-01 19:56:52 through 2027-04-15 19:56:51
+  UTC, end exclusive. G2 was absent. OpenSSL verified the signature under
+  the pinned root, but SHA-1 yields `UnsupportedAlgorithm`. The HTTPS
+  endpoint on that host returned 404.
+- The [Apple PKI copy](https://www.apple.com/appleca/root.crl) also verified
+  under the root but expired on 2025-07-23 at 21:28:16 UTC (`NotCurrent`).
+
+These endpoints can rotate. The tests create ephemeral signed lists in
+memory and require no remote evidence or private keys from the application.

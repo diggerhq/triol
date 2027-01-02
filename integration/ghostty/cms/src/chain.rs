@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! One closed Developer ID path, independent of the timestamp and OS trust store.
+pub mod revocation;
 use super::{Error, Oid, SignedData};
 use cms_format::{cert::CertificateChoices, signed_data::SignerIdentifier};
 use der::Encode;

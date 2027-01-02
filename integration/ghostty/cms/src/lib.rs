@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 mod chain;
+pub use chain::revocation;
 
 use asn1_rs::{Any, Class, FromBer, Tag};
 use cms_format::{content_info::ContentInfo, signed_data::SignedData};
