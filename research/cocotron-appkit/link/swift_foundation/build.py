@@ -42,6 +42,37 @@ def imports(thin, locale=False, uuid=False, url=False):
     return names
 
 
+ERROR_SLOTS = (*range(196, 202), 435, 436, 437, 471, 472, 621)
+
+
+def requested(thin, units, locale, errors):
+    names = imports(thin, locale, "UUID.swift" in units, "URL.swift" in units)
+    entries = probe.chained(thin.read_bytes())
+    groups = []
+    if errors:
+        groups.extend(ERROR_SLOTS)
+    if "DurationUnits.swift" in units:
+        groups.extend((409, *range(622, 639)))
+    if "String.swift" in units:
+        groups.extend((*range(415, 419), *range(570, 574), *range(575, 580), 591, 608, *range(611, 621)))
+    if "StringData.swift" in units:
+        groups.append(574)
+    if "Date.swift" in units:
+        groups.extend(range(528, 546))
+    if {"AttributedString.swift", "Markdown.swift"} <= units:
+        groups.extend((*range(440, 462), 466, 467, 468, 477, 565, 580))
+    for index in groups:
+        name, ordinal, weak = entries[index]
+        probe.require_equal(f"Foundation slot {index}", (ordinal, weak), (4, index == 565))
+        names.add(name)
+    if "DataFiles.swift" in units:
+        data = {s for s, o, weak in entries if o == 4 and not weak and
+                s.startswith(("_$s10Foundation4DataV", "_$s10Foundation13__DataStorageC"))}
+        probe.require_equal("Data and storage", len(data), 21)
+        names.update(data)
+    return names
+
+
 def exports(image):
     rows = output("llvm-objdump", "--macho", "--exports-trie", image)
     return {line.split()[1]: ("direct" if line.startswith("0x") else line)
@@ -97,7 +128,7 @@ def underlying_flags(directory, url):
 
 def build(a):
     units = {p.name for p in a.source}
-    names = imports(a.thin, a.locale, "UUID.swift" in units, "URL.swift" in units)
+    names = requested(a.thin, units, a.locale, a.errors)
     a.out.mkdir()
     res = a.runtime / "res"
     env = dict(os.environ, LD_LIBRARY_PATH=str(a.cache / "hostlibs"))
@@ -108,9 +139,13 @@ def build(a):
              "-parse-as-library", "-enable-library-evolution", "-module-name", "Foundation", "-O"]
     swift.extend(underlying_flags(a.underlying_module, "URL.swift" in units))
     sources = [SOURCE, *a.source]
+    if a.locale or a.errors:
+        swift.extend(["-I", HERE / "locale"])
     if a.locale:
         sources.append(HERE / "locale/Locale.swift")
-        swift.extend(["-I", HERE / "locale"])
+    if a.errors:
+        sources.append(HERE / "errors/Errors.swift")
+        swift.extend(["-I", HERE / "errors"])
     for path in a.include:
         swift.extend(["-I", path])
     if a.data:
@@ -141,6 +176,7 @@ if __name__ == "__main__":
     parser.add_argument("--clang", default="clang")
     parser.add_argument("--underlying-module", metavar="DIR", type=lambda s: Path(s).resolve(),
                         help="import a Clang module named Foundation while building the Swift overlay")
+    parser.add_argument("--errors", action="store_true")
     parser.add_argument("--locale", action="store_true")
     parser.add_argument("--data", type=Path)
     for key in ("source", "include", "library"):

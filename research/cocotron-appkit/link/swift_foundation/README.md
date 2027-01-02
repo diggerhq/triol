@@ -113,3 +113,51 @@ all 41 strong URL definitions alongside localization and UUID (63 total,
 each emitted module and checks its exact resourceValues(forKeys:) import.
 The diagnostic uses the open retargeted Swift interface. Run the SDK
 recipe separately to verify the linked exports and downstream users.
+
+## Error conversion and combined build
+
+Use `--errors` for Ghostty's 12 strong error imports. Clients need
+`-I errors -I locale` alongside the emitted Swift module. Locale's
+standalone NSString declaration is shared even when Locale.swift is
+disabled. The underlying URL configuration and TirolURLInterop supply
+their own NSString as in the Locale build.
+
+    python3 -IB errors/check.py --thin "$THIN" --headers "$INCLUDE"
+
+The Linux module uses the host NSError initializer and selectors. The
+independent ARM64 client references slots 196–201, 435–437, 471–472 and
+621. The diagnostic checks those exact symbols and the direct reference
+to the existing NSError class. It does not execute Objective-C in a guest.
+
+The conversion subset covers explicit Swift Error domain and code,
+dictionary userInfo and four LocalizedError properties. The Darwin adapter
+copies these into the existing NSError initializer. Its localizedDescription
+selector handles fallback. An incoming NSError is retained in a Swift Error
+value so the reverse conversion returns the original object. The wrapper
+assumes an immutable NSError as required for crossing concurrency boundaries.
+A nil input yields a private error. This does not implement general dynamic
+NSError casts, reconstruction of the original Swift type from NSError,
+custom NSError subclasses with mutable state or CocoaError domain mapping.
+
+Original Apache-2.0 code. Interface facts from Ghostty 83fb9562
+ScriptRecord.swift, the pinned executable, Swift 92e53ed5 ErrorType.swift
+and ErrorObject.mm, and Darling CoreFoundation NSError.m. No private
+Swift or NSError layout is accessed.
+
+For a combined replay, run from the link directory with #855, #862, #863,
+#864, #866, #869 and #870 present. Use the existing build inputs above.
+
+    python3 -IB swift_foundation/build.py "$CACHE" "$RUNTIME" "$T/build" "$SRC" "$OUT" \
+        --clang "$CLANG" --thin "$THIN" --locale --errors --data "$SWIFT_FOUNDATION" \
+        --source swift_uuid/UUID.swift --source swift_url/URL.swift --include swift_url \
+        --source swift_foundation/duration/DurationUnits.swift \
+        --source swift_date/Date.swift --include swift_date/interop \
+        --source swift_data/files/DataFiles.swift --include swift_data/files \
+        --include swift_string --source swift_string/String.swift --source swift_string/StringData.swift \
+        --source swift_attributed/AttributedString.swift --source swift_attributed/Markdown.swift
+
+The combined export check expects 190 requested definitions, including
+weak import 565. Keep all four explicit include directories on downstream
+compiler commands plus `-I "$OUT" -I swift_foundation/errors -I swift_foundation/locale
+-I swift_data/bridge -I swift_data/darwin`. Keep the diagnostic Swift
+interface and #866's test headers out of the SDK.

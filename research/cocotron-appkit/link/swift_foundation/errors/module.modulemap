@@ -1,0 +1,4 @@
+module TirolErrorInterop {
+    header "ErrorInterop.h"
+    export *
+}
