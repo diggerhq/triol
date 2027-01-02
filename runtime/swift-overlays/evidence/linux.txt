@@ -1,0 +1,27 @@
+clang version 21.1.8
+Swift version 6.4.2 (swift-6.4.2-RELEASE)
+Target: x86_64-unknown-linux-gnu
+a7407e8870155ba7ba8c69055058a0981d47fe83ac8da8f9e27190e811ac14d8  tests/vectors.json
+77ce5711ff29c5b259b027c38938e1a71f0e4b8211a280da4ce979be6c6ef1bc  tests/Probe.swift
+dispatch headers: tests/include
+early ok
+late ok
+race ok
+double-early SIGILL
+double-resume SIGILL
+double-suspend SIGILL
+delay SIGILL
+deadline SIGILL
+arm64 Mach-O imports, exports and unsupported instructions ok
+dispatch headers: /tmp/l16
+early ok
+late ok
+race ok
+double-early SIGILL
+double-resume SIGILL
+double-suspend SIGILL
+delay SIGILL
+deadline SIGILL
+arm64 Mach-O imports, exports and unsupported instructions ok
+Swift host global hook, sum=204
+Swift host checked continuation double resume: SIGILL
