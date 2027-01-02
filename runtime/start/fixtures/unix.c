@@ -1,13 +1,17 @@
 // Signed EL0 probe for Darwin Unix streams and an unlinked F01 buffer.
 typedef unsigned long word;
-static long call(long nr, word a, word b, word c) {
+static long call4(long nr, word a, word b, word c, word d) {
   register long x0 __asm__("x0") = a;
   register word x1 __asm__("x1") = b;
   register word x2 __asm__("x2") = c;
+  register word x3 __asm__("x3") = d;
   register long x16 __asm__("x16") = nr;
   __asm__ volatile("svc #0x80\n\tcneg x0, x0, cs" : "+r"(x0), "+r"(x1)
-                   : "r"(x2), "r"(x16) : "cc", "memory");
+                   : "r"(x2), "r"(x3), "r"(x16) : "cc", "memory");
   return x0;
+}
+static long call(long nr, word a, word b, word c) {
+  return call4(nr, a, b, c, 0);
 }
 struct event64 { word ident; short filter; unsigned short flags; unsigned fflags; word data, tag, ext[2]; };
 struct event_qos {
@@ -240,6 +244,10 @@ int main(void) {
   if (file != 6 || call(10, (word)path, 0, 0) || call(5, (word)path, 0, 0) != -2) return 46;
   unsigned pixel = 0x13579bdf;
   if (call(4, file, (word)&pixel, 4) != 4 || call(199, file, 0, 0)) return 47;
+  unsigned short upper = 0;
+  if (call4(414, file, (word)&upper, 2, 2) != 2 || upper != 0x1357 ||
+      call4(153, client, (word)&upper, 2, 0) != -102 ||
+      call(199, file, 0, 1) != 0) return 147;
   char tag = 'p';
   struct vector iov = {&tag, 1};
   struct control rights = {16, 0xffff, 1, (int)file};
