@@ -39,8 +39,8 @@ To drop the stand-in and use the Foundation from
 [#857's shared build](../swift_foundation/README.md) instead, set
 FOUNDATION_OUTPUT to that build's OUT. Also set FOUNDATION_INCLUDES to the
 Clang module directories its module needs, joined with `:`. For example,
-use `$PWD/link/swift_url:$PWD/link/swift_date/interop` for
-URL, Date and AttributedString.
+use `$PWD/link/swift_url:$PWD/link/swift_date/interop` for URL, Date
+and AttributedString. `swift_url` holds the TirolURLInterop module.
 
 In this mode no URL.o is built. SwiftUI compiles with `-I OUT` and links
 OUT/Foundation as ordinal 6 in place of the SDK stub. That provider must
