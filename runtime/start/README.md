@@ -1013,3 +1013,49 @@ compares all 480,000 pixels from `screendump` with the wire client's
 expected RGB output, including the background-only control at both slides.
 This tests final scanout only. Interactive refresh, an AppKit backend and
 Ghostty startup remain separate work.
+
+### Host-only bundle preflight
+
+Build with `bundle-preflight` to add `--bundle-root` to the verified CPU
+profile. The option always refuses before planning, staging or boot. It
+accepts a local, stable, unpacked application directory. The ordinary
+build rejects the option. No executable, interpreter or dependency gains
+launch authority from the diagnostic.
+
+H03 checks the XML application metadata and chooses the unmodified ARM64
+slice of `Contents/MacOS/<CFBundleExecutable>`. The entire slice must equal
+the executable at the requested main path in GuestStore. The file limits
+are 130 MiB for the universal or thin file, 1 MiB for Info.plist and
+16 MiB for Contents/_CodeSignature/CodeResources. The reader rejects
+symlink components from the supplied root down. It snapshots each input
+once and does not protect against concurrent directory replacement.
+
+C03 runs K08 on the same immutable GuestStore bytes, checks executable
+coverage and compares the original Info.plist and CodeResources bytes
+against slots 1 and 3 of every CodeDirectory. K08 handles embedded slots
+2, 5 and 7. The main-only privacy diagnostic reads that signature.
+`Report.entitlements` records presence even for a rejected signing profile
+and remains `None` if signature preflight fails.
+
+These are unauthenticated claims. CMS trust, timestamp and revocation
+policy, recursive bundle sealing, library validation and entitlement
+authorization remain unavailable. No grant or diagnostic state crosses
+the guest boundary. The ordinary ad hoc loader, child exec and dependency
+verification paths do not consume bundle inputs.
+
+For the local pinned Ghostty 1.4.0 fixture set APP to the unpacked
+Ghostty.app and run from runtime/start. The Python suite checks refusal
+and absence of output. It mutates only temporary copies. The separate
+C03 test calls the shared verifier directly with the main, the same
+claims in dependency mode, and the real Sparkle dylib.
+
+```sh
+D=$(mktemp -d)
+llvm-lipo "$APP/Contents/MacOS/ghostty" -thin arm64 -output "$D/main"
+llvm-lipo "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle" -thin arm64 -output "$D/sparkle"
+cargo build --release --locked --features bundle-preflight
+python3 -IB tools/bundle_preflight.py "$D/main" "$APP" "$D/sparkle"
+(cd ../linker && C03_CMS_MAIN="$D/main" C03_CMS_DYLIB="$D/sparkle" cargo test --locked --lib cms_refusal -- --ignored)
+# Expected exit 1, seven unauthenticated paired requests, no grants or output.
+target/release/tstart --aliases --verify-signatures --large-store --cpu-frames --main /bin/app --image "/bin/app=$D/main" --bundle-root "$APP" --out "$D/out"
+```

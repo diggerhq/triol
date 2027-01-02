@@ -15,10 +15,10 @@
 
 extern crate alloc;
 mod enforce;
-pub use enforce::Report;
+pub use enforce::{inspect_bundle_main, Report};
 mod lifecycle;
 pub use lifecycle::{Identity, Pending, TaskSlot};
-pub use tirol_codesign::{CsopsError, PageVerdict};
+pub use tirol_codesign::{CsopsError, PageVerdict, Signature};
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;

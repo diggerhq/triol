@@ -793,7 +793,7 @@ mod commands {
             checked: 9,
             compared: 16384,
             preflight_flags: 0x22000201,
-            entitlements: true,
+            entitlements: Some(true),
             denied: None,
         };
         let p = planned(&case("base"));
@@ -823,7 +823,7 @@ mod commands {
                 report.preflight_flags,
                 report.entitlements
             ),
-            (0, 0, 0, false)
+            (0, 0, 0, None)
         );
         assert!(report.denied.is_none() && m.hw.0.is_empty());
         space.destroy(&mut m.frames, &mut m.hw).unwrap();

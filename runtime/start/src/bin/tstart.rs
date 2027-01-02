@@ -6,6 +6,8 @@
 //!   OUT/launch.bin  descriptor for the harness kernel (README "Launch descriptor")
 //!   OUT/launch.json regions and entry state, for the test driver
 //! On refusal it prints {"status":..,"reason":..} and exits 1.
+#[cfg(feature = "bundle-preflight")]
+mod developer_id;
 use std::collections::BTreeMap;
 use tirol_memory::{Action, AddressSpace, FrameAllocator, Granule, HwSink, Layout, SliceMemory};
 use tirol_start::launch::{launch_with_profile, LinkProfile};
@@ -80,15 +82,27 @@ fn main() {
     let mut large_store = false;
     let mut extended = false;
     let mut cpu = false;
+    #[cfg(feature = "bundle-preflight")]
+    let mut bundle_root = None;
+    #[cfg(feature = "bundle-preflight")]
+    let mut repeated_main = false;
     let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
+            #[cfg(feature = "bundle-preflight")]
+            "--bundle-root" if bundle_root.is_none() => bundle_root = Some(v()),
             "--cpu-frames" if !cpu => cpu = true,
             "--extended-frames" if !extended => extended = true,
             "--large-store" if !large_store => large_store = true,
             "--verify-signatures" if !verify => verify = true,
-            "--main" => main_path = Some(v()),
+            "--main" => {
+                #[cfg(feature = "bundle-preflight")]
+                {
+                    repeated_main |= main_path.is_some();
+                }
+                main_path = Some(v());
+            }
             "--out" => out = Some(v()),
             "--image" | "--interp" => {
                 let s = v();
@@ -149,6 +163,10 @@ fn main() {
     {
         die("requires --aliases --verify-signatures --large-store, default RAM base, FP enabled, no mutations or extended frames", "--cpu-frames");
     }
+    #[cfg(feature = "bundle-preflight")]
+    if bundle_root.is_some() && !cpu {
+        die("requires --cpu-frames", "--bundle-root");
+    }
     let mut store = if cpu {
         GuestStore::cpu()
     } else if large_store {
@@ -188,6 +206,13 @@ fn main() {
         store.add(p, kind, bytes).unwrap_or_else(|e| refuse(&e));
     }
 
+    #[cfg(feature = "bundle-preflight")]
+    if let Some(root) = bundle_root {
+        if repeated_main {
+            die("duplicate --main", "--bundle-root");
+        }
+        refuse(&developer_id::preflight(&store, &main_path, root.as_ref()));
+    }
     let sl: Vec<(&str, u64)> = slides.iter().map(|(p, s)| (p.as_str(), *s)).collect();
     let argv: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
     let envp: Vec<&str> = env.iter().map(|s| s.as_str()).collect();
