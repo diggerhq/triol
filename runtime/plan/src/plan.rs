@@ -321,7 +321,7 @@ fn exports_of(
         b.off as u64,
         aliases,
         img.large_dylib(aliases, large),
-        host && img.bytes.len() > macho::MAX_IMAGE_BYTES,
+        host.then_some(img.bytes.len()),
     )
 }
 

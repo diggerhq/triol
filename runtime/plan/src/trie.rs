@@ -57,7 +57,7 @@ pub(crate) fn walk(
     extended: bool,
     large_dylib: bool,
 ) -> Result<Vec<Export>, TrieError> {
-    walk_bounded(t, base_off, extended, large_dylib, false)
+    walk_bounded(t, base_off, extended, large_dylib, None)
 }
 
 // Stripped WebCore has 120,366 nodes and a longest name of 1,572 bytes.
@@ -69,12 +69,15 @@ pub(crate) fn walk_bounded(
     base_off: u64,
     extended: bool,
     large_dylib: bool,
-    host: bool,
+    host_bytes: Option<usize>,
 ) -> Result<Vec<Export>, TrieError> {
-    let wide = host && large_dylib;
+    let wide = large_dylib && host_bytes.is_some_and(|n| n > crate::macho::MAX_IMAGE_BYTES);
     let name_limit = if wide { HOST_NAME } else { MAX_NAME };
     let limit = if wide {
         HOST_NODES
+    } else if large_dylib && host_bytes.is_some() {
+        // WebKit uses 44,861 nodes but fits the ordinary byte and name limits.
+        45_056
     } else if large_dylib {
         LARGE_DYLIB_NODES
     } else {
@@ -303,7 +306,10 @@ mod tests {
 
     #[test]
     fn host_limits_and_malformed_edges() {
-        let host = |t: &[u8]| walk_bounded(t, 0, true, true, true);
+        let webkit = |t: &[u8]| walk_bounded(t, 0, true, true, Some(t.len()));
+        assert!(webkit(&binary_trie(45_056)).is_ok());
+        assert!(webkit(&binary_trie(45_057)).is_err());
+        let host = |t: &[u8]| walk_bounded(t, 0, true, true, Some(67_215_008));
         assert_eq!(
             host(&binary_trie(HOST_NODES)).unwrap().len(),
             HOST_NODES / 2
@@ -321,7 +327,7 @@ mod tests {
             let child = n + 5;
             t.extend_from_slice(&[0, 128 | (child as u8 & 127), (child >> 7) as u8, 2, 0, 1, 0]);
             assert!(walk(&t, 0, true, true).is_err());
-            assert!(walk_bounded(&t, 0, true, false, true).is_err());
+            assert!(walk_bounded(&t, 0, true, false, Some(67_215_008)).is_err());
             if n <= HOST_NAME {
                 assert_eq!(host(&t).unwrap()[0].name.len(), n);
             } else {

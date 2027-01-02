@@ -163,8 +163,8 @@ or leave the next higher 64 MiB slot empty. Overlaps still fail.
 The CLI accepts 160 images totaling at most 384 MiB. The existing 16 segments per
 image and 47-bit VA checks apply. The host plan charges at most 786,432 raw fixups
 including weak overlays before any allowed duplicate pairs collapse. The host uses
-the large-store aliases budgets below, with one extension for dylibs over 64 MiB
-carrying `LC_CODE_SIGNATURE`. These may reach 65 MiB, 122,880 trie nodes, 2,048
+the large-store aliases budgets below with 45,056 trie nodes for dylibs carrying
+`LC_CODE_SIGNATURE` to accommodate WebKit. Such dylibs over 64 MiB may reach 65 MiB, 122,880 trie nodes, 2,048
 bytes per export name or re-export rename, and 225,280 raw fixups per dylib.
 Executables retain the 64 MiB ceiling. The host survey reports structural errors
 from the trie and fixup decoders and lists unsupported mechanisms without resolving
