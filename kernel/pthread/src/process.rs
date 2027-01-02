@@ -75,8 +75,7 @@ struct WqThread {
 #[derive(Clone, Copy, Debug)]
 pub struct Workq {
     pub opened: bool,
-    pub pending: u32,
-    upcall_priority: u32,
+    requests: [Request; 2],
     pub manager_prio: u64,
     pub serialno_offset: u64,
     pub dispatch_offsets: Option<DispatchOffsets>,
@@ -107,7 +106,45 @@ fn workq_priority(priority: u32) -> Option<u32> {
     Some(qos | overcommit)
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+struct Request {
+    count: u32,
+    priority: u32,
+}
+
 impl Workq {
+    pub fn pending(&self) -> u32 {
+        self.requests[0].count + self.requests[1].count
+    }
+
+    // Each syscall contributes one batch. Preserve its root until every
+    // upcall in that batch has actually been assigned.
+    fn enqueue(&mut self, count: u32, priority: u32) -> bool {
+        let Some(slot) = self.requests.iter_mut().find(|r| r.count == 0) else {
+            return false;
+        };
+        *slot = Request { count, priority };
+        true
+    }
+
+    fn consume(&mut self) {
+        self.requests[0].count -= 1;
+        if self.requests[0].count == 0 {
+            self.requests[0] = self.requests[1];
+            self.requests[1] = Request::default();
+        }
+    }
+
+    /// Roll back C05's single failed first spawn. A live worker can still
+    /// service queued requests on return, so never discard its work.
+    pub fn cancel_unserved_spawn(&mut self) -> bool {
+        if self.live() == 0 && self.pending() == 1 {
+            self.consume();
+            return true;
+        }
+        false
+    }
+
     pub fn live(&self) -> usize {
         self.threads.iter().flatten().count()
     }
@@ -202,8 +239,10 @@ impl Process {
             keys: [None; ULOCK_KEYS],
             wq: Workq {
                 opened: false,
-                pending: 0,
-                upcall_priority: 0,
+                requests: [Request {
+                    count: 0,
+                    priority: 0,
+                }; 2],
                 manager_prio: 0,
                 serialno_offset: 0,
                 dispatch_offsets: None,
@@ -641,8 +680,10 @@ impl Process {
                     err(f, EINVAL);
                     return Outcome::Resume;
                 };
-                self.wq.pending = self.wq.pending.saturating_add(arg2 as u32);
-                self.wq.upcall_priority = priority;
+                if !self.wq.enqueue(arg2 as u32, priority) {
+                    err(f, ENOMEM);
+                    return Outcome::Resume;
+                }
                 self.serve_requests(env);
                 ok(f, 0);
             }
@@ -687,7 +728,8 @@ impl Process {
         let stack_bottom = t.base + guard;
         let self_ = stack_bottom + pth::PTH_DEFAULT_STACKSIZE + pth::PTHREAD_T_OFFSET;
         let top = self_ & !15;
-        let mut flags = WQ_FLAG_THREAD_NEWSPI | WQ_FLAG_THREAD_PRIO_QOS | self.wq.upcall_priority;
+        let mut flags =
+            WQ_FLAG_THREAD_NEWSPI | WQ_FLAG_THREAD_PRIO_QOS | self.wq.requests[0].priority;
         let mut tpidrro = 0;
         if r.tsd_offset != 0 {
             tpidrro = self_ + r.tsd_offset as u64;
@@ -711,7 +753,7 @@ impl Process {
         &mut self,
         env: &mut Env<'_, T, P, M, V>,
     ) {
-        while self.wq.pending > 0 {
+        while self.wq.pending() > 0 {
             if let Some(i) = self
                 .wq
                 .threads
@@ -724,7 +766,7 @@ impl Process {
                 let (nf, _) = self.upcall_frame(&t, true);
                 *env.threads.frame_mut(t.tid) = nf;
                 env.threads.unpark(t.tid);
-                self.wq.pending -= 1;
+                self.wq.consume();
                 continue;
             }
             if self.wq.live() >= self.wq.max_threads {
@@ -736,7 +778,7 @@ impl Process {
             if !self.spawn_wq(env, i) {
                 return;
             }
-            self.wq.pending -= 1;
+            self.wq.consume();
         }
     }
 
@@ -789,9 +831,9 @@ impl Process {
             return Outcome::Resume;
         };
         let t = self.wq.threads[i].unwrap();
-        if self.wq.pending > 0 {
-            self.wq.pending -= 1;
+        if self.wq.pending() > 0 {
             let (nf, _) = self.upcall_frame(&t, true);
+            self.wq.consume();
             *f = nf;
             return Outcome::Resume;
         }
