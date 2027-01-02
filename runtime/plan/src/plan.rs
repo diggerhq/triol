@@ -8,7 +8,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 pub const PAGE: u64 = 0x4000;
-pub const MAX_IMAGES: usize = 64;
+pub const MAX_IMAGES: usize = 80;
 /// Exclusive upper bound of user virtual addresses in this profile.
 pub const USER_VA_END: u64 = 1 << 47;
 
@@ -395,20 +395,20 @@ fn load<'a, S: Store + ?Sized>(
     Ok(imgs)
 }
 
-// Warshall closure on at most 64 images. A DFS back edge alone cannot
+// Warshall closure on at most 80 images. A DFS back edge alone cannot
 // establish that another branch of the same component has no initializer.
-fn reachable(edges: &[Vec<usize>]) -> Vec<u64> {
+fn reachable(edges: &[Vec<usize>]) -> Vec<u128> {
     const {
-        assert!(MAX_IMAGES <= u64::BITS as usize);
+        assert!(MAX_IMAGES <= u128::BITS as usize);
     }
-    let mut reach: Vec<u64> = edges
+    let mut reach: Vec<u128> = edges
         .iter()
-        .map(|row| row.iter().fold(0, |mask, &j| mask | (1u64 << j)))
+        .map(|row| row.iter().fold(0, |mask, &j| mask | (1u128 << j)))
         .collect();
     for k in 0..edges.len() {
         let targets = reach[k];
         for row in &mut reach {
-            if *row & (1u64 << k) != 0 {
+            if *row & (1u128 << k) != 0 {
                 *row |= targets;
             }
         }
@@ -419,7 +419,7 @@ fn reachable(edges: &[Vec<usize>]) -> Vec<u64> {
 // Only admit a nontrivial component already strongly connected by ordinary
 // loads. Upward constraints must not enlarge it. No member may carry
 // constructors, self edges or internal re-exports. Keep every outgoing edge.
-fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u64> {
+fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u128> {
     let ordinary: Vec<Vec<usize>> = imgs
         .iter()
         .map(|l| {
@@ -443,7 +443,7 @@ fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u64> {
     for (i, row) in full.iter().enumerate() {
         let group = (0..imgs.len())
             .filter(|&j| row & (1 << j) != 0 && full[j] & (1 << i) != 0)
-            .fold(0u64, |bits, j| bits | (1 << j));
+            .fold(0u128, |bits, j| bits | (1 << j));
         if group.count_ones() < 2 {
             continue;
         }

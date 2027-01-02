@@ -15,6 +15,57 @@ files["tstart"] = str(root / "target/debug/tstart")
 ld = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
       "-no_uuid", "-adhoc_codesign", "-no_function_starts", "-no_data_in_code_info",
       "-no_fixup_chains"]
+
+
+def wide_store(out, lib, opts):
+    # Keep direct dependencies below the per-image limit. A second level
+    # exercises graph indices above bit 63 in the aliases profile.
+    leaves = []
+    for i in range(77):
+        name = f"/usr/lib/libwide{i}.dylib"
+        path = out / Path(name).name
+        deps = [p for _, p in leaves[:38]] if i == 38 else []
+        subprocess.run(ld + ["-dylib", "-install_name", name, "-o", path,
+                             build / "libsystem.o", *deps], check=True)
+        leaves.append((name, str(path)))
+    for count in (72, 80):
+        wide = out / f"wide{count}"
+        libs = leaves[:count - 3]
+        subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", wide, build / "prog_s.o",
+                             build / "prog.o", files["libSystem.B.dylib"], lib,
+                             *[p for _, p in libs[38:]]], check=True)
+        images = [(run["MAIN"], str(wide)), (run["LIBSYS"], files["libSystem.B.dylib"]),
+                  (run["FIX"], str(lib)), *libs]
+        dest = out / f"default-{count}"
+        rc, error, _ = run["tstart"](str(dest), files, run["SLIDES"]["s1"], extra=opts,
+                                     images=images)
+        if rc != 1 or "too many entries" not in str(error) or dest.exists():
+            raise RuntimeError(("default store overflow", error))
+        flags = opts + ["--large-store"]
+        for i, (name, _) in enumerate(libs):
+            flags += ["--slide", f"{name}={0x400000000 + i * 0x1000000:#x}"]
+        if count == 80:
+            # One extra store entry must fail before writing a launch.
+            dest = out / "wide-overflow"
+            rc, error, _ = run["tstart"](str(dest), files, run["SLIDES"]["s1"], extra=flags,
+                                         images=images + [("/extra", libs[0][1])])
+            if rc != 1 or "too many entries" not in str(error) or dest.exists():
+                raise RuntimeError(("large store overflow", error))
+        for label, slides in run["SLIDES"].items():
+            dest = out / f"wide-{count}-{label}"
+            rc, launch, err = run["tstart"](str(dest), files, slides, extra=flags, images=images)
+            if rc:
+                raise RuntimeError((launch, err))
+            texts = {r["name"] for r in launch["regions"] if r["name"].startswith("libwide")
+                     and r["name"].endswith(":__TEXT")}
+            if len(texts) != len(libs):
+                raise RuntimeError("missing wide dependencies")
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if "C05 K EXIT status=37 via=libSystem" not in serial:
+                raise RuntimeError(serial[-500:])
+            print("PASS signed large store", count, "images plus dyld", label)
+
+
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)
     main = out / "c05prog"
@@ -27,6 +78,7 @@ with tempfile.TemporaryDirectory() as tmp:
     signed = dict(files, c05prog=str(main))
     signed[lib.name] = str(lib)
     opts = ["--aliases", "--verify-signatures"]
+    wide_store(out, lib, opts)
     # A large malformed input must reach normal parsing only on opt-in.
     oversized = out / "oversized"
     with oversized.open("wb") as f:
