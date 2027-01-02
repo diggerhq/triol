@@ -1,7 +1,15 @@
 // Packed and bi-planar CPU storage shared by the host tests and ARM64 probe.
 #include <stdint.h>
+#ifdef TIROL_SURFACE_ENTRY
+#include "surface_entry/vm.h"
+#endif
+#ifdef TIROL_SURFACE_VM_ONLY
+#include <stddef.h>
+extern void *memset(void *, int, size_t);
+#else
 #include <stdlib.h>
 #include <string.h>
+#endif
 
 struct pixels {
     size_t width, height, element, stride, size;
@@ -11,6 +19,9 @@ struct pixels {
     uint64_t reported;
     size_t chroma_offset, chroma_stride;
     void *data;
+#ifdef TIROL_SURFACE_ENTRY
+    struct pixel_mapping mapping;
+#endif
 };
 
 static int allocate_pixels(struct pixels *p, size_t width, size_t height,
@@ -21,12 +32,36 @@ static int allocate_pixels(struct pixels *p, size_t width, size_t height,
     if (stride < width * element || height > INT64_MAX / stride) return 0;
     if (!size) size = height * stride;
     if (size < height * stride || size > INT64_MAX) return 0;
+#ifdef TIROL_SURFACE_ENTRY
+    struct pixel_mapping mapping = {0};
+    void *data = NULL;
+    if (!map_pixels(&mapping, size)) data = (void *)mapping.address;
+#ifndef TIROL_SURFACE_VM_ONLY
+    else data = calloc(1, size);
+#endif
+#else
     void *data = calloc(1, size);
+#endif
     if (!data) return 0;
     *p = (struct pixels){.width = width, .height = height, .element = element,
                          .stride = stride, .size = size, .format = format, .data = data};
+#ifdef TIROL_SURFACE_ENTRY
+    p->mapping = mapping;
+#endif
     return 1;
 }
+
+#ifdef TIROL_SURFACE_ENTRY
+static int release_pixels(struct pixels *p) {
+    int kr = 0;
+    if (p->mapping.entry) kr = release_mapping(&p->mapping);
+#ifndef TIROL_SURFACE_VM_ONLY
+    else free(p->data);
+#endif
+    p->data = NULL;
+    return kr;
+}
+#endif
 
 struct plane {
     size_t width, height, element, stride, offset, size;

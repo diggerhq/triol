@@ -17,7 +17,7 @@ static struct listeners snapshot(void) {
     @synchronized([IOSurface class]) { return clients; }
 }
 
-// This backend only allocates private heap memory. A texture must use
+// Local storage has no exportable GPU handle. A texture must use
 // the copy path. There is no fd to transfer or remote reader to notify.
 bool _IOSurfaceGetDMABuf(IOSurfaceRef surface, size_t index, _IOSurfaceDMABuf *out) {
     return false;
@@ -93,11 +93,22 @@ fail:
             forget_copies(&list, (IOSurfaceRef)self);
         }
         [STORE->attachments release];
+#ifdef TIROL_SURFACE_ENTRY
+        if (release_pixels(&PIXELS)) __builtin_trap();
+#else
         free(PIXELS.data);
+#endif
         free(_impl);
     }
     [super dealloc];
 }
+#ifdef TIROL_SURFACE_ENTRY
+- (kern_return_t)tirolClaim:(mach_port_t)token tag:(int)tag flags:(uint32_t)flags {
+    @synchronized(self) {
+        return _impl ? claim_pixels(&PIXELS.mapping, token, tag, flags) : KERN_INVALID_ARGUMENT;
+    }
+}
+#endif
 - (NSUInteger)planeCount { return plane_count(&PIXELS); }
 - (NSInteger)widthOfPlaneAtIndex:(NSUInteger)i { return plane_geometry(&PIXELS, i).width; }
 - (NSInteger)heightOfPlaneAtIndex:(NSUInteger)i { return plane_geometry(&PIXELS, i).height; }
@@ -178,3 +189,11 @@ void _IOSurfaceGPUDidWrite(IOSurfaceRef surface) {
 void _IOSurfaceGPUDidWriteMemory(IOSurfaceRef surface) {
     [(IOSurface *)surface tirolGPUWriteDirect:YES];
 }
+
+#ifdef TIROL_SURFACE_ENTRY
+kern_return_t IOSurfaceSetOwnershipIdentity(IOSurfaceRef surface, mach_port_t token,
+                                            int tag, uint32_t flags) {
+    if (!surface || ![(id)surface isKindOfClass:[IOSurface class]]) return KERN_INVALID_ARGUMENT;
+    return [(IOSurface *)surface tirolClaim:token tag:tag flags:flags];
+}
+#endif
