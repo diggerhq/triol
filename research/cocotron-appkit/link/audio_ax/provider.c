@@ -53,6 +53,20 @@ int AudioObjectGetPropertyData(U32 id, const Address *a, U32 n, const void *q, U
     return 0;
 }
 
+int AudioObjectSetPropertyData(U32 id, const Address *a, U32 n, const void *q, U32 size, const void *data)
+{
+    U32 needed;
+    int error = AudioObjectGetPropertyDataSize(id, a, n, q, &needed);
+    if (error)
+        return error;
+    if (needed && !data)
+        return 'nope';
+    if (size != needed)
+        return '!siz';
+    // No writable properties, even when the supplied value matches a read.
+    return 'unop';
+}
+
 static int listener(U32 id, const Address *a, Listener block)
 {
     int error = validate(id, a);
