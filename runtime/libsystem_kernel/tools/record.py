@@ -9,7 +9,7 @@ writes them as data to facts/xnu-l04.json:
   mach    every row of osfmk/kern/syscall_sw.c's trap table plus the arm64
           machine-dependent traps of osfmk/mach/arm/traps.h
   mig     subsystem base, routine order and argument declarations of the task,
-          thread_act, vm_map, mach_vm, mach_host, host_priv and selected mach_port .defs (after cpp with the
+          thread_act, vm_map, mach_vm, mach_host, host_priv and selected mach_port and memory_entry .defs (after cpp with the
           user-side configuration), and the .defs type declarations they use
   consts  message, MIG error and notification constants the stubs need
 
@@ -48,7 +48,8 @@ CONFIG = {
     "CONFIG_MEMORYSTATUS": 1, "CONFIG_PERSONAS": 1, "CONFIG_PROC_UUID_POLICY": 1,
     "CONFIG_TELEMETRY": 1, "CONFIG_VFORK": 1, "PGO": 0,
 }
-MIG_SUBSYSTEMS = ["task", "thread_act", "vm_map", "mach_vm", "mach_host", "host_priv", "mach_port"]
+MIG_SUBSYSTEMS = ["task", "thread_act", "vm_map", "mach_vm", "mach_host", "host_priv", "mach_port",
+                  "memory_entry"]
 MIG_CPP = ["--target=arm64-apple-macos14", "-DLIBSYSCALL_INTERFACE=1"]
 CONST_FILES = {
     "osfmk/mach/message.h": [
@@ -430,6 +431,11 @@ def main():
                 "mach_port_space_info", "mach_port_set_attributes", "mach_port_get_set_status",
                 "mach_port_destroy", "mach_port_insert_member", "mach_port_extract_member"}]
             assert len(m["routines"]) == 6
+        if sub == "memory_entry":
+            # WebKit's purgeable-memory ownership call only (4902); the index still comes
+            # from the whole subsystem, so a reordered .defs changes the recorded id.
+            m["routines"] = [r for r in m["routines"] if r["name"] == "mach_memory_entry_ownership"]
+            assert len(m["routines"]) == 1 and m["routines"][0]["id"] == 4902
         mig[sub] = m
         for k, v in t.items():
             if k in types and types[k] != v:

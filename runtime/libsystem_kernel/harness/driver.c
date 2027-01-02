@@ -25,6 +25,7 @@ struct sweep_row { kern_return_t (*fn)(void); u32 id; const char *name; };
 void mig_put_reply_port(u32);
 u32 mig_get_reply_port(void);
 kern_return_t mach_port_insert_member(u32, u32, u32);
+kern_return_t mach_memory_entry_ownership(u32, u32, u32, u32);
 kern_return_t mach_port_extract_member(u32, u32, u32);
 kern_return_t mach_port_destroy(u32, u32);
 kern_return_t task_info(u32, u32, void *, u32 *);
@@ -642,6 +643,43 @@ static void mig_exact(void) {
   k0 = kst();
   kr = mach_port_set_attributes(FAKE_TASK, 0x203, 1, &limit, 18);
   check("mig_limit_count", kr == -307 && kst().nmsg == k0.nmsg);
+
+  /* mach_memory_entry_ownership(entry, owner, tag, flags): memory_entry 4900 + 2. Complex:
+   * one COPY_SEND port descriptor for the owner task, then NDR, tag and flags (56 bytes). */
+  static const u8 own_req[] = {W(0x80001513), W(56), W(0x1307), W(0), W(0), W(4902), W(1),
+                               W(0x103), W(0), W(0x00130000), NDR, W(4), W(0)};
+  static const u8 own_null[] = {W(0x80001513), W(56), W(0x1307), W(0), W(0), W(4902), W(1),
+                                W(0), W(0), W(0x00130000), NDR, W(0xffffffff), W(0x80000001)};
+  static const u8 own_ok[] = {REPLY_HDR(36, 5002), W(0)};
+  static const u8 own_denied[] = {REPLY_HDR(36, 5002), W(8)};
+  static const u8 own_badid[] = {REPLY_HDR(36, 5003), W(0)};
+  static const u8 own_died[] = {REPLY_HDR(36, 71), W(0)};
+  static const u8 own_long[] = {REPLY_HDR(40, 5002), W(0), W(0)};
+  u8 own_cx[] = {REPLY_HDR(36, 5002), W(0)};
+  own_cx[3] = 0x80;
+  static const struct { const char *name; const u8 *rep; u64 len; kern_return_t want; } own[] = {
+      {"mig_ownership_request_bytes", own_ok, sizeof own_ok, 0},
+      {"mig_ownership_retcode", own_denied, sizeof own_denied, 8},
+      {"mig_ownership_reply_mismatch", own_badid, sizeof own_badid, -301},
+      {"mig_ownership_server_died", own_died, sizeof own_died, -308},
+      {"mig_ownership_bad_size", own_long, sizeof own_long, -300},
+  };
+  for (unsigned i = 0; i < sizeof own / sizeof own[0]; i++) {
+    k0 = kst();
+    serve(own_req, sizeof own_req, own[i].rep, own[i].len);
+    kr = mach_memory_entry_ownership(0x1307, 0x103, 4, 0);
+    k1 = kst();
+    check(own[i].name, kr == own[i].want && k1.last_id == 4902 && k1.last_option == 3 &&
+          k1.last_send == 56 && k1.last_rcv_size == 36 + 8 && kernel_clean(k0));
+  }
+  k0 = kst();
+  serve(own_req, sizeof own_req, own_cx, sizeof own_cx);
+  kr = mach_memory_entry_ownership(0x1307, 0x103, 4, 0);
+  check("mig_ownership_complex_reply", kr == -300 && kernel_clean(k0));
+  k0 = kst();
+  serve(own_null, sizeof own_null, own_ok, sizeof own_ok);
+  kr = mach_memory_entry_ownership(0x1307, 0, 0xffffffffu, 0x80000001u);
+  check("mig_ownership_null_owner_signed_args", kr == 0 && kernel_clean(k0));
 
   /* Per-thread reply port: a thread block gets its own, the main slot is untouched. */
   static u64 block[4] __attribute__((aligned(16)));

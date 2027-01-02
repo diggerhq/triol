@@ -85,9 +85,16 @@ L04 T PASS mig_space_info
 L04 T PASS mig_space_info
 L04 T PASS mig_set_queue_limit
 L04 T PASS mig_limit_count
+L04 T PASS mig_ownership_request_bytes
+L04 T PASS mig_ownership_retcode
+L04 T PASS mig_ownership_reply_mismatch
+L04 T PASS mig_ownership_server_died
+L04 T PASS mig_ownership_bad_size
+L04 T PASS mig_ownership_complex_reply
+L04 T PASS mig_ownership_null_owner_signed_args
 L04 T PASS mig_put_preserves_thread_reply
 L04 T PASS mig_reply_port_per_thread
-L04 T PASS mig_sweep routines=165
+L04 T PASS mig_sweep routines=166
 L04 K UNSUPPORTED 1 mig_403
 L04 K UNSUPPORTED 1 mig_400
 L04 K UNSUPPORTED 1 mig_415
@@ -146,5 +153,5 @@ L04 K START 5
 L04 K BRK 5 0x4c06 lib
 L04 K START 6
 L04 K BRK 6 0x4c06 lib
-L04 K SVC 1371 MSG 204 NOTES 0
+L04 K SVC 1379 MSG 212 NOTES 0
 L04 K END
