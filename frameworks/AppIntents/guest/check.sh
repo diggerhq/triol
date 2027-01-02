@@ -17,7 +17,16 @@ projection='_$s10AppIntents15IntentParameterC14projectedValueACyxGvg'
 test "$(llvm-nm -gjU "$tmp/core/AppIntents")" = "$(printf '%s\n' "$getter" "$projection")"
 test "$(llvm-nm -ju "$tmp/core/AppIntents")" = '_swift_retain'
 grep -F "$projection" "$root/research/v2-demand/matrix.tsv" | grep -q ghostty
-for file in projection retain; do
+"$here/build.sh" "$tmp/identity" --identity
+swiftc -parse-as-library -module-name AppIntents -enable-library-evolution -O \
+    -emit-object "$here/tests/Protocol.swift" -o "$tmp/host-protocol.o"
+clang -O2 -c "$here/tests/identity.c" -o "$tmp/host-test.o"
+"${HOST_CC:-cc}" "$tmp/host-test.o" "$tmp/host-protocol.o" -o "$tmp/host"
+status=0
+"$tmp/host" || status=$?
+test "$status" = 37
+echo "PASS host Swift protocol descriptor and getter dispatch"
+for file in projection retain identity; do
     clang --target=arm64-apple-macos14 -O2 -fno-stack-protector -ffreestanding \
         -c "$here/tests/$file.c" -o "$tmp/$file.o"
 done

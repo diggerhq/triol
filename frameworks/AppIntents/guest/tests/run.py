@@ -54,3 +54,24 @@ for label, slides in c05["SLIDES"].items():
     if "C05 K EXIT status=37 via=libSystem" not in serial or "T0 UNSUPPORTED" in serial:
         sys.exit(serial[-800:])
     print(f"PASS AppIntents {label} missing Swift core refused, projection retained once")
+
+subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", "identify", "identity.o",
+                     "libSystem.B.dylib", "identity/AppIntents"], cwd=out, check=True)
+images = [(c05["MAIN"], str(out / "identify")), (c05["LIBSYS"], str(out / "libSystem.B.dylib"))]
+for label, slides in c05["SLIDES"].items():
+    extra = ["--aliases", "--verify-signatures", "--slide", f"{provider}={slides['fix']:#x}"]
+    for variant in ["AppIntents", "identity/AppIntents"]:
+        dest = str(out / (("old" if variant == "AppIntents" else "new") + label))
+        rc, result, err = c05["tstart"](dest, files, slides, extra=extra,
+                                       images=images + [(provider, str(out / variant))])
+        if variant == "AppIntents":
+            if (rc != 1 or result.get("reason") != "unresolved_symbol"
+                    or "PersistentlyIdentifiable" not in result.get("detail", "")):
+                sys.exit((result, err))
+            continue
+        if rc:
+            sys.exit((result, err))
+        serial = c05["qemu"](dest, str(out / "kernel.elf"), 10)
+        if "C05 K EXIT status=37 via=libSystem" not in serial or "T0 UNSUPPORTED" in serial:
+            sys.exit(serial[-800:])
+        print(f"PASS AppIntents {label} missing identity refused, descriptor and dispatch verified")

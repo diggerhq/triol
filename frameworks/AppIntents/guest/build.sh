@@ -11,8 +11,11 @@ if [[ $# == 2 && $2 == --swift-core ]]; then
     chains=-fixup_chains
     clang --target=arm64-apple-macos14 -c "$here/Projection.s" -o "$out/Projection.o"
     extra=("$out/Projection.o" "$here/libswiftCore.tbd")
+elif [[ $# == 2 && $2 == --identity ]]; then
+    clang --target=arm64-apple-macos14 -c "$here/Identity.s" -o "$out/Identity.o"
+    extra=("$out/Identity.o")
 elif [[ $# != 1 ]]; then
-    echo "usage: $0 OUT [--swift-core]" >&2
+    echo "usage: $0 OUT [--swift-core|--identity]" >&2
     exit 2
 fi
 ld64.lld -arch arm64 -platform_version macos 14 14 -no_uuid -no_function_starts \
