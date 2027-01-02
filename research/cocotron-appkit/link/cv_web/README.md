@@ -11,8 +11,19 @@ python3 -IB link/cv_web/check.py "$RUNTIME" "$LAYOUT" "$SDK" "$DARLING" \
   "$TSTART" "$KERNEL" "$OUT"
 ```
 
-The four original CoreVideo units must reproduce the 36-export pixel
-provider (21ae9b4f). Add the real CVDisplayLink.mm implementation and
+The WebCore/vImage experiment built a separate pixel provider
+(21ae9b4f) from constants.c, CVPixelBuffer.c, CVPixelFormatDescription.c
+and CVHostTime.c. The baseline stage in check.py reproduces it with
+Clang targeting ARM64 macOS 14 at -O2 and ld64.lld targeting 14/27,
+dead stripping to base.txt against libSystem, CoreFoundation, CoreGraphics
+and IOSurface. Its 36 exports are the comparison set for this link.
+
+The [installed CoreVideo](../cf_overlay/closure.json) (02163c27) is a
+different build. This experiment checks preservation of its seven
+[display API names](../corevideo.py) only. It neither reproduces nor
+replaces that installed image.
+
+Add the real CVDisplayLink.mm implementation and
 retain the union of the [existing seven calls](../corevideo.py) and
 the six in extra.txt. Four overlap. The resulting 45-export provider
 retains the baseline import set. The independent client must miss exactly
