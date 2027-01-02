@@ -227,21 +227,23 @@ static u64 *arena_entries;
 static u64 exec_pt[2][EXEC_PAGES] __attribute__((aligned(16384)));
 static u8 resident[2][ENT];
 #define ACTIVE_POOL (replaced == 2 ? (u8 *)0x4e000000ul : (u8 *)0x4c000000ul)
+#define SPARSE_PAGES EXEC_PAGES
 #define SPARSE (replaced != 0)
 #define ACTIVE_USED resident[replaced-1]
 #else
 /* Large launches use the same demand paging as exec, backed by the
  * ordinary initial pool. No child checkpoint exists in this profile. */
-static u64 large_pt[EXEC_PAGES] __attribute__((aligned(16384)));
+#define SPARSE_PAGES (12u * ENT)
+static u64 large_pt[SPARSE_PAGES] __attribute__((aligned(16384)));
 static u8 large_used[ENT];
 #define SPARSE (arena_entries == large_pt)
 #define ACTIVE_USED large_used
 #define ACTIVE_POOL pool
 #endif
-#define ARENA_COUNT (SPARSE ? EXEC_PAGES : ENT)
+#define ARENA_COUNT (SPARSE ? SPARSE_PAGES : ENT)
 
 static u64 *reservation(u64 va) {
-  if (!SPARSE || va - VM_BASE >= EXEC_PAGES * 16384ul) return 0;
+  if (!SPARSE || va - VM_BASE >= SPARSE_PAGES * 16384ul) return 0;
   u64 *p = arena_entries + ((va - VM_BASE) >> 14);
   return *p & ORIGINAL_RW ? p : 0;
 }
@@ -473,9 +475,11 @@ static u32 anonymous_memory(u64 *f, int release) {
     f[0] = 0;
     return 0;
   }
-  /* RW, MAP_PRIVATE | MAP_ANON, optional MAP_UNIX03. */
+  /* As in F02, anonymous fd carries an optional top-byte VM tag.
+   * It identifies no file and does not change page permissions. */
+  u32 fd = (u32)f[4];
   if (f[0] || (u32)f[2] != 3 || ((u32)f[3] & ~0x40000u) != 0x1002 ||
-      (u32)f[4] != ~0u || f[5]) return 45;
+      (fd != ~0u && (fd & 0x00ffffffu)) || f[5]) return 45;
   if (length > capacity) return 12;
   u64 pages = (length + 0x3fff) >> 14;
   u64 free_pages = 0;
@@ -890,7 +894,7 @@ void kmain(void) {
 #ifndef C05_SINGLE_CHILD
   if (d == large) {
     u64 *l2 = next_table(l1, VM_BASE >> 36);
-    for (u32 i = 0; i < EXEC_PAGES / ENT; ++i) {
+    for (u32 i = 0; i < SPARSE_PAGES / ENT; ++i) {
       u32 slot = ((VM_BASE >> 25) & (ENT - 1)) + i;
       if (l2[slot] & VALID) die("VM arena overlap");
       l2[slot] = (u64)(large_pt + i * ENT) | TABLE;

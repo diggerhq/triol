@@ -428,6 +428,7 @@ static int sparse(u32 task, u32 reply, char mode) {
       trap(197, 0, bytes, 7, 0x1002, -1) != 45 ||
       trap(197, 0, bytes, 3, 0x1001, -1) != 45 ||
       trap(197, 0, bytes, 3, 0x1002, 3) != 45 ||
+      trap(197, 0, bytes, 3, 0x41002, 0x35000001) != 45 ||
       trap(197, 0, ~0ul, 3, 0x1002, -1) != 12) return 208;
   for (int pass = 0; pass < 2; ++pass) {
     u64 addr = trap(197, 0, bytes, 3, pass ? 0x41002 : 0x1002, -1);
@@ -455,6 +456,18 @@ static int sparse(u32 task, u32 reply, char mode) {
     if (protect((u64)p, 1, 5) != 45 || p[0] || p[0x7ffffff]) return 206;
     p[0] = 42;
     p[0x7ffffff] = 43;
+    // The low allocation fragments the first 128 MiB. Keep the aligned
+    // middle reservation alive while mapping the final 128 MiB twice.
+    u64 length = 0x8000000;
+    u64 addr = trap(197, 0, length, 3, 0x41002, i ? 0x81000000 : 0x35000000);
+    if (addr != ARENA + 2 * length) return 217;
+    volatile unsigned char *tagged = (void *)addr;
+    if (tagged[0] || tagged[length - 1]) return 218;
+    tagged[0] = 7;
+    tagged[length - 1] = 8;
+    if (trap(197, 0, length, 3, 0x41002, 0x35000000) != 12 ||
+        tagged[0] != 7 || tagged[length - 1] != 8 ||
+        trap(73, addr, length, 0, 0, 0) || p[0x7ffffff] != 43) return 219;
     if (p[0] != 42 || !release(task, reply, 4801, (u64)p, 0x8000000, 0)) return 207;
   }
   return 37;

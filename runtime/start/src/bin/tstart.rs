@@ -313,7 +313,7 @@ fn main() {
     if verify {
         // Keep the full K10 nesting region clear, including the stack guard.
         let end = if ram.len() > normal_bytes {
-            0x0001_3000_0000
+            0x0001_3800_0000
         } else {
             0x0001_2200_0000
         };
