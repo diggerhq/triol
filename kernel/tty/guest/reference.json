@@ -1,0 +1,12 @@
+{
+  "v": 0,
+  "raw": [
+    ["raw\n", "61031a1c1b5b410d"],
+    ["cooked\r\n", "686978747f0d"],
+    ["hixt\b \b\r\nraw ok\r\n", ""]
+  ],
+  "job": [
+    ["foreground\r\n", "03"],
+    ["^Cshell survived, child SIGINT\r\n", ""]
+  ]
+}
