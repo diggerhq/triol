@@ -1,0 +1,30 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "n01-1-1-2-encoding",
+      "location": "repo",
+      "paths": [
+        "PROVENANCE.json", "README.md", "check.py", "check.sh", "consumers.py",
+        "encoding.c", "method.m", "objc/encoding.h", "results.txt", "test.c", "vectors.m"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": ["OpenComputer worker for Mohamed Habib (N01-1-1-2)"],
+      "generated": "yes",
+      "generated_by": "Codex in OpenComputer, with clang diagnostics captured by check.sh",
+      "license": "Apache-2.0",
+      "status": "recorded",
+      "upstream": {},
+      "notices": [],
+      "object_only": false,
+      "unknowns": [],
+      "classes": [],
+      "sdk_access": "none",
+      "redistribution": "owner-decision",
+      "service_use": "N01-1 fetch.sh retrieves pinned public repositories into scratch for compile-only checks. Host tests use original examples.",
+      "notes": "Original C walker and test harness based on public type encoding, ABI and API facts documented in README.md. results.txt records compiler diagnostics and test outcomes. No third-party implementation, headers or binaries are included."
+    }
+  ]
+}

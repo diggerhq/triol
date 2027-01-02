@@ -1,0 +1,25 @@
+LIMIT {?=b3} has sizes 1 and 4 for unsigned char and unsigned int
+PASS 46 clang arm64 layouts and skips
+REJECT padded {Pad=cic}24i expected 12/4 got 8/4 or wrong skip
+scratch /tmp/enc
+objc4 ebfe77e64331034c867285a95d3ac205203291d5
+libs-base 15dd3752e86c84bbc10665d64a8b3a8fb0367cf1
+libs-gui 0f05c42f426b3f9ef5f49964429c53ebd0eea6eb
+darling 2e20fd3dfb6c93ffa52a38288c779be77bd256a0
+answered 507 questions (a02 1, probe 307, table 199)
+REJECT libs-base/Source/GSFFIInvocation.m:304:7: error: call to undeclared function 'objc_sizeof_type'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+REJECT libs-base/Source/NSConnection.m:2132:23: error: call to undeclared function 'objc_sizeof_type'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+FAIL libs-base/Source/GSFFIInvocation.m:110:25: error: call to undeclared function 'sel_get_any_typed_uid'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+FAIL libs-base/Source/NSArchiver.m:313:15: error: too many arguments to function call, expected 0, have 3
+FAIL libs-base/Source/NSCoder.m:121:14: error: too many arguments to function call, expected 0, have 4
+PASS NSConnection.m thin arm64 MH_OBJECT
+FAIL libs-base/Source/NSData.m:3287:14: error: too many arguments to function call, expected 0, have 3
+FAIL libs-base/Source/NSKVOSwizzling.m:83:35: error: use of undeclared identifier 'OBJC_SMALL_OBJECT_MASK'
+FAIL libs-base/Source/NSKeyValueCoding+Caching.m:26:9: fatal error: 'objc/slot.h' file not found
+PASS NSMethodSignature.m thin arm64 MH_OBJECT
+PASS NSObjCRuntime.m thin arm64 MH_OBJECT
+FAIL libs-base/Source/NSPortCoder.m:457:16: error: too many arguments to function call, expected 0, have 6
+FAIL libs-base/Source/NSUnarchiver.m:581:14: error: too many arguments to function call, expected 0, have 6
+PASS cifframe.m thin arm64 MH_OBJECT
+4/12 compiled
+PASS NSKVOSwizzling.m thin arm64 MH_OBJECT (portable variant only)
