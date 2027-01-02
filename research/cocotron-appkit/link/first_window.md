@@ -50,6 +50,20 @@ additional binding is CGWindow's metaclass from CoreGraphics. Keep this
 dynamic-lookup diagnostic out of the guest. Use the replacement objects
 from the new AppKit.inputs in a separate strict provider replay.
 
+The C05 harness in runtime/start/harness/display.rs has one 800 by 600
+output at scale two. TirolDisplay exposes 400 by 300 points with the entire
+frame usable. It keeps NSDisplay's cache and avoids asking CoreGraphics for
+desktop panels or the main display height. This applies only to the fixed
+capture harness. The window still submits a scale-one buffer, which the
+compositor enlarges.
+
+Add `--screen` to the first_window.py command with the new unstripped
+AppKit to build a separate geometry probe. The old backend fails the host
+method check. In the guest, expect `window: screen` before window creation.
+Exit 47 means the main screen or count was wrong, 48 means a frame mismatch,
+and 49 means the scale or backing conversion was wrong. The host checks
+alone cannot verify these values.
+
 TirolWindow accepts one integral frame up to 800 by 600 at scale one.
 It stores title and focus state locally. The first visible flush sends
 premultiplied BGRA as XRGB over black. presentationStatus returns -1 before

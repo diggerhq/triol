@@ -4,6 +4,14 @@
 #include <unistd.h>
 #include <string.h>
 
+#ifdef TIROL_CHECK_SCREEN
+#import <AppKit/NSScreen.h>
+static BOOL matches(NSRect rect, CGFloat width, CGFloat height) {
+    return rect.origin.x == 0 && rect.origin.y == 0 &&
+           rect.size.width == width && rect.size.height == height;
+}
+#endif
+
 #define TRACE(message) (void)write(2, message "\n", sizeof(message))
 
 int main(int argc, char **argv) {
@@ -13,6 +21,15 @@ int main(int argc, char **argv) {
         NSApplication *app = [NSApplication sharedApplication];
         if (!app) return 41;
         TRACE("window: application");
+#ifdef TIROL_CHECK_SCREEN
+        NSScreen *screen = [NSScreen mainScreen];
+        if (!screen || [[NSScreen screens] count] != 1) return 47;
+        if (!matches([screen frame], 400, 300) ||
+            !matches([screen visibleFrame], 400, 300)) return 48;
+        if ([screen backingScaleFactor] != 2 ||
+            !matches([screen convertRectToBacking:[screen frame]], 800, 600)) return 49;
+        TRACE("window: screen");
+#endif
         NSWindow *window = [[NSWindow alloc]
             initWithContentRect:NSMakeRect(60, 60, 400, 240)
                       styleMask:NSTitledWindowMask
