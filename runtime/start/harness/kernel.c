@@ -726,7 +726,7 @@ static void serve(u64 kind, u64 *f) {
          ((nr == 4 || nr == 397) && !c05_output(&C05_FILES, (int)f[0])) ||
 #endif
          nr == 33 || nr == 60 || nr == 136 || nr == 153 || nr == 414 || nr == 199 ||
-         nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
+         nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 346 || nr == 461 || nr == 470)) {
       long n = file_call(nr, f);
 #ifdef C05_SINGLE_CHILD
       if (n == -35 && yield_pipe(nr, f)) return;

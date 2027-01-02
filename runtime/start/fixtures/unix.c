@@ -242,6 +242,10 @@ int main(void) {
   const char *path = "/tmp/pool";
   long file = call(5, (word)path, 0xa02, 0600);
   if (file != 6 || call(10, (word)path, 0, 0) || call(5, (word)path, 0, 0) != -2) return 46;
+  word volume[271];
+  if (call(346, file, (word)volume, 0) || volume[1] != 64 ||
+      (unsigned)volume[8] != 0x5000 || call(346, client, (word)volume, 0) != -102)
+    return 148;
   unsigned pixel = 0x13579bdf;
   if (call(4, file, (word)&pixel, 4) != 4 || call(199, file, 0, 0)) return 47;
   unsigned short upper = 0;

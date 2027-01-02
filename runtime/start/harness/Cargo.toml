@@ -10,6 +10,7 @@ path = "commpage.rs"
 crate-type = ["staticlib"]
 
 [dependencies]
+tirol-vfs-darwin = { path = "../../../kernel/vfs-darwin" }
 tirol-pthread = { path = "../../../kernel/pthread", optional = true }
 tirol-events = { path = "../../../kernel/events", optional = true }
 tirol-kevent-ext = { path = "../../../kernel/kevent-ext", optional = true }

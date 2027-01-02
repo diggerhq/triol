@@ -86,7 +86,7 @@ impl Local {
         match args[0] {
             5 | 398 if self.proc.fdt.free() == 0 => return Err(-i64::from(EMFILE)),
             470 if args[1] as i32 == tirol_vfs::consts::AT_FDCWD => (),
-            13 | 153 | 414 | 199 | 339 | 344 | 461 | 470 | IOCTL => {
+            13 | 153 | 414 | 199 | 339 | 344 | 346 | 461 | 470 | IOCTL => {
                 let e = self
                     .proc
                     .fdt

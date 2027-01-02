@@ -54,39 +54,49 @@ fn put_str(b: &mut [u8], at: usize, cap: usize, s: &[u8]) {
     b[at..at + n].copy_from_slice(&s[..n]);
 }
 
+/// Encode an F01 volume without constructing a second filesystem.
+/// Only mounts supporting volume-relative object lookup advertise DOVOLFS.
+pub fn encode_volume(
+    vfs: &tirol_vfs::Vfs,
+    vol: crate::VolInfo,
+    case: Case,
+    volfs: bool,
+) -> [u8; STATFS_SIZE] {
+    let mut b = [0u8; STATFS_SIZE];
+    let bs = BLKSIZE as u64;
+    let total = (MAX_BLOCKS * BLOCK) as u64 / bs;
+    let free = ((MAX_BLOCKS - vfs.live_blocks()) * BLOCK) as u64 / bs;
+    put(&mut b, off::BSIZE, &(bs as u32).to_le_bytes());
+    put(&mut b, off::IOSIZE, &(BLKSIZE).to_le_bytes());
+    put(&mut b, off::BLOCKS, &total.to_le_bytes());
+    put(&mut b, off::BFREE, &free.to_le_bytes());
+    put(&mut b, off::BAVAIL, &free.to_le_bytes());
+    put(&mut b, off::FILES, &(MAX_NODES as u64).to_le_bytes());
+    let ffree = (MAX_NODES - vfs.live_nodes()) as u64;
+    put(&mut b, off::FFREE, &ffree.to_le_bytes());
+    put(&mut b, off::FSID, &vol.fsid[0].to_le_bytes());
+    put(&mut b, off::FSID + 4, &vol.fsid[1].to_le_bytes());
+    put(&mut b, off::OWNER, &0u32.to_le_bytes());
+    put(&mut b, off::TYPE, &FSTYPE.to_le_bytes());
+    let mut flags = MNT_LOCAL;
+    if volfs {
+        flags |= MNT_DOVOLFS;
+    }
+    if vol.root {
+        flags |= MNT_ROOTFS;
+    }
+    put(&mut b, off::FLAGS, &flags.to_le_bytes());
+    put(&mut b, off::FSSUBTYPE, &fssubtype(case).to_le_bytes());
+    put_str(&mut b, off::FSTYPENAME, MFSTYPENAMELEN, FSTYPENAME);
+    put_str(&mut b, off::MNTONNAME, MAXPATHLEN, vol.mount_on);
+    put_str(&mut b, off::MNTFROMNAME, MAXPATHLEN, vol.mount_from);
+    b
+}
+
 impl DarwinFs {
     /// The encoded record for this volume.
     pub fn statfs_record(&self) -> [u8; STATFS_SIZE] {
-        let mut b = [0u8; STATFS_SIZE];
-        let bs = BLKSIZE as u64;
-        let total = (MAX_BLOCKS * BLOCK) as u64 / bs;
-        let free = ((MAX_BLOCKS - self.vfs.live_blocks()) * BLOCK) as u64 / bs;
-        put(&mut b, off::BSIZE, &(bs as u32).to_le_bytes());
-        put(&mut b, off::IOSIZE, &(BLKSIZE).to_le_bytes());
-        put(&mut b, off::BLOCKS, &total.to_le_bytes());
-        put(&mut b, off::BFREE, &free.to_le_bytes());
-        put(&mut b, off::BAVAIL, &free.to_le_bytes());
-        put(&mut b, off::FILES, &(MAX_NODES as u64).to_le_bytes());
-        let ffree = (MAX_NODES - self.vfs.live_nodes()) as u64;
-        put(&mut b, off::FFREE, &ffree.to_le_bytes());
-        put(&mut b, off::FSID, &self.vol.fsid[0].to_le_bytes());
-        put(&mut b, off::FSID + 4, &self.vol.fsid[1].to_le_bytes());
-        put(&mut b, off::OWNER, &0u32.to_le_bytes());
-        put(&mut b, off::TYPE, &FSTYPE.to_le_bytes());
-        let mut flags = MNT_LOCAL | MNT_DOVOLFS;
-        if self.vol.root {
-            flags |= MNT_ROOTFS;
-        }
-        put(&mut b, off::FLAGS, &flags.to_le_bytes());
-        put(
-            &mut b,
-            off::FSSUBTYPE,
-            &fssubtype(self.case()).to_le_bytes(),
-        );
-        put_str(&mut b, off::FSTYPENAME, MFSTYPENAMELEN, FSTYPENAME);
-        put_str(&mut b, off::MNTONNAME, MAXPATHLEN, self.vol.mount_on);
-        put_str(&mut b, off::MNTFROMNAME, MAXPATHLEN, self.vol.mount_from);
-        b
+        encode_volume(&self.vfs, self.vol, self.case(), true)
     }
 
     pub fn statfs(&self, p: &DProc, path: &[u8]) -> Result<[u8; STATFS_SIZE]> {
