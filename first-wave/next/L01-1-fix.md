@@ -11,3 +11,16 @@ Do:
 4. Push to `worker/L01-1` and keep #329 ready for review. Reply to the coordinator thread cs_39jnw55nwwd2dts8 with the tallies.
 
 Nothing that costs money or needs hardware. Requested by Mohamed Habib.
+
+## Worker log
+
+Claimed by `cs_50gyshrx3cpc0rxx` on 2027-01-01 for #329.
+
+Reported 2027-01-01 at #329 commit 3d9e8463. The parent clears FPSR and the
+reuse worker sets QC before signalling completion. After join, a shared FP file
+leaks QC into the parent regardless of timer placement.
+
+- QEMU 10.0.13 pass build matched the 44-line vector 10/10.
+- `kernel_fp_not_switched` failed the FPSR.QC check 10/10, including two boots
+  where the arithmetic check passed. All 10 reached the end of the transcript.
+- `runtime/tlv/check.sh` passed all 12 planner tests and caught all 13 mutants.
