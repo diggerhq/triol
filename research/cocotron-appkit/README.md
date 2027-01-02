@@ -113,3 +113,23 @@ across the objects, including Swift concurrency and libc++ references.
 
 These counts compare public names only. They establish neither ABI
 compatibility nor runtime behavior. No framework is linked or staged.
+
+### CoreServices umbrella
+
+Run from this directory with the pinned Ghostty ARM64 slice and an ARM64
+LaunchServices dylib. The output path must be new.
+
+```sh
+python3 -IB link/coreservices.py "$thin" "$launch_services" "$out/CoreServices"
+```
+
+This builds a linker-signed umbrella that reexports LaunchServices. The
+pinned main has one strong import at ordinal 14, the default application
+URL lookup for a content type. An ARM64 test client references its address
+and links against CoreServices alone. With an ordinary load command in
+place of the reexport, the client must fail to link.
+
+The test checks the provider ID and direct export. It does not validate
+the provider's dependencies or execute the lookup. A diagnostic provider
+is suitable only for host inspection. Use the strict signed provider for
+verified startup. Other CoreServices subframeworks are outside this test.
