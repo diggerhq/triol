@@ -150,7 +150,7 @@ ABI facts for this original helper come from Darling 2e20fd3d's XNU
 The 32-bit group starts at offset 12 after two shorts and two signal sets.
 A missing handle returns EINVAL. No XNU source is built or included.
 
-The final optional research image `$out/obj/reply.dylib` adds four
+The optional research image `$out/obj/reply.dylib` adds four
 exports to the preceding layout probe (962 total). The host checks use
 original wire vectors. They do not execute the kernel or a framework.
 
@@ -174,3 +174,33 @@ specifically `osfmk/mach/message.h`, `libsyscall/mach/mig_reply_setup.c`,
 `bsd/bsm/audit.h`, `libsyscall/wrappers/legacy/getaudit.c` and Darling's
 `linux_premigration/ext/for-platform-identity.c`. No upstream code is
 compiled into these helpers.
+
+### Bounded Darling sleep
+
+The same Linux host build also writes `$out/obj/sleep.dylib`. The
+pinned `reply.dylib` remains unchanged. Only the new image uses
+`DROP_SLEEP` in the pinned compatibility assembly to omit refusal 60002.
+It links the original C implementation in `nanosleep.c` and checks the
+same 962 exports. Use it with C05_WORKER and Mach wait-until support.
+
+Darling 2e20fd3d, `src/external/libc/gen/nanosleep.c` and XNU's
+`darling/src/libsystem_kernel/emulation/include/linux_premigration/ext/darling-nanosleep.h`
+supply the ABI. The caller passes a cancellation flag, signed 64-bit
+seconds and signed 32-bit nanoseconds. It handles the initial cancellation
+check, errno and remaining time. The helper returns zero or a positive
+Darwin errno. Cancellation delivery while asleep remains unsupported.
+
+The wrapper uses the K10 timebase (-89) and absolute counter (-3) to
+compute a checked deadline rounded up to whole ticks for mach_wait_until
+(-90). Invalid input, overflow and rejected deadlines return EINVAL.
+KERN_ABORTED maps to EINTR and other Mach failures to EIO. The worker
+scheduler at 735f88d5 rejects waits over one second into the future.
+The host test covers conversion, overflow and status translation.
+
+On QEMU virt with CPU max at 735f88d5, both signed CoreVideo client
+layouts (b2c266d8) hit BRK 0x4c04 with reply.dylib. With sleep.dylib
+the measured timebase was 1/1 at 1 GHz. In a separate trace both
+layouts resumed after four 10 ms deadlines and observed three callbacks
+with the failure flag clear. The lifecycle remains incomplete. Darwin
+psynch_cvwait, psynch_mutexwait and psynch_mutexdrop returned ENOSYS.
+The uninstrumented runs hit a pthread wake trap or the 18 s host bound.
