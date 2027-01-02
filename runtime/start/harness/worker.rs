@@ -162,6 +162,7 @@ pub struct Pair {
     mutex: Option<(Tid, u64, u32)>,
     conditions: [Option<(u64, u32)>; 2],
     waits: [Option<(Tid, u64)>; 2],
+    semaphores: [Option<u32>; 2],
     threads: F03Threads<2>,
     main: Tid,
     main_receive: u32,
@@ -237,17 +238,22 @@ impl Vm for Arena {
     }
 }
 
-// EL0 is stopped. No peer can appear between this check and a bounded
-// synchronous wait in the same trap.
+// Called after the empty -36 probe and duration validation. EL0 cannot
+// signal between the probe and the handoff in c05_reschedule.
 #[no_mangle]
-pub extern "C" fn c05_has_peer(files: &Files) -> u32 {
-    u32::from(
-        files
-            .unix
-            .pair
-            .as_ref()
-            .is_some_and(|p| p.threads.live() > 1 && files.unix.pthread.wq.idle() == 0),
-    )
+pub extern "C" fn c05_defer_semaphore(files: &mut Files, port: u32, duration: u64) -> u32 {
+    let local = &mut files.unix;
+    let Some(pair) = &mut local.pair else {
+        return 0;
+    };
+    if pair.threads.live() < 2 || local.pthread.wq.idle() != 0 {
+        return 0;
+    }
+    let tid = pair.threads.current();
+    let slot = usize::from(tid != pair.main);
+    pair.waits[slot] = Some((tid, ticks().saturating_add(duration)));
+    pair.semaphores[slot] = Some(port);
+    1
 }
 
 // C05 vectors store PC, status, SP in that order after the GPRs.
@@ -280,6 +286,7 @@ pub extern "C" fn c05_reschedule(
             queue: None,
             mutex: None,
             waits: [None; 2],
+            semaphores: [None; 2],
             conditions: [None; 2],
             threads,
             main,
@@ -359,15 +366,32 @@ pub extern "C" fn c05_reschedule(
             }
         }
     }
+    let slot = usize::from(current != pair.main);
     if exited || parked {
         if let Some((tid, _, _)) = pair.mutex.take() {
             assert!(threads.unpark(tid));
         }
     } else {
-        if pair.queue.is_some_and(|(tid, _)| tid == current) {
+        if pair.semaphores[slot].is_some() || pair.queue.is_some_and(|(tid, _)| tid == current) {
             threads.park_current();
         }
         *threads.frame_mut(current) = frame;
+    }
+    // Only the running peer could have changed the port or count. Retry
+    // once per trap, before either thread returns to userspace. A late
+    // signal stays available, and a revoked name must not follow slot reuse.
+    let peer = 1 - slot;
+    if let Some(name) = pair.semaphores[peer] {
+        let (tid, deadline) = pair.waits[peer].unwrap();
+        if ticks() < deadline {
+            let status = crate::c05_self_trap(ports, -36, name, 0, 0, 0, &mut 0);
+            if status != tirol_machvm::abi::KERN_NOT_SUPPORTED {
+                pair.waits[peer] = None;
+                pair.semaphores[peer] = None;
+                threads.frame_mut(tid).x[0] = u64::from(status);
+                assert!(threads.unpark(tid));
+            }
+        }
     }
     let next = loop {
         // Resume K04's original waiter, never apply the changelist twice.
@@ -385,6 +409,7 @@ pub extern "C" fn c05_reschedule(
                     assert!(threads.unpark(tid));
                     *wait = None;
                     pair.conditions[slot] = None;
+                    pair.semaphores[slot] = None;
                 }
             }
         }

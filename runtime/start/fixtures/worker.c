@@ -44,11 +44,36 @@ static word now(void) {
   __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(ticks) :: "memory");
   return ticks;
 }
-static unsigned sem;
+static unsigned sem, unrelated;
+static volatile unsigned phase;
 static void work(word arg) {
-  if (arg == 4 && (call(-38,sem,0,1000000,0,0,0) != 46 ||
-                   call(-38,sem,4,250000001,0,0,0) != 46))
+  if (arg == 4 && call(-38,sem,5,1,0,0,0) != 46)
     call(1,188,0,0,0,0,0);
+  if (arg == 5) {
+    if (call(-33,unrelated,0,0,0,0,0)) call(1,213,0,0,0,0,0);
+    phase = 1;
+    if (call(-33,sem,0,0,0,0,0)) call(1,214,0,0,0,0,0);
+  }
+  if (arg == 7) {
+    phase = 2;
+    if (call(-38,sem,1,0,0,0,0)) call(1,215,0,0,0,0,0);
+  }
+  if (arg == 8) {
+    // Both threads parked. The shorter timeout must release this worker.
+    if (call(-38,unrelated,0,2000000,0,0,0) != 49 ||
+        call(-33,sem,0,0,0,0,0)) call(1,216,0,0,0,0,0);
+  }
+  if (arg == 9) {
+    // Do not trap until after main's deadline. The late signal must stay
+    // available to a subsequent poll rather than satisfying the old wait.
+    word hz;
+    __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+    word start = now();
+    while (now() - start < hz / 100) __asm__ volatile("yield");
+    if (call(-33,sem,0,0,0,0,0)) call(1,226,0,0,0,0,0);
+  }
+  if (arg == 10 && call(-18,call(-28,0,0,0,0,0,0),unrelated,0,0,0,0))
+    call(1,227,0,0,0,0,0);
   if (arg == 1) {
     if (!sleeping) call(1,175,0,0,0,0,0);
     word deadline = now() + 10000;
@@ -129,6 +154,11 @@ static void queue_start(word self, word port, word bottom, word events, word fla
     if (call8(374,queue_fd,0,0,(word)&out,1,0,0,0) != -9) call(1,202,0,0,0,0,0);
     delivered = 4;
   }
+  if (runs == 8) {
+    // Give main a turn inside a workqueue job, then signal its wait.
+    call(372,0,0,0,0,0,0);
+    if (call(-33,sem,0,0,0,0,0)) call(1,217,0,0,0,0,0);
+  }
   call(368,4,0,0,0,0,0);
   call(1,193,0,0,0,0,0);
 }
@@ -146,6 +176,10 @@ int main(void) {
   unsigned msg[14] = {0x1513,40,task,reply,0,3418,0,1,0,0};
   if (call(-31,(word)msg,3,40,56,reply,0) || msg[5] != 3518 || !msg[7]) return 187;
   sem = msg[7];
+  unsigned second[14] = {0x1513,40,task,reply,0,3418,0,1,0,0};
+  if (call(-31,(word)second,3,40,56,reply,0) || second[5] != 3518 ||
+      !second[7] || second[7] == sem) return 218;
+  unrelated = second[7];
   if (call(-38,sem,0,1000000,0,0,0) != 49) return 189;
   // Dispatch can pass a five-second deadline as four seconds plus a
   // remainder. Measure both that form and the inclusive limit at EL0.
@@ -198,8 +232,27 @@ int main(void) {
     }
     // Worker exits without an unlock. No other thread can wake main.
     if (i == 4 && call(301,(word)mutex,0x102,0,0,0x20a0,0) != -4) return 188;
+    if (i == 5) {
+      if (call(-38,sem,4,997994265,0,0,0) || phase != 1) return 219;
+      if (call(-38,sem,0,0,0,0,0) != 49 || call(-38,unrelated,0,0,0,0,0)) return 220;
+    }
+    if (i == 6) {
+      // Worker exits without signaling. Keep the original timeout.
+      begin = now();
+      if (call(-38,sem,0,10000000,0,0,0) != 49 ||
+          now() - begin < (hz + 99) / 100 || done != i) return 221;
+      if (call(-33,sem,0,0,0,0,0) || call(-38,sem,0,0,0,0,0)) return 222;
+    }
+    if (i == 7) {
+      for (int j = 0; j < 8 && phase != 2; ++j) call(372,0,0,0,0,0,0);
+      if (phase != 2 || call(-33,sem,0,0,0,0,0)) return 223;
+    }
+    if (i == 8 && call(-38,sem,1,0,0,0,0)) return 224;
+    if (i == 9 && call(-38,sem,0,2000000,0,0,0) != 49) return 228;
+    if (i == 10 && call(-38,unrelated,1,0,0,0,0) != 4) return 229;
     for (int j = 0; j < 12 && done != i; ++j)
       if (call(372,0,0,0,0,0,0) != main_tid) return 170;
+    if (i == 9 && (call(-38,sem,0,0,0,0,0) || call(-38,sem,0,0,0,0,0) != 49)) return 230;
     if (done != i || !tid || tid == previous || tid == main_tid ||
         marker() != 77 || tsd() != base || call(-27,0,0,0,0,0,0) != initial_port) return 171;
   }
@@ -223,5 +276,7 @@ int main(void) {
       call(-90,now()+1250000,0,0,0,0,0) || delivered != 3) return 205;
   if (call(368,0x20,0,1,0x2000000,0,0) || runs != 7 || delivered != 3 ||
       call(6,queue_fd,0,0,0,0,0) || delivered != 4) return 203;
+  if (call(368,0x20,0,1,0x2000000,0,0) || runs != 8 ||
+      call(-38,sem,4,997985691,0,0,0) || call(-38,sem,0,0,0,0,0) != 49) return 225;
   return 37;
 }
