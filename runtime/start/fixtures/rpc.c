@@ -402,6 +402,15 @@ static int fork_arena(u32 task, u32 reply) {
   if (protect(ARENA, 0x4000, 0)) return 145;
   long parent = current_pid();
   u64 child = trap(2, 0, 0, 0, 0, 0);
+  if (current_pid() != parent) {
+    // Fork creates a new IPC space. Reject the parent's cached names
+    // before acquiring a fresh self right and a private reply port.
+    u32 stale[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 0x4000, 0, 1};
+    if (trap(-31, (u64)stale, 3, 52, 52, reply) != 0x10000003) return 237;
+    task = trap(-28, 0, 0, 0, 0, 0);
+    reply = trap(-26, 0, 0, 0, 0, 0);
+    if (!task || !reply) return 238;
+  }
   u32 second[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 0x4000, 0, 1};
   if (trap(-31, (u64)second, 3, 52, 52, reply) || second[8] ||
       mapping_address(second) != ARENA + 0x4000 || data[0x4000]) return 146;
