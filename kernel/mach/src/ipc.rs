@@ -15,6 +15,11 @@ pub const MAX_KMSGS: usize = 32;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TaskId(pub u8);
 
+/// Kernel-only allocation identity within one IPC instance. Unlike a TaskId
+/// slot, this value cannot be reused when a task exits. It grants no rights.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TaskLifetime(u64);
+
 /// One kernel-held right inside a message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Right {
@@ -104,11 +109,13 @@ const ENTRY0: Entry = Entry {
 
 #[derive(Debug, Clone, Copy)]
 struct Space {
+    lifetime: TaskLifetime,
     live: bool,
     task_port: u16,
     entries: [Entry; MAX_NAMES],
 }
 const SPACE0: Space = Space {
+    lifetime: TaskLifetime(0),
     live: false,
     task_port: 0,
     entries: [ENTRY0; MAX_NAMES],
@@ -166,6 +173,7 @@ pub(crate) struct Waiter {
 }
 
 pub struct Ipc {
+    last_lifetime: u64,
     spaces: [Space; MAX_TASKS],
     ports: [Port; MAX_PORTS],
     kmsgs: [Kmsg; MAX_KMSGS],
@@ -201,6 +209,7 @@ enum Slot {
 impl Ipc {
     pub const fn new() -> Ipc {
         Ipc {
+            last_lifetime: 0,
             spaces: [SPACE0; MAX_TASKS],
             ports: [PORT0; MAX_PORTS],
             kmsgs: [KMSG0; MAX_KMSGS],
@@ -213,14 +222,21 @@ impl Ipc {
     /// New empty name space and its task port (receive right held by the kernel).
     pub fn create_task(&mut self) -> Option<TaskId> {
         let t = self.spaces.iter().position(|s| !s.live)?;
+        let lifetime = self.last_lifetime.checked_add(1)?;
         let p = self.alloc_port(Recv::Kernel)?;
+        self.last_lifetime = lifetime;
         self.ports[p as usize].kobject = Some(KernelObject::Task(TaskId(t as u8)));
         self.spaces[t] = Space {
+            lifetime: TaskLifetime(lifetime),
             live: true,
             task_port: p,
             entries: [ENTRY0; MAX_NAMES],
         };
         Some(TaskId(t as u8))
+    }
+
+    pub fn task_lifetime(&self, task: TaskId) -> Option<TaskLifetime> {
+        self.space(task).map(|s| s.lifetime)
     }
 
     fn space(&self, t: TaskId) -> Option<&Space> {

@@ -732,7 +732,8 @@ fn scenario() {
         "allocate scratch",
         s.vm.allocate(env!(s), a.map, 0, PAGE, VM_FLAGS_ANYWHERE),
     );
-    let flags = u64::from(VM_FLAGS_ANYWHERE | vm_make_tag(VM_MEMORY_MALLOC_TINY));
+    let flags =
+        u64::from(VM_FLAGS_ANYWHERE | VM_FLAGS_PURGABLE | vm_make_tag(VM_MEMORY_MALLOC_TINY));
     let (x, _) = done(
         "allocate trap",
         step(
@@ -769,6 +770,10 @@ fn scenario() {
     );
     // Kernel-side publication and transfer. EL0 still performs the actual loads and stores.
     let name = kr("publish entry", s.vm.publish_entry(&mut s.ipc, a.id, h));
+    kr(
+        "claim",
+        s.vm.claim_entry(&s.ipc, a.id, name, a.name, VM_LEDGER_TAG_GRAPHICS, 0),
+    );
     let other = s
         .ipc
         .insert_send(a.id, name, b.id)
@@ -779,6 +784,12 @@ fn scenario() {
         || kr("still held", s.vm.reap_entry_ports(env!(s), &mut s.ipc)) != 0
     {
         fail(format_args!("entry right or type"));
+    }
+    if s.vm
+        .claim_entry(&s.ipc, b.id, other, b.name, VM_LEDGER_TAG_GRAPHICS, 0)
+        != Err(Fail::Kern(KERN_NO_ACCESS))
+    {
+        fail(format_args!("foreign claim"));
     }
     let received = kr("resolve entry", s.vm.entry_for_port(&s.ipc, b.id, other));
     let vb = kr(
@@ -803,6 +814,10 @@ fn scenario() {
         || s.ipc.audit().is_err()
     {
         fail(format_args!("entry cleanup"));
+    }
+    let balance = kr("ledger", s.vm.ledger(&s.ipc, a.id, VM_LEDGER_TAG_GRAPHICS));
+    if balance.objects != 1 || balance.nonvolatile_bytes != PAGE {
+        fail(format_args!("shared charge"));
     }
     out!("K02Q ENTRY size={size:#x}");
     let (x, _) = done("B load", load(&b, vb));
@@ -885,4 +900,20 @@ fn scenario() {
     let s = st();
     kr("destroy a", s.vm.map_destroy(env!(s), a.map));
     kr("destroy b", s.vm.map_destroy(env!(s), b.map));
+    if kr(
+        "final ledger",
+        s.vm.ledger(&s.ipc, a.id, VM_LEDGER_TAG_GRAPHICS),
+    ) != Default::default()
+    {
+        fail(format_args!("leaked charge"));
+    }
+    for task in [a.id, b.id] {
+        kr(
+            "task teardown",
+            s.vm.ipc_update(env!(s), &mut s.ipc, |ipc| ipc.destroy_task(task)),
+        );
+    }
+    if s.ipc.live_ports() != 0 {
+        fail(format_args!("leaked ports"));
+    }
 }
