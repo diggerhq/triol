@@ -313,6 +313,8 @@ int main(int argc, char **argv) {
       return stream_probe();
     case 'P': return lookup_probe();
 #ifdef TEST_CHILD_WORKER
+    case 'T': return kqueue_probe();
+    case 'U': return queue_exec_probe();
     case 'I': case 'K': {
       int err = worker_round(0);
       if (err) return err;

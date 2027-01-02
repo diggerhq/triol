@@ -261,21 +261,30 @@ impl Vfs {
         if parent.cwd == NONE || self.nodes[parent.cwd as usize].refs == u16::MAX {
             return err(Errno::ENFILE);
         }
-        for slot in parent.fds {
+        // Kqueues belong to one process. Never inherit their aliases.
+        let mut fds = parent.fds;
+        for slot in &mut fds {
+            if let Slot::File { ofd, .. } = *slot {
+                if self.is_kqueue(ofd) {
+                    *slot = Slot::Free;
+                }
+            }
+        }
+        for slot in fds {
             if let Slot::File { ofd, .. } = slot {
                 if self.ofds[ofd as usize].refs > u16::MAX - FDS as u16 {
                     return err(Errno::ENFILE);
                 }
             }
         }
-        for slot in parent.fds {
+        for slot in fds {
             if let Slot::File { ofd, .. } = slot {
                 self.ofds[ofd as usize].refs += 1;
             }
         }
         self.nodes[parent.cwd as usize].refs += 1;
         Ok(Proc {
-            fds: parent.fds,
+            fds,
             console_cloexec: parent.console_cloexec,
             cwd: parent.cwd,
             umask: parent.umask,
@@ -298,11 +307,14 @@ impl Vfs {
         n
     }
 
-    /// `exec` discipline: closes descriptors marked close-on-exec. Returns how many.
+    /// Exec closes marked descriptors and process-confined kqueues,
+    /// including aliases with FD_CLOEXEC cleared. Returns how many.
     pub fn close_on_exec(&mut self, p: &mut Proc) -> usize {
         let mut n = 0;
         for i in 0..FDS {
-            if matches!(p.fds[i], Slot::File { cloexec: true, .. }) || p.console_cloexec[i] {
+            if matches!(p.fds[i], Slot::File { ofd, cloexec } if cloexec || self.is_kqueue(ofd))
+                || p.console_cloexec[i]
+            {
                 let _ = self.close(p, i as i32);
                 n += 1;
             }
@@ -692,8 +704,46 @@ impl Vfs {
 
     // ----- descriptors
 
+    /// Allocate an anonymous kqueue description. Its index is the event
+    /// engine key until the last alias closes. No file node backs it.
+    pub fn kqueue(&mut self, p: &mut Proc, limit: usize) -> Result<(i32, u16)> {
+        let fd = Self::free_fd(p, 0)?;
+        let mut live = [false; MAX_OPEN];
+        for slot in p.fds {
+            if let Slot::File { ofd, .. } = slot {
+                live[ofd as usize] = self.is_kqueue(ofd);
+            }
+        }
+        if live.iter().filter(|&&q| q).count() >= limit {
+            return err(Errno::EMFILE);
+        }
+        let i = self
+            .ofds
+            .iter()
+            .position(|o| o.refs == 0)
+            .ok_or(Errno::ENFILE)?;
+        self.ofds[i] = Ofd {
+            refs: 1,
+            flags: O_RDWR,
+            ..Ofd::FREE
+        };
+        p.fds[fd] = Slot::File {
+            ofd: i as u16,
+            cloexec: true,
+        };
+        Ok((fd as i32, i as u16))
+    }
+
+    pub fn is_kqueue(&self, ofd: u16) -> bool {
+        self.ofds
+            .get(ofd as usize)
+            .is_some_and(|o| o.refs != 0 && o.node == NONE)
+    }
+
     fn ofd_index(&self, p: &Proc, fd: i32) -> Result<usize> {
+        // Never index the node table with an anonymous queue description.
         match p.slot(fd) {
+            Slot::File { ofd, .. } if self.is_kqueue(ofd) => err(Errno::EINVAL),
             Slot::File { ofd, .. } => Ok(ofd as usize),
             Slot::Console(c) => Err(Error::Console(c)),
             Slot::Free => err(Errno::EBADF),
@@ -806,7 +856,9 @@ impl Vfs {
             if o.refs == 0 {
                 let n = o.node;
                 *o = Ofd::FREE;
-                self.unref(n);
+                if n != NONE {
+                    self.unref(n);
+                }
             }
         }
         Ok(())
@@ -885,13 +937,15 @@ impl Vfs {
                     Ok(0)
                 }
             }
-            F_GETFL => {
-                let i = self.ofd_index(p, fd)?;
-                Ok(self.ofds[i].flags as u64)
-            }
-            F_SETFL => {
-                let i = self.ofd_index(p, fd)?;
+            F_GETFL | F_SETFL => {
+                let i = match slot {
+                    Slot::File { ofd, .. } => ofd as usize,
+                    _ => self.ofd_index(p, fd)?,
+                };
                 let o = &mut self.ofds[i];
+                if cmd == F_GETFL {
+                    return Ok(o.flags as u64);
+                }
                 o.flags = (o.flags & !STATUS_FLAGS) | (arg as u32 & STATUS_FLAGS);
                 Ok(0)
             }

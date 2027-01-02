@@ -38,6 +38,7 @@ codegen-units = 1
 [workspace]
 
 [features]
+child-kqueue = ["single-child", "dep:tirol-kevent-ext"]
 child-worker = ["single-child", "dep:tirol-pthread", "dep:tirol-traps", "dep:tirol-kevent-ext"]
 worker = ["unix", "dep:tirol-traps"]
 display-input = ["display"]

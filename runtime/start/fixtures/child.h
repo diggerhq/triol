@@ -325,6 +325,7 @@ static int large_region(void) {
 
 #ifdef TEST_CHILD_WORKER
 #include "child_worker.h"
+#include "child_queue.h"
 #endif
 static int stream_stage(char mode) {
   // W and Q are the first and second fork/exec pairs of this boot.
