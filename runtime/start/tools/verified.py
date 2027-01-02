@@ -96,7 +96,7 @@ def dense_fixups(out, lib, opts):
     # outside each array. Change just one slot at the large-store boundary.
     large = [*opts, "--large-store"]
     libraries.append(array(4, 51200))
-    limit = 294912
+    limit = 303104
     overhead = counts[3] - 51200
     last = limit - sum(counts[:3]) - 5 * 51200 - 6 * overhead
     check("large", libraries + [array(5, last)], large, total=limit)
@@ -279,28 +279,46 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, base, err = run["tstart"](str(out / "low-base"), signed, slides, extra=opts)
     if rc:
         raise RuntimeError((base, err))
-    for count in (8192, 8193):
+    for extra in [[], ["--large-store", "--ram-base", "0x49000000"]]:
+        dest = out / "invalid-extended"
+        rc, _, err = run["tstart"](str(dest), signed, slides, extra=opts + extra + ["--extended-frames"])
+        if rc != 2 or dest.exists() or "requires --large-store and default RAM base" not in err:
+            raise RuntimeError(err)
+    for count in (8192, 8193, 8647, 9216, 9217):
+        limit = 9216 if count > 8193 else 8192
+        flags = opts + ["--large-store"] + (["--extended-frames"] if limit == 9216 else [])
         dest = out / f"large-{count}"
         stack = (16 + count - base["pages"]) * 0x4000
         rc, launch, err = run["tstart"](str(dest), signed, slides,
-                                       extra=opts + ["--large-store", "--stack-size", hex(stack)])
-        if count > 8192:
+                                       extra=flags + ["--stack-size", hex(stack)])
+        if count > limit:
             if rc != 1 or dest.exists() or "OutOfMemory" not in launch.get("detail", ""):
                 raise RuntimeError((launch, err))
             continue
-        if rc or launch["pages"] != count or (dest / "ram.bin").stat().st_size != 128 << 20:
+        if rc or launch["pages"] != count or (dest / "ram.bin").stat().st_size != limit * 0x4000:
             raise RuntimeError((launch, err))
         serial = run["qemu"](str(dest), files["kernel.elf"], 20)
-        if "C05 K ENTER pages=8192" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
+        if f"C05 K ENTER pages={count}" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
             raise RuntimeError(serial[-500:])
         desc = dest / "launch.bin"
         data = bytearray(desc.read_bytes())
-        struct.pack_into("<Q", data, 40, count + 1)
+        if count == 8647:
+            try:
+                run["qemu"](str(dest), files["kernel.elf"], 10, catalog="unused")
+            except ValueError as error:
+                if str(error) != "guest frames overlap child catalog":
+                    raise
+            else:
+                raise RuntimeError("accepted overlapping catalog")
+            # A legacy pool cannot back the extended page list.
+            struct.pack_into("<Q", data, 13 * 8, 128 << 20)
+        else:
+            struct.pack_into("<Q", data, 40, count + 1)
         desc.write_bytes(data)
         serial = run["qemu"](str(dest), files["kernel.elf"], 10)
         if "C05 K PANIC too many pages" not in serial or "C05 K ENTER" in serial:
             raise RuntimeError(serial[-500:])
-    print("PASS verified standalone 8192 pages and both 8193 refusals")
+    print("PASS signed standalone 8192/8647/9216 pages, catalog overlap and pool bounds")
     slides = run["SLIDES"]["s2"]
 
     def reject(name, inputs, flags, detail):
