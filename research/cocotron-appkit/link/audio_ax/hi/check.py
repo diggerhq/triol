@@ -14,6 +14,10 @@ baseline, marker, fixture, audio, system, out = (
     Path(p).resolve() for p in sys.argv[1:7]
 )
 args = sys.argv[7:]
+codec = None
+if args[:1] == ["--codec"]:
+    codec, cf = (Path(arg).resolve() for arg in args[1:3])
+    args = args[3:]
 others = []
 if "--others" in args:
     stop = args.index("--others")
@@ -138,6 +142,7 @@ require(
 )
 for path in [system, *others]:
     check_other(path)
+stock = args.copy()
 link("control", args)
 require(
     sha(out / "control") == sha(baseline), "original link did not reproduce baseline"
@@ -184,3 +189,64 @@ require(
 print(
     "PASS", sha(baseline), "->", sha(hi), "24+4 exports, 8 shared markers, 6 CoreAudio"
 )
+
+if codec:
+    source = codec / "src/frameworks/ApplicationServices/HIServices"
+    require(
+        sha(source / "src/AXCodec.h")
+        == "37fef1314029fc67580124aa8f3a0883cb903e594d512f0e659504bb15d0eb58",
+        "unexpected codec header",
+    )
+    headers = codec / "Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+    bridge = "_TirolTestCopyRoundTrip"
+    for unit, options in [("bridge.o", ["-DHI_BRIDGE"]), ("codec.o", [])]:
+        sp.run(
+            [
+                "clang",
+                "-target",
+                "arm64-apple-macos14",
+                "-isysroot",
+                headers,
+                "-I",
+                source / "src",
+                "-I",
+                source / "include",
+                "-O2",
+                "-Werror",
+                *options,
+                "-c",
+                here / "codec.c",
+                "-o",
+                out / unit,
+            ],
+            check=True,
+        )
+    for name, inputs, names in [
+        ("private", stock, old),
+        ("shared", [*args, provider], old | ax),
+    ]:
+        api = out / (name + ".api")
+        api.write_text("\n".join(sorted(names | {bridge})) + "\n")
+        inputs[inputs.index("-exported_symbols_list") + 1] = str(api)
+        link(name, [*inputs, out / "bridge.o"])
+        verify(out / name, HI, names | {bridge})
+        if name == "private":
+            require(
+                set(lines("llvm-nm", "-jU", out / name)) >= markers,
+                "missing private controls",
+            )
+        else:
+            check_bindings(out / name, dict.fromkeys(markers, MARK))
+    link(
+        "codec",
+        [
+            *flags[: flags.index(client)],
+            out / "codec.o",
+            out / "shared",
+            marker,
+            cf,
+            system,
+        ],
+    )
+    check_bindings(out / "codec", {bridge: HI, **dict.fromkeys(markers, MARK)})
+    print("PASS codec fixture links only")
