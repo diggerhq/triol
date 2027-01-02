@@ -12,6 +12,7 @@
    "lane": "original-support",
    "origin": "original",
    "authors": [
+    "Codex via OpenComputer (opt-in timeout selection)",
     "Claude Opus 5.5 for Mohamed Habib (ticket I02)"
    ],
    "generated": "yes",
@@ -26,7 +27,7 @@
    "sdk_access": "none",
    "redistribution": "owner-decision",
    "service_use": "build.sh fetches darlinghq/darling 2e20fd3dfb6c93ffa52a38288c779be77bd256a0 and its 190 submodules at the revisions in submodules.lock (build.sh fails on any mismatch) into a local container; nothing fetched is committed",
-   "notes": "build.sh, run.sh, inventory.py, table.py, verify.py, check.sh, tests/selftest.py (synthesized Mach-O headers), skip.txt, README. submodules.lock pins each submodule's commit (the superproject's gitlinks)."
+   "notes": "runloop_timeout.py selects guard branches in the pinned Darling CoreFoundation d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba scratch source. build.sh, run.sh, inventory.py, table.py, verify.py, check.sh, tests/selftest.py (synthesized Mach-O headers), skip.txt, README. submodules.lock pins each submodule's commit (the superproject's gitlinks)."
   }
  ]
 }

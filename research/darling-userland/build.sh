@@ -1,6 +1,7 @@
 #!/bin/sh
 # I02: build Darling's userland as arm64 Mach-O, from a pinned upstream commit.
 # Runs inside debian:trixie (see run.sh). Writes everything under $OUT.
+#   I02_MACH_DEADLINES=1 selects native CFRunLoop timeout ports
 #   OUT     output directory (default /out)
 #   JOBS    parallel jobs (default nproc)
 #   DARLING_REV  pinned darlinghq/darling commit (default below)
@@ -54,6 +55,13 @@ git -C "$SRC" submodule status > "$OUT/logs/submodules.txt"
 # Every top-level submodule must sit at the revision pinned in submodules.lock.
 awk '{sub(/^[+ U-]/,"",$1); print $1, $2}' "$OUT/logs/submodules.txt" | diff "$HERE/submodules.lock" - \
   || { echo "SUBMODULE PINS DIFFER from submodules.lock"; exit 1; }
+
+# Only change the pinned, disposable submodule after checking its revision.
+case "${I02_MACH_DEADLINES:-0}" in
+  0) ;;
+  1) python3 -I "$HERE/runloop_timeout.py" "$SRC/src/external/corefoundation/CFRunLoop.c" ;;
+  *) echo "I02_MACH_DEADLINES must be 0 or 1"; exit 1 ;;
+esac
 
 # LFS content, allowlisted per submodule. Only icu (Unicode data) is fetched;
 # swift's LFS files are the prebuilt Apple-built dylibs removed below.
