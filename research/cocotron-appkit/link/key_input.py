@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.first_window import compile_probe, measure, output, require
 
 here = Path(__file__).resolve().parent
-src, work = (Path(x).resolve() for x in sys.argv[1:])
+repeat = sys.argv[1:2] == ["--two-submits"]
+src, work = (Path(x).resolve() for x in sys.argv[2 if repeat else 1:])
 client = work / "key_input.o"
 compile_probe(src, work, here / "key_input.m", client)
 profile = measure.load("profile.json")
@@ -24,6 +25,8 @@ for enabled in (False, True):
                           "clang", str(here / "tirol_display.m"), str(obj), flags)
     if enabled:
         cmd.append("-DTIROL_SERIAL_KEYS")
+        if repeat:
+            cmd.append("-DTIROL_TWO_SUBMITS")
     subprocess.run(cmd + ["-fvisibility=hidden"], check=True)
     imports = set(output("llvm-nm", "-u", obj))
     if not enabled:
