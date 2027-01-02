@@ -1,0 +1,22 @@
+
+running 12 tests
+test bad_replies_do_not_reach_delegate ... ok
+test default_and_dismiss_actions ... ok
+test foreground_presents_only_what_delegate_allows ... ok
+test guest_flow_action_reaches_delegate ... ok
+test limits ... ok
+test malformed_wire_is_rejected ... ok
+test pending_replace_remove_and_order ... ok
+test remove_delivered_withdraws_banners ... ok
+test repeating_trigger_refires_and_replaces_banner ... ok
+test time_interval_trigger_rules ... ok
+test unsupported_symbol_traps ... ok
+test wire_vectors_match ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS vectors/wire.txt: 4 vectors
+PASS $OUT/positive.t0: 1 response(s)
+FAIL unsupported launch=2 symbol=un_setbadgecount_withcompletionh
+U20 check: PASS
+exit=0
