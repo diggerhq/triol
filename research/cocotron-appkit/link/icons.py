@@ -39,7 +39,9 @@ _kUTTypeVolume
 
 
 FILE_API = ["_FSCloseFork", "_FSGetCatalogInfo", "_FSGetForkSize", "_FSGetResourceForkName",
-            "_FSOpenFork", "_FSPathMakeRef", "_FSReadFork", "_FSRefMakePath"]
+            "_FSOpenFork", "_FSPathMakeRef", "_FSReadFork", "_FSRefMakePath",
+            # Private C++ overload consumed by LaunchServices.cpp.
+            "__Z13FSRefMakePathPK5FSRefRNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE"]
 
 
 def run(a):
@@ -117,7 +119,7 @@ def run(a):
     if a.files:
         residual.update(
             CarbonCore="78d24374acd97badd6782bc180e009a3ed1436e54e1d818122be1ed738041219",
-            LaunchServices="6f3ced5b1baf6da4a242400e0b970259f52a99b1b68307e19aa04b44a543bfde",
+            LaunchServices="505eb266474112fd7274d640767637b5d07ae7538ba9b4a67c9e313b80e277e6",
             AppKit="9e0f6a1715e65120bee1d1a9c21cecd3dba99b1ff9ab1a3ea02c6d20f379279f",
         )
 
