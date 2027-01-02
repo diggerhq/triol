@@ -1,0 +1,339 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Exercise button dispatch in the #726 graph, then inspect the installed ARM64 link."""
+
+import argparse
+import os
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from link.check import digest, output, probe
+from link.ui_modifier import check as layout
+from link.ui_representable import check as prior
+
+require = probe.require_equal
+
+
+def sources(a, work, target):
+    src, pins = layout.sources(a, work, target)
+    path = layout.HERE / "Layout.swift"
+    require(
+        "layout",
+        digest(path),
+        "2367913f6add591c0fd01ec3777bc48c1519e621ab61891e6097d1d373d41e20",
+    )
+    local = work / path.name
+    code = path.read_text().replace(
+        "    case flex(_FlexFrameLayout)",
+        "    case flex(_FlexFrameLayout)\n    case buttonBackground(Color, ColorScheme)",
+    )
+    # Background uses the child's measured extent, never the outer proposal.
+    code = code.replace(
+        "            switch rule {",
+        """            switch rule {
+            case .buttonBackground(let color, let scheme):
+                guard let part = measure(width, height),
+                      let components = color.resolved(in: scheme) else { return nil }
+                let background = Placement(node: .color(components), x: 0, y: 0,
+                                           width: part.width, height: part.height)
+                return Self(width: part.width, height: part.height, leaves: [background] + part.leaves)""",
+    )
+    local.write_text(code)
+    src[src.index(path)] = local
+    return [*src, HERE / "Button.swift"], pins
+
+
+def native(a):
+    work = a.work / "linux"
+    work.mkdir()
+    src, _ = sources(a, work, False)
+    num = a.numeric / "linux"
+    flags = [
+        "swiftc",
+        "-swift-version",
+        "6",
+        "-I",
+        work,
+        "-L",
+        work,
+        "-I",
+        num,
+        "-L",
+        num,
+        "-lCoreGraphics",
+    ]
+    subprocess.run(
+        [
+            *flags,
+            "-enable-library-evolution",
+            "-emit-module",
+            "-emit-library",
+            "-module-name",
+            "SwiftUI",
+            *src,
+            "-o",
+            "libSwiftUI.so",
+        ],
+        cwd=work,
+        check=True,
+    )
+    for client, files in [
+        ("buttons", ["-parse-as-library", HERE / "Client.swift"]),
+        ("layout", [layout.HERE / "Client.swift"]),
+    ]:
+        subprocess.run(
+            [*flags, "-lSwiftUI", *files, "-o", client], cwd=work, check=True
+        )
+        subprocess.run(
+            [work / client],
+            env=dict(os.environ, LD_LIBRARY_PATH=f"{work}:{num}"),
+            check=True,
+        )
+
+
+def descriptors(thin, image, group):
+    symbols = {}
+    for line in output("llvm-nm", "-ngU", image):
+        fields = line.split()
+        if len(fields) == 3 and fields[2] in group:
+            symbols[fields[2]] = int(fields[0], 16)
+    base = "_$s7SwiftUI11ButtonStyleMp"
+    requirements = sorted(
+        (n for n in group if n.endswith(("Tn", "Tl", "Tq"))), key=symbols.get
+    )
+    require(
+        "ButtonStyle offsets",
+        [symbols[n] - symbols[base] for n in requirements],
+        [36, 44, 52],
+    )
+    refs = {
+        int(r[2], 16): r[-1]
+        for r in prior.rows(thin)
+        if r[:2] == ["__DATA_CONST", "__const"] and r[4] == "bind" and r[-1] in group
+    }
+    require(
+        "ButtonStyle block",
+        [refs.get(0x100F40440 + i * 8) for i in range(4)],
+        [base, *requirements],
+    )
+
+    # The pinned caller supplies x8 at 0x1000fb624 and tests w0 at 0x1000fb668.
+    lines = output("llvm-objdump", "-d", image)
+
+    def instructions(suffix, count):
+        (name,) = [n for n in group if n.endswith(suffix)]
+        (idx,) = [i for i, line in enumerate(lines) if line.endswith("<" + name + ">:")]
+        return [" ".join(line.split()[2:]) for line in lines[idx + 1 : idx + 1 + count]]
+
+    require(
+        "label indirect",
+        instructions("V5labelAC5LabelVvg", 2),
+        ["ldr x0, [x20]", "str x0, [x8]"],
+    )
+    require(
+        "pressed bit",
+        instructions("V9isPressedSbvg", 2),
+        ["ldrb w0, [x20, #0x8]", "ret"],
+    )
+
+
+def negative(work, src, flags, run, group):
+    # A concrete Body can keep the conformance descriptor in the library
+    # while changing a separate client's reference to a direct witness table.
+    wrong = work / "concrete"
+    wrong.mkdir()
+    source = src[-1].read_text()
+    marker = "public var body: some View { content }"
+    require("label mutation", source.count(marker), 1)
+    changed = wrong / "Button.swift"
+    changed.write_text(source.replace(marker, "public var body: AnyView { content }"))
+    run(
+        *flags,
+        "-module-name",
+        "SwiftUI",
+        "-emit-module",
+        *src[:-1],
+        changed,
+        "-o",
+        wrong / "SwiftUI.swiftmodule",
+    )
+    run(
+        *flags,
+        "-module-name",
+        "Separate",
+        "-I",
+        wrong,
+        "-emit-object",
+        HERE / "Client.swift",
+        "-o",
+        wrong / "Client.o",
+    )
+    needs = set(output("llvm-nm", "-uj", wrong / "Client.o"))
+    prefix = "_$s7SwiftUI24ButtonStyleConfigurationV5LabelVAA4ViewAA"
+    require("concrete body control", group - needs, {prefix + "Mc"})
+    require("concrete witness", prefix + "WP" in needs, True)
+
+
+def build(a):
+    work = a.work
+    work.mkdir()
+    src, pins = sources(a, work, True)
+    _, swift, ld = prior.toolchain(a)
+    flags = [
+        *swift,
+        "-I",
+        a.observation,
+        "-I",
+        a.observation / "COpenCombineHelpers/include",
+    ]
+
+    def run(*cmd):
+        subprocess.run(
+            cmd,
+            cwd=work,
+            check=True,
+            env=dict(os.environ, LD_LIBRARY_PATH=str(a.cache / "hostlibs")),
+        )
+
+    for mode, name in [
+        ("-emit-module", "SwiftUI.swiftmodule"),
+        ("-emit-object", "Full.o"),
+    ]:
+        run(*flags, "-module-name", "SwiftUI", mode, *src, "-o", name)
+    run(
+        *flags,
+        "-module-name",
+        "Separate",
+        "-I",
+        work,
+        "-emit-object",
+        HERE / "Client.swift",
+        "-o",
+        "Client.o",
+    )
+    require("Ghostty", digest(a.thin), probe.PIN["sha256"])
+    data = a.thin.read_bytes()
+    require("ordinal 22", probe.macho.read(data)["dylibs"][21]["name"], prior.LIB)
+    strong = {n for n, o, w in probe.chained(data) if o == 22 and not w}
+    weak = {n for n, o, w in probe.chained(data) if o == 22 and w}
+    require(
+        "prior exports",
+        digest(a.layout / "exports"),
+        "8e8571c98bd45a56d2a6f9e4c5e1daf28098cb4d1a97f147fdd041f1ef063488",
+    )
+    group = layout.read(HERE / "imports.txt")
+    names = layout.read(a.layout / "exports") | group
+    require(
+        "coverage",
+        (len(strong), len(group), len(names & strong), len(names & weak)),
+        (654, 26, 367, 2),
+    )
+    layout.write_names(work / "exports", names)
+    ids = [
+        prior.CORE,
+        layout.OBJC,
+        layout.SYSTEM,
+        "/usr/lib/swift/libswiftCoreGraphics.dylib",
+        prior.APP,
+        prior.FD,
+        layout.CF,
+        "/usr/lib/swift/libswift_Concurrency.dylib",
+        layout.CT,
+        "/System/Library/Frameworks/Combine.framework/Versions/A/Combine",
+    ]
+    providers = [a.sdk / n[1:] for n in ids]
+    for i in (0, 7):
+        providers[i] = a.runtime / "install/lib/swift" / Path(ids[i]).name
+    providers[3] = a.numeric / Path(ids[3]).name
+    providers[9] = a.combine
+    objects = [a.base / "Shortcuts.o", a.base / "Constants.o"]
+    for p in [*providers, *objects]:
+        require(p.name, digest(p), pins[p.name])
+    image = work / "SwiftUI"
+    run(
+        *ld,
+        "-dylib",
+        "-install_name",
+        prior.LIB,
+        "-compatibility_version",
+        "1",
+        "-current_version",
+        "1",
+        *objects,
+        *providers[:-1],
+        "Full.o",
+        a.combine,
+        "-exported_symbols_list",
+        "exports",
+        "-o",
+        image,
+    )
+    require("exports", prior.exports(image), names)
+    meta = probe.macho.read(image.read_bytes())
+    require(
+        "image",
+        (meta["id"], meta["subtype"], meta["fixups"], meta["signature"]["kind"]),
+        (prior.LIB, "arm64", "chained", "linker-signed"),
+    )
+    require(
+        "loads",
+        [(d["name"], d["kind"]) for d in meta["dylibs"]],
+        [(n, "load") for n in ids],
+    )
+    binds = probe.chained(image.read_bytes())
+    require("strong", all(o > 0 and not w for _, o, w in binds), True)
+    rows = prior.rows(image)
+    require("names", {r[-1] for r in rows if r[4] == "bind"}, {n for n, _, _ in binds})
+    layout.write_names(work / "remaining", strong - names)
+    print(digest(image), len(binds), Counter(r[4] for r in rows), flush=True)
+    require(
+        "fixup counts",
+        (len(binds), Counter(r[4] for r in rows)),
+        (284, {"bind": 357, "rebase": 1476}),
+    )
+    require(
+        "separate client imports",
+        set(output("llvm-nm", "-uj", work / "Client.o")) & group,
+        group,
+    )
+    descriptors(a.thin, image, group)
+    run(*ld, "-dylib", *objects, *providers, "Full.o", "Client.o", "-o", "Consumer")
+    require(
+        "consumer strong",
+        all(
+            o > 0 and not w
+            for _, o, w in probe.chained((work / "Consumer").read_bytes())
+        ),
+        True,
+    )
+    negative(work, src, flags, run, group)
+    native(a)
+    print(
+        "PASS 26 new, 367 strong, 2 weak, 287 remaining. Concrete label control rejected."
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in [
+        "cache",
+        "runtime",
+        "src",
+        "sdk",
+        "thin",
+        "numeric",
+        "base",
+        "direct",
+        "transaction",
+        "observation",
+        "combine",
+        "color",
+        "host",
+        "layout",
+        "work",
+    ]:
+        parser.add_argument(key, type=lambda s: Path(s).resolve())
+    build(parser.parse_args())
