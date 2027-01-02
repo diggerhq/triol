@@ -1,0 +1,4 @@
+Unable to simultaneously satisfy constraints:
+    <NSLayoutConstraint width120: A.width == 120>
+Will attempt to recover by breaking constraint
+<NSLayoutConstraint width120: A.width == 120>

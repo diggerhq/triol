@@ -1,0 +1,10 @@
+{
+  "v": 0,
+  "ticket": "U07",
+  "format": "tests/expected.txt lines: FRAME <case> <view> <x> <y> <w> <h> (frame in superview coordinates) | SIZE <case> <what> <w> <h> | BROKEN <case> <name>=<0|1>...; tests/expected-log.txt is the exact stderr",
+  "reference": "tirol-hand-derived",
+  "mac_reference": "pending: no Mac capture yet (needs A09 native capture of the same constraint sets)",
+  "cases": ["pin", "pin_flipped", "hugging", "compression", "priority", "multiplier", "autoresizing", "nested", "stack_fill", "stack_equally", "stack_fitting", "window", "unsatisfiable"],
+  "traps": {"baseline": "layout_baseline", "mixed_axes": "layout_invalid_argument", "leading_left": "layout_invalid_argument", "proportional": "stack_distribution"},
+  "mutants": ["U07_MUTATE_FLAT_PRIORITY", "U07_MUTATE_REVERSE_USER"]
+}
