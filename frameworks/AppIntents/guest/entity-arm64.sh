@@ -3,7 +3,7 @@
 sources=(Entity.swift)
 digest=dbb3eff83bbaf0710f2b2bf3ad159d4a74ad561e2d149b7e8b453a2dbb6cb956
 mode=${1:-}
-if [[ $mode == --uuid || $mode == --properties ]]; then
+if [[ $mode == --uuid || $mode == --properties || $mode == --intent ]]; then
     shift
     if (( $# < 4 )); then
         echo "$mode requires a combined Foundation module" >&2
@@ -11,13 +11,17 @@ if [[ $mode == --uuid || $mode == --properties ]]; then
     fi
     sources+=(UUIDEntity.swift)
     digest=488cf4693771f43fd171339f288d01e9c8a46baa15beca082535436deb5e84ab
-    if [[ $mode == --properties ]]; then
+    if [[ $mode != --uuid ]]; then
         sources+=(Properties.swift)
         digest=e5b4cdd9a733d2a4182e172e5899c65c13bcee7e7a4f7f6cc50578e413903875
     fi
+    if [[ $mode == --intent ]]; then
+        sources+=(Intent.swift)
+        digest=344020332b2d86b80f503e0fce614a1e96ce871b937ffa4a2d9ef49a7be7b54f
+    fi
 fi
 if (( $# != 3 && $# != 4 && $# != 6 )); then
-    echo "usage: $0 [--uuid|--properties] CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
+    echo "usage: $0 [--uuid|--properties|--intent] CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
     exit 2
 fi
 set -euo pipefail
@@ -65,14 +69,18 @@ grep -Fxq '_$s10AppIntents0A6EntityMp' "$out/matches"
 echo "$digest  $out/matches" | sha256sum -c -
 if (( $# == 6 )); then
     sw=$runtime/install/lib/swift
-    compile -module-name AppIntents -parse-stdlib -emit-object Default.swift -o "$out/Default.o"
+    extra=()
+    if [[ $mode != --intent ]]; then
+        compile -module-name AppIntents -parse-stdlib -emit-object Default.swift -o "$out/Default.o"
+        extra+=("$out/Default.o")
+    fi
     clang -target arm64-apple-macosx27.0 -c Projection.s -o "$out/Projection.o"
     link_entity() {
         ld64.lld -arch arm64 -platform_version macos 27 27 -syslibroot "$sdk" \
             -Z -ignore_auto_link -dylib -fixup_chains -adhoc_codesign -undefined error \
             -no_uuid -compatibility_version 1 -current_version 1 \
             -install_name /System/Library/Frameworks/AppIntents.framework/Versions/A/AppIntents \
-            -o "$out/AppIntents" "$out/Default.o" "$out/Projection.o" "$out/Entity.o" \
+            -o "$out/AppIntents" "${extra[@]}" "$out/Projection.o" "$out/Entity.o" \
             "$sw/libswiftCore.dylib" "$sw/libswift_Concurrency.dylib" \
             "$sdk/usr/lib/libobjc.A.dylib" "$sdk/usr/lib/libSystem.B.dylib" "$@"
     }

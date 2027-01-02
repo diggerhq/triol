@@ -124,3 +124,19 @@ Reading before assignment and requesting a missing case title currently
 fail a precondition. The tested path sets each property before reading it
 and provides a title for every case. No native fallback behavior or
 automatic intent parameter resolution has been established.
+
+### Intent dispatch and results
+
+Use `--intent` in place of `--properties` with the same Foundation inputs.
+Swift now generates the foreground policy getter, so this mode omits
+Default.o. Projection.o still provides the independent projection getter.
+The Linux object matches 123 required and three weak names. The UUID check
+also runs a separate Swift 6 client through generic async dispatch, errors,
+overrides, empty results, typed results and an explicitly returned nil.
+Linking this client against the properties tier must fail at AppIntent.
+
+This experiment uses a module-qualified type name as the identifier fallback
+and a title-only default summary. Renaming a type or module changes the
+fallback. Authentication policy is metadata only. There is no system intent
+registration, authorization or invocation service. Native witness ordering,
+defaults and result layout remain unverified.
