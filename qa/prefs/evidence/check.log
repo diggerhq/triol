@@ -1,0 +1,27 @@
+Y02 5520bf317a9f9a7a8678dd558ec952ae3ade2664
+rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)
+Python 3.14.11
+
+running 7 tests
+test all_paths ... ok
+test atomic_retry_and_binary_format ... ok
+test current_user_global_beats_any_user_app ... ok
+test every_persistent_subset ... ok
+test named_cf_domains_cannot_supply_ns_precedence ... ignored, N04 NSUserDefaults is missing
+test two_writers_merge_pending_keys_in_both_orders ... ok
+test volatile_domains_with_foundation_stub ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 1 test
+test overlapping_sync ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+plistlib: binary dictionary matches
+test current_user_global_beats_any_user_app ... FAILED
+assertion `left == right` failed: current global must beat any-user app
+  left: Ok(Some(Int(4)))
+ right: Ok(Some(Int(3)))
+PASS: caught any-user-first mutant

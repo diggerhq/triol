@@ -1,0 +1,24 @@
+Y02 5520bf317a9f9a7a8678dd558ec952ae3ade2664
+rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)
+Python 3.14.11
+
+running 1 test
+test named_cf_domains_cannot_supply_ns_precedence ... FAILED
+
+failures:
+
+---- named_cf_domains_cannot_supply_ns_precedence stdout ----
+
+thread 'named_cf_domains_cannot_supply_ns_precedence' (5463) panicked at preferences.rs:184:9:
+assertion `left == right` failed
+  left: [Some(Int(20)), None]
+ right: [Some(Int(10)), Some(Int(30))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    named_cf_domains_cannot_supply_ns_precedence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test preferences`
