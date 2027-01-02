@@ -20,3 +20,7 @@ class Regions(unittest.TestCase):
                 check_regions(before, bad)
         with self.assertRaises(ValueError):
             check_regions(after, after)
+
+
+if __name__ == "__main__":
+    unittest.main()
