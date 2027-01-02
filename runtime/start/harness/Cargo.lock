@@ -11,6 +11,7 @@ dependencies = [
  "tirol-events",
  "tirol-ext2",
  "tirol-fs-api",
+ "tirol-kevent-ext",
  "tirol-mach",
  "tirol-machvm",
  "tirol-mig",
@@ -58,6 +59,13 @@ dependencies = [
 [[package]]
 name = "tirol-fs-api"
 version = "0.1.0"
+
+[[package]]
+name = "tirol-kevent-ext"
+version = "0.1.0"
+dependencies = [
+ "tirol-events",
+]
 
 [[package]]
 name = "tirol-mach"

@@ -9,6 +9,55 @@ static long call(long nr, word a, word b, word c) {
                    : "r"(x2), "r"(x16) : "cc", "memory");
   return x0;
 }
+struct event64 { word ident; short filter; unsigned short flags; unsigned fflags; word data, tag, ext[2]; };
+struct event_qos {
+  word ident;
+  short filter;
+  unsigned short flags;
+  unsigned qos;
+  word tag;
+  unsigned fflags, xflags;
+  word data, ext[4];
+};
+static long submit(long nr, long fd, void *in, void *out, word flags) {
+  register long x0 __asm__("x0") = fd;
+  register word x1 __asm__("x1") = (word)in;
+  register word x2 __asm__("x2") = in != 0;
+  register word x3 __asm__("x3") = (word)out;
+  register word x4 __asm__("x4") = out != 0;
+  register word x5 __asm__("x5") = nr == 369 ? flags : 0;
+  register word x6 __asm__("x6") = 0;
+  register word x7 __asm__("x7") = nr == 374 ? flags : 0;
+  register long x16 __asm__("x16") = nr;
+  __asm__ volatile("svc #0x80\n\tcneg x0, x0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(x6), "r"(x7), "r"(x16) : "cc", "memory");
+  return x0;
+}
+static long events(long fd, struct event64 *in, struct event64 *out, word flags) {
+  return submit(369, fd, in, out, flags);
+}
+static int check_queue(void) {
+  long kq = call(362, 0, 0, 0);
+  if (kq != 4 || call(92, kq, 2, 1) || call(92, kq, 1, 0) != 1) return 61;
+  struct event64 change = {.ident=42, .filter=-10, .flags=0x21, .tag=77}, result = {0};
+  struct event_qos q = {.ident=21, .filter=-10, .flags=0x11, .fflags=0x01000000, .tag=99};
+  if (submit(374, -1, 0, 0, 0x20) != -45 || submit(374, kq, &q, &q, 1) != 1 ||
+      q.ident != 21 || q.tag != 99 || q.filter != -10 || submit(374, kq, 0, &q, 1)) return 67;
+  q.filter = -8;
+  if (submit(374, kq, &q, 0, 0) != -45 || call(92, kq, 0, 0) != -102 ||
+      call(3, kq, (word)&result, 1) != -102) return 68;
+  if (events(3, &change, 0, 0) != -9 || events(kq, (void *)1, 0, 0) != -14) return 62;
+  if (events(kq, &change, 0, 0) || events(kq, 0, &result, 1)) return 63;
+  change.flags = 0;
+  change.fflags = 0x01000000;
+  if (events(kq, &change, &result, 1) != 1 || result.ident != 42 ||
+      result.filter != -10 || result.tag != 77 || events(kq, 0, &result, 1)) return 64;
+  if (events(kq, 0, &result, 0) != -35 || events(kq, &change, 0, 0)) return 65;
+  if (call(6, kq, 0, 0) || events(kq, 0, &result, 1) != -9 ||
+      call(362, 0, 0, 0) != kq || events(kq, 0, &result, 1) ||
+      call(92, kq, 1, 0) || call(399, kq, 0, 0)) return 66;
+  return 0;
+}
 struct address { unsigned char len, family; char path[104]; };
 struct vector { char *base; word size; };
 struct control { unsigned len, level, type; int fd; };
@@ -26,6 +75,8 @@ int main(void) {
   struct address name = {sizeof(name), 1, "/tmp/wayland-0"};
   long listener = call(97, 1, 1, 0);
   if (listener == -78) return 78;
+  int failure = check_queue();
+  if (failure) return failure;
   if (listener != 3 || call(97, 2, 1, 0) != -47 || call(97, 1, 2, 0) != -43) return 41;
   long client = call(97, 1, 1, 0);
   if (client != 4 || call(98, client, 1, sizeof(name)) != -14 ||
@@ -54,6 +105,10 @@ int main(void) {
   struct vector iov = {&tag, 1};
   struct control rights = {16, 0xffff, 1, (int)file};
   struct message msg = {0, 0, &iov, 1, &rights, sizeof(rights), 0};
+  long queue = call(362, 0, 0, 0);
+  rights.fd = queue;
+  if (queue != 7 || call(28, client, (word)&msg, 0) != -102 || call(6, queue, 0, 0)) return 69;
+  rights.fd = file;
   if (call(28, client, (word)&msg, 0) != 1 || call(6, file, 0, 0)) return 48;
   watch[0].events = 1;
   if (call(230, (word)watch, 1, -1) != 1 || watch[0].revents != 1) return 55;
