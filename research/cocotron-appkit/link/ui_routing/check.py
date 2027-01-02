@@ -270,8 +270,9 @@ else:
 
 if shared:
     # The shared-Foundation profile links no stand-in, so its fixups differ
-    # from the pins above. They come from its own ARM64 replay.
-    fixups = None
+    # from the pins above. They come from its own ARM64 replay (SDK, scratch
+    # 0228e344 of this checker for the timeline).
+    fixups = (419, {"rebase": 3554, "bind": 599}) if timeline else None
     print("shared Foundation", button.digest(shared / "Foundation"), flush=True)
 
 UT = "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
