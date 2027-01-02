@@ -1,0 +1,90 @@
+{
+ "v": 0,
+ "doc": "Child tickets H04 proposes for gaps the v2 plan does not cover, found by routing TextMate's real imports (routing.json). The coordinator assigns final ids and paths; these are proposals, not registered tasks. Existing tickets the same routing lands on are listed per group by tools/imports.py.",
+ "proposed": [
+  {
+   "id": "H04-1",
+   "title": "Apple Events for document open and quit",
+   "owns": "frameworks/AppleEvents",
+   "needs": [
+    "R03",
+    "N03",
+    "Y04"
+   ],
+   "why": "TextMate imports 13 AE* calls from CoreServices plus NSAppleEventManager/NSAppleEventDescriptor/NSScriptCommand. LaunchServices delivers open-document (odoc) and quit (quit) as Apple Events, so the reopen and quit steps of the H04 workflow go through this.",
+   "positive": "A Mac-built tool sends kAEOpenDocuments with a file list to a running AppKit app in the guest; the app's application:openFiles: sees the same list.",
+   "negative": "An event whose direct object is not a list of file URLs is rejected with errAEWrongDataType (-1703), not delivered."
+  },
+  {
+   "id": "H04-2",
+   "title": "AddressBook me-card subset",
+   "owns": "frameworks/AddressBook",
+   "needs": [
+    "R01",
+    "N02"
+   ],
+   "why": "ABAddressBook and kABEmailProperty are bound at load; TextMate reads the user's own card for snippets. A load-time class with an empty, permission-denied store is enough for the workflow.",
+   "positive": "[ABAddressBook sharedAddressBook].me returns nil and the call does not trap.",
+   "negative": "A method outside the subset traps as T0 UNSUPPORTED naming the selector."
+  },
+  {
+   "id": "H04-3",
+   "title": "User notifications to the Tirol shell",
+   "owns": "frameworks/UserNotifications",
+   "needs": [
+    "N03",
+    "X03"
+   ],
+   "why": "UNUserNotificationCenter and deprecated NSUserNotificationCenter are bound at load.",
+   "positive": "A posted notification appears in the X03 shell's notification list with its title.",
+   "negative": "Posting without authorization returns UNErrorCodeNotificationsNotAllowed and shows nothing."
+  },
+  {
+   "id": "H04-4",
+   "title": "Touch Bar and Quick Look panel presence",
+   "owns": "frameworks/AppKit/absent-hardware",
+   "needs": [
+    "U01"
+   ],
+   "why": "NSTouchBar* classes and QLPreviewPanel are bound at load. There is no Touch Bar in the guest, and the workflow does not preview; classes must exist and report unavailable.",
+   "positive": "The app's makeTouchBar is never called and QLPreviewPanel.sharedPreviewPanel opens an empty panel without a crash.",
+   "negative": "Instantiating an NSCustomTouchBarItem view with a nil identifier raises NSInvalidArgumentException as on a Mac."
+  },
+  {
+   "id": "H04-5",
+   "title": "libz and libiconv at Apple install names",
+   "owns": "runtime/compat-libs",
+   "needs": [
+    "L05",
+    "L02"
+   ],
+   "why": "/usr/lib/libz.1.dylib (gzopen/gzwrite/gzclose) and /usr/lib/libiconv.2.dylib are linked; no v2 ticket builds them as Mach-O at those names.",
+   "positive": "A Mac-built probe gzip-writes and iconv-converts UTF-8 to UTF-16BE with the same bytes as the Mac.",
+   "negative": "iconv_open with an unknown encoding returns (iconv_t)-1 with errno EINVAL."
+  },
+  {
+   "id": "H04-6",
+   "title": "WebKit load-time presence until W01",
+   "owns": "frameworks/WebKit-stub",
+   "needs": [
+    "R01",
+    "N02"
+   ],
+   "why": "WebView, WKWebView, WKWebViewConfiguration, WKUserScript, WebPreferences, WebUndefined and three WebViewProgress notifications are bound when TextMate loads, but only its HTML output window uses them. Without an image at the WebKit install name dyld refuses to launch the app.",
+   "positive": "TextMate launches with the stub; no WebKit class is instantiated during the H04 workflow.",
+   "negative": "Instantiating WKWebView traps as T0 UNSUPPORTED naming the class, never a blank view presented as success."
+  },
+  {
+   "id": "H04-7",
+   "title": "Carbon Resource Manager and FSRef read subset",
+   "owns": "frameworks/CoreServices/carbon-files",
+   "needs": [
+    "L05",
+    "K05"
+   ],
+   "why": "Only on-demand images (the Quick Look generator and Dialog plug-ins) import FSOpenResFile, Get1Resource, HLock and FSPathMakeRefWithOptions; the launch image does not. Lowest priority: not on the H04 workflow path.",
+   "positive": "A Mac-built probe reads a named 'icns' resource from a resource-fork file over virtio-fs and gets the same bytes as the Mac.",
+   "negative": "Get1Resource for an absent type returns NULL and ResError() is resNotFound (-192)."
+  }
+ ]
+}

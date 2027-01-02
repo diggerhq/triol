@@ -1,0 +1,450 @@
+{
+ "v": 0,
+ "doc": "Routes every imported symbol of the H04 app's launch images to the ticket that must provide it. Rules are tried in order; the first whose lib matches (short install name) and whose regex matches the bare symbol wins. `bare` strips the Mach-O leading underscore and _OBJC_CLASS_$_/_OBJC_METACLASS_$_/_OBJC_EHTYPE_$_ prefixes. Ticket ids must exist in planning/tasks.json or children.json. A symbol no rule routes is UNROUTED and fails the check.",
+ "rules": [
+  {
+   "lib": "libobjc.A.dylib",
+   "re": ".",
+   "ticket": "R01",
+   "group": "objc"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(dispatch_|_dispatch_)",
+   "ticket": "R02",
+   "group": "objc"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(_Block_|_NSConcrete)",
+   "ticket": "L09",
+   "group": "objc"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^_tlv_",
+   "ticket": "L01",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^pthread_",
+   "ticket": "L06",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(malloc|calloc|realloc|free|malloc_size)$",
+   "ticket": "L07",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(os_log|_os_log|_os_activity)",
+   "ticket": "L10",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(copyfile|fcopyfile|exchangedata|f?(get|set|list|remove)xattr|flistxattr|fremovexattr)$",
+   "ticket": "L13",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(cos|exp2|hypot|log10|logf|atof)$",
+   "ticket": "L12",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(gethostbyname|getpwuid)$",
+   "ticket": "L11",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^CC_",
+   "ticket": "S01",
+   "group": "other"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(dlsym|dyld_stub_binder)$",
+   "ticket": "L02",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^_Unwind_",
+   "ticket": "L08",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": "^(accept|access|bind|chdir|chmod|close|connect|dup|execve|_exit|fchmod|fcntl|fstat|getdtablesize|gethostuuid|getpid|getrlimit|gettimeofday|getuid|kill|listen|lseek|lstat|mkdir|open|pipe|read|readlink|rename|rmdir|setpgid|setrlimit|setsockopt|socket|stat|statfs|unlink|utimes|vfork|wait|waitpid|write|writev|__error)$",
+   "ticket": "L04",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libSystem.B.dylib",
+   "re": ".",
+   "ticket": "L05",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libc++.1.dylib",
+   "re": ".",
+   "ticket": "L08",
+   "group": "libsystem"
+  },
+  {
+   "lib": "libsqlite3.dylib",
+   "re": ".",
+   "ticket": "N09",
+   "group": "other"
+  },
+  {
+   "lib": "libcurl.4.dylib",
+   "re": ".",
+   "ticket": "N07",
+   "group": "other"
+  },
+  {
+   "lib": "libz.1.dylib",
+   "re": ".",
+   "ticket": "H04-5",
+   "group": "other"
+  },
+  {
+   "lib": "libiconv.2.dylib",
+   "re": ".",
+   "ticket": "H04-5",
+   "group": "other"
+  },
+  {
+   "lib": "CoreFoundation",
+   "re": "^(NSDefaultRunLoopMode|NSTimer)$",
+   "ticket": "N03",
+   "group": "foundation"
+  },
+  {
+   "lib": "CoreFoundation",
+   "re": "^(NSURL.*Key|NSURLFileResourceType.*|NSUserDefaults)$",
+   "ticket": "N04",
+   "group": "foundation"
+  },
+  {
+   "lib": "CoreFoundation",
+   "re": "^(NS|__NS)",
+   "ticket": "N02",
+   "group": "foundation"
+  },
+  {
+   "lib": "CoreFoundation",
+   "re": "^CFUserNotification",
+   "ticket": "U08",
+   "group": "appkit"
+  },
+  {
+   "lib": "CoreFoundation",
+   "re": ".",
+   "ticket": "R03",
+   "group": "foundation"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^(NSRunLoop|NSThread|NSNotificationCenter|NSOperationQueue|NSTimer|NSUserDefaultsDidChangeNotification|NSBackgroundActivityScheduler|NSProgress.*)$",
+   "ticket": "N03",
+   "group": "foundation"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^(NSBundle|NSFileManager|NSFileHandle|NSFilePosixPermissions|NSFileTypeForHFSTypeCode|NSHomeDirectory|NSTemporaryDirectory|NSSearchPathForDirectoriesInDomains|NSFullUserName|NSProcessInfo)$",
+   "ticket": "N04",
+   "group": "foundation"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^(NSKeyedArchiver|NSKeyedUnarchiver|NSPropertyListSerialization|NSJSONSerialization)$",
+   "ticket": "N05",
+   "group": "foundation"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^(NSKeyValue.*|NSValueTransformer|NSNegateBooleanTransformerName|NSPredicate|NSCompoundPredicate|NSSortDescriptor|NSFormatter|NSDateFormatter|NSNumberFormatter|NSByteCountFormatter|NSRelativeDateTimeFormatter|NSRegularExpression)$",
+   "ticket": "N06",
+   "group": "foundation"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^(NSURLSession.*|NSURLConnection|NSURLRequest|NSMutableURLRequest|NSURLResponse|NSHTTPURLResponse|NSURLProtocol|NSHost)$",
+   "ticket": "N07",
+   "group": "foundation"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^(NSTask|NSPipe|NSConnection)$",
+   "ticket": "N08",
+   "group": "foundation"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^(NSAppleEventDescriptor|NSAppleEventManager|NSScriptCommand)$",
+   "ticket": "H04-1",
+   "group": "appkit"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^(NSUserNotification|NSUserNotificationCenter)$",
+   "ticket": "H04-3",
+   "group": "other"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^NSLayoutConstraint$",
+   "ticket": "U07",
+   "group": "appkit"
+  },
+  {
+   "lib": "Foundation",
+   "re": "^_NSDictionaryOfVariableBindings$",
+   "ticket": "U07",
+   "group": "appkit"
+  },
+  {
+   "lib": "Foundation",
+   "re": ".",
+   "ticket": "N02",
+   "group": "foundation"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^NSAccessibility",
+   "ticket": "U11",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSText|NSTextView|NSTextTab|NSTextTable|NSTextTableBlock|NSGlyphInfo|NSGlyphInfoAttributeName|NSFont.*|NSSpellChecker|NSParagraphStyle|NSMutableParagraphStyle|NS\\w+AttributeName|NSFindPboard)$",
+   "ticket": "U04",
+   "group": "text"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSMenu|NSMenuItem|NSPopUpButton|NSPopUpButtonWillPopUpNotification)$",
+   "ticket": "U06",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSDocumentController|NSDocumentEditedBinding|NSSavePanel|NSOpenPanel|NSAlert|NSPanel)$",
+   "ticket": "U08",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSScrollView|NSTableView|NSTableColumn|NSTableRowView|NSTableCellView|NSOutlineView|NSOutlineView\\w+Notification|NSBrowser|NSBrowserCell|NSGridView|NSGridCell)$",
+   "ticket": "U05",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSPasteboard\\w*|NS\\w+PboardType|NSGeneralPboard|NSDraggingItem)$",
+   "ticket": "U09",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSImage\\w*|NSColor|NSColorSpace|NSAppearance\\w*|NSGradient|NSShadow|NSVisualEffectView|NSBezierPath)$",
+   "ticket": "U10",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSLayoutConstraint|NSStackView|NSViewNoIntrinsicMetric)$",
+   "ticket": "U07",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSPrintOperation|NSPageLayout|NSPrintHeaderAndFooter)$",
+   "ticket": "U17",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSTouchBar\\w*|NSCustomTouchBarItem|NSImageNameTouchBar\\w*)$",
+   "ticket": "H04-4",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSWorkspace\\w*|NSRunningApplication)$",
+   "ticket": "Y04",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NS\\w+Binding|NS\\w+BindingOption|NSArrayController|NSObjectController|NSUserDefaultsController|NSObservedKeyPathKey|NSObservedObjectKey)$",
+   "ticket": "N06",
+   "group": "foundation"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSButton|NSButtonCell|NSCell|NSControl\\w*|NSTextField|NSTextFieldCell|NSSearchField|NSSearchFieldCell|NSComboBox|NSSegmentedControl|NSProgressIndicator|NSImageView|NSBox|NSPopover|NSToolbar\\w*)$",
+   "ticket": "U03",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSRectFill\\w*|NSFrameRect|NSEraseRect|NSRectClip|NSGraphicsContext|NSBlack)$",
+   "ticket": "U01",
+   "group": "compositor"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSHelpManager)$",
+   "ticket": "U08",
+   "group": "appkit"
+  },
+  {
+   "lib": "AppKit",
+   "re": "^(NSBeep)$",
+   "ticket": "X07",
+   "group": "other"
+  },
+  {
+   "lib": "AppKit",
+   "re": ".",
+   "ticket": "U01",
+   "group": "appkit"
+  },
+  {
+   "lib": "CoreText",
+   "re": ".",
+   "ticket": "Q03",
+   "group": "text"
+  },
+  {
+   "lib": "CoreGraphics",
+   "re": "^CGEvent",
+   "ticket": "X04",
+   "group": "compositor"
+  },
+  {
+   "lib": "CoreGraphics",
+   "re": "^(CGColor|kCGColor)",
+   "ticket": "Q02",
+   "group": "compositor"
+  },
+  {
+   "lib": "CoreGraphics",
+   "re": ".",
+   "ticket": "Q01",
+   "group": "compositor"
+  },
+  {
+   "lib": "QuartzCore",
+   "re": ".",
+   "ticket": "M03",
+   "group": "compositor"
+  },
+  {
+   "lib": "ApplicationServices",
+   "re": "^UAZoom",
+   "ticket": "U11",
+   "group": "appkit"
+  },
+  {
+   "lib": "Carbon",
+   "re": "SymbolicHotKeyMode$",
+   "ticket": "X04",
+   "group": "compositor"
+  },
+  {
+   "lib": "AudioToolbox",
+   "re": ".",
+   "ticket": "X07",
+   "group": "other"
+  },
+  {
+   "lib": "CoreServices",
+   "re": "^AE",
+   "ticket": "H04-1",
+   "group": "appkit"
+  },
+  {
+   "lib": "CoreServices",
+   "re": "^(FSEvent)",
+   "ticket": "Y07",
+   "group": "other"
+  },
+  {
+   "lib": "CoreServices",
+   "re": "^(LS|GetIconRef|ReleaseIconRef|kUTType|Gestalt)",
+   "ticket": "Y04",
+   "group": "appkit"
+  },
+  {
+   "lib": "CoreServices",
+   "re": "^(FSOpenResFile|CloseResFile|Get1Resource|ReleaseResource|GetHandleSize|HLock|HUnlock|FSPathMakeRefWithOptions)$",
+   "ticket": "H04-7",
+   "group": "other"
+  },
+  {
+   "lib": "OSAKit",
+   "re": ".",
+   "ticket": "H04-1",
+   "group": "appkit"
+  },
+  {
+   "lib": "Quartz",
+   "re": "^QL(Preview|Thumbnail)Request",
+   "ticket": "H04-4",
+   "group": "appkit"
+  },
+  {
+   "lib": "Security",
+   "re": "^Authorization",
+   "ticket": "S05",
+   "group": "other"
+  },
+  {
+   "lib": "Security",
+   "re": ".",
+   "ticket": "S02",
+   "group": "other"
+  },
+  {
+   "lib": "SystemConfiguration",
+   "re": ".",
+   "ticket": "S03",
+   "group": "other"
+  },
+  {
+   "lib": "UserNotifications",
+   "re": ".",
+   "ticket": "H04-3",
+   "group": "other"
+  },
+  {
+   "lib": "AddressBook",
+   "re": ".",
+   "ticket": "H04-2",
+   "group": "other"
+  },
+  {
+   "lib": "Quartz",
+   "re": "^QLPreviewPanel$",
+   "ticket": "H04-4",
+   "group": "appkit"
+  },
+  {
+   "lib": "WebKit",
+   "re": ".",
+   "ticket": "H04-6",
+   "group": "other"
+  }
+ ]
+}

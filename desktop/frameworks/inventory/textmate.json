@@ -1,0 +1,8004 @@
+{
+ "app": "textmate",
+ "archive_sha256": "f8dba933209bd01070028892474bf0b72f36c673f7bcb8da5973f93ddc387420",
+ "e01_detail_sha256": "5d05d9ec48ced2229dc1703e542f85c3c63650c1d2f4a3c5e5d6b8545416cbe1",
+ "gates": {
+  "hardware_acceleration": {
+   "evidence": [],
+   "required": false
+  },
+  "metal": {
+   "evidence": [],
+   "required": false
+  },
+  "swiftui": {
+   "evidence": [],
+   "required": false
+  }
+ },
+ "groups": {
+  "appkit": {
+   "H04-1": 17,
+   "H04-4": 5,
+   "U01": 40,
+   "U03": 22,
+   "U05": 15,
+   "U06": 7,
+   "U07": 4,
+   "U08": 9,
+   "U09": 8,
+   "U10": 31,
+   "U11": 64,
+   "U17": 3,
+   "Y04": 14
+  },
+  "compositor": {
+   "M03": 9,
+   "Q01": 35,
+   "Q02": 16,
+   "U01": 7,
+   "X04": 5
+  },
+  "foundation": {
+   "N02": 76,
+   "N03": 12,
+   "N04": 27,
+   "N05": 4,
+   "N06": 36,
+   "N07": 11,
+   "N08": 3,
+   "R03": 104
+  },
+  "libsystem": {
+   "L01": 2,
+   "L02": 2,
+   "L04": 44,
+   "L05": 91,
+   "L06": 8,
+   "L07": 5,
+   "L08": 81,
+   "L10": 5,
+   "L11": 2,
+   "L12": 6,
+   "L13": 10
+  },
+  "objc": {
+   "L09": 6,
+   "R01": 37,
+   "R02": 29
+  },
+  "other": {
+   "H04-2": 2,
+   "H04-3": 5,
+   "H04-5": 6,
+   "H04-6": 9,
+   "N07": 1,
+   "N09": 29,
+   "S01": 1,
+   "S02": 25,
+   "S03": 2,
+   "S05": 7,
+   "X07": 3,
+   "Y07": 9
+  },
+  "text": {
+   "Q03": 21,
+   "U04": 27
+  }
+ },
+ "imports": 1059,
+ "launch_image": "Contents/MacOS/TextMate",
+ "libraries": {
+  "AddressBook": {
+   "tickets": {
+    "H04-2": 2
+   },
+   "total": 2
+  },
+  "AppKit": {
+   "tickets": {
+    "H04-4": 4,
+    "N06": 21,
+    "U01": 47,
+    "U03": 22,
+    "U04": 27,
+    "U05": 15,
+    "U06": 7,
+    "U07": 2,
+    "U08": 8,
+    "U09": 8,
+    "U10": 31,
+    "U11": 62,
+    "U17": 3,
+    "X07": 1,
+    "Y04": 6
+   },
+   "total": 264
+  },
+  "ApplicationServices": {
+   "tickets": {
+    "U11": 2
+   },
+   "total": 2
+  },
+  "AudioToolbox": {
+   "tickets": {
+    "X07": 2
+   },
+   "total": 2
+  },
+  "Carbon": {
+   "tickets": {
+    "X04": 2
+   },
+   "total": 2
+  },
+  "CoreFoundation": {
+   "tickets": {
+    "N02": 20,
+    "N03": 2,
+    "N04": 17,
+    "R03": 104,
+    "U08": 1
+   },
+   "total": 144
+  },
+  "CoreGraphics": {
+   "tickets": {
+    "Q01": 35,
+    "Q02": 16,
+    "X04": 3
+   },
+   "total": 54
+  },
+  "CoreServices": {
+   "tickets": {
+    "H04-1": 13,
+    "Y04": 8,
+    "Y07": 9
+   },
+   "total": 30
+  },
+  "CoreText": {
+   "tickets": {
+    "Q03": 21
+   },
+   "total": 21
+  },
+  "Foundation": {
+   "tickets": {
+    "H04-1": 4,
+    "H04-3": 2,
+    "N02": 56,
+    "N03": 10,
+    "N04": 10,
+    "N05": 4,
+    "N06": 15,
+    "N07": 11,
+    "N08": 3,
+    "U07": 2
+   },
+   "total": 117
+  },
+  "Quartz": {
+   "tickets": {
+    "H04-4": 1
+   },
+   "total": 1
+  },
+  "QuartzCore": {
+   "tickets": {
+    "M03": 9
+   },
+   "total": 9
+  },
+  "Security": {
+   "tickets": {
+    "S02": 25,
+    "S05": 7
+   },
+   "total": 32
+  },
+  "SystemConfiguration": {
+   "tickets": {
+    "S03": 2
+   },
+   "total": 2
+  },
+  "UserNotifications": {
+   "tickets": {
+    "H04-3": 3
+   },
+   "total": 3
+  },
+  "WebKit": {
+   "tickets": {
+    "H04-6": 9
+   },
+   "total": 9
+  },
+  "libSystem.B.dylib": {
+   "tickets": {
+    "L01": 2,
+    "L02": 2,
+    "L04": 44,
+    "L05": 91,
+    "L06": 8,
+    "L07": 5,
+    "L08": 1,
+    "L09": 6,
+    "L10": 5,
+    "L11": 2,
+    "L12": 6,
+    "L13": 10,
+    "R02": 29,
+    "S01": 1
+   },
+   "total": 212
+  },
+  "libc++.1.dylib": {
+   "tickets": {
+    "L08": 80
+   },
+   "total": 80
+  },
+  "libcurl.4.dylib": {
+   "tickets": {
+    "N07": 1
+   },
+   "total": 1
+  },
+  "libiconv.2.dylib": {
+   "tickets": {
+    "H04-5": 3
+   },
+   "total": 3
+  },
+  "libobjc.A.dylib": {
+   "tickets": {
+    "R01": 37
+   },
+   "total": 37
+  },
+  "libsqlite3.dylib": {
+   "tickets": {
+    "N09": 29
+   },
+   "total": 29
+  },
+  "libz.1.dylib": {
+   "tickets": {
+    "H04-5": 3
+   },
+   "total": 3
+  }
+ },
+ "linked": [
+  "/System/Library/Frameworks/AddressBook.framework/Versions/A/AddressBook",
+  "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit",
+  "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices",
+  "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox",
+  "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork",
+  "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon",
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+  "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+  "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+  "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText",
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+  "/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz",
+  "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
+  "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+  "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration",
+  "/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications",
+  "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit",
+  "/usr/lib/libSystem.B.dylib",
+  "/usr/lib/libc++.1.dylib",
+  "/usr/lib/libcurl.4.dylib",
+  "/usr/lib/libiconv.2.dylib",
+  "/usr/lib/libobjc.A.dylib",
+  "/usr/lib/libsqlite3.dylib",
+  "/usr/lib/libz.1.dylib"
+ ],
+ "on_demand_images": {
+  "Contents/Library/QuickLook/TextMateQL.qlgenerator/Contents/MacOS/TextMateQL": {
+   "imports": 698,
+   "role": "plugin",
+   "tickets": {
+    "H04-1": 2,
+    "H04-4": 7,
+    "H04-5": 3,
+    "H04-7": 8,
+    "L01": 2,
+    "L02": 2,
+    "L04": 36,
+    "L05": 103,
+    "L06": 14,
+    "L07": 5,
+    "L08": 82,
+    "L09": 6,
+    "L10": 4,
+    "L11": 1,
+    "L12": 3,
+    "L13": 10,
+    "M03": 9,
+    "N02": 36,
+    "N03": 5,
+    "N04": 10,
+    "N05": 1,
+    "N06": 16,
+    "N09": 22,
+    "Q01": 11,
+    "Q02": 11,
+    "Q03": 3,
+    "R01": 29,
+    "R02": 25,
+    "R03": 99,
+    "S01": 1,
+    "S05": 5,
+    "U01": 30,
+    "U03": 9,
+    "U04": 23,
+    "U05": 3,
+    "U06": 4,
+    "U07": 3,
+    "U08": 5,
+    "U09": 3,
+    "U10": 9,
+    "U11": 13,
+    "X04": 5,
+    "X07": 3,
+    "Y04": 8,
+    "Y07": 9
+   }
+  },
+  "Contents/MacOS/CommitWindowTool": {
+   "imports": 36,
+   "role": "executable",
+   "tickets": {
+    "L02": 1,
+    "L04": 1,
+    "L05": 10,
+    "L08": 2,
+    "N02": 5,
+    "N03": 1,
+    "N04": 1,
+    "N08": 1,
+    "R01": 13,
+    "R03": 1
+   }
+  },
+  "Contents/MacOS/mate": {
+   "imports": 171,
+   "role": "executable",
+   "tickets": {
+    "L02": 1,
+    "L04": 17,
+    "L05": 46,
+    "L06": 3,
+    "L07": 1,
+    "L08": 40,
+    "L10": 3,
+    "N02": 12,
+    "N03": 2,
+    "N04": 2,
+    "N06": 2,
+    "R01": 17,
+    "R03": 12,
+    "S05": 6,
+    "U01": 1,
+    "U04": 4,
+    "Y04": 2
+   }
+  },
+  "Contents/MacOS/tm_query": {
+   "imports": 221,
+   "role": "executable",
+   "tickets": {
+    "H04-5": 3,
+    "L02": 1,
+    "L04": 11,
+    "L05": 46,
+    "L06": 3,
+    "L07": 4,
+    "L08": 59,
+    "L09": 1,
+    "L10": 3,
+    "L11": 1,
+    "L12": 1,
+    "N02": 12,
+    "N03": 2,
+    "N04": 2,
+    "N06": 2,
+    "R01": 14,
+    "R02": 8,
+    "R03": 41,
+    "U01": 1,
+    "U04": 4,
+    "U08": 1,
+    "Y04": 1
+   }
+  },
+  "Contents/PlugIns/Dialog.tmplugin/Contents/MacOS/Dialog": {
+   "imports": 73,
+   "role": "executable",
+   "tickets": {
+    "L02": 1,
+    "L04": 3,
+    "L05": 13,
+    "L08": 6,
+    "N02": 13,
+    "N03": 1,
+    "N04": 3,
+    "N06": 1,
+    "N08": 1,
+    "R01": 20,
+    "R03": 1,
+    "U01": 5,
+    "U04": 1,
+    "U06": 2,
+    "U08": 1,
+    "X07": 1
+   }
+  },
+  "Contents/PlugIns/Dialog.tmplugin/Contents/Resources/tm_dialog": {
+   "imports": 85,
+   "role": "executable",
+   "tickets": {
+    "L02": 1,
+    "L04": 4,
+    "L05": 34,
+    "L07": 1,
+    "L08": 18,
+    "N02": 5,
+    "N04": 1,
+    "N05": 1,
+    "N08": 1,
+    "R01": 18,
+    "R03": 1
+   }
+  },
+  "Contents/PlugIns/Dialog2.tmplugin/Contents/MacOS/Dialog2": {
+   "imports": 131,
+   "role": "executable",
+   "tickets": {
+    "H04-6": 2,
+    "L02": 2,
+    "L04": 2,
+    "L05": 18,
+    "L07": 2,
+    "L08": 19,
+    "L09": 1,
+    "N02": 24,
+    "N03": 1,
+    "N04": 4,
+    "N05": 1,
+    "N06": 4,
+    "N08": 1,
+    "R01": 22,
+    "R02": 1,
+    "R03": 1,
+    "U01": 9,
+    "U03": 1,
+    "U04": 2,
+    "U05": 4,
+    "U06": 2,
+    "U08": 3,
+    "U10": 4,
+    "X07": 1
+   }
+  },
+  "Contents/PlugIns/Dialog2.tmplugin/Contents/Resources/tm_dialog2": {
+   "imports": 51,
+   "role": "executable",
+   "tickets": {
+    "L02": 1,
+    "L04": 7,
+    "L05": 18,
+    "L08": 12,
+    "N02": 3,
+    "N04": 1,
+    "N08": 1,
+    "R01": 7,
+    "R03": 1
+   }
+  },
+  "Contents/Resources/PrivilegedTool": {
+   "imports": 168,
+   "role": "executable",
+   "tickets": {
+    "L02": 1,
+    "L04": 24,
+    "L05": 37,
+    "L06": 3,
+    "L07": 1,
+    "L08": 25,
+    "L10": 3,
+    "L13": 6,
+    "N02": 12,
+    "N03": 2,
+    "N04": 5,
+    "N06": 2,
+    "R01": 14,
+    "R03": 21,
+    "S05": 7,
+    "U01": 1,
+    "U04": 4
+   }
+  }
+ },
+ "selectors": {
+  "count": 3490,
+  "sha256": "d1b808b98ccaf5bd07c8debe634f3bc67560540bfc096d4b4ee04509f78c5a81"
+ },
+ "symbols": [
+  {
+   "group": "other",
+   "lib": "AddressBook",
+   "name": "_OBJC_CLASS_$_ABAddressBook",
+   "ticket": "H04-2",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "AddressBook",
+   "name": "_kABEmailProperty",
+   "ticket": "H04-2",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityActionDescription",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityAnnouncementKey",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityAnnouncementRequestedNotification",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityAttributedStringForRangeParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityBackgroundColorTextAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityBoundsForRangeParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityChildrenAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityDescriptionAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityException",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityFontFamilyKey",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityFontNameKey",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityFontSizeKey",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityFontTextAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityForegroundColorTextAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityFrameInView",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityGroupRole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityHelpAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityLineForIndexParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityLinkRole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityLinkTextAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityMisspelledTextAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityNumberOfCharactersAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityParentAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityPositionAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityPostNotification",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityPostNotificationWithUserInfo",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityPressAction",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRTFForRangeParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRadioButtonRole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRadioGroupRole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRangeForIndexParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRangeForLineParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRangeForPositionParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRoleAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRoleDescriptionAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityRoleDescriptionForUIElement",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilitySelectedRowsChangedNotification",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilitySelectedTextAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilitySelectedTextChangedNotification",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilitySelectedTextRangeAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilitySizeAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityStaticTextRole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityStrikethroughTextAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityStringForRangeParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityStyleRangeForIndexParameterizedAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilitySubroleAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityTabGroupRole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityTextAreaRole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityTextFieldRole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityTextLinkSubrole",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityTitleAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityTopLevelUIElementAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityURLAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityUnderlineTextAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityUnignoredAncestor",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityValueAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityValueChangedNotification",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityVisibleCharacterRangeAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityVisibleNameKey",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAccessibilityWindowAttribute",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSAnimateBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSApp",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAppearanceNameAqua",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSAppearanceNameDarkAqua",
+   "ticket": "U10",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSApplicationDidBecomeActiveNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSApplicationDidFinishLaunchingNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSApplicationDidResignActiveNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSApplicationLaunchUserNotificationKey",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSApplicationMain",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSApplicationWillTerminateNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSBackgroundColorAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "AppKit",
+   "name": "_NSBeep",
+   "ticket": "X07",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "AppKit",
+   "name": "_NSBlack",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSColorPboardType",
+   "ticket": "U09",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSContentBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSContentValuesBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSContinuouslyUpdatesValueBindingOption",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSControlTextDidChangeNotification",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSDocumentEditedBinding",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSEditableBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSEnabledBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "AppKit",
+   "name": "_NSEraseRect",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSEventTrackingRunLoopMode",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSExpansionAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSFilenamesPboardType",
+   "ticket": "U09",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSFindPboard",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSFontAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSFontFeatureSelectorIdentifierKey",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSFontFeatureSettingsAttribute",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSFontFeatureTypeIdentifierKey",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSFontWeightRegular",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSForegroundColorAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "AppKit",
+   "name": "_NSFrameRect",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSGeneralPboard",
+   "ticket": "U09",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSGlyphInfoAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSHiddenBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageBinding",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameActionTemplate",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameAddTemplate",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameApplicationIcon",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameComputer",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameGoLeftTemplate",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameGoRightTemplate",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameMultipleDocuments",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameRefreshTemplate",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameRemoveTemplate",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameStatusAvailable",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameStatusUnavailable",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameStopProgressFreestandingTemplate",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameTouchBarBookmarksTemplate",
+   "ticket": "U10",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameTouchBarGoBackTemplate",
+   "ticket": "U10",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameTouchBarGoDownTemplate",
+   "ticket": "U10",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameTouchBarGoForwardTemplate",
+   "ticket": "U10",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameTouchBarGoUpTemplate",
+   "ticket": "U10",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSImageNameTouchBarSearchTemplate",
+   "ticket": "U10",
+   "weak": true
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSLinkAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSNullPlaceholderBindingOption",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSObservedKeyPathKey",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSObservedObjectKey",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSOutlineViewItemDidCollapseNotification",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSOutlineViewItemDidExpandNotification",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSParagraphStyleAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSPasteboardTypeString",
+   "ticket": "U09",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSPopUpButtonWillPopUpNotification",
+   "ticket": "U06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSPrintHeaderAndFooter",
+   "ticket": "U17",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "AppKit",
+   "name": "_NSRectClip",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "AppKit",
+   "name": "_NSRectFill",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "AppKit",
+   "name": "_NSRectFillUsingOperation",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSSelectedIndexBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSSelectedTagBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSSelectedValueBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSSelectionIndexesBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSShadowAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSStrikethroughStyleAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSTitleBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSToolTipBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSToolbarFlexibleSpaceItemIdentifier",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSTouchBarItemIdentifierFlexibleSpace",
+   "ticket": "H04-4",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSTouchBarItemIdentifierOtherItemsProxy",
+   "ticket": "H04-4",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSURLPboardType",
+   "ticket": "U09",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSUnderlineColorAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_NSUnderlineStyleAttributeName",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSValueBinding",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_NSValueTransformerNameBindingOption",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSViewBoundsDidChangeNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSViewFrameDidChangeNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSViewNoIntrinsicMetric",
+   "ticket": "U07",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidBecomeKeyNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidBecomeMainNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidDeminiaturizeNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidExposeNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidMiniaturizeNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidMoveNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidResignKeyNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidResignMainNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowDidResizeNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWindowWillCloseNotification",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWorkspaceDidMountNotification",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWorkspaceDidRenameVolumeNotification",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWorkspaceDidUnmountNotification",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_NSWorkspaceLaunchConfigurationAppleEvent",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSAccessibilityCustomRotor",
+   "ticket": "U11",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSAccessibilityCustomRotorItemResult",
+   "ticket": "U11",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSAlert",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSAnimationContext",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSApplication",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSArrayController",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSBezierPath",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSBox",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSBrowser",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSBrowserCell",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSButton",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSButtonCell",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSCell",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSColor",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSColorSpace",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSComboBox",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSCursor",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSCustomTouchBarItem",
+   "ticket": "H04-4",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSDocumentController",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSDraggingItem",
+   "ticket": "U09",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSEvent",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSFont",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSFontManager",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSGlyphInfo",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSGradient",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSGraphicsContext",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSGridCell",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSGridView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSHelpManager",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSImage",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSImageView",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSMenu",
+   "ticket": "U06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSMenuItem",
+   "ticket": "U06",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSMutableParagraphStyle",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSObjectController",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSOpenPanel",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSOutlineView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSPageLayout",
+   "ticket": "U17",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSPanel",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSParagraphStyle",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSPasteboard",
+   "ticket": "U09",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSPasteboardItem",
+   "ticket": "U09",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSPopUpButton",
+   "ticket": "U06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSPopover",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSPrintOperation",
+   "ticket": "U17",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSProgressIndicator",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSResponder",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSRunningApplication",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSSavePanel",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSScreen",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSScrollView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSSearchField",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSSearchFieldCell",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSSegmentedControl",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSShadow",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSSpellChecker",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSSplitViewController",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSSplitViewItem",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSStackView",
+   "ticket": "U07",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTableCellView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTableColumn",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTableRowView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTableView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSText",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTextField",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTextFieldCell",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTextTab",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTextTable",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTextTableBlock",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTextView",
+   "ticket": "U04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTitlebarAccessoryViewController",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSToolbar",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSToolbarItem",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTouchBar",
+   "ticket": "H04-4",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSTrackingArea",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSUserDefaultsController",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSView",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSViewController",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSVisualEffectView",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSWindow",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSWindowController",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_CLASS_$_NSWorkspace",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSButton",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSCell",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSImage",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSMenu",
+   "ticket": "U06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSMenuItem",
+   "ticket": "U06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSOutlineView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSPanel",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSPopUpButton",
+   "ticket": "U06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSResponder",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSSearchField",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSSearchFieldCell",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSTableCellView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSTableRowView",
+   "ticket": "U05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSTextField",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSTextFieldCell",
+   "ticket": "U03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSTitlebarAccessoryViewController",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSView",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSViewController",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSVisualEffectView",
+   "ticket": "U10",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSWindow",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "AppKit",
+   "name": "_OBJC_METACLASS_$_NSWindowController",
+   "ticket": "U01",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "ApplicationServices",
+   "name": "_UAZoomChangeFocus",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "ApplicationServices",
+   "name": "_UAZoomEnabled",
+   "ticket": "U11",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "AudioToolbox",
+   "name": "_AudioServicesCreateSystemSoundID",
+   "ticket": "X07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "AudioToolbox",
+   "name": "_AudioServicesPlaySystemSound",
+   "ticket": "X07",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "Carbon",
+   "name": "_PopSymbolicHotKeyMode",
+   "ticket": "X04",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "Carbon",
+   "name": "_PushSymbolicHotKeyMode",
+   "ticket": "X04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFAbsoluteTimeGetCurrent",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFArrayAppendValue",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFArrayCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFArrayCreateMutable",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFArrayGetCount",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFArrayGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFArrayGetValueAtIndex",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFAttributedStringCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFAttributedStringCreateMutable",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFAttributedStringGetLength",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFAttributedStringReplaceAttributedString",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFAttributedStringReplaceString",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFAttributedStringSetAttribute",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFBooleanGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFBooleanGetValue",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFBundleCopyBundleURL",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFBundleCopyResourceURL",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFBundleGetBundleWithIdentifier",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFBundleGetIdentifier",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFBundleGetMainBundle",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFBundleGetValueForInfoDictionaryKey",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFCharacterSetAddCharactersInRange",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFCharacterSetCreateMutable",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFCharacterSetGetPredefined",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFCharacterSetIsLongCharacterMember",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDataCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDataCreateWithBytesNoCopy",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDataGetBytePtr",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDataGetLength",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDataGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDateCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDateGetAbsoluteTime",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDateGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDictionaryAddValue",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDictionaryCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDictionaryCreateMutable",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDictionaryGetCount",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDictionaryGetKeysAndValues",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDictionaryGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFDictionarySetValue",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFEqual",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFLocaleCopyDisplayNameForPropertyValue",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFLocaleCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFLocaleGetSystem",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFNumberCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFNumberGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFNumberGetValue",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFPreferencesCopyAppValue",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFPropertyListCreateData",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFPropertyListCreateWithData",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFPropertyListWrite",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRelease",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRetain",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopAddObserver",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopAddSource",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopGetCurrent",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopGetMain",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopObserverCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopPerformBlock",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopRemoveObserver",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopRemoveSource",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopRunInMode",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopSourceCreate",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopSourceSignal",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFRunLoopWakeUp",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringCreateMutableCopy",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringCreateWithBytes",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringGetBytes",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringGetLength",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringLowercase",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringNormalize",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringTransform",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFStringUppercase",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLCopyFileSystemPath",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLCopyResourcePropertyForKey",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLCreateBookmarkDataFromFile",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLCreateByResolvingBookmarkData",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLCreateFromFileSystemRepresentation",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLCreateWithBytes",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLCreateWithString",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLGetString",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFURLGetTypeID",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreFoundation",
+   "name": "_CFUserNotificationDisplayAlert",
+   "ticket": "U08",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFWriteStreamClose",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFWriteStreamCreateWithFile",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_CFWriteStreamOpen",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSCalendarIdentifierGregorian",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSDefaultRunLoopMode",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSGenericException",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSInvalidArgumentException",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLEffectiveIconKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLFileResourceTypeKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLFileResourceTypeSymbolicLink",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLHasHiddenExtensionKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLIsApplicationKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLIsDirectoryKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLIsExecutableKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLIsHiddenKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLIsPackageKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLIsSymbolicLinkKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLIsVolumeKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLLocalizedNameKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLParentDirectoryURLKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLTagNamesKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLVolumeIsInternalKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_NSURLVolumeIsLocalKey",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSArray",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSCalendar",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSData",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSDate",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSDictionary",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSException",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSMutableArray",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSMutableData",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSMutableDictionary",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSMutableSet",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSNull",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSSet",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSTimeZone",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSTimer",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSURL",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_CLASS_$_NSUserDefaults",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_OBJC_EHTYPE_$_NSException",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "___CFConstantStringClassReference",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "___NSArray0__",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "___NSDictionary0__",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFAllocatorDefault",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFAllocatorNull",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFBooleanFalse",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFBooleanTrue",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFLocaleIdentifier",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFPreferencesCurrentApplication",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFRunLoopCommonModes",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFRunLoopDefaultMode",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFStringTransformStripCombiningMarks",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFStringTransformStripDiacritics",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFTypeArrayCallBacks",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFTypeDictionaryKeyCallBacks",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFTypeDictionaryValueCallBacks",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFURLIsAliasFileKey",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFURLLocalizedNameKey",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "CoreFoundation",
+   "name": "_kCFURLVolumeIsLocalKey",
+   "ticket": "R03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGAffineTransformIdentity",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorCreate",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorCreateCopyWithAlpha",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorCreateGenericGray",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorGetAlpha",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorGetColorSpace",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorGetComponents",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorGetConstantColor",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorGetNumberOfComponents",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorRelease",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorRetain",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorSpaceCreateWithName",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGColorSpaceRelease",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextClipToMask",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextConcatCTM",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextDrawImage",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextFillRect",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextRestoreGState",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextSaveGState",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextSetFillColorWithColor",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextSetShouldAntialias",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextSetShouldSmoothFonts",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextSetTextMatrix",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextSetTextPosition",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGContextTranslateCTM",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGEventCreateKeyboardEvent",
+   "ticket": "X04",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGEventGetFlags",
+   "ticket": "X04",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGEventSetFlags",
+   "ticket": "X04",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGImageRelease",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGImageRetain",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGPathCreateWithRect",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGPathCreateWithRoundedRect",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGPointZero",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectContainsPoint",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectContainsRect",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectEqualToRect",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectGetHeight",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectGetMaxX",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectGetMaxY",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectGetMidX",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectGetMidY",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectGetMinX",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectGetMinY",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectGetWidth",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectInset",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectIntegral",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectIntersection",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectIsEmpty",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGRectZero",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_CGSizeZero",
+   "ticket": "Q01",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_kCGColorBlack",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_kCGColorSpaceGenericRGB",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_kCGColorSpaceSRGB",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "CoreGraphics",
+   "name": "_kCGColorWhite",
+   "ticket": "Q02",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AECoerceDesc",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AECountItems",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AECreateAppleEvent",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AECreateDesc",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AEDisposeDesc",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AEDuplicateDesc",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AEGetAttributePtr",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AEGetDescData",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AEGetDescDataSize",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AEGetNthDesc",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AEGetParamDesc",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AEPutParamPtr",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_AESendMessage",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventStreamCreate",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventStreamCreateRelativeToDevice",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventStreamFlushSync",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventStreamInvalidate",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventStreamRelease",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventStreamScheduleWithRunLoop",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventStreamStart",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventStreamStop",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "CoreServices",
+   "name": "_FSEventsGetCurrentEventId",
+   "ticket": "Y07",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_Gestalt",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_GetIconRef",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_LSCopyApplicationURLsForURL",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_LSOpenURLsWithRole",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_LSSetDefaultHandlerForURLScheme",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_ReleaseIconRef",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_kUTTypeFileURL",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "CoreServices",
+   "name": "_kUTTypeURL",
+   "ticket": "Y04",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontCreateCopyWithSymbolicTraits",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontCreateUIFontForLanguage",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontCreateWithName",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontGetAdvancesForGlyphs",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontGetAscent",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontGetCapHeight",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontGetDescent",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontGetGlyphsForCharacters",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontGetLeading",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTFontGetXHeight",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTLineCreateWithAttributedString",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTLineDraw",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTLineGetOffsetForStringIndex",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTLineGetStringIndexForPosition",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTLineGetTypographicBounds",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTParagraphStyleCreate",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_CTTextTabCreate",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_kCTFontAttributeName",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_kCTForegroundColorAttributeName",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_kCTParagraphStyleAttributeName",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "text",
+   "lib": "CoreText",
+   "name": "_kCTUnderlineStyleAttributeName",
+   "ticket": "Q03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSClassFromString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSCocoaErrorDomain",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSContainsRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSEqualPoints",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSEqualRects",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSEqualSizes",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSFilePosixPermissions",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSFileTypeForHFSTypeCode",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSFullUserName",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSHomeDirectory",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSInsetRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSIntegralRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSIntersectionRange",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSIntersectionRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSIntersectsRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSIsEmptyRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSKeyValueChangeNewKey",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSKeyValueChangeOldKey",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSLocalizedDescriptionKey",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSLocalizedRecoveryOptionsErrorKey",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSLocalizedRecoverySuggestionErrorKey",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSLog",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSMouseInRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSNegateBooleanTransformerName",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSOffsetRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSPOSIXErrorDomain",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSPointFromString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSPointInRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSProgressEstimatedTimeRemainingKey",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSProgressFileOperationKindDownloading",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSProgressFileOperationKindKey",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSProgressKindFile",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSRecoveryAttempterErrorKey",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSRectFromString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSSearchPathForDirectoriesInDomains",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSSelectorFromString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSSizeFromString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSStringFromClass",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSStringFromPoint",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSStringFromRange",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSStringFromRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSStringFromSelector",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSStringFromSize",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSTemporaryDirectory",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSURLSessionTransferSizeUnknown",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSUnionRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSUserDefaultsDidChangeNotification",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSZeroPoint",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSZeroRect",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_NSZeroSize",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSAffineTransform",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSAppleEventDescriptor",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSAppleEventManager",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSAssertionHandler",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSAttributedString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSBackgroundActivityScheduler",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSBundle",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSByteCountFormatter",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSCharacterSet",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSCompoundPredicate",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSConnection",
+   "ticket": "N08",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSCountedSet",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSDateFormatter",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSError",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSFileHandle",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSFileManager",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSFormatter",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSHTTPURLResponse",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSHashTable",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSHost",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSIndexSet",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSJSONSerialization",
+   "ticket": "N05",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSKeyedArchiver",
+   "ticket": "N05",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSKeyedUnarchiver",
+   "ticket": "N05",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSLayoutConstraint",
+   "ticket": "U07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSMapTable",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSMutableAttributedString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSMutableIndexSet",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSMutableString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSMutableURLRequest",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSNotificationCenter",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSNumber",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSNumberFormatter",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSOperationQueue",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSPipe",
+   "ticket": "N08",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSPredicate",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSProcessInfo",
+   "ticket": "N04",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSProgress",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSPropertyListSerialization",
+   "ticket": "N05",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSProxy",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSRegularExpression",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSRelativeDateTimeFormatter",
+   "ticket": "N06",
+   "weak": true
+  },
+  {
+   "group": "appkit",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSScriptCommand",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSSortDescriptor",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSTask",
+   "ticket": "N08",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSThread",
+   "ticket": "N03",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSURLComponents",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSURLConnection",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSURLProtocol",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSURLRequest",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSURLResponse",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSURLSession",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSURLSessionConfiguration",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSUUID",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSUndoManager",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSUserNotification",
+   "ticket": "H04-3",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSUserNotificationCenter",
+   "ticket": "H04-3",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSValue",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_CLASS_$_NSValueTransformer",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_METACLASS_$_NSAttributedString",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_METACLASS_$_NSFormatter",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_METACLASS_$_NSProxy",
+   "ticket": "N02",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "Foundation",
+   "name": "_OBJC_METACLASS_$_NSScriptCommand",
+   "ticket": "H04-1",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_METACLASS_$_NSURLProtocol",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "foundation",
+   "lib": "Foundation",
+   "name": "_OBJC_METACLASS_$_NSValueTransformer",
+   "ticket": "N06",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "Foundation",
+   "name": "__NSDictionaryOfVariableBindings",
+   "ticket": "U07",
+   "weak": false
+  },
+  {
+   "group": "appkit",
+   "lib": "Quartz",
+   "name": "_OBJC_CLASS_$_QLPreviewPanel",
+   "ticket": "H04-4",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_OBJC_CLASS_$_CAAnimationGroup",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_OBJC_CLASS_$_CABasicAnimation",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_OBJC_CLASS_$_CALayer",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_OBJC_CLASS_$_CAMediaTimingFunction",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_OBJC_CLASS_$_CAShapeLayer",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_OBJC_CLASS_$_CATransaction",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_kCAFillModeForwards",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_kCAMediaTimingFunctionEaseIn",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "compositor",
+   "lib": "QuartzCore",
+   "name": "_kCAMediaTimingFunctionEaseInEaseOut",
+   "ticket": "M03",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_AuthorizationCopyRights",
+   "ticket": "S05",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_AuthorizationCreate",
+   "ticket": "S05",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_AuthorizationCreateFromExternalForm",
+   "ticket": "S05",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_AuthorizationExecuteWithPrivileges",
+   "ticket": "S05",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_AuthorizationFree",
+   "ticket": "S05",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_AuthorizationFreeItemSet",
+   "ticket": "S05",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_AuthorizationMakeExternalForm",
+   "ticket": "S05",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecCopyErrorMessageString",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecItemAdd",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecItemCopyMatching",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecItemImport",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecItemUpdate",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecKeyCreateDecryptedData",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecKeychainItemCopyAttributesAndData",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecKeychainItemFreeAttributesAndData",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecTransformExecute",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecTransformSetAttribute",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_SecVerifyTransformCreate",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecAttrAccount",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecAttrComment",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecAttrDescription",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecAttrLabel",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecAttrService",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecClass",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecClassGenericPassword",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecKeyAlgorithmRSAEncryptionRaw",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecMatchLimit",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecMatchLimitAll",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecReturnData",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecReturnRef",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecTransformInputAttributeName",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "Security",
+   "name": "_kSecValueData",
+   "ticket": "S02",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "SystemConfiguration",
+   "name": "_SCNetworkReachabilityCreateWithName",
+   "ticket": "S03",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "SystemConfiguration",
+   "name": "_SCNetworkReachabilityGetFlags",
+   "ticket": "S03",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "UserNotifications",
+   "name": "_OBJC_CLASS_$_UNMutableNotificationContent",
+   "ticket": "H04-3",
+   "weak": true
+  },
+  {
+   "group": "other",
+   "lib": "UserNotifications",
+   "name": "_OBJC_CLASS_$_UNNotificationRequest",
+   "ticket": "H04-3",
+   "weak": true
+  },
+  {
+   "group": "other",
+   "lib": "UserNotifications",
+   "name": "_OBJC_CLASS_$_UNUserNotificationCenter",
+   "ticket": "H04-3",
+   "weak": true
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_OBJC_CLASS_$_WKUserScript",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_OBJC_CLASS_$_WKWebView",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_OBJC_CLASS_$_WKWebViewConfiguration",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_OBJC_CLASS_$_WebPreferences",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_OBJC_CLASS_$_WebUndefined",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_OBJC_CLASS_$_WebView",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_WebViewProgressEstimateChangedNotification",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_WebViewProgressFinishedNotification",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "WebKit",
+   "name": "_WebViewProgressStartedNotification",
+   "ticket": "H04-6",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libSystem.B.dylib",
+   "name": "_CC_SHA1",
+   "ticket": "S01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__Block_copy",
+   "ticket": "L09",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__Block_object_assign",
+   "ticket": "L09",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__Block_object_dispose",
+   "ticket": "L09",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__Block_release",
+   "ticket": "L09",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__DefaultRuneLocale",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__NSConcreteGlobalBlock",
+   "ticket": "L09",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__NSConcreteStackBlock",
+   "ticket": "L09",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__NSGetEnviron",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__Unwind_Resume",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "____chkstk_darwin",
+   "ticket": "L05",
+   "weak": true
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___assert_rtn",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___cxa_atexit",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___error",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___maskrune",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___memcpy_chk",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___stack_chk_fail",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___stack_chk_guard",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___stderrp",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___tolower",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "___toupper",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__dispatch_main_q",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__dispatch_source_type_read",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__dispatch_source_type_signal",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "__dispatch_source_type_vnode",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__exit",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__os_activity_initiate",
+   "ticket": "L10",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__os_log_default",
+   "ticket": "L10",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__os_log_impl",
+   "ticket": "L10",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__tlv_atexit",
+   "ticket": "L01",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "__tlv_bootstrap",
+   "ticket": "L01",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_abort",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_accept",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_access",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_asprintf",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_atof",
+   "ticket": "L12",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_atoi",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_backtrace",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_basename_r",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_bind",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_bzero",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_calloc",
+   "ticket": "L07",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_chdir",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_chmod",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_close",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_confstr",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_connect",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_copyfile",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_cos",
+   "ticket": "L12",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_difftime",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_dirname_r",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_after",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_async",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_get_global_queue",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_group_async",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_group_create",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_group_enter",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_group_leave",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_group_notify",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_group_wait",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_once",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_once_f",
+   "ticket": "R02",
+   "weak": true
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_queue_create",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_release",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_resume",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_semaphore_create",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_semaphore_signal",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_semaphore_wait",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_source_cancel",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_source_create",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_source_get_data",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_source_set_cancel_handler",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_source_set_event_handler",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_source_set_event_handler_f",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_sync",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libSystem.B.dylib",
+   "name": "_dispatch_time",
+   "ticket": "R02",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_dlsym",
+   "ticket": "L02",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_dup",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_exchangedata",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_execve",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_exit",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_exp2",
+   "ticket": "L12",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fchmod",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fclose",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fcntl",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fcopyfile",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fgets",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fgetxattr",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_flistxattr",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fopen",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fprintf",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fread",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_free",
+   "ticket": "L07",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fremovexattr",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fseek",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fsetxattr",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fstat",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_ftell",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_fwrite",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getcwd",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getdtablesize",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getenv",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_gethostbyname",
+   "ticket": "L11",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_gethostuuid",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getpid",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getprogname",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getpwuid",
+   "ticket": "L11",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getrlimit",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_gettimeofday",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getuid",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_getxattr",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_gmtime",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_hypot",
+   "ticket": "L12",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_in6addr_any",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_in6addr_loopback",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_kill",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_killpg",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_listen",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_localtime",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_log10",
+   "ticket": "L12",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_logf",
+   "ticket": "L12",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_lseek",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_lstat",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_malloc",
+   "ticket": "L07",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_malloc_size",
+   "ticket": "L07",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_memchr",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_memcmp",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_memcpy",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_memmove",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_memset",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_mkdir",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_mkstemp",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_mktemp",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_mktime",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_open",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_os_log_create",
+   "ticket": "L10",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_os_log_type_enabled",
+   "ticket": "L10",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pclose",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_perror",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pipe",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_popen",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_posix_spawn",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_posix_spawn_file_actions_adddup2",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_posix_spawn_file_actions_destroy",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_posix_spawn_file_actions_init",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_posix_spawnattr_destroy",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_posix_spawnattr_init",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_posix_spawnattr_setflags",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pthread_cond_signal",
+   "ticket": "L06",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pthread_mutex_init",
+   "ticket": "L06",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pthread_mutex_lock",
+   "ticket": "L06",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pthread_mutex_unlock",
+   "ticket": "L06",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pthread_rwlock_destroy",
+   "ticket": "L06",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pthread_rwlock_rdlock",
+   "ticket": "L06",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pthread_rwlock_unlock",
+   "ticket": "L06",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_pthread_rwlock_wrlock",
+   "ticket": "L06",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_read",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_readlink",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_realloc",
+   "ticket": "L07",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_realpath$DARWIN_EXTSN",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_removexattr",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_rename",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_rewind",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_rmdir",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_scandir",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_setenv",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_setpgid",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_setrlimit",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_setsockopt",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_setxattr",
+   "ticket": "L13",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_signal",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_sleep",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_snprintf",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_socket",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_sprintf",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_sscanf",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_stat",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_statfs",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strcasecmp",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strchr",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strcmp",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strcpy",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strdup",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strerror",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strerror_r",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strftime",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strlen",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strncmp",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strptime",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strsignal",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strstr",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strtol",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_strtoq",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_sysctl",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_time",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_timegm",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_unlink",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_unsetenv",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_utimes",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_uuid_clear",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_uuid_compare",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_uuid_copy",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_uuid_generate",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_uuid_parse",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_uuid_unparse_upper",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_vasprintf",
+   "ticket": "L05",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_vfork",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_wait",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_waitpid",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_write",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "_writev",
+   "ticket": "L04",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libSystem.B.dylib",
+   "name": "dyld_stub_binder",
+   "ticket": "L02",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5rfindEcm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKcm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNKSt3__119__shared_weak_count13__get_deleterERKSt9type_info",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNKSt3__120__vector_base_commonILb1EE20__throw_length_errorEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNKSt3__121__basic_string_commonILb1EE20__throw_length_errorEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNKSt9exception4whatEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt11logic_errorC2EPKc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt12length_errorD1Ev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112bad_weak_ptrD1Ev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5eraseEmm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEmc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEPKc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKcm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmmc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6resizeEmc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7replaceEmmPKcm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9__grow_byEmmmmmm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9push_backEc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED1Ev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSEc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__115recursive_mutex4lockEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__115recursive_mutex6unlockEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__115recursive_mutexC1Ev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__115recursive_mutexD1Ev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__119__shared_weak_count14__release_weakEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__119__shared_weak_count4lockEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__119__shared_weak_countD2Ev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__14stodERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__14stolERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__15mutex4lockEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__15mutex6unlockEv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__15mutexD1Ev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__15stoulERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__19to_stringEd",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__19to_stringEi",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__19to_stringEm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__19to_stringEy",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt3__1plIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_12basic_stringIT_T0_T1_EEPKS6_RKS9_",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZNSt9exceptionD2Ev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZSt18uncaught_exceptionv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZSt9terminatev",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTINSt3__112bad_weak_ptrE",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTINSt3__119__shared_weak_countE",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTISt12length_error",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTISt9bad_alloc",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTISt9exception",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTVN10__cxxabiv117__class_type_infoE",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTVN10__cxxabiv119__pointer_type_infoE",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTVN10__cxxabiv120__function_type_infoE",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTVN10__cxxabiv120__si_class_type_infoE",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTVN10__cxxabiv121__vmi_class_type_infoE",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTVNSt3__112bad_weak_ptrE",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZTVSt12length_error",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZdaPv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__ZdlPv",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__Znam",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "__Znwm",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_allocate_exception",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_begin_catch",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_current_exception_type",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_demangle",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_end_catch",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_free_exception",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_get_globals",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_guard_abort",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_guard_acquire",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_guard_release",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_pure_virtual",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_rethrow",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___cxa_throw",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___dynamic_cast",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "libsystem",
+   "lib": "libc++.1.dylib",
+   "name": "___gxx_personality_v0",
+   "ticket": "L08",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libcurl.4.dylib",
+   "name": "_curl_global_init",
+   "ticket": "N07",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libiconv.2.dylib",
+   "name": "_iconv",
+   "ticket": "H04-5",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libiconv.2.dylib",
+   "name": "_iconv_close",
+   "ticket": "H04-5",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libiconv.2.dylib",
+   "name": "_iconv_open",
+   "ticket": "H04-5",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_OBJC_CLASS_$_NSObject",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_OBJC_METACLASS_$_NSObject",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "___objc_personality_v0",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "__objc_empty_cache",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_alloc",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_autorelease",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_autoreleasePoolPop",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_autoreleasePoolPush",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_autoreleaseReturnValue",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_begin_catch",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_copyWeak",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_destroyWeak",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_end_catch",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_enumerationMutation",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_exception_throw",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_getAssociatedObject",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_getProperty",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_initWeak",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_loadWeakRetained",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_moveWeak",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_msgSend",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_msgSendSuper2",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_release",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_retain",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_retainAutorelease",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_retainAutoreleaseReturnValue",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_retainAutoreleasedReturnValue",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_retainBlock",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_setAssociatedObject",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_setProperty_atomic",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_setProperty_nonatomic_copy",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_storeStrong",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_storeWeak",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_sync_enter",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_sync_exit",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_objc_unsafeClaimAutoreleasedReturnValue",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "objc",
+   "lib": "libobjc.A.dylib",
+   "name": "_sel_getName",
+   "ticket": "R01",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_bind_blob",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_bind_double",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_bind_int",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_bind_int64",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_bind_null",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_bind_parameter_count",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_bind_parameter_name",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_bind_text",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_blob_bytes",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_blob_open",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_blob_write",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_changes",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_close",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_column_blob",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_column_bytes",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_column_double",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_column_int",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_column_name",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_column_text",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_column_type",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_data_count",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_errmsg",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_exec",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_finalize",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_free",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_last_insert_rowid",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_open",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_prepare_v2",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libsqlite3.dylib",
+   "name": "_sqlite3_step",
+   "ticket": "N09",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libz.1.dylib",
+   "name": "_gzclose",
+   "ticket": "H04-5",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libz.1.dylib",
+   "name": "_gzopen",
+   "ticket": "H04-5",
+   "weak": false
+  },
+  {
+   "group": "other",
+   "lib": "libz.1.dylib",
+   "name": "_gzwrite",
+   "ticket": "H04-5",
+   "weak": false
+  }
+ ],
+ "tickets": {
+  "H04-1": 17,
+  "H04-2": 2,
+  "H04-3": 5,
+  "H04-4": 5,
+  "H04-5": 6,
+  "H04-6": 9,
+  "L01": 2,
+  "L02": 2,
+  "L04": 44,
+  "L05": 91,
+  "L06": 8,
+  "L07": 5,
+  "L08": 81,
+  "L09": 6,
+  "L10": 5,
+  "L11": 2,
+  "L12": 6,
+  "L13": 10,
+  "M03": 9,
+  "N02": 76,
+  "N03": 12,
+  "N04": 27,
+  "N05": 4,
+  "N06": 36,
+  "N07": 12,
+  "N08": 3,
+  "N09": 29,
+  "Q01": 35,
+  "Q02": 16,
+  "Q03": 21,
+  "R01": 37,
+  "R02": 29,
+  "R03": 104,
+  "S01": 1,
+  "S02": 25,
+  "S03": 2,
+  "S05": 7,
+  "U01": 47,
+  "U03": 22,
+  "U04": 27,
+  "U05": 15,
+  "U06": 7,
+  "U07": 4,
+  "U08": 9,
+  "U09": 8,
+  "U10": 31,
+  "U11": 64,
+  "U17": 3,
+  "X04": 5,
+  "X07": 3,
+  "Y04": 14,
+  "Y07": 9
+ },
+ "v": 0,
+ "weak_imports": 19
+}
