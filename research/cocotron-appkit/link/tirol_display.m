@@ -84,6 +84,14 @@
 - (int)presentationStatus { return _sent ? _result : -1; }
 @end
 @implementation TirolDisplay
+// No platform palette. NSColor_catalog falls back to the AppKit catalog,
+// including the dynamic window background used during NSWindow init.
+- (NSColor *)colorWithName:(NSString *)name { return nil; }
+// NSWindow registers every new platform window even with no drag types.
+// A nil manager selects NSWindow's in-process dragging path.
+- (NSDraggingManager *)draggingManager { return nil; }
+// With no external stacking list NSApplication enumerates its own windows.
+- (NSArray *)orderedWindowNumbers { return [NSArray array]; }
 // This capture profile has no pointing device.
 - (BOOL)usesPointerController { return NO; }
 - (CGWindow *)newWindowWithDelegate:(NSWindow *)owner {

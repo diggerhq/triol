@@ -71,6 +71,8 @@ def run(src, app, work):
     check_bindings(probe.chained(baseline), binds, [d["name"] for d in info["dylibs"]])
     local = {row.split(" t ", 1)[1] for row in output("llvm-nm", work/"AppKit") if " t " in row}
     needed = {"-[TirolDisplay newWindowWithDelegate:]", "-[TirolWindow cgContext]",
+              "-[TirolDisplay colorWithName:]", "-[TirolDisplay draggingManager]",
+              "-[TirolDisplay orderedWindowNumbers]",
               "-[TirolWindow flushBuffer]", "_tirol_present_xrgb"}
     require("missing backend methods", needed - local, set())
 
