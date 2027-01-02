@@ -1,0 +1,28 @@
+{
+ "a11_records": 4,
+ "dest": "third_party/icu",
+ "errors": [
+  {
+   "code": "A11_MUTABLE_REVISION",
+   "file": "third_party/icu/PROVENANCE.json#icu-bsd-3-clause",
+   "msg": "revision '3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0' is not a commit hash or sha256 digest"
+  },
+  {
+   "code": "A11_MUTABLE_REVISION",
+   "file": "third_party/icu/PROVENANCE.json#icu-unicode-3.0",
+   "msg": "revision '3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0' is not a commit hash or sha256 digest"
+  },
+  {
+   "code": "A11_MUTABLE_REVISION",
+   "file": "third_party/icu/PROVENANCE.json#icu-notice",
+   "msg": "revision '3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0' is not a commit hash or sha256 digest"
+  }
+ ],
+ "files": 1326,
+ "licenses": {
+  "BSD-3-Clause": 18,
+  "Unicode-3.0": 1308
+ },
+ "ok": false,
+ "tree_sha256": "b10bc7bd2fcb62715e92eee5f49abc187a0a2712026943569744d321105fdd31"
+}
