@@ -139,6 +139,38 @@ static word mach_call(long selector, word task, word name) {
 }
 
 int check_data = 29;
+static int task_images(const word *info) {
+  word task = mach_call(-28, 0, 0), reply = mach_call(-26, 0, 0);
+  if (!task || !reply) return 164;
+  for (unsigned i = 0; i < 4; ++i) {
+    unsigned msg[17] = {0x1513, 40, task, reply, 0, 3405, 0, 1, i == 3 ? 18 : 17, i ? 5 : 4};
+    register word x0 __asm__("x0") = (word)msg;
+    register word x1 __asm__("x1") = 3;
+    register word x2 __asm__("x2") = 40;
+    register word x3 __asm__("x3") = i == 1 ? 67 : 68;
+    register word x4 __asm__("x4") = reply;
+    register word x5 __asm__("x5") = 0;
+    register word x6 __asm__("x6") = 0;
+    register long x16 __asm__("x16") = -31;
+    __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1)
+                     : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(x6), "r"(x16) : "memory", "cc");
+    if (i == 1) {
+      if (x0 != 0x10004004) return 165;
+      continue;
+    }
+    if (x0 || msg[5] != 3505 || msg[3] != reply || msg[6] || msg[7] != 1) return 166;
+    if (i == 3) {
+      if (msg[1] != 36 || msg[8] != 46) return 170;
+    } else if (!i) {
+      if (msg[1] != 36 || msg[8] != 4) return 167;
+    } else if (msg[1] != 60 || msg[8] || msg[9] != 5 ||
+               (msg[10] | ((word)msg[11] << 32)) != (word)info ||
+               msg[12] != 328 || msg[13] || msg[14] != 1 || msg[15] || msg[16] != 8)
+      return 168;
+  }
+  return mach_call(-18, task, task) ? 169 : 0;
+}
+
 int check(void);
 static int verify(int initialized) {
   if (!slot[1] || slot[0] || pid() <= 0)
@@ -163,6 +195,8 @@ static int verify(int initialized) {
       ((const unsigned char *)info)[25] != initialized || (unsigned)info[40] != 1 ||
       !equal((const char *)info[24], "/usr/lib/dyld"))
     return 74;
+  int status = task_images(info);
+  if (status) return status;
   const word *records = (const word *)info[1];
   if (lookup("__dyld_image_count_extra", &fn) || fn ||
       !lookup("__dyld_image_count", &fn) || !fn || ((unsigned (*)(void))fn)() != 3)

@@ -617,6 +617,19 @@ the main executable, zero timestamps for in-memory files and no shared
 cache. Calls to `__dyld_get_shared_cache_range` return null and leave the
 length untouched, including during image callbacks. With no cache there
 are no cached images to override, so the override query declared in the R01 shim returns false. The initialization byte becomes true after all initializers return.
+Standalone verified lookup launches expose this same live record via
+task_info (3405, TASK_DYLD_INFO 17, five words). The interpreter keeps
+the 328-byte list in a zero-fill `__DATA,__all_image_info` section.
+When there is room beyond the declared payload, tstart places its slid
+address in the final eight bytes of the read-only 16 KiB handoff page.
+EL1 snapshots the address at launch and checks the writable range.
+The reply reports the record address, size and LP64 format. A full
+handoff without this space, an absent section, other flavors and
+single-child kernels leave this query unsupported. Rebuild tstart,
+dyld-lookup and the harness together. The signed fixture compares the
+pointer during initialization and in main, and checks short counts,
+short receives and an unsupported flavor.
+
 The exact `__dyld_darling_fork_prepare` lookup records the current thread
 port name before a fork attempt. The interpreter releases both temporary
 send rights. The fixed image set has no dynamic loader locks to transfer.

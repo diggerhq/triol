@@ -250,6 +250,44 @@ fn main() {
             });
     }
 
+    // Carry the slid interpreter record in the unused final word of the
+    // read-only handoff page. Never overwrite variable-length lookup data.
+    if verify && l.handoff.1 <= PAGE - 8 {
+        let mut flags = [0];
+        space.copy_in(&mem, l.handoff.0 + 12, &mut flags).unwrap();
+        if flags[0] & 4 != 0 {
+            let interp = store.entry(&l.interp_path).unwrap();
+            let image = tirol_link_plan::macho::parse(&interp.bytes).unwrap();
+            let mut sections = image
+                .sections
+                .iter()
+                .filter(|s| s.name() == "__DATA,__all_image_info");
+            if let Some(s) = sections.next() {
+                let segment = &image.segments[s.segment];
+                if sections.next().is_some()
+                    || segment.name() != "__DATA"
+                    || segment.initprot != 3
+                    || s.ty != 1
+                    || s.size != 328
+                    || s.addr % 8 != 0
+                {
+                    refuse(&StartError::Layout {
+                        why: "invalid dyld image info section".into(),
+                    });
+                }
+                let address = s.addr + req.interp_slide;
+                space
+                    .kernel_write(
+                        &mut mem,
+                        &mut hw,
+                        l.handoff.0 + PAGE - 8,
+                        &address.to_le_bytes(),
+                    )
+                    .unwrap();
+            }
+        }
+    }
+
     // Test-only mutations of a correct launch (negative controls for the guest checks).
     for m in &mutate {
         match m.as_str() {
