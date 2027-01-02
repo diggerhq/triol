@@ -1,0 +1,4 @@
+module TirolURLInterop {
+    header "Interop.h"
+    export *
+}
