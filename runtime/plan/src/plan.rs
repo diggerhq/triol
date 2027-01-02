@@ -9,7 +9,7 @@ use alloc::vec::Vec;
 
 pub const PAGE: u64 = 0x4000;
 // Full host closure measured 730,063 raw fixups plus 395 weak overlays.
-const HOST_FIXUPS: usize = 786_432;
+pub const HOST_FIXUPS: usize = 786_432;
 pub const MAX_IMAGES: usize = 80;
 pub const LARGE_MAX_IMAGES: usize = 160;
 /// Exclusive upper bound of user virtual addresses in this profile.
@@ -18,6 +18,11 @@ pub const USER_VA_END: u64 = 1 << 47;
 /// The guest image store: exact install path -> immutable bytes. No search paths.
 pub trait Store {
     fn get(&self, path: &str) -> Option<&[u8]>;
+
+    /// CPU staging budget. C03 requires verified aliases before mapping.
+    fn cpu_frames(&self) -> bool {
+        false
+    }
 
     /// Opt in to wider aliases planning only. The loader independently
     /// requires signature enforcement before accepting a wider plan.
@@ -677,7 +682,13 @@ fn build<S: Store + ?Sized>(
     profile: Profile,
     lookup: Option<(&str, &str)>,
 ) -> Result<(LinkPlan, Option<(usize, u64)>), PlanError> {
-    build_bounded(store, req, profile, lookup, false)
+    build_bounded(
+        store,
+        req,
+        profile,
+        lookup,
+        profile == Profile::Aliases && store.large_store() && store.cpu_frames(),
+    )
 }
 
 /// Inspect a single host input. Propagate structural and budget errors even

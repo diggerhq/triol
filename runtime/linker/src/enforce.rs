@@ -27,12 +27,14 @@ impl<'a, 'r> Verified<'a, 'r> {
         bytes: &'a [u8],
         path: &str,
         report: &'r mut Report,
+        cpu_dependency: bool,
     ) -> Result<Self, LoadError> {
         let fail = |why| LoadError::Image {
             image: path.to_string(),
             why,
         };
-        let img = macho::parse(bytes).map_err(|_| fail("malformed main"))?;
+        let img =
+            macho::parse_dependency(bytes, cpu_dependency).map_err(|_| fail("malformed main"))?;
         let r = find_signature(bytes).map_err(|_| fail("signature command"))?;
         let mut links = img.segments.iter().filter(|s| s.name() == "__LINKEDIT");
         let link = links.next().ok_or_else(|| fail("missing linkedit"))?;

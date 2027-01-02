@@ -263,7 +263,9 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
 
 pub const HOST_DYLIB_BYTES: usize = 65 << 20;
 
-pub(crate) fn parse_dependency(bytes: &[u8], host: bool) -> Result<Image<'_>, Malformed> {
+/// Select the widened dependency parser only for explicit CPU or host planning.
+/// The caller must still verify any signature before mapping.
+pub fn parse_dependency(bytes: &[u8], host: bool) -> Result<Image<'_>, Malformed> {
     let oversized = bytes.len() > MAX_IMAGE_BYTES;
     if oversized && (!host || bytes.len() > HOST_DYLIB_BYTES) {
         return Err(Malformed {

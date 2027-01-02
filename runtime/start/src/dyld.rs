@@ -1,7 +1,7 @@
 //! Verified startup metadata for the legacy libdyld lookup interface.
 use crate::{GuestStore, StartError};
 use alloc::vec::Vec;
-use tirol_link_plan::{macho, LinkPlan};
+use tirol_link_plan::{macho, LinkPlan, Store};
 
 const PROVIDER: &str = "/usr/lib/system/libdyld.dylib";
 const FLAG_LOOKUP: u8 = 4;
@@ -220,7 +220,8 @@ fn objc_events(plan: &LinkPlan, store: &GuestStore) -> Result<Vec<u8>, StartErro
     let mut cursor = 0;
     for i in order {
         let entry = store.entry(&plan.images[i].path).ok_or_else(bad)?;
-        let image = macho::parse(&entry.bytes).map_err(|_| bad())?;
+        let image = macho::parse_dependency(&entry.bytes, i != 0 && store.cpu_frames())
+            .map_err(|_| bad())?;
         let first = cursor;
         while plan.init_order.get(cursor).is_some_and(|v| v.0 == i) {
             cursor += 1;

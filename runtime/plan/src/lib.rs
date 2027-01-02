@@ -20,7 +20,7 @@ pub mod trie;
 pub use plan::{
     plan, plan_with_aliases, plan_with_lookup, plan_with_reexports, plan_with_upward,
     plan_with_weak, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage,
-    PlannedSegment, Request, Store, LARGE_MAX_IMAGES, MAX_IMAGES,
+    PlannedSegment, Request, Store, HOST_FIXUPS, LARGE_MAX_IMAGES, MAX_IMAGES,
 };
 #[cfg(not(target_os = "none"))]
 pub use plan::{plan_host_aliases, survey_host_aliases};
