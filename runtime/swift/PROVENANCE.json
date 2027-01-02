@@ -137,7 +137,7 @@
     "The Swift version of the reference profile (Xcode 27.2) is assumed to be 6.4.x; 6.4.4 is the newest release tag. Confirm with `swift --version` on the reference Mac.",
     "Apple's shipped libswiftCore current_version is unknown; 6.4.4 is used (TIROL_SWIFT_DYLIB_CURRENT_VERSION)."
    ],
-   "notes": "Compiled into libswiftCore/libswiftSwiftOnoneSupport unmodified (no patches). Deviations from the Apple vendor cache: backtracing, stdlib tracing, optimization remarks and runtime function counters OFF. Read-only static objects disabled. Licence detail: Apache-2.0 WITH Swift-exception (Runtime Library Exception)",
+   "notes": "Compiled into libswiftCore/libswiftSwiftOnoneSupport and optionally libswift_Concurrency unmodified (no patches). The opt-in build uses the pinned dispatch headers and caller-supplied Darwin guest libraries. Deviations from the Apple vendor cache: backtracing, stdlib tracing, optimization remarks and runtime function counters OFF. Read-only static objects disabled. Licence detail: Apache-2.0 WITH Swift-exception (Runtime Library Exception)",
    "license_evidence": "https://github.com/swiftlang/swift/blob/92e53ed5986fdf5c873876b5fb2ea6e0e4143eda/LICENSE.txt"
   },
   {

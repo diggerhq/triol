@@ -151,16 +151,27 @@ fn large_store_retains_aggregate_bound() {
     use tirol_start::store::LARGE_STORE_BYTES;
     let mut s = GuestStore::large();
     s.add("/app", Kind::Executable, vec![1; 21 << 20]).unwrap();
-    let rest = (80 << 20) - (21 << 20) - 16 - 2 * 32 - 512 - 8;
+    // Fill the remaining library slots so each path and payload needs its
+    // own padding allowance. The interpreter occupies the final slot.
+    for i in 0..127 {
+        s.add(
+            &format!("/image{i:03}"),
+            Kind::Dylib,
+            vec![0; (1 << 19) + 1],
+        )
+        .unwrap();
+    }
+    let used = (21 << 20) + 4 + 127 * ((1 << 19) + 1 + 9);
+    let rest = (128 << 20) - used - 16 - 129 * (32 + 14) - "/dyld".len();
     assert!(matches!(
-        s.add("/lib", Kind::Dylib, vec![0; rest + 1]),
+        s.add("/dyld", Kind::Interpreter, vec![0; rest + 1]),
         Err(StartError::Store {
             why: "store size bound exceeded",
             ..
         })
     ));
-    assert_eq!(s.entries().len(), 1);
-    s.add("/lib", Kind::Dylib, vec![0; rest]).unwrap();
+    assert_eq!(s.entries().len(), 128);
+    s.add("/dyld", Kind::Interpreter, vec![0; rest]).unwrap();
     assert!(s.blob().len() <= LARGE_STORE_BYTES);
 }
 

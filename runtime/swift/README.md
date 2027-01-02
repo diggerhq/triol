@@ -2,11 +2,11 @@
 
 Builds `libswiftCore.dylib` and `libswiftSwiftOnoneSupport.dylib` (installed as
 `/usr/lib/swift/*.dylib`) from swiftlang/swift `swift-6.4.4-RELEASE`, with
-Objective-C interop, cross-compiled on a Linux x86_64 host. Concurrency, the
-overlays and StringProcessing belong to L16 (`runtime/swift-overlays/`).
+Objective-C interop, cross-compiled on a Linux x86_64 host. The default build
+excludes concurrency, overlays and StringProcessing.
 
 No Apple SDK is used. The sysroot is built from pinned apple-oss-distributions
-headers (`tools/mksysroot.sh`), and link-time system libraries are TBD stubs
+headers (`tools/mksysroot.sh`), and the default build uses link-time TBD stubs
 (`tests/stubs/tbd`, from `tools/mktbd.py`). Nothing upstream is committed:
 `tools/build.sh` fetches everything at the commits in `pins.tsv`.
 
@@ -18,6 +18,33 @@ tools/build.sh          # fetch pinned sources, build into ./work (git-ignored)
 Host needs: git curl cmake (>= 3.29) ninja perl ed unifdef python3, LLVM
 `ld64.lld` and `llvm-install-name-tool`/`llvm-otool`/`llvm-nm` (LLVM 19 tested),
 and `libncursesw.so.6`. The swift.org toolchain's own lld has no Mach-O support.
+
+## Optional Darwin concurrency build
+
+After a successful L15 build, supply its cache, a guest root and a new
+output directory. Keep the cache and provider tree available while using
+the output. The separate sysroot uses the cached headers and links to real
+guest dylibs. It needs `usr/lib/{libSystem.B,libobjc.A,libc++.1,libc++abi}.dylib`
+and `usr/lib/system/*.dylib`, including libdispatch and all libSystem
+reexports. Use the signed ARM64 provider tree from the strict guest build.
+
+```sh
+tools/concurrency.sh "$cache" "$guest" "$out"
+tools/check-concurrency.sh "$cache" "$out"
+```
+
+The build uses the pinned Apple arm64 cache, enables
+`SwiftCore_ENABLE_CONCURRENCY` with the dispatch executor, and passes
+the actual dispatch library to CMake's `dispatch_IMPLIB` lookup.
+It installs Swift Core and the native `_Concurrency` module and dylib
+under `$out/install/lib/swift`. Compiler resources are under `$out/res`.
+Configure and build logs are in `$out/logs`. Set `JOBS` to change the
+default parallelism of six.
+
+The host check compiles an async iterator client, requires its link to
+fail without the concurrency library and verifies the successful link's
+task allocation binding. It checks the dispatch load command. Runtime
+scheduling and guest execution remain untested.
 
 ## ARM64 relocation and availability checks
 

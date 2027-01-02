@@ -30,16 +30,21 @@ def symbols(obj):
     return public, set(names("-uj"))
 
 
-def build(work, darling):
-    pin = json.loads((HERE.parent / "pins.json").read_text())["darling"]["rev"]
-    rev = subprocess.check_output(["git", "-C", darling, "rev-parse", "HEAD"], text=True)
-    probe.require_equal("Darling commit", rev.strip(), pin)
+def extract_sources(work):
     # Extract only the immutable Sources subtree from the local U13 git objects.
     archive = subprocess.check_output(["git", "-C", ROOT, "archive", TREE])
     subprocess.run(["tar", "-x", "-C", work], input=archive, check=True)
     sources = sorted((work / "OpenCombine").rglob("*.swift"))
     for path in sources:
         path.write_text(re.sub(r"\bOpenCombine\.", "Combine.", path.read_text()))
+    return sources
+
+
+def build(work, darling):
+    pin = json.loads((HERE.parent / "pins.json").read_text())["darling"]["rev"]
+    rev = subprocess.check_output(["git", "-C", darling, "rev-parse", "HEAD"], text=True)
+    probe.require_equal("Darling commit", rev.strip(), pin)
+    sources = extract_sources(work)
     root = prepare(work, TARGET)
     module = work / "_Concurrency.swiftmodule"
     module.mkdir()
