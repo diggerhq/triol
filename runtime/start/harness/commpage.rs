@@ -14,6 +14,8 @@ mod files;
 mod rpc;
 #[cfg(feature = "single-child")]
 mod delivery;
+#[cfg(feature = "single-child")]
+mod registry;
 #[cfg(feature = "unix")]
 mod runloop;
 #[cfg(feature = "unix")]
@@ -97,6 +99,10 @@ pub struct Ports {
     #[cfg(feature = "single-child")]
     bootstrap: u32,
     #[cfg(feature = "single-child")]
+    registry: Option<registry::Registry>,
+    #[cfg(feature = "single-child")]
+    service_job: bool,
+    #[cfg(feature = "single-child")]
     task_name: u32,
     thread: Option<(TaskId, u32, TaskId)>,
     host: Service,
@@ -112,6 +118,10 @@ const EMPTY_PORTS: Ports = Ports {
     ipc: Ipc::new(),
     #[cfg(feature = "single-child")]
     bootstrap: 0,
+    #[cfg(feature = "single-child")]
+    registry: None,
+    #[cfg(feature = "single-child")]
+    service_job: false,
     #[cfg(feature = "single-child")]
     task_name: 0,
     thread: None,
@@ -372,7 +382,7 @@ mod child {
             let other = &mut *ptr::addr_of_mut!(SAVED_PORTS);
             other.swap(ports);
             if exiting != 0 {
-                other.destroy(&mut ports.ipc);
+                other.destroy(ports);
             }
         }
     }
@@ -396,11 +406,13 @@ mod child {
     }
 
     #[no_mangle]
-    pub extern "C" fn c05_exec(files: &mut Files, ports: &mut Ports) -> u32 {
+    pub extern "C" fn c05_exec(files: &mut Files, ports: &mut Ports, catalog_id: u32) -> u32 {
         let mut previous = Local::EMPTY;
         let port = ports.replace_space(&mut previous);
         if port != 0 {
-            previous.destroy(&mut ports.ipc);
+            previous.destroy(ports);
+            // The first trusted exec catalog entry owns this declaration.
+            ports.service_job = catalog_id == 1;
             let (fs, proc) = files.task();
             fs.close_on_exec(proc);
         }
@@ -417,7 +429,7 @@ mod child {
             files.proc = ptr::replace(ptr::addr_of_mut!(PARENT), None);
             let parent = &mut *ptr::addr_of_mut!(SNAPSHOT);
             parent.swap(ports);
-            parent.destroy(&mut ports.ipc);
+            parent.destroy(ports);
         }
     }
 }

@@ -200,6 +200,10 @@ static void install_initial_thread(u64 tsd) {
   if (slots[0] != tsd - header || slots[3]) die("invalid initial TSD");
   u32 port = c05_thread_init(&C05_PORTS);
   if (!port) die("thread right allocation failed");
+#ifdef C05_BOOTSTRAP
+  extern u32 c05_registry_init(struct ports *);
+  if (c05_registry_init(&C05_PORTS)) die("bootstrap declaration failed");
+#endif
   slots[3] = port;
   if (c05_seed && c05_seed(&C05_FILES)) die("guest seed failed");
 #ifdef C05_EXT2
@@ -688,6 +692,23 @@ static void serve(u64 kind, u64 *f) {
     }
 #endif
     if (thread_ready && nr == (u64)-31) {
+#ifdef C05_BOOTSTRAP
+      if (((u32)f[1] == 3 && (u32)f[2] == 168) ||
+          ((u32)f[1] == 0x03000003 && (u32)f[2] == 188)) {
+        extern u32 c05_registry_call(struct ports *, const u64 *, u8 *, u32 *);
+        u8 buf[188];
+        u32 cap = (u32)f[2] == 168 ? 72 : 92;
+        if (c05_copyin(f[0], buf, (u32)f[2])) f[0] = 0x10000002;
+        else if ((u32)f[3] < cap) f[0] = 0x10004004;
+        else if (!user_writable(f[0], cap)) f[0] = 0x10004008;
+        else {
+          u32 n = 0;
+          u32 kr = c05_registry_call(&C05_PORTS, f, buf, &n);
+          f[0] = kr ? kr : c05_copyout(f[0], buf, n);
+        }
+        return;
+      }
+#endif
 #ifdef C05_UNIX
       if ((u32)f[1] != 3) {
         extern u32 c05_receive(struct ports *, const u64 *, u64);

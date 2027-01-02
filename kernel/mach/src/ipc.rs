@@ -1136,7 +1136,9 @@ impl Ipc {
         buf[off..off + 4].copy_from_slice(&0u32.to_le_bytes());
         buf[off + 4..off + 8].copy_from_slice(&(trailer as u32).to_le_bytes());
         if let Some(words) = token {
-            let sender = [self.ports[p as usize].seqno, words[1], words[2]];
+            // The kernel audit token has a distinct security token {0, 1}.
+            let gid = if words == [0; 8] { 1 } else { words[2] };
+            let sender = [self.ports[p as usize].seqno, words[1], gid];
             for (dest, word) in buf[off + 8..out]
                 .chunks_exact_mut(4)
                 .zip(sender.into_iter().chain(words))

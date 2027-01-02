@@ -1,6 +1,6 @@
 /* Trusted boot catalog produced by tools/execpack.py. Like the initial
  * launch, it is supplied by the test driver, never writable from EL0. */
-extern u32 c05_exec(struct files *, struct ports *);
+extern u32 c05_exec(struct files *, struct ports *, u32);
 struct catalog {
   u8 magic[8];
   u64 count;
@@ -108,7 +108,7 @@ static u32 replace_child(u64 *f) {
   /* Commit. Each exec bank has identical EL1 mappings and a separate
    * arena. Copy pristine frames so repeated launches cannot share writes. */
   if (last_version == ~0u) return 35; /* EAGAIN before replacement */
-  u32 port = c05_exec(&C05_FILES, &C05_PORTS);
+  u32 port = c05_exec(&C05_FILES, &C05_PORTS, (u32)id);
   if (!port) return 35;
   pidversion = ++last_version;
   original.arena = arena_entries;

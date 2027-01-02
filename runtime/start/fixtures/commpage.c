@@ -158,6 +158,7 @@ static int check_directory(long fd) {
 }
 
 #include "child.h"
+#include "registry.h"
 
 static int check_files(int seeded) {
   u64 path = (u64)"sample/message";
@@ -305,6 +306,8 @@ int main(int argc, char **argv) {
     case 'b': return child_probe();
     case 'v': return exec_probe();
     case 'S': return stream_probe();
+    case 'B': return registry_probe();
+    case 'L': return service_child();
     case 'W': case 'Q': case 'N': case 'E': return stream_stage(argv[1][0]);
     case 'a': {
       u64 stack[4] = {~0ul, ~0ul, ~0ul, 0x12345678};

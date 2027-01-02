@@ -96,3 +96,24 @@ fn live_send_requires_the_exact_receiver_even_after_slot_reuse() {
     assert!(!ipc.sends_to(client, next, replacement, fresh));
     ipc.audit().unwrap();
 }
+
+#[test]
+fn kernel_and_root_process_have_distinct_security_tokens() {
+    let mut ipc = Ipc::new();
+    let t = ipc.create_task().unwrap();
+    let port = ipc.alloc_receive(t).unwrap();
+    let bytes: Vec<_> = [MAKE_SEND as u32, 24, port, 0, 0, 504]
+        .into_iter()
+        .flat_map(u32::to_le_bytes)
+        .collect();
+    let msg = parse_send(&bytes).unwrap();
+    for (audit, gid) in [([0; 8], 1u32), ([0, 0, 0, 0, 0, 1, 0, 1], 0u32)] {
+        ipc.send_audited(t, &msg, audit).unwrap();
+        ipc.receive_audited(t, port, 76, &mut |buf| {
+            assert_eq!(&buf[36..40], &0u32.to_le_bytes());
+            assert_eq!(&buf[40..44], &gid.to_le_bytes());
+            true
+        })
+        .unwrap();
+    }
+}

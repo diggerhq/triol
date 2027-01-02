@@ -1,7 +1,7 @@
 //! Single-child profile. One shared F04 queue pool, separate user and
 //! EL1 service spaces for each process. Only the bootstrap right crosses fork.
 use super::{Ports, Service};
-use tirol_mach::{abi::*, msg, Ipc, MsgErr, TaskId};
+use tirol_mach::{abi::*, msg, MsgErr, TaskId};
 
 pub(super) struct Local {
     thread: Option<(TaskId, u32, TaskId)>,
@@ -9,6 +9,7 @@ pub(super) struct Local {
     clock: Service,
     semaphores: [(Service, i32); 8],
     bootstrap: u32,
+    service_job: bool,
     task_name: u32,
     token: [u32; 8],
 }
@@ -20,6 +21,7 @@ impl Local {
         clock: Service::EMPTY,
         semaphores: [(Service::EMPTY, 0); 8],
         bootstrap: 0,
+        service_job: false,
         task_name: 0,
         token: [0; 8],
     };
@@ -30,6 +32,7 @@ impl Local {
         swap(&mut self.host, &mut ports.host);
         swap(&mut self.clock, &mut ports.clock);
         swap(&mut self.semaphores, &mut ports.semaphores);
+        swap(&mut self.service_job, &mut ports.service_job);
         swap(&mut self.bootstrap, &mut ports.bootstrap);
         swap(&mut self.task_name, &mut ports.task_name);
         // The C scheduler switches PID/version only after saving this space.
@@ -46,10 +49,14 @@ impl Local {
         })
     }
 
-    pub(super) fn destroy(&mut self, ipc: &mut Ipc) {
+    pub(super) fn destroy(&mut self, ports: &mut Ports) {
+        let ipc = &mut ports.ipc;
         if let Some((owner, _, task)) = self.thread {
             ipc.destroy_task(task);
             ipc.destroy_task(owner);
+            if let Some(registry) = &mut ports.registry {
+                registry.reap(ipc);
+            }
         }
         *self = Self::EMPTY;
     }
@@ -114,7 +121,7 @@ extern "C" {
     fn c05_task_audit(words: *mut u32);
 }
 
-fn current_audit() -> [u32; 8] {
+pub(super) fn current_audit() -> [u32; 8] {
     let mut words = [0; 8];
     // SAFETY: C writes exactly eight words and retains no pointer.
     unsafe { c05_task_audit(words.as_mut_ptr()) };
@@ -204,7 +211,12 @@ pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7]) -> u32 {
             }
             msg::parse_send(&buf[..size]).and_then(|m| {
                 // Do not move receive rights or consume cached service names.
-                if ports.named_audit(m.remote).is_some() {
+                if ports.named_audit(m.remote).is_some()
+                    || ports
+                        .registry
+                        .as_ref()
+                        .is_some_and(|r| r.owns(&ports.ipc, task, m.remote))
+                {
                     return Err(MsgErr::Ret(SEND_INVALID_DEST));
                 }
                 if !matches!(m.remote_disp, COPY_SEND | MOVE_SEND_ONCE)
