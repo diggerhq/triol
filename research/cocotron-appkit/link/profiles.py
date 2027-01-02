@@ -6,12 +6,13 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from link.onyx import O2, ONYX, digest, inspect, link, measure, output, require
+from link.onyx import CG, GRAPHICS, O2, ONYX, digest, inspect, link, measure, output, require
 from link.strict import CF, SYSTEM, verify
 
 COLOR = "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync"
 NAMES = {"_ColorSyncProfileCreateWithName", "_ColorSyncProfileCopyData",
          "_kColorSyncGenericRGBProfile", "_kColorSyncGenericGrayProfile"}
+TYPE_ID = "_ColorSyncProfileGetTypeID"
 WEAK = "___darling_vchroot_expand"
 
 
@@ -49,6 +50,17 @@ def check_onyx(info, binds, demand):
     require("Onyx2D bindings", sorted(binds), sorted(expected))
 
 
+def check_graphics(info, before, after):
+    require("graphics libraries", [(d["name"], d["kind"]) for d in info["dylibs"]],
+            [(COLOR, "load")])
+    require("type ID originally unresolved", [b for b in before if b[0] == TYPE_ID],
+            [(TYPE_ID, -2, False)])
+    require("profile data already resolved", [b for b in before if b[0] == "_ColorSyncProfileCopyData"],
+            [("_ColorSyncProfileCopyData", 1, False)])
+    expected = [(n, 1 if n == TYPE_ID else o, weak) for n, o, weak in before]
+    require("graphics binding delta", sorted(after), sorted(expected))
+
+
 def run(a):
     require("Darling", output("git", "-C", a.darling, "rev-parse", "HEAD"),
             [measure.load("pins.json")["darling"]["rev"]])
@@ -58,16 +70,29 @@ def run(a):
     require("Onyx2D objects", len(oo), 101)
     w = a.work
     w.mkdir()
+    if a.graphics:
+        require("graphics requests", digest(a.graphics/"CoreGraphics.flat"), GRAPHICS)
+        cg = sorted(a.graphics.rglob("*.o"))
+        require("graphics objects", len(cg), 79)
+    names = NAMES | {TYPE_ID} if a.graphics else NAMES
     allow = w/"profiles.txt"
-    allow.write_text("".join(n + "\n" for n in sorted(NAMES)))
     cmd = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "11", "11",
            "-dylib", "-install_name", COLOR, "-compatibility_version", "1",
            "-current_version", "4.7", "-dead_strip", "-exported_symbols_list", allow,
            "-fixup_chains", "-adhoc_codesign", "-no_uuid", *objects(a.darling, w)]
+    if a.graphics:
+        old = w/"original"
+        old.mkdir()
+        allow.write_text("".join(n + "\n" for n in sorted(NAMES)))
+        subprocess.run([*cmd, "-undefined", "dynamic_lookup", "-o", old/"ColorSync"], check=True)
+        _, original, _ = inspect(old/"ColorSync", COLOR)
+        require("original exports", original, NAMES)
+        _, _, before = link(old, CG, cg, [old/"ColorSync"], ("64", "1070.22"))
+    allow.write_text("".join(n + "\n" for n in sorted(names)))
     image = w/"ColorSync"
     subprocess.run([*cmd, "-undefined", "dynamic_lookup", "-o", image], check=True)
     info, exports, imports = inspect(image, COLOR)
-    require("profile exports", exports, NAMES)
+    require("profile exports", exports, names)
     require("profile dependencies", info["dylibs"], [])
     require("profile imports", digest(w/"ColorSync.flat"),
             "9fc2a60129452362b25eb30e5863246295fca2505060677be34b159bfa4f2499")
@@ -76,8 +101,11 @@ def run(a):
         image = w/"ColorSync.strict"
         providers = [a.sdk/name.lstrip("/") for name in (CF, SYSTEM)]
         subprocess.run([*cmd, "-Z", "-syslibroot", a.sdk, *providers, "-o", image], check=True)
-        bound = verify(image, COLOR, {CF: 15, SYSTEM: 5}, NAMES)
+        bound = verify(image, COLOR, {CF: 15, SYSTEM: 5}, names)
         require("strict requests", sorted(n for n, _, _ in bound), sorted(n for n, _, _ in imports))
+    if a.graphics:
+        info, _, after = link(w, CG, cg, [image], ("64", "1070.22"))
+        check_graphics(info, before, after)
     info, _, binds = link(w, O2, oo, [image], ("1", "1"))
     check_onyx(info, binds, set(flat.read_text().splitlines()))
 
@@ -86,5 +114,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("darling", "onyx", "work"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--graphics", type=Path)
     parser.add_argument("--sdk", type=Path)
     run(parser.parse_args())

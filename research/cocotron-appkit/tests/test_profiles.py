@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from link.profiles import COLOR, NAMES, WEAK, check_onyx, constants
+from link.profiles import COLOR, NAMES, TYPE_ID, WEAK, check_graphics, check_onyx, constants
 
 
 class Profiles(unittest.TestCase):
@@ -25,3 +25,16 @@ class Profiles(unittest.TestCase):
             check_onyx(image, good[:-1] + [(WEAK, -2, False)], demand)
         with self.assertRaises(ValueError):
             check_onyx(image, good[1:], demand - {good[0][0]})
+
+    def test_graphics_only_adds_type_id(self):
+        info = {"dylibs": [{"name": COLOR, "kind": "load"}]}
+        common = [("_ColorSyncProfileCopyData", 1, False), ("other", -2, False)]
+        before = [(TYPE_ID, -2, False), *common]
+        after = [(TYPE_ID, 1, False), *common]
+        check_graphics(info, before, after)
+        for bad in [before, after[1:], after[:-1], [(TYPE_ID, 1, True), *common],
+                    [*after[:-1], ("other", 1, False)]]:
+            with self.assertRaises(ValueError):
+                check_graphics(info, before, bad)
+        with self.assertRaises(ValueError):
+            check_graphics(info, after, after)
