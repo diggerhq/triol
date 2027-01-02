@@ -8,6 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 cargo fmt --check
 cargo test --locked -q
+(cd mach-ready && cargo fmt --check && cargo test --locked -q && cargo build --locked -q --target aarch64-unknown-none-softfloat)
 if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-none-softfloat; then
   cargo check --locked -q --lib --target aarch64-unknown-none-softfloat
   echo "PASS no_std library builds for aarch64-unknown-none-softfloat"
