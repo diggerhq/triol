@@ -1,5 +1,16 @@
 // Signed LS wire control. A worker waiting for readiness, an AX server
 // waiting on a guarded port set and their launcher must all make progress.
+static int handle_event(unsigned service);
+
+static int finish_handler(unsigned service) {
+  int status = handle_event(service);
+  if (status != 37) return status;
+  struct event_qos trigger = {.ident = 1, .filter = -10, .fflags = 0x01000000};
+  if (changes(3, &trigger, 1, 0, 0, 0)) return 218;
+  file_call(368, 4, 0, 0, 0);
+  return 219;
+}
+
 static int drain_listener(unsigned service) {
   struct event_qos add = {.ident = service, .filter = -8, .flags = 0x385, .tag = 0x120109ec0UL},
                    out[16];
@@ -14,11 +25,21 @@ static int drain_listener(unsigned service) {
   if (out[0].filter != -8 || out[0].flags != 0x180 || out[0].tag != add.tag ||
       out[0].fflags || out[0].ext[1]) return 214;
   if (readiness_only == 2) {
+    struct event_qos done = {.ident = 1, .filter = -10, .flags = 0x21, .tag = (u64)-8};
+    if (changes(3, &done, 1, 0, 0, 0)) return 220;
     handle_service = service;
-    if (file_call(368, 0x20, 0, 1, 0x800008ff)) return 215;
+    if (file_call(368, 0x20, 0, 1, 0x840008ff)) return 215;
     // No rearm or inline drain. A second worker must run the handler.
-    qos_call(3, 0, 0, out, 16, (u64)data, (u64)&avail, 0);
-    return 216;
+    static const char marker[] = "manager accepted request\n";
+    if (file_call(4, 2, (u64)marker, sizeof marker - 1, 0) != sizeof marker - 1) return 221;
+    if (qos_call(3, 0, 0, out, 16, (u64)data, (u64)&avail, 0) != 1 ||
+        out[0].filter != -10 || out[0].ident != done.ident || out[0].tag != done.tag ||
+        avail != sizeof data) return 216;
+    u64 tsd;
+    __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(tsd));
+    if (tsd != saved_self + 224 || file_call(372, 0, 0, 0, 0) != worker_tid ||
+        mach(-27, 0, 0) != saved_port || changes(3, 0, 0, out, 16, 1)) return 222;
+    return 37;
   }
   return handle_event(service);
 }
@@ -149,8 +170,11 @@ static int drain_client(int spawn, int separate) {
   data[40] = peer;
   if (transfer(request, 0x11, sizeof request, 0, 0))
     return 204;
-  if (timed_transfer(m, 0x106, 0, sizeof m, rx, spawn ? 100 : 1000))
+  unsigned received = timed_transfer(m, 0x106, 0, sizeof m, rx, spawn ? 100 : 1000);
+  if (received) {
+    if (received != 0x10004003 || file_call(7, child, (u64)&status, 1, 0)) return 223;
     return 205;
+  }
   if (m[1] != 116 || m[5] != 0x4c534464 || !m[7] || m[9] != 17u << 16)
     return 206;
   // Exercise the returned right across tasks, without a synthetic AX response.

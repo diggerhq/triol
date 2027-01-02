@@ -335,7 +335,12 @@ int main(int argc, char **argv) {
     case '@': return retire_main(8);
     case '%': return construct_probe();
     case '#': return queue_peer();
-    case '=': readiness_only = argv[1][1] == 'H' ? 2 : 1; return retire_main(8);
+    case '=':
+      readiness_only = argv[1][1] == 'H' ? 2 : 1;
+#ifdef TEST_PENDING
+      trace_startup = readiness_only == 2;
+#endif
+      return retire_main(8);
     case '+': return drain_server(argv[1][1] == 'G');
     case '&': return drain_client(0, 0);
     case 'H': return drain_client(0, 1);

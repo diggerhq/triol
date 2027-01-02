@@ -4,7 +4,9 @@ static unsigned inbox;
 static volatile unsigned queue_work;
 static int queue_listener(void);
 static volatile unsigned handle_service;
-static int handle_event(unsigned service);
+static int trace_startup;
+static volatile u64 initial_tid, initial_self, initial_port;
+static int finish_handler(unsigned service);
 static volatile unsigned last_work;
 static u64 offsets[3] = {2, 40, 72};
 
@@ -18,10 +20,37 @@ static void worker_entry(u64 self, u64 port, u64 bottom, u64 events, u64 flags, 
   u64 tid = file_call(372, 0, 0, 0, 0);
   if (handle_service) {
     if (!port || port == saved_port || !self || self == saved_self || !tid || tid == worker_tid ||
-        tsd != self + 224 || (flags & 0x264000) != 0x244000 || mach(-27,0,0) != port ||
-        events || count || self - bottom != 524288 + 12288)
+        tsd != self + 224 || mach(-27,0,0) != port || events || count ||
+        self - bottom != 524288 + 12288)
       file_call(1, 217, 0, 0, 0);
-    file_call(1, handle_event(handle_service), 0, 0, 0);
+    if (trace_startup) {
+      // The original overcommit worker is idle while the second runs the manager.
+      if (flags != 0x274004 || tid != initial_tid || self != initial_self || port != initial_port)
+        file_call(1, 224, 0, 0, 0);
+    } else if ((flags & 0x264000) != 0x244000) file_call(1, 225, 0, 0, 0);
+    file_call(1, finish_handler(handle_service), 0, 0, 0);
+  }
+  if (trace_startup) {
+    if (!port || !self || !tid || tsd != self + 224 || mach(-27,0,0) != port ||
+        events || count || self - bottom != 524288 + 12288) file_call(1, 226, 0, 0, 0);
+    if (!initial_tid) {
+      if (flags != 0x254004) file_call(1, 227, 0, 0, 0);
+      initial_tid = tid;
+      initial_self = self;
+      initial_port = port;
+      queue_work = 1;
+      if (file_call(368, 0x20, 0, 1, 0x02000000)) file_call(1, 228, 0, 0, 0);
+      file_call(368, 4, 0, 0, 0);
+      file_call(1, 229, 0, 0, 0);
+    }
+    // At capacity the same worker becomes the manager on THREAD_RETURN.
+    int reused = tid == initial_tid;
+    if (flags != (reused ? 0x264000 : 0x244000) || (port == initial_port) != reused ||
+        (self == initial_self) != reused) file_call(1, 230, 0, 0, 0);
+    saved_self = self;
+    saved_port = port;
+    worker_tid = tid;
+    file_call(1, queue_listener(), 0, 0, 0);
   }
   if (!port || !self || tsd != self + 224 || self - bottom != 524288 + 12288 ||
       events || count || flags != (runs ? 0x264000 : 0x244000) ||
@@ -76,6 +105,7 @@ static int worker_round(unsigned round) {
     if (file_call(367, 0, 0, 0, 0) || file_call(368, 4, 0, 0, 0) != -22 ||
         file_call(368, 0x20, 0, 2, 0x02000000) != -22) return 108;
   }
+  if (trace_startup) return file_call(368, 0x20, 0, 1, 0x840008ff) ? 109 : 0;
   if (setup((u64)offsets, 24) || file_call(368, 0x20, 0, 1, 0x02000000)) return 109;
   // Worker yielded from thread_selfid before sending. A process-level
   // receive wait here would prevent the only sender from running.
