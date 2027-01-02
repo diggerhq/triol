@@ -388,7 +388,7 @@ static u32 protect_user(u64 addr, u64 len, u32 prot) {
 static u32 task_rpc(const u64 *f) {
   u8 msg[112] = {0};
   u64 out[5] = {0};
-  u32 names[32] = {0};
+  u32 names[33 * 7] = {0}; /* reserved index + 32 IPC slots */
   u64 addr = f[0];
   u32 send = (u32)f[2], recv = (u32)f[3];
   if (!c05_rpc || (u32)f[1] != 3) return 0x10000010; /* invalid header */
@@ -400,8 +400,8 @@ static u32 task_rpc(const u64 *f) {
   u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, recv >= 56 && user_writable(addr, 56));
   if (status) return status;
   u64 capacity = ARENA_COUNT * 16384ul;
-  if (out[4] > 32 || (out[4] && (out[1] != 0x4000 || out[3])) ||
-      out[0] > recv || out[0] > 80 || out[2] > capacity ||
+  if (out[4] > sizeof names / sizeof names[0] || (out[4] && (out[1] != 0x4000 || out[3])) ||
+      out[0] > recv || out[0] > 108 || out[2] > capacity ||
       out[1] > capacity - out[2] || ((out[1] | out[2]) & 0x3fff))
     die("invalid RPC result");
   if (!user_writable(addr, out[0])) return 0x10004008;

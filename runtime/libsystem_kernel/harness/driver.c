@@ -562,6 +562,28 @@ static void mig_exact(void) {
                   : kr == -300 && count == 17 && (u64)members == 0x4000));
   }
 
+  static const u8 space_req[] = {W(0x1513), W(24), W(FAKE_TASK), W(0), W(0), W(3223)};
+  for (unsigned i = 0; i < 7; ++i) {
+    u8 rep[] = {W(0x80000012), W(100), W(0), W(0), W(0), W(3323), W(2),
+                W(0x8000), W(1), W(0x01000101), W(56),
+                W(0), W(0), W(0x01000101), W(0), NDR,
+                W(255), W(2), W(0), W(0), W(0), W(0), W(2), W(0)};
+    if (i == 0) rep[24] = 1;
+    if (i == 1) rep[40] = 28;
+    if (i == 2) rep[55] = 0;
+    if (i == 3) rep[96] = 1;
+    if (i == 4) rep[64] = 0;
+    if (i == 5) rep[35] = 1;
+    u32 info[6] = {7}, *table = 0, *tree = (u32 *)4, nt = 5, nr = 6;
+    k0 = kst();
+    serve(space_req, sizeof space_req, rep, sizeof rep);
+    kr = mach_port_space_info(FAKE_TASK, info, &table, &nt, &tree, &nr);
+    check("mig_space_info", kernel_clean(k0) && kst().last_rcv_size == 108 &&
+          (i == 6 ? !kr && info[0] == 255 && info[1] == 2 && (u64)table == 0x100008000ul &&
+                    nt == 2 && !tree && !nr
+                  : kr == -300 && info[0] == 7 && !table && nt == 5 && (u64)tree == 4 && nr == 6));
+  }
+
   static const u8 limits_req[] = {W(0x1513), W(48), W(FAKE_TASK), W(0), W(0),
                                   W(3218), NDR, W(0x203), W(1), W(1), W(1)};
   static const u8 limits_ok[] = {REPLY_HDR(36, 3318), W(0)};
