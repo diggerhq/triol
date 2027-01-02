@@ -17,7 +17,7 @@ SOURCE = HERE / "Localization.swift"
 SLOTS = (122, 123, 473, 474, 475, 476, 566, 567, 568, 569)
 
 
-def imports(thin, locale=False, uuid=False):
+def imports(thin, locale=False, uuid=False, url=False):
     probe.require_equal("Ghostty slice", digest(thin), probe.PIN["sha256"])
     data = thin.read_bytes()
     probe.require_equal("ordinal 4", probe.macho.read(data)["dylibs"][3]["name"], ID)
@@ -32,6 +32,13 @@ def imports(thin, locale=False, uuid=False):
                      if s.startswith(prefix) and ordinal == 4 and not weak}
             probe.require_equal(prefix, len(extra), count)
             names.update(extra)
+    if url:
+        prefixes = ("_$s10Foundation3URLV", "_$s10Foundation13URLComponentsV",
+                    "_$s10Foundation17URLResourceValuesV")
+        urls = {s for s, ordinal, weak in entries
+                if s.startswith(prefixes) and ordinal == 4 and not weak}
+        probe.require_equal("URL imports", len(urls), 41)
+        names.update(urls)
     return names
 
 
@@ -77,8 +84,20 @@ def verify(original, image, names):
     print(digest(image), image)
 
 
+def underlying_flags(directory, url):
+    if directory is None:
+        return []
+    if not directory.is_dir():
+        raise ValueError(f"missing Clang Foundation directory: {directory}")
+    flags = ["-I", directory, "-import-underlying-module"]
+    if url:
+        flags.extend(["-D", "TIROL_UNDERLYING_URL"])
+    return flags
+
+
 def build(a):
-    names = imports(a.thin, a.locale, any(p.name == "UUID.swift" for p in a.source))
+    units = {p.name for p in a.source}
+    names = imports(a.thin, a.locale, "UUID.swift" in units, "URL.swift" in units)
     a.out.mkdir()
     res = a.runtime / "res"
     env = dict(os.environ, LD_LIBRARY_PATH=str(a.cache / "hostlibs"))
@@ -87,6 +106,7 @@ def build(a):
              f"-fmodule-map-file={res}/shims/module.modulemap", "-disable-readonly-static-objects",
              "-module-cache-path", a.out / "cache", "-disable-implicit-string-processing-module-import",
              "-parse-as-library", "-enable-library-evolution", "-module-name", "Foundation", "-O"]
+    swift.extend(underlying_flags(a.underlying_module, "URL.swift" in units))
     sources = [SOURCE, *a.source]
     if a.locale:
         sources.append(HERE / "locale/Locale.swift")
@@ -119,6 +139,8 @@ if __name__ == "__main__":
         parser.add_argument(key, type=lambda s: Path(s).resolve())
     parser.add_argument("--thin", required=True, type=Path)
     parser.add_argument("--clang", default="clang")
+    parser.add_argument("--underlying-module", metavar="DIR", type=lambda s: Path(s).resolve(),
+                        help="import a Clang module named Foundation while building the Swift overlay")
     parser.add_argument("--locale", action="store_true")
     parser.add_argument("--data", type=Path)
     for key in ("source", "include", "library"):

@@ -8,11 +8,11 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from build import HERE, SOURCE, imports, output, probe
+from build import HERE, SOURCE, imports, output, probe, underlying_flags
 from link.swift_interface import prepare
 
 
-def check(thin, work, uuid, headers):
+def check(thin, work, uuid, headers, url):
     required = imports(thin, bool(headers), bool(uuid))
     sources = [SOURCE] + ([uuid] if uuid else [])
     common = ["-enable-library-evolution", "-module-name", "Foundation", "-parse-as-library"]
@@ -46,9 +46,10 @@ def check(thin, work, uuid, headers):
                 (inc / path.name).symlink_to(path)
         interop = ["-enable-objc-interop", "-I", HERE / "locale", "-Xcc", f"-I{inc}"]
         sources.append(HERE / "locale/Locale.swift")
-    swift = ["swiftc", "-frontend", "-O", "-target", target, "-I", work,
+    frontend = ["swiftc", "-frontend", "-O", "-target", target, "-I", work,
              *interop, "-disable-implicit-concurrency-module-import",
-             "-disable-implicit-string-processing-module-import", *common, *sources]
+             "-disable-implicit-string-processing-module-import"]
+    swift = [*frontend, *common, *sources]
     obj, ir = work / "Localization.o", work / "Localization.ll"
     for action, dest in [("-emit-object", obj), ("-emit-ir", ir)]:
         subprocess.run([*swift, action, "-o", dest], check=True)
@@ -63,6 +64,36 @@ def check(thin, work, uuid, headers):
         result = "swiftcc ptr" if name.endswith("So8NSLocaleCyF") else "swiftcc void"
         probe.require_equal(name, result in line and attr in line, True)
     print(f"PASS {len(required)} strong ordinal-4 definitions, indirect results and mutating receivers")
+    if url:
+        probe.require_equal("default flags", underlying_flags(None, True), [])
+        for underlying in (False, True):
+            inc = url / "underlying" if underlying else url
+            flags = underlying_flags(inc, True) if underlying else ["-I", inc]
+            for locale in (False, True):
+                out = work / f"url-{underlying}-{locale}"
+                out.mkdir()
+                # Search the ARM64 module before the Linux test module.
+                compiler = [*frontend[:2], "-I", out, *frontend[2:]]
+                units = [SOURCE, url / "URL.swift"]
+                if uuid:
+                    units.append(uuid)
+                if locale:
+                    units.append(HERE / "locale/Locale.swift")
+                library = [*compiler, *common, *flags, *units]
+                obj = out / "Foundation.o"
+                for mode, dest in [("-emit-object", obj), ("-emit-module", out / "Foundation.swiftmodule")]:
+                    subprocess.run([*library, mode, "-o", dest], check=True)
+                expected = imports(thin, locale, bool(uuid), True)
+                defined = {r.split()[-1] for r in output("llvm-nm", "-gmU", obj)
+                           if "private external" not in r}
+                probe.require_equal("missing combined names", sorted(expected - defined), [])
+                client = out / "Consumer.o"
+                subprocess.run([*compiler, "-I", inc, "-module-name", "URLConsumer",
+                                "-parse-as-library", "-emit-object", url / "Consumer.swift",
+                                "-o", client], check=True)
+                method, = (n for n in expected if "14resourceValues7forKeys" in n)
+                probe.require_equal("consumer imports method", method in output("llvm-nm", "-ju", client), True)
+                print(f"PASS {len(expected)} definitions and URL client, underlying={underlying}, locale={locale}")
 
 
 if __name__ == "__main__":
@@ -70,6 +101,9 @@ if __name__ == "__main__":
     parser.add_argument("--thin", type=Path, required=True)
     parser.add_argument("--uuid", type=Path)
     parser.add_argument("--locale-headers", type=Path)
+    parser.add_argument("--url", type=Path)
     args = parser.parse_args()
+    if args.url and not args.locale_headers:
+        parser.error("--url needs --locale-headers for Objective-C interop")
     with tempfile.TemporaryDirectory() as work:
-        check(args.thin, Path(work), args.uuid, args.locale_headers)
+        check(args.thin, Path(work), args.uuid, args.locale_headers, args.url)

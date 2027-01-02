@@ -3,6 +3,11 @@
 import class Foundation.NSLocale
 #else
 import TirolLocaleInterop
+#if canImport(TirolURLInterop)
+import TirolURLInterop
+#elseif !TIROL_UNDERLYING_URL
+import TirolLocaleString
+#endif
 #endif
 
 public struct Locale: Sendable {
@@ -17,9 +22,8 @@ public struct Locale: Sendable {
         return NSLocale(localeIdentifier: identifier)
         #else
         // NSUTF8StringEncoding. The terminator is not part of the identifier.
-        let count = identifier.utf8.count
-        return identifier.withCString { bytes in
-            let name = TirolLocaleName(bytes, UInt(count))
+        return identifier.utf8CString.withUnsafeBytes { bytes in
+            let name = NSString(bytes: bytes.baseAddress!, length: UInt(bytes.count - 1), encoding: 4)!
             return NSLocale(localeIdentifier: name)
         }
         #endif

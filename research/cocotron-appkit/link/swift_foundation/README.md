@@ -84,3 +84,32 @@ This subset stores explicit identifiers only. It does not implement
 canonicalization, locale discovery or general Objective-C conversion.
 The Linux reference test uses a separately named module and calls the
 host NSLocale initializer. It cannot test Darwin selector dispatch.
+
+## URL module ownership
+
+For #862 at 175385ff, add these arguments to the shared build from this
+directory. This uses the separate TirolURLInterop Clang module.
+
+    --source ../swift_uuid/UUID.swift --source ../swift_url/URL.swift --include ../swift_url
+
+Pass `-I "$OUT" -I ../swift_url` to each downstream Swift compilation.
+With --locale add `-I locale` downstream as well. Locale reuses the URL
+unit's NSString declaration, avoiding duplicate Objective-C class imports.
+
+To attribute the Clang types to Foundation instead, replace the URL
+--include argument with `--underlying-module ../swift_url/underlying`.
+This supplies -I DIR and -import-underlying-module to both Foundation
+frontend actions. Give clients `-I "$OUT" -I ../swift_url/underlying`
+and the optional Locale include. Keep the two URL module paths mutually
+exclusive. Only the provider imports the underlying module explicitly.
+No underlying module is selected by default.
+
+    python3 -IB check.py --thin "$THIN" --uuid ../swift_uuid/UUID.swift \
+        --url ../swift_url --locale-headers "$INCLUDE"
+
+This checks both module arrangements with and without Locale. It verifies
+all 41 strong URL definitions alongside localization and UUID (63 total,
+67 with Locale), then compiles #862's independent Consumer.swift against
+each emitted module and checks its exact resourceValues(forKeys:) import.
+The diagnostic uses the open retargeted Swift interface. Run the SDK
+recipe separately to verify the linked exports and downstream users.
