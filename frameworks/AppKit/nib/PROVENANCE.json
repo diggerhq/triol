@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u02-nib",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U02 worker"],
+    "generated": "yes",
+    "generated_by": "OpenAI Codex U02, Python plistlib vectors and host check, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Storyboard layout, exception and wake sequence are provisional pending reference evidence."],
+    "notes": "Original C and Python. Key names and owner observations from GNUstep libs-gui 079c742212b7498bccb83a3f7c40a6072d75aa4f Source/{GSNibLoading,GSNibLoader,NSNibConnector,NSNibBindingConnector}.m (LGPL, facts only). Public interface knowledge for storyboard. Links Tirol N05 2703cb638802eeaeed6fe7cdbc12ae3ed106b0a6 in tests. No imports, SDK material or third-party notices required by an import."
+  }]
+}
