@@ -65,7 +65,10 @@ pub fn kernelrpc<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
     let mut env = env;
     let r = match num {
         TRAP_VM_ALLOCATE => in_out(vm, &mut env, map, a[1], |vm, env, addr| {
-            vm.allocate(re!(env), map, addr, a[2], a[3] as u32)
+            let lifetime = ipc
+                .task_lifetime(task)
+                .ok_or(Fail::Kern(KERN_INVALID_ARGUMENT))?;
+            vm.allocate_for_task(re!(env), map, addr, a[2], a[3] as u32, lifetime)
         }),
         TRAP_VM_MAP => in_out(vm, &mut env, map, a[1], |vm, env, addr| {
             let cur = a[5] as u32;

@@ -9,6 +9,7 @@ pub const KERN_NO_SPACE: u32 = 3;
 pub const KERN_INVALID_ARGUMENT: u32 = 4;
 pub const KERN_FAILURE: u32 = 5;
 pub const KERN_RESOURCE_SHORTAGE: u32 = 6;
+pub const KERN_NO_ACCESS: u32 = 8;
 pub const KERN_INVALID_RIGHT: u32 = 17;
 pub const KERN_INVALID_VALUE: u32 = 18;
 pub const KERN_NOT_SUPPORTED: u32 = 46;
@@ -36,6 +37,13 @@ pub const VM_INHERIT_SHARE: u32 = 0;
 pub const VM_INHERIT_COPY: u32 = 1;
 pub const VM_INHERIT_NONE: u32 = 2;
 pub const VM_INHERIT_DEFAULT: u32 = VM_INHERIT_COPY;
+
+// vm_statistics.h: object ledger tags (independent of map user tags).
+pub const VM_LEDGER_TAG_DEFAULT: i32 = 1;
+pub const VM_LEDGER_TAG_NETWORK: i32 = 2;
+pub const VM_LEDGER_TAG_MEDIA: i32 = 3;
+pub const VM_LEDGER_TAG_GRAPHICS: i32 = 4;
+pub const VM_LEDGER_TAG_NEURAL: i32 = 5;
 
 // vm_statistics.h: mach_vm_allocate / mach_vm_map flags.
 pub const VM_FLAGS_FIXED: u32 = 0x0;

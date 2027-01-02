@@ -45,6 +45,7 @@
      "osfmk/mach/vm_purgable.h": "b92939147f96ca880e189829d6f134d88e766070052040fd4b3d22ac8abec4ba",
      "osfmk/mach/arm/vm_param.h": "26187787a868e33b75c2a5e5e289166ccf442589eac163f7d3e18954bfcf5d36",
      "osfmk/arm64/sleh.c": "4eeb208fb2510bfdc0338d1a1d7d2d702fe9eb65d332eea388720ef6574375d1",
+     "osfmk/vm/vm_memory_entry.c": "13a3739374e09512ab216a73519a43f63649d18ebb963b9c3bc306d38de16564",
      "osfmk/vm/vm_user.c": "c7b70d3a6711ca4c018ce90ffd1dc5bd9bd97d9836414a22711e21eb0565d933",
      "osfmk/vm/vm_map.c": "10bcbdaec50dbedc6b8f6d8348c640d773cd506609998825202dfe7f823fa784",
      "osfmk/vm/vm_kern.c": "64934aabe377b26f020010b38fb976f4e845b9d0198707a82789e6868c31c531",

@@ -242,3 +242,233 @@ fn independent_ports_keep_distinct_entries_and_mapping_permissions() {
     );
     ipc.audit().unwrap();
 }
+
+// Use the actual allocation trap so the kernel records the verified allocator.
+// The scratch page is unrelated to the charged object.
+fn allocation(w: &mut World, ipc: &Ipc, task: tirol_mach::TaskId, control: u32, map: MapId) -> u64 {
+    let scratch = call!(*w, allocate, map, 0, PAGE, VM_FLAGS_ANYWHERE).unwrap();
+    let args = [
+        control.into(),
+        scratch,
+        2 * PAGE,
+        (VM_FLAGS_ANYWHERE | VM_FLAGS_PURGABLE).into(),
+        0,
+        0,
+        0,
+        0,
+    ];
+    assert_eq!(
+        tirol_machvm::trap::kernelrpc(&mut w.vm, env!(w), ipc, task, map, (-10i64) as u64, &args),
+        Some(Ok(KERN_SUCCESS))
+    );
+    let va = u64::from_le_bytes(w.user_read(map, scratch, 8).unwrap().try_into().unwrap());
+    call!(*w, deallocate, map, scratch, PAGE).unwrap();
+    va
+}
+
+const GRAPHICS: i32 = VM_LEDGER_TAG_GRAPHICS;
+
+#[test]
+fn object_balance_follows_faults_retag_purge_and_final_mapping() {
+    let mut w = world();
+    let map = w.map(1);
+    let mut ipc = Ipc::new();
+    let a = ipc.create_task().unwrap();
+    let me = ipc.task_self(a).unwrap();
+    let va = allocation(&mut w, &ipc, a, me, map);
+    let mut names = [0; 2];
+    for name in &mut names {
+        let (h, _) = call!(
+            w,
+            make_memory_entry,
+            map,
+            2 * PAGE,
+            va,
+            MAP_MEM_VM_SHARE | VM_PROT_DEFAULT
+        )
+        .unwrap();
+        *name = w.vm.publish_entry(&mut ipc, a, h).unwrap();
+    }
+    w.user_write(map, va, b"x").unwrap();
+    assert_eq!(w.vm.ledger(&ipc, a, GRAPHICS).unwrap(), Default::default());
+    for name in names {
+        w.vm.claim_entry(&ipc, a, name, me, GRAPHICS, 0).unwrap();
+        let balance = w.vm.ledger(&ipc, a, GRAPHICS).unwrap();
+        assert_eq!((balance.objects, balance.nonvolatile_bytes), (1, PAGE));
+    }
+    w.user_write(map, va + PAGE, b"y").unwrap();
+    assert_eq!(
+        w.vm.ledger(&ipc, a, GRAPHICS).unwrap().nonvolatile_bytes,
+        2 * PAGE
+    );
+    w.vm.claim_entry(&ipc, a, names[0], me, VM_LEDGER_TAG_MEDIA, 0)
+        .unwrap();
+    assert_eq!(w.vm.ledger(&ipc, a, GRAPHICS).unwrap(), Default::default());
+    for name in names {
+        assert_eq!(
+            call!(w, ipc_update, &mut ipc, |i| i.deallocate(a, name)),
+            Ok(KERN_SUCCESS)
+        );
+    }
+    let media = VM_LEDGER_TAG_MEDIA;
+    assert_eq!(
+        w.vm.ledger(&ipc, a, media).unwrap().nonvolatile_bytes,
+        2 * PAGE
+    );
+    call!(
+        w,
+        purgable_control,
+        map,
+        va,
+        VM_PURGABLE_SET_STATE,
+        VM_PURGABLE_VOLATILE
+    )
+    .unwrap();
+    let balance = w.vm.ledger(&ipc, a, media).unwrap();
+    assert_eq!(
+        (balance.nonvolatile_bytes, balance.volatile_bytes),
+        (0, 2 * PAGE)
+    );
+    call!(w, purgable_control, map, 0, VM_PURGABLE_PURGE_ALL, 0).unwrap();
+    let balance = w.vm.ledger(&ipc, a, media).unwrap();
+    assert_eq!(
+        (
+            balance.objects,
+            balance.nonvolatile_bytes,
+            balance.volatile_bytes
+        ),
+        (1, 0, 0)
+    );
+    call!(w, map_destroy, map).unwrap();
+    assert_eq!(w.vm.ledger(&ipc, a, media).unwrap(), Default::default());
+}
+
+#[test]
+fn denied_claims_cannot_move_charges_or_reuse_task_lifetimes() {
+    let mut w = world();
+    let map = w.map(1);
+    let mut ipc = Ipc::new();
+    let a = ipc.create_task().unwrap();
+    let b = ipc.create_task().unwrap();
+    let me = ipc.task_self(a).unwrap();
+    let him = ipc.task_self(b).unwrap();
+    let foreign = ipc.insert_send(b, him, a).unwrap();
+    let va = allocation(&mut w, &ipc, a, me, map);
+    w.user_write(map, va, b"x").unwrap();
+    let (h, _) = call!(w, make_memory_entry, map, 2 * PAGE, va, VM_PROT_DEFAULT).unwrap();
+    let name = w.vm.publish_entry(&mut ipc, a, h).unwrap();
+    let peer = ipc.insert_send(a, name, b).unwrap();
+    assert_eq!(
+        w.vm.claim_entry(&ipc, b, peer, him, GRAPHICS, 0),
+        Err(Fail::Kern(KERN_NO_ACCESS))
+    );
+    w.vm.claim_entry(&ipc, a, name, me, GRAPHICS, 0).unwrap();
+    let before = w.vm.ledger(&ipc, a, GRAPHICS).unwrap();
+    for (entry, owner, tag, flags, error) in [
+        (me, me, 1, 0, KERN_INVALID_RIGHT),
+        (name, name, 1, 0, KERN_INVALID_RIGHT),
+        (name, foreign, 1, 0, KERN_NO_ACCESS),
+        (name, me, VM_LEDGER_TAG_NETWORK, 0, KERN_NO_ACCESS),
+        (name, me, 0, 0, KERN_INVALID_ARGUMENT),
+        (name, me, 6, 0, KERN_INVALID_ARGUMENT),
+        (name, me, 1, 1, KERN_INVALID_ARGUMENT),
+    ] {
+        assert_eq!(
+            w.vm.claim_entry(&ipc, a, entry, owner, tag, flags),
+            Err(Fail::Kern(error))
+        );
+    }
+    for (addr, size, extra) in [
+        (va, PAGE, 0),
+        (va + PAGE, PAGE, 0),
+        (va, 2 * PAGE, MAP_MEM_VM_COPY),
+    ] {
+        let (part, _) = call!(w, make_memory_entry, map, size, addr, VM_PROT_READ | extra).unwrap();
+        let bad = w.vm.publish_entry(&mut ipc, a, part).unwrap();
+        assert_eq!(
+            w.vm.claim_entry(&ipc, a, bad, me, 1, 0),
+            Err(Fail::Kern(KERN_INVALID_ARGUMENT))
+        );
+    }
+    assert_eq!(w.vm.ledger(&ipc, a, GRAPHICS).unwrap(), before);
+    call!(w, map_destroy, map).unwrap();
+    call!(w, ipc_update, &mut ipc, |i| i.destroy_task(a)).unwrap();
+    assert_eq!(w.vm.live_objects(), 1);
+    let reused = ipc.create_task().unwrap();
+    assert_eq!(a, reused);
+    let control = ipc.task_self(reused).unwrap();
+    let received = ipc.insert_send(b, peer, reused).unwrap();
+    assert_eq!(
+        w.vm.ledger(&ipc, reused, GRAPHICS).unwrap(),
+        Default::default()
+    );
+    assert_eq!(
+        w.vm.claim_entry(&ipc, reused, received, control, GRAPHICS, 0),
+        Err(Fail::Kern(KERN_NO_ACCESS))
+    );
+    for task in [reused, b] {
+        call!(w, ipc_update, &mut ipc, |i| i.destroy_task(task)).unwrap();
+    }
+    assert_eq!(
+        (
+            w.vm.resident_frames(),
+            w.vm.live_objects(),
+            ipc.live_ports()
+        ),
+        (0, 0, 0)
+    );
+}
+
+#[test]
+fn failed_receive_reaps_only_when_the_message_was_consumed() {
+    let mut w = world();
+    let map = w.map(1);
+    let mut ipc = Ipc::new();
+    let a = ipc.create_task().unwrap();
+    let me = ipc.task_self(a).unwrap();
+    let b = ipc.create_task().unwrap();
+    let rx = ipc.alloc_receive(b).unwrap();
+    let tx = ipc.insert_send(b, rx, a).unwrap();
+    let va = allocation(&mut w, &ipc, a, me, map);
+    w.user_write(map, va, b"x").unwrap();
+    let (entry, _) = call!(w, make_memory_entry, map, 2 * PAGE, va, VM_PROT_READ).unwrap();
+    let name = w.vm.publish_entry(&mut ipc, a, entry).unwrap();
+    call!(w, map_destroy, map).unwrap();
+    w.vm.claim_entry(&ipc, a, name, me, GRAPHICS, 0).unwrap();
+    ipc.send(
+        a,
+        &message(
+            tx,
+            &[Desc {
+                name,
+                disp: MOVE_SEND,
+            }],
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        call!(w, ipc_update, &mut ipc, |i| i.receive(
+            b,
+            rx,
+            128,
+            &mut |_| false
+        )),
+        Ok(Err(MsgErr::Ret(RCV_INVALID_DATA)))
+    );
+    assert_eq!(
+        w.vm.ledger(&ipc, a, GRAPHICS).unwrap().nonvolatile_bytes,
+        PAGE
+    );
+    assert_eq!(
+        call!(w, ipc_update, &mut ipc, |i| i.receive(
+            b,
+            rx,
+            0,
+            &mut |_| unreachable!()
+        )),
+        Ok(Err(MsgErr::Ret(RCV_TOO_LARGE)))
+    );
+    assert_eq!(w.vm.ledger(&ipc, a, GRAPHICS).unwrap(), Default::default());
+    assert_eq!(w.vm.resident_frames(), 0);
+    ipc.audit().unwrap();
+}

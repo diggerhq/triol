@@ -25,14 +25,38 @@ task-local send name may cross the user boundary. Resolve a name in the
 caller's space with `entry_for_port` immediately before using it. Never
 keep the resulting slot ID across an IPC change or task teardown.
 
-The dispatcher must call `reap_entry_ports(env, ipc)` after any operation
-that can drop rights, including failed receives and task destruction.
+Wrap IPC operations that can release rights with
+`vm.ipc_update(env, ipc, |ipc| ...)`. It calls `reap_entry_ports` even
+when a receive returns an error or the closure destroys a task. Direct
+IPC users must still reap explicitly after operations that can drop rights.
 This scans at most 16 entries after IPC commits or rolls back. A message
 in flight holds a send right. At zero senders the scan releases the port
 and the named reference exactly once. Existing mappings survive. Skipping
 the scan leaves those resources reserved.
 
-This kernel interface adds no user RPC, task identity tokens or VM ledger.
+## Current-task memory accounting
+
+The verified allocation trap records a kernel-only task lifetime on fresh
+purgeable objects. Task slots can be recycled. Lifetime numbers are local
+to the IPC instance, grant no rights and never wrap. A caller with a send
+right to the whole entry and its own task control port can call
+`vm.claim_entry(ipc, caller, name, control, tag, 0)`. Only the original
+allocator can claim or retag the object. Default, media, graphics and
+neural tags are supported. Network, nonzero flags, partial entries,
+untracked objects, foreign targets and ownership transfers are rejected.
+
+`vm.ledger(ipc, task, tag)` counts tagged objects and resident bytes split
+by volatility from the live object and page tables. At most 48 object and
+128 resident slots are scanned. A second name or mapping adds no charge.
+Lazy faults add bytes, purge removes bytes and the final release removes
+the object. A surviving foreign reference keeps the original lifetime on
+the object after exit. No live task inherits that balance. These figures
+exclude untagged objects and provide no compressed or physical footprint
+statistics.
+
+The interface checks follow the pinned XNU vm_memory_entry.c and
+vm_statistics.h listed in PROVENANCE.json. The supported scope above is
+a local restriction. There is no user RPC or task identity token support.
 WebCore's `VM_PROT_IS_MASK`, `MAP_MEM_USE_DATA_ADDR` and
 `VM_FLAGS_RETURN_DATA_ADDR` still require separate VM support.
 
@@ -41,11 +65,15 @@ WebCore's `VM_PROT_IS_MASK`, `MAP_MEM_USE_DATA_ADDR` and
 - `cargo test --locked --manifest-path kernel/machvm/Cargo.toml --test ports`
   covers type and namespace checks, stale names, duplicate publication,
   table exhaustion, message transfer and rollback, receiver teardown,
-  protection checks and recovery of the final frame.
+  protection checks and recovery of the final frame. The accounting cases
+  contrast a failed copyout that keeps a queued message with a short receive
+  that destroys it. They also check slot reuse, retagging and purge.
 - In `kernel/machvm/check.sh --qemu` the kernel transfers a named entry
   between tasks and releases both send rights before EL0 reads and writes
   the shared frame. A task port fails entry lookup and an entry port fails
-  task lookup. The original guest transcript and teardown counts still apply.
+  task lookup. The kernel checks one graphics page for the two mappings,
+  rejects the peer claim and verifies a zero balance after both maps exit.
+  The original guest transcript and teardown counts still apply.
 
 
 - Positive: two tasks map one memory entry and see each other's writes

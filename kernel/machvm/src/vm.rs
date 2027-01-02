@@ -12,7 +12,10 @@
 
 use crate::abi::*;
 use core::cell::RefCell;
-use tirol_mach::{ipc::MemoryEntryPort, Ipc, TaskId};
+use tirol_mach::{
+    ipc::{MemoryEntryPort, TaskLifetime},
+    Ipc, TaskId,
+};
 use tirol_memory::{Action, AddressSpace, Asid, Error, FrameSource, Granule, Layout, Perm};
 use tirol_mmu::desc::{self, Prot};
 use tirol_mmu::table::{self, Walk};
@@ -171,6 +174,9 @@ struct MapState {
 
 #[derive(Debug, Clone, Copy)]
 struct Object {
+    pages: u64,
+    allocator: Option<TaskLifetime>,
+    ledger_tag: Option<i32>,
     /// Entries and named entries holding it.
     refs: u32,
     purgeable: bool,
@@ -303,6 +309,14 @@ pub fn check_flags(flags: u32, allowed: u32) -> Ret<()> {
         }
     }
     Ok(())
+}
+
+/// Actual resident object bytes for a task and tag. Aliases do not add charges.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Ledger {
+    pub objects: usize,
+    pub nonvolatile_bytes: u64,
+    pub volatile_bytes: u64,
 }
 
 /// The Mach VM state of every task.
@@ -484,13 +498,16 @@ impl Vm {
         (maps + named) as u32
     }
 
-    fn new_obj(&mut self, purgeable: bool) -> Ret<u8> {
+    fn new_obj(&mut self, purgeable: bool, pages: u64) -> Ret<u8> {
         let i = self
             .objs
             .iter()
             .position(|o| o.is_none())
             .ok_or(Fail::Kern(KERN_RESOURCE_SHORTAGE))?;
         self.objs[i] = Some(Object {
+            pages,
+            allocator: None,
+            ledger_tag: None,
             refs: 0,
             purgeable,
             state: VM_PURGABLE_NONVOLATILE,
@@ -518,7 +535,7 @@ impl Vm {
             return kern(KERN_RESOURCE_SHORTAGE);
         }
         let purgeable = false;
-        let dst = self.new_obj(purgeable)?;
+        let dst = self.new_obj(purgeable, pages)?;
         for i in 0..MAX_PAGES {
             let Some(p) = self.pages[i] else { continue };
             if !inside(&p) {
@@ -815,7 +832,7 @@ impl Vm {
             return kern(KERN_RESOURCE_SHORTAGE);
         }
         let obj = match src {
-            Source::Fresh { purgeable } => (self.new_obj(purgeable)?, 0),
+            Source::Fresh { purgeable } => (self.new_obj(purgeable, len / PAGE)?, 0),
             Source::Share { obj, off } => (obj, off),
             Source::Copy { obj, off } => (self.cow_copy(env, obj, off, len / PAGE)?, 0),
         };
@@ -870,6 +887,24 @@ impl Vm {
             VM_PROT_ALL,
             VM_INHERIT_DEFAULT,
         )
+    }
+
+    /// The verified allocation trap supplies the lifetime of the task owning this map.
+    pub(crate) fn allocate_for_task<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
+        &mut self,
+        env: Env<'_, M, A, F, T>,
+        map: MapId,
+        addr: u64,
+        size: u64,
+        flags: u32,
+        task: TaskLifetime,
+    ) -> Ret<u64> {
+        let va = self.allocate(env, map, addr, size, flags)?;
+        if size != 0 && flags & VM_FLAGS_PURGABLE != 0 {
+            let (_, entry) = self.entry_at(map.0 as usize, va).expect("new mapping");
+            self.obj(entry.obj).allocator = Some(task);
+        }
+        Ok(va)
     }
 
     /// `mach_vm_map`. `object` is a memory entry or `None` for anonymous memory; `offset`
@@ -1484,7 +1519,11 @@ impl Vm {
             if pages == 0 {
                 return kern(KERN_INVALID_ARGUMENT);
             }
-            (self.new_obj(flags & MAP_MEM_PURGABLE != 0)?, 0, pages)
+            (
+                self.new_obj(flags & MAP_MEM_PURGABLE != 0, pages)?,
+                0,
+                pages,
+            )
         } else {
             if flags & MAP_MEM_PURGABLE != 0 {
                 return kern(KERN_INVALID_ARGUMENT);
@@ -1561,6 +1600,85 @@ impl Vm {
             })
             .map(|i| EntryId(i as u8))
             .ok_or(Fail::Kern(KERN_INVALID_RIGHT))
+    }
+
+    /// Attribute a whole purgeable object to its allocating task. A received
+    /// entry right alone never authorizes changing another task's ledger.
+    pub fn claim_entry(
+        &mut self,
+        ipc: &Ipc,
+        caller: TaskId,
+        name: u32,
+        control: u32,
+        tag: i32,
+        flags: u32,
+    ) -> Ret<()> {
+        let target = ipc
+            .task_of_name(caller, control)
+            .ok_or(Fail::Kern(KERN_INVALID_RIGHT))?;
+        if target != caller || tag == VM_LEDGER_TAG_NETWORK {
+            return kern(KERN_NO_ACCESS);
+        }
+        if flags != 0
+            || !matches!(
+                tag,
+                VM_LEDGER_TAG_DEFAULT
+                    | VM_LEDGER_TAG_MEDIA
+                    | VM_LEDGER_TAG_GRAPHICS
+                    | VM_LEDGER_TAG_NEURAL
+            )
+        {
+            return kern(KERN_INVALID_ARGUMENT);
+        }
+        let who = ipc
+            .task_lifetime(caller)
+            .ok_or(Fail::Kern(KERN_INVALID_RIGHT))?;
+        let h = self.entry_for_port(ipc, caller, name)?;
+        let n = self.named_get(h)?;
+        let (id, off, pages) = (n.obj, n.off, n.pages);
+        let obj = self.obj(id);
+        if !obj.purgeable || off != 0 || pages != obj.pages {
+            return kern(KERN_INVALID_ARGUMENT);
+        }
+        if obj.allocator != Some(who) {
+            return kern(KERN_NO_ACCESS);
+        }
+        obj.ledger_tag = Some(tag);
+        Ok(())
+    }
+
+    /// Derive balances from the bounded live object and page tables. Page
+    /// faults, purge, COW and final release use those same authoritative tables.
+    pub fn ledger(&self, ipc: &Ipc, task: TaskId, tag: i32) -> Ret<Ledger> {
+        let who = ipc
+            .task_lifetime(task)
+            .ok_or(Fail::Kern(KERN_INVALID_ARGUMENT))?;
+        let mut ledger = Ledger::default();
+        let charged = |obj: &Object| obj.allocator == Some(who) && obj.ledger_tag == Some(tag);
+        ledger.objects = self.objs.iter().flatten().filter(|o| charged(o)).count();
+        for page in self.pages.iter().flatten() {
+            if let Some(obj) = self.objs[page.obj as usize].filter(charged) {
+                if obj.state == VM_PURGABLE_VOLATILE {
+                    ledger.volatile_bytes += PAGE;
+                } else {
+                    ledger.nonvolatile_bytes += PAGE;
+                }
+            }
+        }
+        Ok(ledger)
+    }
+
+    /// Complete one IPC operation before returning its result, even for a
+    /// failed receive that consumed a message or a task that just exited.
+    pub fn ipc_update<M: Memory, A: Arch, F: FrameSource, T: FrameSource, R>(
+        &mut self,
+        env: Env<'_, M, A, F, T>,
+        ipc: &mut Ipc,
+        update: impl FnOnce(&mut Ipc) -> R,
+    ) -> Ret<R> {
+        let result = update(ipc);
+        self.reap_entry_ports(env, ipc)?;
+        Ok(result)
     }
 
     /// Run after an IPC operation can drop rights, including task destruction
