@@ -1,0 +1,4 @@
+module TirolBridgeInterop {
+    header "Bridges.h"
+    export *
+}

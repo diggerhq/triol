@@ -40,7 +40,7 @@ Ghostty commit 83fb95624b0439ee660c2679b43b38c8b63769cd uses resource
 witnesses in Ghostty.Error and GhosttyIntentError, dynamic strings in
 CommandEntity and a single String interpolation in TerminalEntity.
 The pinned slice imports #122–123, #473–476 and #566–569 from ordinal 4.
-The weak NSUndoManager method #593 is outside this subset.
+The optional bridges unit below adds the weak NSUndoManager method #593.
 
 At 0x100021f48 and 0x100021f7c the caller loads value witness tables for
 the resource and interpolation, then reads each size at offset 0x40.
@@ -161,3 +161,34 @@ weak import 565. Keep all four explicit include directories on downstream
 compiler commands plus `-I "$OUT" -I swift_foundation/errors -I swift_foundation/locale
 -I swift_data/bridge -I swift_data/darwin`. Keep the diagnostic Swift
 interface and #866's test headers out of the SDK.
+
+## Collection, number and undo bridges
+
+Append both flags to the combined command above, using the separate
+TirolURLInterop configuration. Keep `-I swift_foundation/bridges` on
+every downstream Swift command, including clients of unrelated APIs.
+
+    --include swift_foundation/bridges --source swift_foundation/bridges/Bridges.swift
+
+The combined check now expects 205 names. Slots 562–564 and 581–590 cover
+Dictionary, Array, Bool, Set and Int. Slot 592 registers a typed undo
+handler. Weak slot 593 resolves the default action name without a translation
+catalog. The optional unit reuses String, URL and error Clang declarations.
+Foundation copies the undo block and holds an unowned target. Callers must
+unregister targets before deallocation. The collection bridges copy eagerly
+and require Objective-C-compatible keys. They do not provide lazy storage.
+
+Run from the link directory using #862 and #870 plus the pinned Objective-C
+include tree used by the error check.
+
+    python3 -IB swift_foundation/bridges/check.py --thin "$THIN" \
+        --headers "$HEADERS" --string swift_string --url swift_url
+
+Linux exercises numeric exactness, collections, failed casts, the typed
+callback and action text using host Foundation adapters. The ARM64 diagnostic
+compares the pinned import names against an independent client and provider,
+then checks the omission case. Objective-C dispatch, block copying and
+guest execution require SDK replay. Interface facts come from the pinned
+Ghostty imports and darling-foundation 4bca94dd headers for NSArray,
+NSDictionary, NSSet, NSNumber and NSUndoManager and its NSUndoManager.m.
+All implementation and tests here are original.

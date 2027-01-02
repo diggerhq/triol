@@ -45,10 +45,15 @@ def imports(thin, locale=False, uuid=False, url=False):
 ERROR_SLOTS = (*range(196, 202), 435, 436, 437, 471, 472, 621)
 
 
+BRIDGE_SLOTS = (*range(562, 565), *range(581, 591), 592, 593)
+
+
 def requested(thin, units, locale, errors):
     names = imports(thin, locale, "UUID.swift" in units, "URL.swift" in units)
     entries = probe.chained(thin.read_bytes())
     groups = []
+    if "Bridges.swift" in units:
+        groups.extend(BRIDGE_SLOTS)
     if errors:
         groups.extend(ERROR_SLOTS)
     if "DurationUnits.swift" in units:
@@ -63,7 +68,7 @@ def requested(thin, units, locale, errors):
         groups.extend((*range(440, 462), 466, 467, 468, 477, 565, 580))
     for index in groups:
         name, ordinal, weak = entries[index]
-        probe.require_equal(f"Foundation slot {index}", (ordinal, weak), (4, index == 565))
+        probe.require_equal(f"Foundation slot {index}", (ordinal, weak), (4, index in (565, 593)))
         names.add(name)
     if "DataFiles.swift" in units:
         data = {s for s, o, weak in entries if o == 4 and not weak and
