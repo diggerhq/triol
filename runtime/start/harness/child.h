@@ -92,7 +92,12 @@ static u32 reap_child(u64 *f) {
 static u32 start_child(u64 *f) {
   if (suspended.parent_pid || nexited + !!parked.id >= MAX_EXITED) return 35; /* EAGAIN */
   if (!pid || pid >= 0x7ffffffful || suspended.next_pid >= 0x7ffffffful) return 35;
+#ifdef C05_DISPLAY_CHILD
+  extern u32 c05_display_fork(struct files *, int);
+  u32 err = c05_display_fork(&C05_FILES, (int)((suspended.next_pid ? suspended.next_pid : pid) + 1));
+#else
   u32 err = c05_suspend(&C05_FILES, &C05_PORTS);
+#endif
   if (err) return err;
   checkpoint_memory(0);
   suspended.child_group = pid;
@@ -199,7 +204,12 @@ static void finish_child(u64 *f, u32 status) {
     exchange(f, 1);
     return;
   }
+#ifdef C05_DISPLAY_CHILD
+  extern void c05_display_resume(struct files *);
+  c05_display_resume(&C05_FILES);
+#else
   c05_resume(&C05_FILES, &C05_PORTS);
+#endif
   return_to_shell(f);
 }
 

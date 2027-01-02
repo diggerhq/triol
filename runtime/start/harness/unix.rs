@@ -1,4 +1,4 @@
-//! Single-task descriptor namespace. K06 owns every guest descriptor, F01
+//! Per-task descriptor namespace. K06 owns every guest descriptor, F01
 //! descriptors are private handles, including references in transit.
 use super::Files;
 use tirol_net::{
@@ -99,6 +99,8 @@ pub struct Local {
     #[cfg(feature = "display")]
     peer: Option<peer::Peer>,
     bsd: Option<LocalBsd>,
+    #[cfg(feature = "display-child")]
+    parent: Option<Proc>,
     proc: Proc,
 }
 
@@ -112,6 +114,8 @@ impl Local {
             bsd: None,
             #[cfg(feature = "display")]
             peer: None,
+            #[cfg(feature = "display-child")]
+            parent: None,
             proc: Proc {
                 pid: 0,
                 fdt: Fdt::new(),
@@ -193,6 +197,58 @@ pub extern "C" fn c05_unix_init(files: &mut Files, pid: i32) -> u32 {
         local.peer = Some(peer);
     }
     0
+}
+
+// K06 file handles (including peer and in-flight rights) index one private
+// F01 table. Duplicate the guest-visible entries only, retaining each open
+// description. No guest can address the underlying handles directly.
+#[cfg(feature = "display-child")]
+#[no_mangle]
+pub extern "C" fn c05_display_fork(files: &mut Files, pid: i32) -> u32 {
+    use tirol_net::fdt::{Files as _, NFD};
+    let local = &mut files.unix;
+    if local.parent.is_some() {
+        return EAGAIN as u32;
+    }
+    let mut backing = VfsFiles {
+        vfs: &mut files.fs,
+        kproc: files.proc.as_mut().unwrap(),
+        console: Guest,
+    };
+    let bsd = local.bsd.as_mut().unwrap();
+    let mut child = Proc { pid, fdt: Fdt::new() };
+    for fd in 0..NFD as i32 {
+        let Ok(entry) = local.proc.fdt.get(fd) else { continue };
+        let retained = match entry.obj {
+            Obj::Sock(s) => bsd.net.retain(s).map(|_| entry.obj),
+            Obj::File(h) => queue::Backing(&mut backing).dup(h).map(Obj::File),
+        };
+        let Ok(obj) = retained else {
+            bsd.exit(&mut backing, &mut child);
+            return match entry.obj {
+                Obj::File(queue::TAG) => EOPNOTSUPP as u32,
+                _ => EMFILE as u32,
+            };
+        };
+        // Fresh table, each in-range slot visited exactly once.
+        child.fdt.install_at(fd, obj).unwrap();
+        child.fdt.set_cloexec(fd, entry.cloexec).unwrap();
+    }
+    local.parent = Some(core::mem::replace(&mut local.proc, child));
+    0
+}
+
+#[cfg(feature = "display-child")]
+#[no_mangle]
+pub extern "C" fn c05_display_resume(files: &mut Files) {
+    let local = &mut files.unix;
+    let mut backing = VfsFiles {
+        vfs: &mut files.fs,
+        kproc: files.proc.as_mut().unwrap(),
+        console: Guest,
+    };
+    local.bsd.as_mut().unwrap().exit(&mut backing, &mut local.proc);
+    local.proc = local.parent.take().unwrap();
 }
 
 // WQOPS_SETUP_DISPATCH registers queue inspection offsets, not workers.

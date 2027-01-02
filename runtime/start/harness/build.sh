@@ -7,6 +7,14 @@ fp="$here/../../../kernel/fpsimd"
 out=$1
 KF="--target=aarch64-none-elf -ffreestanding -fno-builtin -nostdlib -mgeneral-regs-only -mstrict-align -ffixed-x18 -fno-pic -O1"
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then KF="$KF -DC05_SERIAL_STDIN"; fi
+if [ "${C05_DISPLAY_CHILD:-0}" = 1 ]; then
+  for flag in "${C05_EXT2:-0}" "${C05_WORKER:-0}" "${C05_DISPLAY_INPUT:-0}" "${C05_CPU_FRAMES:-0}"; do
+    [ "$flag" != 1 ] || { echo "display child requires synchronous display only" >&2; exit 1; }
+  done
+  C05_DISPLAY=1
+  C05_SINGLE_CHILD=1
+  KF="$KF -DC05_DISPLAY_CHILD"
+fi
 if [ "${C05_EXT2:-0}" = 1 ]; then C05_SINGLE_CHILD=1; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then KF="$KF -DC05_SINGLE_CHILD"; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then KF="$KF -DC05_EXT2"; fi
@@ -17,7 +25,11 @@ fi
 if [ "${C05_WORKER:-0}" = 1 ]; then C05_UNIX=1; KF="$KF -DC05_WORKER"; fi
 if [ "${C05_DISPLAY:-0}" = 1 ]; then C05_UNIX=1; KF="$KF -DC05_DISPLAY"; fi
 if [ "${C05_UNIX:-0}" = 1 ]; then
-  [ "${C05_SINGLE_CHILD:-0}" != 1 ] && [ "${C05_SERIAL_STDIN:-0}" != 1 ] || { echo "Unix profile needs one task and no serial input" >&2; exit 1; }
+  if [ "${C05_SERIAL_STDIN:-0}" = 1 ] ||
+     { [ "${C05_SINGLE_CHILD:-0}" = 1 ] && [ "${C05_DISPLAY_CHILD:-0}" != 1 ]; }; then
+    echo "Unix profile needs one task and no serial input" >&2
+    exit 1
+  fi
   KF="$KF -DC05_UNIX"
 fi
 clang $KF -I "$fp/include" -c "$here/kernel.c" -o "$out/kernel.o"
@@ -32,6 +44,7 @@ set --
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then set -- "$@" --features serial-stdin; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; fi
+if [ "${C05_DISPLAY_CHILD:-0}" = 1 ]; then set -- "$@" --features display-child; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi
 if [ "${C05_WORKER:-0}" = 1 ]; then set -- "$@" --features worker; fi
 if [ "${C05_UNIX:-0}" = 1 ]; then set -- "$@" --features unix; fi

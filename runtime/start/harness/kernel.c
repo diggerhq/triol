@@ -625,6 +625,18 @@ static void serve(u64 kind, u64 *f) {
   }
   if (ec == 0x15 && (esr & 0xffff) == 0x80) {
     u64 nr = f[16];
+#ifdef C05_DISPLAY_CHILD
+    /* No child access to the parent's Mach, pthread, queue or path state.
+     * Raw F01 dup/pipe operations bypass K06 and must stay off for both. */
+    if (nr == 41 || nr == 42 || nr == 90 ||
+        (suspended.parent_pid && nr != 1 && nr != 2 && nr != 3 && nr != 4 &&
+         nr != 6 && nr != 20 && nr != 39 && nr != 97 && nr != 98 &&
+         nr != 396 && nr != 397 && nr != 399 && nr != 409)) {
+      f[0] = 78;
+      f[32] |= 1ul << 29;
+      return;
+    }
+#endif
 #ifdef C05_UNIX
     if (thread_ready && nr == (u64)-3) {
       f[0] = ticks_now();
