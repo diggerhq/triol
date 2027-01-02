@@ -1,0 +1,36 @@
+# Shared-buffer CAMetalLayer experiment
+
+Run from research/cocotron-appkit with the pinned sources used by cpu_quartz.py.
+
+    cc -Wall -Wextra -Werror link/cpu_metal_test.c -o /tmp/rows && /tmp/rows
+    python3 -IB link/cpu_metal.py SRC FRESH
+    python3 -IB link/cpu_metal.py SRC FRESH2 --combined BASE --sdk SDK --providers PROVIDERS...
+
+Use the same combined object root and ordered providers as cpu_quartz_strict.py,
+adding full Metal. The strict run checks the original 630 exports first, then
+requires the layer class and metaclass, all old exports and direct bindings.
+The default run only compiles objects. Neither mode installs them or runs a guest.
+
+The original layer implementation uses the pinned Cocotron QuartzCore and
+Darling Metal public declarations. A caller supplies a real device. The layer
+requests a shared buffer and a 2D BGRA8 render target backed by that buffer.
+Indium PrivateBuffer::newTexture can decline a layout. No device, unsupported
+geometry, exhausted slots or a refused texture gives no drawable. The native
+test covers stride and extent arithmetic only.
+
+The intended command-buffer integration requires a Metal build calling
+`-_tirolPresentAfterCompletion:` once with the completion success flag.
+Stock Metal calls generic present at scheduling time, which is too early.
+Do not use it to render with this profile. Direct present requires that
+the caller has already completed all writes. A successful presentation
+copies the buffer to an immutable device RGB image for CALayer.contents.
+The CPU context still requires an explicit render. Callback time records
+publication to the layer, without a physical refresh or scanout guarantee.
+
+This experiment assumes serialized configuration and presentation, one
+scale-one layer up to 800 by 600, premultiplied BGRA and immediate presentation.
+Timed presentation raises an exception. No vsync, EDR, custom color spaces,
+residency set, transaction presentation or waiting for a free drawable.
+Slots return on drawable destruction. framebufferOnly restricts requested
+texture usage but cannot enforce private storage on this shared path.
+The profile has no guest device or pixel verification yet.
