@@ -136,3 +136,16 @@ pointer. Other forms follow the existing refusal path.
 This reproduces one research input, including its unsupported operations.
 It does not install the image or exercise any syscall. The image targets
 macOS 14 and may cause a deployment-version warning when linking for 11.
+
+The same script uses a host C compiler (`cc`) and builds a separate
+`$out/obj/layout.dylib` with one more export, `_posix_spawnattr_setpgroup`,
+requested by Foundation. It checks the 958 names and the image hash.
+This helper accepts the opaque handles from the pinned L04 spawn wrapper.
+The host test checks both null cases and compares every descriptor byte
+after three updates. The setter alone does not enable SETPGROUP or spawn
+a child.
+
+ABI facts for this original helper come from Darling 2e20fd3d's XNU
+`bsd/sys/spawn_internal.h` and `libsyscall/wrappers/spawn/posix_spawn.c`.
+The 32-bit group starts at offset 12 after two shorts and two signal sets.
+A missing handle returns EINVAL. No XNU source is built or included.

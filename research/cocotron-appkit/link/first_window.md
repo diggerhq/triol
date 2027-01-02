@@ -33,6 +33,31 @@ display cannot supply it. A concrete window must also implement flushing.
 This probe intentionally uses neither a SwiftUI view nor a Metal surface.
 It cannot establish that Ghostty launches.
 
+## Select a built-in display for one frame
+
+From the same directory, supply the combined diagnostic directory produced by
+link/appkit.py (including its original AppKit.inputs and build objects).
+
+```sh
+python3 -IB link/tirol_display.py "$scratch/src" "$scratch/combined" "$scratch/display"
+```
+
+The script changes only the singleton allocation in a scratch NSDisplay.m,
+preserving the denied-connection check, lock and subclass initialization.
+It relinks the diagnostic with the hidden backend and C05 sender and checks
+the export set, dependencies, local methods and every import. The only
+additional binding is CGWindow's metaclass from CoreGraphics. Keep this
+dynamic-lookup diagnostic out of the guest. Use the replacement objects
+from the new AppKit.inputs in a separate strict provider replay.
+
+TirolWindow accepts one integral frame up to 800 by 600 at scale one.
+It stores title and focus state locally. The first visible flush sends
+premultiplied BGRA as XRGB over black. presentationStatus returns -1 before
+submission, zero on acknowledgement or a sender error. Inspect the screen
+separately. The harness captures at exit and cannot show later changes.
+No title decoration, resizing, input, multiple windows or event loop has
+been verified. Inherited abstract operations can still raise at runtime.
+
 ## Check a borderless view independently
 
 From research/cocotron-appkit, compile the separate NSView test with the

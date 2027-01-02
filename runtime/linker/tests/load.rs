@@ -1500,12 +1500,15 @@ fn bundled_chained_main_rechecks_provider_and_initializers() {
         )
         .unwrap();
         let cpu = Interp::new(&space, &mut mem);
-        let bind = plan
-            .fixups
-            .iter()
-            .find(|f| f.image == 0 && matches!(f.action, Action::Bind { .. }))
-            .unwrap();
-        assert_eq!(cpu.read_u64(bind.addr), Some(base + 0x1010));
+        // Both the executable and the provider must bind to the same address.
+        for image in [0, 1] {
+            let bind = plan
+                .fixups
+                .iter()
+                .find(|f| f.image == image && matches!(f.action, Action::Bind { .. }))
+                .unwrap();
+            assert_eq!(cpu.read_u64(bind.addr), Some(base + 0x1010));
+        }
     }
 }
 

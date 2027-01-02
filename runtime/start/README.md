@@ -127,6 +127,16 @@ object as a provider behind a separate umbrella. Both slides must reject
 the default launch and missing provider, then run the provider initializer
 and exit through libSystem under QEMU with opt-in.
 
+To exercise four return dependencies with signed ARM64 constructors, run
+`python3 -I tools/ordered.py target/c05-run` after `cargo build --locked`
+and `python3 -I tools/run.py`. This optional test uses ldid 2.1.5 with
+explicit ad hoc signing. It sets the upward command on freshly linked
+unsigned leaf fixtures before signing. For each slide, 15 profiles must
+fail planning with a dependency cycle. With all four edges upward, each
+leaf sets a different bit in its parent before the parent records its PID.
+The guest must report a matching PID and exit 37. The test exercises the
+ordering rule using original C05 fixtures. It does not load AppKit.
+
 For larger inputs, `tstart --aliases --verify-signatures --large-store`
 raises the aggregate store input limit from 16 to 64 MiB, including the
 entry table, paths and padding allowance. It keeps signature enforcement
