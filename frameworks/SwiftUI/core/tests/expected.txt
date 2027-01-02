@@ -1,0 +1,10 @@
+v=0
+open app,app/header,app/header/total,app/header/total/value,app/header/total/plus,app/list,app/list/a,app/list/a/value,app/list/a/plus,app/list/b,app/list/b/value,app/list/b/plus,app/sibling,app/sibling/text 1 9x4 0,0=Count=0 8,0=+ 0,1=a=0 4,1=+ 0,2=b=0 4,2=+ 0,3=Fixed
+idle  1 9x4 0,0=Count=0 8,0=+ 0,1=a=0 4,1=+ 0,2=b=0 4,2=+ 0,3=Fixed
+app/header/total/plus app/header/total 2 9x4 0,0=Count=1 8,0=+ 0,1=a=0 4,1=+ 0,2=b=0 4,2=+ 0,3=Fixed
+app/list/a/plus app/list/a 3 9x4 0,0=Count=1 8,0=+ 0,1=a=1 4,1=+ 0,2=b=0 4,2=+ 0,3=Fixed
+reverse app/list 4 9x4 0,0=Count=1 8,0=+ 0,1=b=0 4,1=+ 0,2=a=1 4,2=+ 0,3=Fixed
+rename app/header,app/header/total 5 9x4 0,0=Total=1 8,0=+ 0,1=b=0 4,1=+ 0,2=a=1 4,2=+ 0,3=Fixed
+remove app/list 6 9x3 0,0=Total=1 8,0=+ 0,1=b=0 4,1=+ 0,2=Fixed
+insert app/list,app/list/a,app/list/a/value,app/list/a/plus 7 9x4 0,0=Total=1 8,0=+ 0,1=b=0 4,1=+ 0,2=a=0 4,2=+ 0,3=Fixed
+close 1
