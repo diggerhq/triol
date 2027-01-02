@@ -545,6 +545,16 @@ send rights. The fixed image set has no dynamic loader locks to transfer.
 The child-side `__dyld_fork_child` hook clears the inherited preparation
 record. This interpreter caches no task right.
 
+The exact `__dyld_is_memory_immutable` lookup recognizes nonempty ranges
+wholly contained in one permanently loaded, readable, nonwritable program
+segment. It uses the launch slide and the original TST0 Mach-O segment
+commands. No caller bytes are read. It conservatively returns false for
+cross-segment spans, writable segments (even if later protected), the
+separate interpreter, non-image memory, null and overflowing ranges.
+This lets dispatch decide when it must copy a string. The signed lookup
+fixture checks main and dylib headers, code, literals, stack, mutable
+globals and both ends of a text segment before and after initialization.
+
 For an exact bound Mach header, `__dyld_dladdr` returns the verified
 store path, the header as both base and symbol address, and
 `__dso_handle`. Other addresses, including interior pointers and the

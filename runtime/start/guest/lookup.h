@@ -41,6 +41,43 @@ static _Bool process_is_restricted(void) { return store_only; }
  * so a callback can synchronously register another observer. */
 static const u8 *bound_images;
 static u32 bound_count;
+static struct {
+  const u8 *data;
+  u64 length;
+} image_files[MAX_IMAGES];
+
+// Every program image stays loaded. C05 never grants write access to
+// originally read-only pages. Consult the immutable TST0 load commands,
+// not the caller's pointer or the public image list.
+static _Bool memory_immutable(const void *address, u64 length) {
+  u64 start = (u64)address;
+  if (!start || !length || length > ~0ul - start)
+    return 0;
+  for (u32 i = 0; i < bound_count; ++i) {
+    u64 slide = rd64(bound_images + 16 * i + 8);
+    if (start < slide) continue;
+    u64 va = start - slide;
+    const u8 *file = image_files[i].data;
+    // install_lookup already verified the 32-byte Mach-O header.
+    u64 end = 32ul + rd32(file + 20);
+    if (end > image_files[i].length) return 0;
+    u64 at = 32;
+    for (u32 n = rd32(file + 16); n; --n) {
+      if (!inside(at, 8, end)) return 0;
+      const u8 *cmd = file + at;
+      u32 size = rd32(cmd + 4);
+      if (size < 8 || !inside(at, size, end)) return 0;
+      if (rd32(cmd) == 0x19) { // LC_SEGMENT_64
+        if (size < 72) return 0;
+        u64 base = rd64(cmd + 24);
+        if (va >= base && inside(va - base, length, rd64(cmd + 32)))
+          return (rd32(cmd + 60) & 3) == 1; // readable, never writable
+      }
+      at += size;
+    }
+  }
+  return 0;
+}
 
 // Keep the original read-only launch path separate from the public image
 // records and writable argument vector. The handoff size is a u32.
@@ -207,6 +244,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)fork_child;
   else if (matches(name, "__dyld__NSGetExecutablePath"))
     *result = (void *)get_executable_path;
+  else if (matches(name, "__dyld_is_memory_immutable"))
+    *result = (void *)memory_immutable;
   else if (matches(name, "__dyld_dladdr"))
     *result = (void *)header_address;
   else if (matches(name, "__dyld_process_is_restricted"))
@@ -285,6 +324,8 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count,
                     &kind, &data, &len) || kind != (i ? KIND_DYLIB : KIND_EXEC) ||
         len < 32 || !same(data, records[i].header, 32))
       fail(3);
+    image_files[i].data = data;
+    image_files[i].length = len;
     if (i == 0) {
       executable_path = records[i].path;
       executable_size = (u32)(at - start + 1);
