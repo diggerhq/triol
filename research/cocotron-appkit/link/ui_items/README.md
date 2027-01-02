@@ -15,12 +15,15 @@ The weak `ForEach.create(_:id:content:)` is left out. Darwin mangles it as
 an extension declared in a module other than ForEach's own
 (`ForEachVAAE6create…`), which a single-module build cannot produce.
 
-The separate Swift 6 consumer binds all 13 names. Thirteen support names
+The separate Swift 6 consumer binds all 13 names. Fourteen support names
 are checked to lie outside Ghostty's imports. Ghostty instantiates the
 generics from mangled names, but the consumer calls the metadata
 accessors, the inlinable `IDView` and `_TraitWritingModifier` initializers,
 `ForEach`'s View conformance, the Spacer and Divider witness tables, and the
-`_ViewTraitKey` descriptors. The fixup counts are printed rather than
+`_ViewTraitKey` descriptors. `zIndex` and `_trait` are emitted into the
+client and call the generic `View.modifier`. The first ARM64 replay showed
+that the strict client does not link without that export. The check now
+exports it and requires the consumer to bind it. The fixup counts are printed rather than
 pinned until the first ARM64 replay, and the check exits non-zero after all
 other checks pass until they are pinned.
 

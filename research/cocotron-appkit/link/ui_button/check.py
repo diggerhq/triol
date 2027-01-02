@@ -335,6 +335,8 @@ def check_group(
             "_$s7SwiftUI7DividerVAA4ViewAAWP",
             "_$s7SwiftUI7ForEachVMa",
             "_$s7SwiftUI7ForEachVyxq_q0_GAA4ViewA2aER0_rlMc",
+            # zIndex and _trait emit into the client and call the generic modifier.
+            "_$s7SwiftUI4ViewPAAE8modifieryAA15ModifiedContentVyxqd__Gqd__AA0C8ModifierRd__lF",
         }
         require("items support outside measured imports", support & (strong | weak), set())
         names |= support
