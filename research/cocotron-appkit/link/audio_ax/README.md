@@ -78,3 +78,28 @@ baseline count. Compare baseline.names with the archived names if
 available. A count alone cannot establish input identity. The full link
 was unavailable on this checkout. The ten probe imports are not a
 measurement of the remaining WebCore set.
+
+## Isolated CoreAudio packaging check
+
+Reuse the OUT from check.py and choose a new SPLIT directory. From here run
+
+```sh
+python3 -IB package.py "$OUT" "$SPLIT" ../../../../runtime/start/target/debug/tstart
+```
+
+The 105 ui_draw image paths contain no CoreAudio framework. The original
+fixture has all ten exports in /usr/lib/libc05fix.dylib. The experiment
+uses Darling's version A CoreAudio layout and relinks the same provider.o
+twice with disjoint export lists. It checks install IDs, ARM64 exports and
+the unchanged client.o's chained imports. The positive link uses
+`-F$SPLIT/System/Library/Frameworks -framework CoreAudio` plus the four-name
+SPLIT/libc05fix.dylib. Removing each provider independently must miss
+exactly its own names. Signed s1 and s2 runs passed with 39 pages, one
+success marker, exit 37 and zero EL1 traps (combined baseline 36 pages).
+
+This is a device-free subset. It installs nothing. Before any SDK replay,
+inventory the actual target closure for an existing CoreAudio install ID,
+reexports and other providers. Preserve any additional exports. Relink
+consumers that bind AudioObject to the old install ID. Replacing just the
+dylib would break their two-level bindings. Never load both libc05fix
+variants together.
