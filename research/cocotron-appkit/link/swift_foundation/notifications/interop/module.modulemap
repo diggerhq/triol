@@ -1,0 +1,4 @@
+module TirolNotificationInterop {
+    header "Notifications.h"
+    export *
+}
