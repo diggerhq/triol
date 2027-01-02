@@ -1,0 +1,4 @@
+module Foundation {
+    header "../Interop.h"
+    export *
+}

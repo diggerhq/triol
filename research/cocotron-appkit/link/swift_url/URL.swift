@@ -2,7 +2,9 @@
 #if TIROL_URL_HOST
 import Foundation
 #else
+#if canImport(TirolURLInterop)
 @_exported import TirolURLInterop
+#endif
 private func text(_ value: String) -> NSString {
     value.utf8CString.withUnsafeBytes {
         NSString(bytes: $0.baseAddress!, length: UInt($0.count - 1), encoding: 4)!
@@ -17,7 +19,7 @@ private func string(_ value: NSString) -> String {
     }
 }
 
-extension NSString: @retroactive Hashable {
+extension NSString: Hashable {
     public static func == (a: NSString, b: NSString) -> Bool { TURLSame(a, b) }
     public func hash(into hasher: inout Hasher) { hasher.combine(self.hash) }
 }
