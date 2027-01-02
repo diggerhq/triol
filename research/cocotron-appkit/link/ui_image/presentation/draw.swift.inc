@@ -1,3 +1,5 @@
+    open override var isFlipped: Bool { true }
+
     // AppKit clips the current context to the invalid region. Keep layout
     // relative to the entire view even for a partial redraw.
     open override func draw(_ dirtyRect: NSRect) {

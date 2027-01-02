@@ -3,7 +3,7 @@
 The strict ARM64 replay adds the 14 strong names in imports.txt at ordinal
 22, reaching 462/654 strong plus four weak exports. 192 strong names remain.
 The signed partial image has 330 positive nonweak imports, 443 bind sites
-and 2,434 rebases. The independent client requires all 14 references and
+and 2,440 rebases. The independent client requires all 14 references and
 links with the full object for SPI access. Omitting AppKit must lose NSImage,
 NSBitmapImageRep and NSDeviceRGBColorSpace. Their framework ordinal is 5.
 NSBundle binds to Foundation at ordinal 6. Nine FT functions bind directly
@@ -88,9 +88,39 @@ The guest runs a standalone Swift NSView drawing on white. It builds the
 label from the real plus bitmap and GlyphLine, then uses the same
 TirolPresent as the strict host build. The root is a string. Its didSet
 invalidates the view and NSWindow.displayIfNeeded dispatches the redraw.
-A probe-only Objective-C subclass supplies isFlipped because the L15
-Swift compiler cannot emit the Objective-C Bool override without the
-Foundation bridge. NSHostingView retains the default NSView orientation.
+Scene directly subclasses NSView. The Objective-C driver sends setTopDown:
+and isFlipped with YES and NO before choosing the requested orientation.
+The setter is a Swift witness for an imported Objective-C protocol.
+The getter overrides NSView.isFlipped in Swift. The signed serial log must
+contain exactly one successful round-trip marker before drawing.
+The strict NSHostingView class uses top-down coordinates.
+
+### L15 Boolean lowering
+
+With only HostingKit imported, the minimal Swift override in
+presentation/bool/Minimal.swift aborts during SIL generation with
+`could not find Objective-C bridge type for type 'Bool'`. The diagnostic
+suggests Foundation. Swift source 92e53ed5, lib/SIL/IR/Bridging.cpp
+(getLoweredCBridgedType) requests ObjCBool for Objective-C methods
+without an original Clang builtin pattern. include/swift/SIL/BridgedTypes.def
+locates that type in ObjectiveC. The isolated L15 resource directory
+lacks the module.
+
+Both recipes compile the narrow ObjectiveC overlay into scratch. Its
+frozen value holds a Swift Bool and both conversion functions inline in
+the optimized clients. The checker requires the ObjCBool result in SIL
+and a zero-extended i1 getter in LLVM IR. The driver separately checks
+the target BOOL is C _Bool. There is no additional runtime image.
+This only covers arm64 Darwin Boolean conversion, with no support for
+signed-char BOOL targets or other ObjectiveC overlay types.
+
+To reproduce the compiler failure as a negative control, set
+`REPRO_MISSING_OBJC_BOOL=1` on the check.py invocation above. The checker
+compiles the same minimal input without the overlay search path, verifies
+the diagnostic in the scratch headers directory's omitted.log, then
+runs the positive tests. Leave the variable unset for ordinary builds.
+
+### Frame checks
 
 For both layouts the normal view changes Add to I and the flipped view
 changes I to Add. Expected surface hashes are 6cf0f0bcdf97d255 for Add
