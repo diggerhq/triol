@@ -250,6 +250,10 @@ static int check_files(int seeded) {
   return 37;
 }
 
+#ifdef C05_PEER_PROBE
+#include "parent_exec.h"
+#endif
+
 int main(int argc, char **argv) {
 #ifdef C05_PEER_PROBE
   // A shared RX or R launch page must never acquire write permission.
@@ -292,13 +296,15 @@ int main(int argc, char **argv) {
         file_call(6, fd, 0, 0, 0)) return 191;
   }
 #ifdef C05_PEER_PROBE
-  if (argv[1][0] == 'W' || argv[1][0] == 'Q') {
+  char mode = argv[1][0];
+  if (mode == 'j') return parent_launch();
+  if (mode == 'w' || mode == 'W' || mode == 'Q' || mode == 'J' || mode == 'q') {
     // Observe the writer's own handoff again after the reader ran.
     const volatile u64 *handoff = (const volatile u64 *)
         ((u64)argv < (1ul << 40) ? PEER_LOW_HANDOFF : PEER_HIGH_HANDOFF);
     u64 sp = (u64)argv - sizeof(u64);
     if (handoff[9] != sp) return 75;
-    int rc = stream_stage(argv[1][0]);
+    int rc = mode == 'J' ? parent_peer(argv[1]) : stream_stage(mode);
     return handoff[9] == sp ? rc : 76;
   }
 #endif

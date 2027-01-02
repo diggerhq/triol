@@ -52,11 +52,21 @@ static struct tirol_fp_state task_fp; /* zero: B08 FpState::INITIAL */
 static u64 entry_frame[34] __attribute__((aligned(16)));
 
 #ifdef C05_SINGLE_CHILD
-static u64 roots[3][ENT] __attribute__((aligned(16384)));
-static u64 banks[3][NTAB][ENT] __attribute__((aligned(16384)));
+/* Parent exec builds new translations while the boot root is still live.
+ * This is a spare table set, never another schedulable task. */
+#ifdef C05_PARENT_EXEC
+static const u64 *parent_image;
+#define SPACE_COUNT 4
+#define SPACE_INDEX (!replaced && parent_image ? 3 : replaced)
+#else
+#define SPACE_COUNT 3
+#define SPACE_INDEX replaced
+#endif
+static u64 roots[SPACE_COUNT][ENT] __attribute__((aligned(16384)));
+static u64 banks[SPACE_COUNT][NTAB][ENT] __attribute__((aligned(16384)));
 static u32 replaced;
-#define l1 roots[replaced]
-#define tabs banks[replaced]
+#define l1 roots[SPACE_INDEX]
+#define tabs banks[SPACE_INDEX]
 #else
 static u64 l1[ENT] __attribute__((aligned(16384)));
 static u64 tabs[NTAB][ENT] __attribute__((aligned(16384)));

@@ -37,11 +37,17 @@ static void checkpoint_page(u64 *leaf, u64 *saved, u64 *data, int restore) {
 
 static void checkpoint_memory(int restore) {
   const u64 *d = (const u64 *)DESC_PA;
+#ifdef C05_PARENT_EXEC
+  if (parent_image) d = parent_image;
+#endif
+  /* Only RW frames consume checkpoint slots, even for wide catalogs. */
+  u32 slot = 0;
   for (u64 i = 0; i < d[5]; i++) {
     if (d[18 + 3*i] != 3) continue;
     u64 *leaf = user_leaf(d[16 + 3*i]);
     if (!leaf || !(*leaf & ORIGINAL_RW)) die("missing private image page");
-    checkpoint_page(leaf, &suspended.image[i], suspended.pages[i], restore);
+    checkpoint_page(leaf, &suspended.image[slot], suspended.pages[slot], restore);
+    ++slot;
   }
   for (u32 i = 0; i < ENT; i++)
     checkpoint_page(arena_entries+i, &suspended.arena[i], suspended.pages[MAX_PAGES+i], restore);
@@ -213,6 +219,10 @@ static int child_call(u64 nr, u64 *f) {
   u32 err = 0;
   if (nr == 2) {
     err = start_child(f);
+#ifdef C05_PARENT_EXEC
+  } else if (nr == 59 && !suspended.parent_pid && parked.id && parked.bank == 1 && !parent_image) {
+    err = replace_child(f);
+#endif
   } else if (nr == 59 && suspended.parent_pid) {
     err = replace_child(f);
   } else if (nr == 372) {

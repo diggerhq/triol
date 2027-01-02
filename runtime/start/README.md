@@ -527,12 +527,21 @@ peer's 456 RW pages need 1,216 private frames including three handoffs.
 The SDK found only the top stack page and handoff differed between peer
 roles. A second full peer catalog entry would exceed capacity.
 
-For future three-task scheduling, the last 32 MiB could split into a
-16 MiB private bank and a 16 MiB sparse pool. That needs separate page
-tables, thread and IPC state, and a bound on actual resident usage.
-A K01 worker needs space in its own task's sparse pool for its 512 KiB
-stack, guard, 12 KiB offset and registered pthread storage including TSD.
-No third bank, worker dispatch or posix_spawn is enabled here.
+With the Rust `c05_parent_exec(files, ports)` transaction linked, add
+`C05_PARENT_EXEC=1` to the peer build. The small launcher can call
+execve once on slot 2 after the first child parks in bank 1. The
+transaction must preserve the registry and inherited rights, close
+CLOEXEC files and return the thread send name, or return zero with
+no changes. The parent keeps its PID and advances its audit version.
+Register endpoints after replacement so they carry the new version.
+
+Bank 0 reuses the initial frame range for at most 1,536 private frames
+including the handoff, and resets its ordinary 32 MiB arena. A spare
+table set keeps the boot translations live until the switch. Fork saves
+only RW image frames in compact order. The peer can fork and exec slot 2
+in bank 2 without another peer catalog copy. This adds no fourth task,
+worker dispatch or posix_spawn. Run `C05_TEST_PARENT_EXEC=1 bash check.sh`
+with the transaction to exercise the signed pipe fixture on both layouts.
 
 `bash check.sh` runs a signed 105-input fixture with a read-only payload
 and separated image slides. It checks two simultaneous execs of the same
