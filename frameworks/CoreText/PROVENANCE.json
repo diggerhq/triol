@@ -1,0 +1,28 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-q03-coretext",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude (claude-opus-5-5) via OpenComputer, thread cs_dt1h1teq85tg4n8j"],
+    "generated": "yes",
+    "generated_by": "claude-opus-5-5, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": [
+      "String values of the CoreText attribute and descriptor keys (NSFont, NSKern, NSCTFontCascadeListAttribute, ...) are recalled interface facts, not checked against a Mac; only the symbol names are load-bearing inside Tirol.",
+      "Alias table entries that are not metric-compatible (Menlo, SF, PingFang, Geeza Pro, ...) change line widths against a Mac that has the Apple fonts."
+    ],
+    "notes": "Original C11 CoreText over HarfBuzz, FreeType and ICU linked from Debian trixie packages (not vendored: no third-party source in this directory). Test stubs for CoreFoundation and CoreGraphics are original. No fonts are committed: tests/fonts.json pins open fonts (Noto, Inter, Liberation; OFL-1.1) by URL and sha256 and downloads them at test time. No Apple fonts, artwork, SDK headers or private inputs."
+  }]
+}

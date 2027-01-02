@@ -1,0 +1,33 @@
+{
+  "comment": "Open fonts used by the Q03 tests. Downloaded at test time, verified by sha256, never committed. Licences: Noto and Inter OFL-1.1, Liberation OFL-1.1 (2.x).",
+  "fonts": [
+    {"file": "NotoSans-Regular.ttf", "license": "OFL-1.1",
+     "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/0a1451a5c3f2aa196656118fa9ef1195a2186d7a/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf",
+     "sha256": "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823"},
+    {"file": "NotoSansArabic-Regular.ttf", "license": "OFL-1.1",
+     "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/0a1451a5c3f2aa196656118fa9ef1195a2186d7a/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Regular.ttf",
+     "sha256": "bdff3e5659d67e67def05b33f749683b9376ae819d65d3dd62ac4640b3aaef48"},
+    {"file": "NotoSansDevanagari-Regular.ttf", "license": "OFL-1.1",
+     "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/0a1451a5c3f2aa196656118fa9ef1195a2186d7a/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Regular.ttf",
+     "sha256": "4e3c66638958c3e2ab5d37f47a8deb89fffeb7be9985c665a519bbc7ba762313"},
+    {"file": "NotoSansHebrew-Regular.ttf", "license": "OFL-1.1",
+     "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/0a1451a5c3f2aa196656118fa9ef1195a2186d7a/fonts/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Regular.ttf",
+     "sha256": "cdefaf8efd47045f6820928eba84db5bed7557539328952b5f828315485e02ee"},
+    {"file": "NotoSansThai-Regular.ttf", "license": "OFL-1.1",
+     "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/0a1451a5c3f2aa196656118fa9ef1195a2186d7a/fonts/NotoSansThai/hinted/ttf/NotoSansThai-Regular.ttf",
+     "sha256": "61cf814eec46b294d6ea4401ac295d0cecd5207bd2331dcc5a15e7301d30ee44"},
+    {"file": "NotoSansSC-Regular.otf", "license": "OFL-1.1",
+     "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf",
+     "sha256": "faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9"},
+    {"archive": "liberation-fonts-ttf-2.1.5.tar.gz", "license": "OFL-1.1",
+     "url": "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz",
+     "sha256": "7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0",
+     "members": {"liberation-fonts-ttf-2.1.5/LiberationSans-Regular.ttf": "LiberationSans-Regular.ttf",
+                 "liberation-fonts-ttf-2.1.5/LiberationSerif-Regular.ttf": "LiberationSerif-Regular.ttf",
+                 "liberation-fonts-ttf-2.1.5/LiberationMono-Regular.ttf": "LiberationMono-Regular.ttf"}},
+    {"archive": "Inter-4.1.zip", "license": "OFL-1.1",
+     "url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+     "sha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+     "members": {"extras/ttf/Inter-Regular.ttf": "Inter-Regular.ttf"}}
+  ]
+}
