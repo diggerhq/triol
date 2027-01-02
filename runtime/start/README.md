@@ -374,6 +374,15 @@ port deallocation (-18) use that same IPC state. This harness supports
 one thread and no thread-port messages. L01 uses the remaining TSD
 slots for registered TLS images. Rebuild the host tool and kernel together.
 
+For fixed anonymous RPC 4811 requests the harness supports one aligned
+16 KiB launch page with OVERWRITE and PERMANENT, null object, zero offset
+and copy, default inheritance, a mask up to 0x3fff and current and maximum
+RW. The existing private RW/NX frame outside the VM arena is zeroed in
+place and marked permanent. It cannot be replaced again or deallocated.
+This path rejects a reply overlapping the target and checks reply space
+before changing memory. It grants no new permissions. Other fixed mappings
+remain unsupported.
+
 The verified harness allocates Mach reply ports through F04 (-26). Its
 synchronous -31 path checks the task send right, empty reply receive right,
 message shape and user buffer permissions. It handles anonymous
