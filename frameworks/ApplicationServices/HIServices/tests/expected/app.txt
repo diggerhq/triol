@@ -1,0 +1,8 @@
+app: ready PID
+app: OK pressed 1
+app: key t=10 k=0b f=100
+app: key t=11 k=0b f=100
+app: key t=10 k=0b f=100
+app: key t=11 k=0b f=100
+app: key t=10 k=01 f=100
+app: key t=11 k=01 f=100

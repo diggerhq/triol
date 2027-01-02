@@ -1,0 +1,21 @@
+{
+  "v": 0,
+  "ticket": "U21",
+  "scenario": [
+    {"step": "helper untrusted", "expect": "tests/expected/untrusted.txt"},
+    {"step": "raw forged query and tap, untrusted", "expect": "tests/expected/raw.txt", "lines": [1, 2]},
+    {"step": "trust helper", "setting": "$TIROL_AX_DIR/trusted", "value": "helper"},
+    {"step": "helper trusted; raw inject 00; raw inject 01", "expect": ["tests/expected/trusted.txt", "tests/expected/app.txt", "tests/expected/router.txt"]},
+    {"step": "raw forged query, still untrusted", "expect": "tests/expected/raw.txt", "lines": [3]},
+    {"step": "revoke trust; helper again", "expect": "tests/expected/revoked.txt"}
+  ],
+  "unsupported": [
+    {"run": "helper unsupported set", "exit": 77, "stderr": "T0 UNSUPPORTED 0 ax_setattributevalue"},
+    {"run": "helper unsupported forpid", "exit": 77, "stderr": "T0 UNSUPPORTED 0 cg_eventtapcreateforpid"}
+  ],
+  "mutants": [
+    {"name": "no_server_trust", "diverges": "raw", "first": "raw: v0 R 1 0 e 1,2"},
+    {"name": "ignore_tap_result", "diverges": "app", "missing": "app: key t=10 k=0b f=100"},
+    {"name": "no_notify", "diverges": "trusted", "missing": "observer: AXTitleChanged main title=Main (pressed 1)"}
+  ]
+}
