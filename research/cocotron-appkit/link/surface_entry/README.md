@@ -64,3 +64,27 @@ The strict link and signed storage check are separate from this SDK replay.
 Interface facts come from Darling 2e20fd3d IOSurfaceRef.h and WebKit
 30ac25c3 WTF/wtf/spi/cocoa/IOSurfaceSPI.h and WebCore/platform/graphics/cocoa/IOSurface.mm.
 See #808 for XNU and MIG pins. Darling source remains external and GPL-3.0-or-later.
+
+## CPU callback exports
+
+Use the existing output of `build.py` from #811 e5093ef6 as OUT. Supply
+the same strict SDK and a fresh CPU_OUT. This step relinks only IOSurface
+and a small ARM64 binding probe. It leaves OUT and the SDK untouched.
+
+```sh
+python3 -IB cpu_exports.py "$OUT" "$SDK" "$CPU_OUT"
+```
+
+The script pins the original 48-name API, checks that only `surface.m.o`
+defines the five extra names and writes the sorted union to
+`CPU_OUT/IOSurface.api`. The new `CPU_OUT/IOSurface` must preserve the
+install name and ordered dependencies. The probe links against each
+image alone. The original must miss exactly the five names in
+`omit-cpu.log`. The new image must satisfy all five as strong bindings
+to ordinal 1. The SDK replay reported SHA-256 prefixes `b40dba05` and
+`71ad90cb`, 48 and 53 exports, and a 352-byte increase.
+
+The existing CPU copy path handles `_IOSurfaceSetGPUCallbacks`,
+`_IOSurfaceGPUDidWrite` and `_IOSurfaceGPUDidWriteMemory`.
+`_IOSurfaceGetDMABuf` and `_IOSurfaceIsShared` still return false.
+The link check measures symbol availability only.
