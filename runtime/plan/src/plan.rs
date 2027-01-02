@@ -9,7 +9,7 @@ use alloc::vec::Vec;
 
 pub const PAGE: u64 = 0x4000;
 pub const MAX_IMAGES: usize = 80;
-pub const LARGE_MAX_IMAGES: usize = 128;
+pub const LARGE_MAX_IMAGES: usize = 160;
 /// Exclusive upper bound of user virtual addresses in this profile.
 pub const USER_VA_END: u64 = 1 << 47;
 
@@ -417,21 +417,39 @@ fn load<'a, S: Store + ?Sized>(
     Ok(imgs)
 }
 
-// Warshall closure on at most 128 images. A DFS back edge alone cannot
-// establish that another branch of the same component has no initializer.
-fn reachable(edges: &[Vec<usize>]) -> Vec<u128> {
-    const {
-        assert!(LARGE_MAX_IMAGES <= u128::BITS as usize);
+#[derive(Clone, Copy, Default)]
+struct ImageSet([u64; LARGE_MAX_IMAGES.div_ceil(64)]);
+
+impl ImageSet {
+    fn insert(&mut self, index: usize) {
+        self.0[index / 64] |= 1 << (index % 64);
     }
-    let mut reach: Vec<u128> = edges
-        .iter()
-        .map(|row| row.iter().fold(0, |mask, &j| mask | (1u128 << j)))
-        .collect();
+
+    fn contains(&self, index: usize) -> bool {
+        self.0[index / 64] & (1 << (index % 64)) != 0
+    }
+
+    fn covers(&self, other: &Self) -> bool {
+        self.0.iter().zip(other.0).all(|(a, b)| a & b == b)
+    }
+}
+
+// Warshall closure. A DFS back edge alone cannot establish that
+// another branch of the same component has no initializer.
+fn reachable(edges: &[Vec<usize>]) -> Vec<ImageSet> {
+    let mut reach = alloc::vec![ImageSet::default(); edges.len()];
+    for (row, deps) in reach.iter_mut().zip(edges) {
+        for &j in deps {
+            row.insert(j);
+        }
+    }
     for k in 0..edges.len() {
         let targets = reach[k];
         for row in &mut reach {
-            if *row & (1u128 << k) != 0 {
-                *row |= targets;
+            if row.contains(k) {
+                for (bits, add) in row.0.iter_mut().zip(targets.0) {
+                    *bits |= add;
+                }
             }
         }
     }
@@ -441,7 +459,7 @@ fn reachable(edges: &[Vec<usize>]) -> Vec<u128> {
 // Only admit a nontrivial component already strongly connected by ordinary
 // loads. Upward constraints must not enlarge it. No member may carry
 // constructors, self edges or internal re-exports. Keep every outgoing edge.
-fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u128> {
+fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<ImageSet> {
     let ordinary: Vec<Vec<usize>> = imgs
         .iter()
         .map(|l| {
@@ -461,17 +479,22 @@ fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u128> {
         .collect();
     let normal = reachable(&ordinary);
     let full = reachable(before);
-    let mut safe = alloc::vec![0; imgs.len()];
+    let mut safe = alloc::vec![ImageSet::default(); imgs.len()];
     for (i, row) in full.iter().enumerate() {
-        let group = (0..imgs.len())
-            .filter(|&j| row & (1 << j) != 0 && full[j] & (1 << i) != 0)
-            .fold(0u128, |bits, j| bits | (1 << j));
-        if group.count_ones() < 2 {
+        let mut group = ImageSet::default();
+        let mut members = 0;
+        for (j, back) in full.iter().enumerate() {
+            if row.contains(j) && back.contains(i) {
+                group.insert(j);
+                members += 1;
+            }
+        }
+        if members < 2 {
             continue;
         }
         if imgs.iter().enumerate().all(|(j, l)| {
-            group & (1 << j) == 0
-                || (normal[j] & group == group
+            !group.contains(j)
+                || (normal[j].covers(&group)
                     && !before[j].contains(&j)
                     && l.img.routine.is_none()
                     && !l.img.sections.iter().any(|s| {
@@ -479,7 +502,7 @@ fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u128> {
                             && s.size != 0
                     })
                     && !l.img.deps.iter().zip(&l.deps).any(|(dep, link)| {
-                        dep.kind == DepKind::Reexport && link.is_some_and(|k| group & (1 << k) != 0)
+                        dep.kind == DepKind::Reexport && link.is_some_and(|k| group.contains(k))
                     }))
         }) {
             safe[i] = group;
@@ -506,7 +529,7 @@ fn init_order(imgs: &[Loaded<'_>], profile: Profile) -> Result<Vec<usize>, PlanE
     let inert = if matches!(profile, Profile::Upward | Profile::Weak | Profile::Aliases) {
         inert_components(imgs, &before)
     } else {
-        alloc::vec![0; imgs.len()]
+        alloc::vec![ImageSet::default(); imgs.len()]
     };
     before[0].extend(1..imgs.len());
     let mut order = Vec::new();
@@ -523,7 +546,7 @@ fn init_order(imgs: &[Loaded<'_>], profile: Profile) -> Result<Vec<usize>, PlanE
                     color[d] = 1;
                     stack.push((d, 0));
                 }
-                1 if inert[n] & (1 << d) != 0 => continue,
+                1 if inert[n].contains(d) => continue,
                 1 => {
                     let from = stack.iter().position(|&(x, _)| x == d).unwrap_or(0);
                     let mut path: Vec<&str> = stack[from..]
