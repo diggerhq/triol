@@ -147,7 +147,7 @@ dyld and rejects a 130th entry before writing a launch. Lookup runs with
 index 3 through the final image. Both slides must reach exit 37 and
 reject a duplicate of the final index (79, 106 or 127) with exit 101.
 Adding native Swift and Combine to the Ghostty preflight exceeded the
-previous 80 MiB input limit. The new ceiling matches the large frame pool
+previous 80 MiB input limit. The ceiling matches the 128 MiB frame pool
 so the planner can diagnose dependencies before mapping. A store near the
 ceiling cannot launch in that pool. Its read-only copy must share guest RAM
 with the mapped images, stack and startup state.
@@ -169,6 +169,19 @@ The larger frame pool ends at 0x50000000. It overlaps the child replacement
 area, so the single-child kernel rejects this layout before mapping.
 Single-child and disk builds retain their 48 and 49 translation tables. A signed fixture fills the
 larger pool with stack pages and tests rejection at 8,193 pages.
+
+For standalone launches only, add `--extended-frames` to
+`--aliases --verify-signatures --large-store` at the default RAM base.
+This permits 9,216 frames (144 MiB) ending at 0x51000000. The last
+16 MiB overlap the child catalog, so tools/run.py refuses that combination.
+The single-child kernel continues to reject large descriptors. The
+221,312-byte maximum descriptor still fits at 0x47fc0000. The input store
+limit and 24 MiB fallback are unchanged.
+
+The signed C05 fixture models an 8,647-page hosting workload with stack
+pages and boots at the 9,216-page limit. The launcher and kernel each
+reject 9,217 pages. These are frame capacity checks only. They do not
+exercise SwiftUI or prove that a particular image layout fits the page tables.
 
 The startup check runs capacity.py at 16 MiB library spacing. With 42
 images plus dyld it grows the stack to model the 1,222 and 1,317 mapped
