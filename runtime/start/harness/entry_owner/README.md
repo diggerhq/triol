@@ -15,7 +15,7 @@ The stock kernel rejects the purgeable allocation (exit 46). With
 The wire probe checks reply fields directly. The second run compiles
 #799's generated MIG and Mach traps with its mach_msg.c and errno.S.
 It verifies local text symbols in the signed executable, including
-_mach_memory_entry_ownership. The SDK export path needs a separate run
+_task_create_identity_token and _mach_memory_entry_ownership. The SDK export path needs a separate run
 of client.c with -DL04 linked against that libSystem without these objects.
 
 ## Scope
@@ -32,7 +32,7 @@ WebKit 30ac25c3 SharedMemoryCocoa.mm uses the protection mask and
 USE_DATA_ADDR. Here the requested permissions are already a subset of RW
 and the data displacement is zero. Only a whole object passes 4902.
 The destination must be a live typed entry and the owner must be the
-allocating task's control port. EL1 drops its temporary send right even
+allocating task's control port or live identity token. EL1 drops its temporary send right even
 on denial and checks the actual K02 object and resident byte balance.
 The guest retags graphics to media after unmapping, drops the last right,
 checks stale-name rejection and exits with the second allocation live.
@@ -43,7 +43,7 @@ wrong-kind owners, wrong destination, network tag, flags, bad NDR,
 wrong disposition, short receive and preservation of the caller's right.
 
 This profile excludes Unix and child switching. It has no queued delivery,
-identity token, transfer, -10 fast trap or RETURN_DATA_ADDR mapping.
+ownership transfer, -10 fast trap or RETURN_DATA_ADDR mapping.
 The calloc-backed IOSurface provider has no eligible entry. Combining
 task spaces later requires per-task mappings and Vm::ipc_update around
 both receive variants (including errors) and each task destruction.
@@ -59,3 +59,26 @@ rounds and releases each out-of-line table. It drops only its own uref,
 then checks the remaining count (or invalid destination on the last drop).
 Two additional s1 boots simulate startup with two existing references
 (exit 37) and intentionally leak a copy (detected with exit 91).
+
+## Identity scope
+
+WebKit 30ac25c3 ProcessIdentity.cpp:41 adopts a send right returned by
+task_create_identity_token(mach_task_self(), ...). IOSurface.mm:791 passes
+that right with tag 4 and options 0 (WTF IOSurfaceSPI.h:116,126).
+XNU xnu-12377.121.6 task.defs:563 and task_ident.c:127,167 distinguish
+the exact lifetime from the task control right. vm_memory_entry.c:1832
+accepts either owner kind. See kernel/mach and kernel/machvm provenance.
+
+The pinned L04 3457 request has a 32-byte header and NDR combined.
+The 48-byte 3557 reply carries one send descriptor plus NDR, followed
+by the trailer. A short receive fails before minting. Tokens survive
+in-flight messages and release on last sender. A stale identity never
+names a replacement process. C05 rejects using a token as a task RPC
+destination. There is no corpse handling, token-to-control conversion
+or child profile. K02 deliberately rejects a foreign owner even if live.
+
+The probe retags a media allocation to graphics via the token and checks
+stale use after dropping it. This establishes the ownership prerequisite.
+An IOSurface provider still needs to allocate the pixel pages via 4800,
+retain a whole 3825 entry, and release both with the surface. Do not
+substitute an unrelated charged allocation for the actual pixel storage.

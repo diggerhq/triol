@@ -39,8 +39,9 @@ the scan leaves those resources reserved.
 The verified allocation trap records a kernel-only task lifetime on fresh
 purgeable objects. Task slots can be recycled. Lifetime numbers are local
 to the IPC instance, grant no rights and never wrap. A caller with a send
-right to the whole entry and its own task control port can call
-`vm.claim_entry(ipc, caller, name, control, tag, 0)`. Only the original
+right to the whole entry and its own task control port or live identity
+token can call
+`vm.claim_entry(ipc, caller, name, owner, tag, 0)`. Only the original
 allocator can claim or retag the object. Default, media, graphics and
 neural tags are supported. Network, nonzero flags, partial entries,
 untracked objects, foreign targets and ownership transfers are rejected.
@@ -56,7 +57,9 @@ statistics.
 
 The interface checks follow the pinned XNU vm_memory_entry.c and
 vm_statistics.h listed in PROVENANCE.json. The supported scope above is
-a local restriction. There is no user RPC or task identity token support.
+a local restriction. The opt-in C05 entry-owner profile accepts MIG 4902.
+The identity token carries the IPC task lifetime, confers no control
+and cannot resolve to a new task occupying the same slot.
 WebCore's `VM_PROT_IS_MASK`, `MAP_MEM_USE_DATA_ADDR` and
 `VM_FLAGS_RETURN_DATA_ADDR` still require separate VM support.
 

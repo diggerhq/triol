@@ -1609,12 +1609,13 @@ impl Vm {
         ipc: &Ipc,
         caller: TaskId,
         name: u32,
-        control: u32,
+        owner: u32,
         tag: i32,
         flags: u32,
     ) -> Ret<()> {
         let target = ipc
-            .task_of_name(caller, control)
+            .task_of_name(caller, owner)
+            .or_else(|| ipc.identity_target(caller, owner))
             .ok_or(Fail::Kern(KERN_INVALID_RIGHT))?;
         if target != caller || tag == VM_LEDGER_TAG_NETWORK {
             return kern(KERN_NO_ACCESS);

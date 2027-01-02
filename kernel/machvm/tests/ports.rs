@@ -472,3 +472,93 @@ fn failed_receive_reaps_only_when_the_message_was_consumed() {
     assert_eq!(w.vm.resident_frames(), 0);
     ipc.audit().unwrap();
 }
+
+#[test]
+fn token_claim_rejects_foreign_and_recycled_identities() {
+    let mut w = world();
+    let map = w.map(1);
+    let mut ipc = Ipc::new();
+    let a = ipc.create_task().unwrap();
+    let b = ipc.create_task().unwrap();
+    let me = ipc.task_self(a).unwrap();
+    let local = ipc.create_identity_token(a).unwrap();
+    let other = ipc.create_identity_token(b).unwrap();
+    let foreign = ipc.insert_send(b, other, a).unwrap();
+    assert_eq!(ipc.task_of_name(a, local), None);
+    assert_eq!(ipc.identity_target(a, me), None);
+    assert_eq!(ipc.identity_target(a, foreign), Some(b));
+    let va = allocation(&mut w, &ipc, a, me, map);
+    w.user_write(map, va, b"pixel").unwrap();
+    let (h, _) = call!(w, make_memory_entry, map, 2 * PAGE, va, VM_PROT_DEFAULT).unwrap();
+    let name = w.vm.publish_entry(&mut ipc, a, h).unwrap();
+    w.vm.claim_entry(&ipc, a, name, local, GRAPHICS, 0).unwrap();
+    let balance = w.vm.ledger(&ipc, a, GRAPHICS).unwrap();
+    assert_eq!((balance.objects, balance.nonvolatile_bytes), (1, PAGE));
+    assert_eq!(
+        w.vm.claim_entry(&ipc, a, name, foreign, VM_LEDGER_TAG_MEDIA, 0),
+        Err(Fail::Kern(KERN_NO_ACCESS))
+    );
+    call!(w, ipc_update, &mut ipc, |i| i.destroy_task(b)).unwrap();
+    assert_eq!(ipc.create_task(), Some(b));
+    assert_eq!(ipc.identity_target(a, foreign), None);
+    assert_eq!(ipc.deallocate(a, local), KERN_SUCCESS);
+    for stale in [local, foreign] {
+        assert_eq!(
+            w.vm.claim_entry(&ipc, a, name, stale, VM_LEDGER_TAG_MEDIA, 0),
+            Err(Fail::Kern(KERN_INVALID_RIGHT))
+        );
+    }
+    assert_eq!(w.vm.ledger(&ipc, a, GRAPHICS).unwrap(), balance);
+    assert_eq!(
+        w.vm.ledger(&ipc, a, VM_LEDGER_TAG_MEDIA).unwrap(),
+        Default::default()
+    );
+    call!(w, map_destroy, map).unwrap();
+    call!(w, ipc_update, &mut ipc, |i| i.destroy_name(a, name)).unwrap();
+    assert_eq!(w.vm.ledger(&ipc, a, GRAPHICS).unwrap(), Default::default());
+    assert_eq!(w.vm.resident_frames(), 0);
+    for t in [a, b] {
+        call!(w, ipc_update, &mut ipc, |i| i.destroy_task(t)).unwrap();
+    }
+    assert_eq!(ipc.live_ports(), 0);
+    ipc.audit().unwrap();
+}
+
+#[test]
+fn queued_token_holds_one_right_until_discard() {
+    let mut ipc = Ipc::new();
+    let a = ipc.create_task().unwrap();
+    let b = ipc.create_task().unwrap();
+    let rx = ipc.alloc_receive(b).unwrap();
+    let tx = ipc.insert_send(b, rx, a).unwrap();
+    let base = ipc.live_ports();
+    for _ in 0..MAX_PORTS + 1 {
+        let name = ipc.create_identity_token(a).unwrap();
+        ipc.send(
+            a,
+            &message(
+                tx,
+                &[Desc {
+                    name,
+                    disp: MOVE_SEND,
+                }],
+            ),
+        )
+        .unwrap();
+        assert_eq!(ipc.identity_target(a, name), None);
+        assert_eq!(ipc.live_ports(), base + 1);
+        assert_eq!(
+            ipc.receive(b, rx, 0, &mut |_| unreachable!()),
+            Err(MsgErr::Ret(RCV_TOO_LARGE))
+        );
+        assert_eq!(ipc.live_ports(), base);
+        ipc.audit().unwrap();
+    }
+    while ipc.alloc_receive(a).is_some() {}
+    let full = ipc.live_ports();
+    assert_eq!(ipc.create_identity_token(a), None);
+    assert_eq!(ipc.live_ports(), full);
+    ipc.destroy_task(a);
+    ipc.destroy_task(b);
+    assert_eq!(ipc.live_ports(), 0);
+}

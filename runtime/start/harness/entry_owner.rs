@@ -43,25 +43,27 @@ fn wide(d: &[u8], i: usize) -> u64 {
 
 enum Reply {
     Address,
+    Token(u32),
     Entry(u32, u64),
     Done,
 }
 
 fn claim(s: &mut State, ipc: &mut Ipc, task: TaskId, server: TaskId, m: &SendMsg) -> Ret<Reply> {
-    let control = m.desc[0].name;
-    if ipc.task_of_name(task, control).is_none() {
+    let owner = m.desc[0].name;
+    if ipc.task_of_name(task, owner).is_none() && ipc.identity_target(task, owner).is_none() {
         return Err(Fail::Kern(KERN_INVALID_RIGHT));
     }
     // The synchronous server holds a COPY_SEND independently of the caller.
     // Always release it, including when the object or ledger checks reject.
     let copy = ipc
-        .insert_send(task, control, server)
+        .insert_send(task, owner, server)
         .ok_or(Fail::Kern(KERN_RESOURCE_SHORTAGE))?;
     let tag = word(&m.data, 8) as i32;
     let result =
-        s.vm.claim_entry(ipc, task, m.remote, control, tag, word(&m.data, 12));
+        s.vm.claim_entry(ipc, task, m.remote, owner, tag, word(&m.data, 12));
     if s.update(ipc, |i| i.deallocate(server, copy))? != KERN_SUCCESS
         || ipc.task_of_name(server, copy).is_some()
+        || ipc.identity_target(server, copy).is_some()
     {
         return Err(Fail::Kern(KERN_FAILURE));
     }
@@ -91,6 +93,16 @@ fn perform(ports: &mut Ports, m: &SendMsg, buf: &[u8], reply: u64) -> Ret<Reply>
                 || word(buf, 36) != 0x00130000))
     {
         return Err(bad);
+    }
+    if m.id == 3457 {
+        if m.len != 8 {
+            return Err(bad);
+        }
+        return ports
+            .ipc
+            .create_identity_token(task)
+            .map(Reply::Token)
+            .ok_or(Fail::Kern(KERN_RESOURCE_SHORTAGE));
     }
     if matches!(m.id, 3801 | 4800) && m.len == 28 {
         let size = wide(d, 16);
@@ -181,6 +193,7 @@ pub fn dispatch(
             44
         }
         3825 | 4817 => 64,
+        3457 => 56,
         4902 => 44,
         _ => return None,
     };
@@ -195,6 +208,14 @@ pub fn dispatch(
     buf.fill(0);
     let mut put = |at: usize, v: u32| buf[at..at + 4].copy_from_slice(&v.to_le_bytes());
     let size = match result {
+        Ok(Reply::Token(name)) => {
+            bits |= BITS_COMPLEX;
+            put(24, 1);
+            put(28, name);
+            put(36, u32::from(PORT_SEND) << 16);
+            put(44, 1);
+            48
+        }
         Ok(Reply::Entry(name, size)) => {
             bits |= BITS_COMPLEX;
             put(24, 1);
