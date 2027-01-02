@@ -10,3 +10,6 @@ license = "Apache-2.0"
 [dependencies]
 openssl = "0.10"
 tirol-start = { path = "../../runtime/start" }
+tirol-link-plan = { path = "../../runtime/plan" }
+tirol-linker = { path = "../../runtime/linker" }
+tirol-codesign = { path = "../../kernel/codesign" }

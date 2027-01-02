@@ -11,14 +11,19 @@ temporary signing key, generated in memory and discarded.
 Use Cargo, a C compiler, pkg-config and OpenSSL 3 development files.
 
 ```sh
-cargo test --locked
+./check.sh  # includes ARM64 tests, requires clang, ld64.lld and Python 3
 cargo clippy --locked --all-targets -- -D warnings
 cargo run --locked -- "$BUILD_RECORD_SHA256" \
   /usr/lib/dyld="$SIGNED_DYLD" /usr/lib/libSystem.B.dylib="$LIBSYSTEM" >candidate.bin
 ```
 
 The last command writes **unsigned** bytes for inspection. Supply all system
-libraries in the release, including every guest alias. The first argument
+libraries in the release. Each thin ARM64 dylib must have an exact
+LC_ID_DYLIB match. The inventory excludes application dependencies such as
+Sparkle. C03 checks the interpreter signature and K08 checks the library
+pages against a single SHA-256 ad hoc CodeDirectory. Unsigned inputs,
+entitlements and nonempty CMS signatures are refused in this system role.
+These checks do not confer build identity. The first argument
 is a 64-digit hex SHA-256 of the release build record. Neither the command
 nor an input manifest can set the verifier's release policy.
 

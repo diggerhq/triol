@@ -165,6 +165,9 @@ name = "tirol-system-inventory"
 version = "0.1.0"
 dependencies = [
  "openssl",
+ "tirol-codesign",
+ "tirol-link-plan",
+ "tirol-linker",
  "tirol-start",
 ]
 
