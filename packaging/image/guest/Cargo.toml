@@ -1,0 +1,36 @@
+[package]
+name = "tirol-sysboot"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-sysboot"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+# F09 virtio-blk transport, TWV1 volumes and SHA-256 (read-only use of the merged crate).
+tirol-virtio = { path = "../../../drivers/virtio" }
+
+[features]
+# Negative control: skip the per-file digest comparison (must fail the modified-framework case).
+no-file-check = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+debug = 0
+strip = true
+codegen-units = 1
+incremental = false
+
+# Standalone until the coordinator links crates.
+[workspace]

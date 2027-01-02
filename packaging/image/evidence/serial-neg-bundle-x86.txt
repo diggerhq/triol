@@ -1,0 +1,4 @@
+Z0 BOOT 0.1.0 13242c27ed9035c7ca83c46fbc3e3c679bc0fa54772156a852852c2a3a2b9f36
+Z0 SYSTEM ok files=11 links=6 bytes=1953 usr-lib=2 framework=4 service=2 shell=1
+Z0 FAIL bundle exec Contents/MacOS/Hello CpuType
+Z0 OFF

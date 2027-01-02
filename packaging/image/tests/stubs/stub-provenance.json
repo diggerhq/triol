@@ -1,0 +1,8 @@
+{
+  "v": 0,
+  "name": "z01-stub-inputs",
+  "origin": "original, written for Z01 in packaging/image/tests/stubs",
+  "license": "Apache-2.0",
+  "notices": ["Tirol Z01 stub inputs. Original work, Apache-2.0. Placeholders only; no upstream source."],
+  "modifications": []
+}

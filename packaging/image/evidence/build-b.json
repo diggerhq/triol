@@ -1,0 +1,14 @@
+{
+ "feature": null,
+ "files": 11,
+ "image": "tirol-0.1.0.img",
+ "image_sha256": "c80bfc3fe7f5efcb7be1d3f590e0791cb9be9a45ee0a00df2b77f901831c1921",
+ "inputs_sha256": "cc92dca99cbd2c6c96593dbcc838a05411a9208747489af6287994439eaba77a",
+ "kernel_sha256": "3d215ec48305d1dfba397694163e6af935832f1f15940a378bf3f0773b2c5a76",
+ "links": 6,
+ "manifest_root": "13242c27ed9035c7ca83c46fbc3e3c679bc0fa54772156a852852c2a3a2b9f36",
+ "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+ "tree_bytes": 1953,
+ "v": 0,
+ "version": "0.1.0"
+}
