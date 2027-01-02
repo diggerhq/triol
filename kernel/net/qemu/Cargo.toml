@@ -15,8 +15,7 @@ bench = false
 
 [dependencies]
 tirol-net = { path = ".." }
-# STUB path, as in ../Cargo.toml (F10 not on main).
-tirol-network = { path = "../build/f10/network", features = ["fixtures"] }
+tirol-network = { path = "../../../drivers/network", features = ["fixtures"] }
 tirol-vfs = { path = "../../vfs" }
 
 [features]

@@ -71,6 +71,8 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
         }
     }
     let stat = match nr {
+        #[cfg(feature = "unix")]
+        10 => return fs.unlink(p, AT_FDCWD, path).map(|()| 0),
         #[cfg(feature = "single-child")]
         33 => {
             fs.exists(p, path)?;
@@ -132,7 +134,7 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
         461 => return bulk(fs, p, fd, path, c, d, opts),
         344 => return entries(fs, p, fd, b, c, d),
         5 | 398 => {
-            #[cfg(not(feature = "single-child"))]
+            #[cfg(not(any(feature = "single-child", feature = "unix")))]
             if b as u32 & !(O_CLOEXEC | O_DIRECTORY | O_NONBLOCK) != 0 {
                 return Err(Error::Unsupported("open_flags"));
             }
@@ -214,7 +216,18 @@ pub extern "C" fn c05_file(
     let Some(path) = path.get(..len) else {
         return -63;
     };
+    #[cfg(feature = "unix")]
+    let mapped = match files.unix.translate(*args) {
+        Ok(mapped) => mapped,
+        Err(e) => return e,
+    };
+    #[cfg(feature = "unix")]
+    let args = &mapped;
     match serve(files, args, path) {
+        #[cfg(feature = "unix")]
+        Ok(h) if matches!(args[0], 5 | 398) => files
+            .unix
+            .install_file(h as u32, args[2] as u32 & O_CLOEXEC != 0),
         Ok(n) => n,
         Err(Error::Errno(e)) => -i64::from(e.code()),
         Err(Error::Console(_)) | Err(Error::Unsupported(_)) => -78,
