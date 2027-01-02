@@ -1,0 +1,24 @@
+PASS integer (128 bytes)
+PASS double (128 bytes)
+PASS Pair-HFA (128 bytes)
+PASS mixed (128 bytes)
+PASS packed-stack (136 bytes)
+PASS whole-HFA-spill (152 bytes)
+Pair-HFA arg 2 ({Pair=dd}) expected 64 got 16
+250 / 517
+500 / 517
+8562 symbol rows, 60 failed files
+12926 symbol rows, 7 failed files
+imported 1869 {'candidate': 741, 'libsystem': 381, 'objc-abi': 104, 'objc-spi': 19, 'unresolved': 624}
+510/517 objects, 624 unresolved, edited count rejected
+Warning: supplying the --target arm64-apple-macosx11 != x86_64-unknown-linux-gnu argument to a nix-wrapped compiler may not work correctly - cc-wrapper is currently not designed with multi-target compilers in mind. You may want to use an un-wrapped compiler instead.
+clang: warning: argument unused during compilation: '--gcc-toolchain=/nix/store/zjw0nrwjfz0z588w7pwrd0gsn3jdi5s1-gcc-16.2.0' [-Wunused-command-line-argument]
+Warning: supplying the --target arm64-apple-macosx11 != x86_64-unknown-linux-gnu argument to a nix-wrapped compiler may not work correctly - cc-wrapper is currently not designed with multi-target compilers in mind. You may want to use an un-wrapped compiler instead.
+clang: warning: argument unused during compilation: '--gcc-toolchain=/nix/store/zjw0nrwjfz0z588w7pwrd0gsn3jdi5s1-gcc-16.2.0' [-Wunused-command-line-argument]
+darling-foundation 457 / 517
+510 objects, 4073 new definitions, 624 unresolved
+compiler: clang version 19.1.7 reference: Debian clang version 19.1.7 (3+b1)
+without overlay: error: duplicate member '_frame'
+511/517 arm64 MH_OBJECTs, all 510 predecessor objects byte-identical
+CFForwardingPrep.S __CF_forwarding_prep_0
+NSInvoke-x86.S ___invoke__

@@ -1,0 +1,97 @@
+{
+ "v": 0,
+ "owner": "N01-3-1-2",
+ "records": [
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "N01-3-1-2 worker for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "yes",
+   "generated_by": "Codex on OpenComputer, N01-3-1-2",
+   "id": "n01-3-1-2-tools",
+   "paths": [
+    "README.md",
+    "PROVENANCE.json",
+    "compile.py",
+    "frame.c",
+    "check.sh",
+    "host.sh"
+   ],
+   "notes": "Original harness and vectors. Host extraction is temporary. See README.md for inherited pins."
+  },
+  {
+   "location": "repo",
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "N01-3-1-2 worker for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "yes",
+   "generated_by": "Codex on OpenComputer, N01-3-1-2",
+   "id": "n01-3-1-2-results",
+   "paths": [
+    "results.log"
+   ],
+   "notes": "Host frame checks, cross-build counts, controls and assembly symbols."
+  },
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Free Software Foundation, Inc. 1998 and 2000",
+    "N01-3-1-2 worker for Mohamed Habib"
+   ],
+   "upstream": {
+    "url": "https://github.com/darlinghq/darling-corefoundation",
+    "revision": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba"
+   },
+   "license": "LGPL-2.0-or-later",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [
+    "README.md",
+    "GSFFIInvocation.m and include/CoreFoundation/GSInvocation.h (upstream notices retained in scratch)"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "unknowns": [],
+   "generated": "mixed",
+   "generated_by": "Codex on OpenComputer, N01-3-1-2",
+   "id": "n01-3-1-2-overlay",
+   "paths": [
+    "objc4.patch"
+   ],
+   "license_evidence": "https://github.com/darlinghq/darling-corefoundation/blob/d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba/GSFFIInvocation.m#L1-L23",
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened at 01:41",
+   "classes": [
+    "copyleft-oss-source"
+   ]
+  }
+ ]
+}
