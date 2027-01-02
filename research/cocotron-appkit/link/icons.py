@@ -38,8 +38,22 @@ _kUTTypeVolume
 """.split()
 
 
+FILE_API = ["_FSCloseFork", "_FSGetCatalogInfo", "_FSGetForkSize", "_FSGetResourceForkName",
+            "_FSOpenFork", "_FSPathMakeRef", "_FSReadFork", "_FSRefMakePath",
+            # Private C++ overload consumed by LaunchServices.cpp.
+            "__Z13FSRefMakePathPK5FSRefRNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE"]
+
+
 def run(a):
+    files = ["FileManager.cpp", "Files.cpp"] if a.files else []
+    if a.files:
+        a.open = True
+    if a.open:
+        a.types = True
     types = TYPES if a.types else []
+    if a.open:
+        types = types + ["_LSOpenApplication", "_LSOpenFromURLSpec", "_LSOpenURLsWithRole",
+                         "_LSRegisterURL", "__LSOpenFromURLSpecWithInitialEvent"]
     baseline = a.base/"AppKit"
     require("AppKit baseline", digest(baseline), BASE)
     pins = measure.load("pins.json")
@@ -56,22 +70,28 @@ def run(a):
     profile["appkit"]["prefix"] = []
     extras = []
     if a.types:
-        for name in ("fmdb", "sqlite"):
+        for name in ["fmdb", "sqlite"] + (["libtrace"] if a.open else []):
             sub = "src/external/" + name
             require(name, output("git", "-C", dar/sub, "rev-parse", "HEAD"),
                     output("git", "-C", dar, "rev-parse", "HEAD:" + sub))
         flags = ["-I" + str(dar/"src/external/fmdb/src"), "-I" + str(dar/"src/external/sqlite")] + flags
         extras = ["constants.c", "LSInfo.m", "UTType.m"]
+    if a.open:
+        extras += ["LaunchServices.c", "LSOpen.m", "LSClassic.c", "LaunchServices.cpp"]
     sources = ["CoreServices/src/CarbonCore/MacMemory.cpp",
                "CoreServices/src/CarbonCore/MacRecordHeap.c",
                "CoreServices/src/LaunchServices/IconsCore.c",
                "ApplicationServices/HIServices/src/IconRefs.c"]
+    sources += ["CoreServices/src/CarbonCore/" + f for f in files]
     for rel in sources + ["CoreServices/src/LaunchServices/" + f for f in extras]:
         path = root/rel
         obj = a.work/(path.name + ".o")
         args = ["-DDARLING", f"-ffile-prefix-map={a.src}=/tirol-src"]
         if path.suffix == ".cpp":
-            args += ["-isystem", str(dar/"src/external/libcxx/include"), "-std=c++14"]
+            if path.name == "LaunchServices.cpp":
+                args += ["-DU_SHOW_CPLUSPLUS_API=1", "-DU_USING_ICU_NAMESPACE=1"]
+            args += ["-isystem", str(dar/"src/external/libcxx/include"),
+                     "-std=c++17" if path.name == "LaunchServices.cpp" else "-std=c++14"]
         cmd = measure.command(str(a.src), str(a.work), profile, None, "clang",
                               str(path), str(obj), args + flags)
         subprocess.run(cmd, check=True)
@@ -88,6 +108,19 @@ def run(a):
         residual.update(
             LaunchServices="e8087e783adf43658003df806dad4b285500e6116717ffabf70f2eec77b1d900",
             AppKit="cc7241e5db91a9fab17163cdc86e2c70120906ae2b6c9f1b885f16643f3edf0e",
+        )
+
+    if a.open:
+        residual.update(
+            LaunchServices="f3aa3c768efbfdf19be9024bb456d1bcc038957d64a18b8013d36131a8337b62",
+            AppKit="f7b48ffaf96cf840f56e06f520459dc08deff4b9d7c77698598a2effe747a347",
+        )
+
+    if a.files:
+        residual.update(
+            CarbonCore="78d24374acd97badd6782bc180e009a3ed1436e54e1d818122be1ed738041219",
+            LaunchServices="505eb266474112fd7274d640767637b5d07ae7538ba9b4a67c9e313b80e277e6",
+            AppKit="9e0f6a1715e65120bee1d1a9c21cecd3dba99b1ff9ab1a3ea02c6d20f379279f",
         )
 
     def provider(parent, name, version, names, sources, deps):
@@ -107,18 +140,22 @@ def run(a):
             weak = {"__CFURLSetPackageProvider", "__CFURLSetPackageTypeProvider"}
             require("unused role handler stub", b"LSCopyAllRoleHandlersForContentType STUB"
                     in paths[install].read_bytes(), False)
-        verify(info, imports, {n for n, _, _ in imports}, [(d, public[d], 1) for d in deps], weak_flat=weak)
-        if deps:
-            require("icon family helpers", {n for n, o, _ in imports if o > 0},
+        bound = {n for n, o, _ in imports if o > 0}
+        count = len(FILE_API) if name == "LaunchServices" else 1
+        verify(info, imports, {n for n, _, _ in imports}, [(d, public[d], count) for d in deps], weak_flat=weak)
+        if name == "LaunchServices" and a.files:
+            require("file manager bindings", bound, set(FILE_API))
+        if name == "HIServices":
+            require("icon family helpers", bound,
                     {"_NewHandle", "__LSIconRefCopyContent"})
         return install
 
     carbon = provider("CoreServices", "CarbonCore", "945",
-                      ["_GetHandleSize", "_DisposeHandle", "_NewHandle"],
-                      ["MacMemory.cpp", "MacRecordHeap.c"], [])
+                      ["_GetHandleSize", "_DisposeHandle", "_NewHandle"] + (FILE_API if a.files else []),
+                      ["MacMemory.cpp", "MacRecordHeap.c"] + files, [])
     launch = provider("CoreServices", "LaunchServices", "1239.200.12",
                       ["_ReleaseIconRef", "_GetIconRefFromIconFamilyPtr", "__LSIconRefCopyContent"] + types,
-                      ["IconsCore.c"] + extras, [])
+                      ["IconsCore.c"] + extras, [carbon] if a.files else [])
     hi = provider("ApplicationServices", "HIServices", "628",
                   ["_IconRefToIconFamily"], ["IconRefs.c"], [carbon, launch])
     objects = [a.base/("constructor.o" if n == "AppKit/NSApplication.m" else object_name(n))
@@ -133,12 +170,16 @@ def run(a):
     calls = set(output("llvm-nm", "-ju", workspace))
     expected = {"_GetHandleSize", "_DisposeHandle", "_ReleaseIconRef",
                 "_GetIconRefFromIconFamilyPtr", "_IconRefToIconFamily"}
+    if a.files:
+        expected.add("_FSRefMakePath")
     if a.types:
         require("MacWorkspace disk image import", "_kUTTypeDiskImage" in calls, True)
+    if a.open:
+        require("MacWorkspace URL launch", "_LSOpenFromURLSpec" in calls, True)
     require("MacWorkspace icon calls", (calls & set.union(*public.values())) - set(types), expected)
     require("AppKit icon calls", requests & set.union(*public.values()), expected | set(types))
     require("AppKit residual", digest(a.work/"AppKit.flat"), residual["AppKit"])
-    verify(info, binds, requests, [(UI, exports(ui), 40), (carbon, public[carbon], 2),
+    verify(info, binds, requests, [(UI, exports(ui), 40), (carbon, public[carbon], 3 if a.files else 2),
                                   (launch, public[launch], 2 + len(types)), (hi, public[hi], 1)],
            weak_flat={"__LSOpenFileOnHost"}, reexports={UI})
 
@@ -148,4 +189,6 @@ if __name__ == "__main__":
     for arg in ("src", "base", "work"):
         parser.add_argument(arg, type=lambda p: Path(p).resolve())
     parser.add_argument("--types", action="store_true")
+    parser.add_argument("--open", action="store_true")
+    parser.add_argument("--files", action="store_true")
     run(parser.parse_args())
