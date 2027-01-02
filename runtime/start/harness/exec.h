@@ -139,6 +139,12 @@ static u32 replace_child(u64 *f) {
 #ifdef C05_PEER_CHILD
   /* Count before c05_exec commits. The thread port write must target
    * a private writable TSD page, never the pristine catalog. */
+  u32 limit = PRIVATE_LIMIT;
+#ifdef C05_PARENT_EXEC
+  int parent = !suspended.parent_pid;
+  if (parent && id != 2) return 8; /* never assume the service role */
+  if (parent) limit = MAX_PAGES;
+#endif
   u32 private_pages = 0;
   int has_tsd = 0, has_handoff = 0;
   for (u64 i = 0; i < d[5]; ++i) {
@@ -147,7 +153,7 @@ static u32 replace_child(u64 *f) {
     if (va == d[3] && perm == 1) has_handoff = 1;
     if (d[14] - va <= 16384 - 32 && perm == 3) has_tsd = 1;
   }
-  if (private_pages > PRIVATE_LIMIT || !has_tsd || !has_handoff) return 8;
+  if (private_pages > limit || !has_tsd || !has_handoff) return 8;
 #endif
   args.n = 1;
   args.used = 0;
@@ -161,27 +167,54 @@ static u32 replace_child(u64 *f) {
   /* Commit. Each exec bank has identical EL1 mappings and a separate
    * arena. Only immutable frames can be shared across launches. */
   if (last_version == ~0u) return 35; /* EAGAIN before replacement */
-  u32 port = c05_exec(&C05_FILES, &C05_PORTS, (u32)id);
+  u32 port;
+#ifdef C05_PARENT_EXEC
+  extern u32 c05_parent_exec(struct files *, struct ports *);
+  if (parent) port = c05_parent_exec(&C05_FILES, &C05_PORTS);
+  else
+#endif
+    port = c05_exec(&C05_FILES, &C05_PORTS, (u32)id);
   if (!port) return 35;
   pidversion = ++last_version;
-  original.arena = arena_entries;
-  original.tables = ntab;
-  original.signing = signing_status;
-  original.tsd = SYSREG_R(TPIDRRO_EL0);
-  replaced = parked.id ? 2 : 1;
+#ifdef C05_PARENT_EXEC
+  if (parent) {
+    parent_image = d;
+    exit_lo = d[7];
+    exit_hi = d[8];
+    clear_words(parent_pt, sizeof parent_pt);
+    clear_words(parent_used, sizeof parent_used);
+  } else
+#endif
+  {
+    original.arena = arena_entries;
+    original.tables = ntab;
+    original.signing = signing_status;
+    original.tsd = SYSREG_R(TPIDRRO_EL0);
+    replaced = parked.id ? 2 : 1;
+  }
   ntab = 0;
   clear_words(l1, sizeof l1);
   clear_words(tabs, sizeof tabs);
-  clear_words(resident[replaced-1], ENT);
-  arena_entries = exec_pt[replaced-1];
-  clear_words(arena_entries, sizeof exec_pt[0]);
   map_kernel();
   map_commpage();
   u64 *l2 = next_table(l1, VM_BASE >> 36);
+#ifdef C05_PARENT_EXEC
+  if (parent) {
+    arena_entries = parent_pt;
+  } else
+#endif
+  {
+    clear_words(resident[replaced-1], ENT);
+    arena_entries = exec_pt[replaced-1];
+    clear_words(arena_entries, sizeof exec_pt[0]);
+  }
   for (u32 i = 0; i < EXEC_PAGES / ENT; ++i)
     l2[((VM_BASE >> 25) & (ENT-1)) + i] = (u64)(arena_entries + i*ENT) | TABLE;
   u64 *handoff = 0;
   u64 next_pa = replaced == 2 ? CHILD_SECOND : CHILD_FIRST;
+#ifdef C05_PARENT_EXEC
+  if (parent) next_pa = 0x48000000ul;
+#endif
   for (u64 i = 0; i < d[5]; ++i) {
     u64 va = d[16+3*i], pa = (u64)d + CHILD_HEADER + i*16384;
 #ifdef C05_PEER_CHILD

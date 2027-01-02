@@ -279,7 +279,8 @@ def peer_exec(out, inputs, opts, pack, old_kernel):
             "C05_BOOTSTRAP_SECOND_SERVICE=com.apple.coreservices.launchservicesd"]),
             (pipe, ["C05_SAMPLE_FILES=1"])]:
         kernel.mkdir()
-        subprocess.run(["env", "C05_PEER_CHILD=1", *env, "sh",
+        subprocess.run(["env", "C05_PEER_CHILD=1",
+                        "C05_PARENT_EXEC=" + os.getenv("C05_TEST_PARENT_EXEC", "0"), *env, "sh",
                         root / "harness/build.sh", kernel], check=True)
 
     # Use the wide_store dependency grouping and a signed immutable section.
@@ -321,8 +322,16 @@ def peer_exec(out, inputs, opts, pack, old_kernel):
                 raise RuntimeError((kernel, status, serial[-1000:]))
 
         dest = out / ("peer-" + label)
-        rc, info, err = run["tstart"](str(dest), files, slides, images=images,
-            extra=flags + ["--stack-size", hex(37 * 16384)], args=[run["MAIN"], "S"])
+        # The fixture text can grow across a page boundary. Keep the
+        # measured mapping count fixed by adjusting only the test stack.
+        stack = 37
+        for attempt in range(2):
+            rc, info, err = run["tstart"](str(dest), files, slides, images=images,
+                extra=flags + ["--stack-size", hex(stack * 16384)], args=[run["MAIN"], "S"])
+            if rc or info["pages"] == 6986 or attempt:
+                break
+            stack += 6986 - info["pages"]
+            dest = out / ("peer-adjusted-" + label)
         if rc or info["pages"] != 6986:
             raise RuntimeError((label, info.get("pages"), err))
         pack(catalog, [dest], peer_child=True)
@@ -335,6 +344,48 @@ def peer_exec(out, inputs, opts, pack, old_kernel):
             raise RuntimeError((result, err))
         check(pipe, 37, stream)
         print("PASS signed peer 105 images, 6986 pages, R/RX protection and private stream state", label)
+
+        if os.getenv("C05_TEST_PARENT_EXEC") == "1":
+            # Same peer entry for the replacement and its fork/exec reader.
+            # Stage a distinct trusted writer path for the parked first job.
+            writer = out / ("peer-writer-" + label)
+            path = "/bin/writer"
+            rc, info, err = run["tstart"](str(writer), files, slides, main=path,
+                images=[(path, str(launcher)), *images[1:3]], args=[path, "w"],
+                extra=opts + ["--slide", f"{path}={slides['exe']:#x}"])
+            if rc:
+                raise RuntimeError((info, err))
+            boot = out / ("parent-exec-" + label)
+            rc, info, err = run["tstart"](str(boot), dict(files, c05prog=str(launcher)),
+                slides, extra=opts, args=[run["MAIN"], "j"])
+            if rc:
+                raise RuntimeError((info, err))
+            pack(catalog, [writer, dest], peer_child=True)
+            check(pipe, 37, boot)
+            # An unsigned second entry must be rejected before vector copy.
+            with catalog.open("r+b") as f:
+                f.seek(16 + 1040)
+                offset, = struct.unpack("<Q", f.read(8))
+                f.seek(offset + 15 * 8)
+                f.write(bytes(8))
+            check(pipe, 115, boot)
+            # The parent has a smaller private range than either child.
+            data = bytearray((dest / "launch.bin").read_bytes())
+            words = struct.unpack(f"<{len(data)//8}Q", data)
+            private = 1 + words[18::3].count(3)
+            for i in range(18, len(words), 3):
+                if private == 1537:
+                    break
+                if words[i] == 1 and words[i-2] != words[3]:
+                    struct.pack_into("<Q", data, i * 8, 3)
+                    private += 1
+            if private != 1537:
+                raise RuntimeError("insufficient read-only frames")
+            with catalog.open("r+b") as f:
+                f.seek(offset)
+                f.write(data)
+            check(pipe, 115, boot)
+            print("PASS signed parent exec, rollback, rights and fork restoration", label)
 
     # Size the private bank independently of total pages. The handoff needs
     # its own copy in addition to every RW page, including the main TSD.

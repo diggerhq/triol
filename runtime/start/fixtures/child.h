@@ -322,13 +322,14 @@ static int large_region(void) {
 static int stream_stage(char mode) {
   // W and Q are the first and second fork/exec pairs of this boot.
   unsigned version = audit_version();
-  if (!version || (mode == 'W' && version != 3) || (mode == 'Q' && version != 5)) return 226;
+  if (!version || ((mode == 'W' || mode == 'w') && version != 3) || (mode == 'Q' && version != 5) ||
+      (mode == 'q' && version != 6)) return 226;
   int err = large_region();
   if (err) return err;
   char buf[1024];
   long me = current_pid();
   private_word = me;
-  if (mode == 'Q') {
+  if (mode == 'Q' || mode == 'q') {
     unsigned total = 0;
     for (;;) {
       long n = file_call(396, 0, (u64)buf, 733, 0);
@@ -339,7 +340,7 @@ static int stream_stage(char mode) {
     }
   }
   unsigned service = 0, endpoint = 0;
-  if (mode == 'W') {
+  if (mode == 'W' || mode == 'w') {
     if (!check_live_name(file_call(39,0,0,0,0),1)) return 239;
     service = bootstrap();
     endpoint = mach(-26,0,0);
@@ -354,6 +355,12 @@ static int stream_stage(char mode) {
     if (i == 4 && mode == 'N') return n == -35 ? 25 : 204;
     if (i == 4 && mode == 'E') return n == -32 ? 26 : 205;
     if (n != 1024 || private_word != (u64)me || current_pid() != me) return 206;
+  }
+  if (mode == 'w') {
+    // The launcher's receive right died on replacement, even in transit.
+    if (take_right(endpoint,102,0,file_call(39,0,0,0,0),1) != ~0u ||
+        send_right(service,103,endpoint,20) != 0x10000003) return 125;
+    return audit_version() == version ? 23 : 227;
   }
   if (take_right(endpoint,102,0,file_call(39,0,0,0,0),1) != service ||
       send_right(service,103,endpoint,20)) return 230;
