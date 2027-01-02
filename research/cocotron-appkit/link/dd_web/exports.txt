@@ -1,0 +1,6 @@
+_DDResultGetCFTypeID
+_DDResultGetRange
+_DDScanQueryCreateFromString
+_DDScannerCopyResultsWithOptions
+_DDScannerCreate
+_DDScannerScanQuery
