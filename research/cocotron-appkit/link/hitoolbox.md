@@ -153,3 +153,26 @@ calls, eleven CoreGraphics window helpers and objc_msgSend. The isolated
 image retains 122 flat imports. AppKit must relink byte for byte.
 The signed queue executable is an input only. Its separate provider
 and guest test stay unchanged. Keep both diagnostic images on the host.
+
+### Foundation handler registration
+
+Foundation looks up five AE functions through dlopen and dlsym. The 21
+exports above omit AEInstallEventHandler and AERemoveEventHandler.
+Rebuild the export list from the same pinned objects in fresh scratch.
+
+```sh
+python3 -IB link/ae_handlers.py "$scratch/src" "$scratch/ae" "$scratch/handlers"
+```
+
+The host diagnostic has 23 direct exports and keeps all 13 CarbonCore
+bindings. The upstream receiver adds 12 flat imports for 96 total.
+Use handlers/AE.inputs for a separate strict relink. Never stage the
+dynamic-lookup image in the guest. Link ae_handlers.o against strict
+AE and libSystem with the bound-image lookup interpreter. The direct
+AEGetEventHandler import ensures AE is present before dlopen.
+
+Expected guest exit 37 covers opening AE, resolving all five names,
+installing a handler, recovering and invoking it with the original
+refcon, removing it, checking absence and closing the handle. Codes
+41 through 47 identify the failing step in order. The client does
+not test interprocess event delivery or the Foundation wrapper.
