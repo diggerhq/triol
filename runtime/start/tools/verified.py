@@ -17,70 +17,116 @@ ld = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
       "-no_fixup_chains"]
 
 
-def dense_fixups(out, lib, opts):
-    # Three images exceed the signed text probe's 153,188 fixups. A fourth
-    # crosses the aggregate ceiling without crossing any per-image bound.
-    obj = out / "array.o"
-    subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
-                    "-fno-stack-protector", "-c", root / "fixtures/fixup_array.c",
-                    "-o", obj], check=True)
-    libraries = []
-    for i in range(4):
-        name = f"/usr/lib/libarray{i}.dylib"
-        path = out / Path(name).name
-        subprocess.run(ld + ["-dylib", "-install_name", name, "-o", path, obj,
-                             files["libSystem.B.dylib"]], check=True)
-        libraries.append((name, str(path)))
-        if i < 2:
-            continue
-        main = out / f"dense{i}"
-        subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", main, build / "prog_s.o",
-                             build / "prog.o", files["libSystem.B.dylib"], lib,
-                             *[p for _, p in libraries]], check=True)
-        images = [(run["MAIN"], str(main)), (run["LIBSYS"], files["libSystem.B.dylib"]),
-                  (run["FIX"], str(lib)), *libraries]
-        for variant, (label, slides) in enumerate(run["SLIDES"].items()):
-            flags = []
-            for j, (install, _) in enumerate(libraries):
-                va = 0x400000000 + variant * 0x10000000 + j * 0x1000000
-                flags += ["--slide", f"{install}={va:#x}"]
-            if i == 2:
-                dest = out / f"dense-default-{label}"
-                rc, refusal, _ = run["tstart"](str(dest), files, slides,
-                                               extra=["--aliases", *flags], images=images)
-                if (rc != 1 or refusal.get("reason") != "too_many" or
-                        "fixups" not in refusal.get("detail", "") or dest.exists()):
-                    raise RuntimeError(("default fixup limit", refusal))
-            dest = out / f"dense-{i}-{label}"
-            rc, launch, err = run["tstart"](str(dest), files, slides, extra=opts + flags,
-                                            images=images)
-            if i == 3:
-                if (rc != 1 or launch.get("reason") != "too_many" or
-                        "fixups" not in launch.get("detail", "") or dest.exists()):
-                    raise RuntimeError(("aggregate overflow", launch, err))
-                continue
-            if rc:
-                raise RuntimeError((launch, err))
-            pcs = [int(pc, 16) for _, pc in launch["inits"]]
-            arrays = [r for r in launch["regions"] if r["name"].startswith("libarray")
-                      and r["name"].endswith(":__TEXT")]
-            if len(arrays) != 3 or not all(any(int(r["va"], 16) <= pc < int(r["va"], 16) + int(r["len"], 16)
-                                               for pc in pcs) for r in arrays):
-                raise RuntimeError("missing pointer-array initializer")
-            serial = run["qemu"](str(dest), files["kernel.elf"], 15)
-            if "C05 K EXIT status=37 via=libSystem" not in serial:
-                raise RuntimeError(serial[-600:])
-            print("PASS signed 153600 pointer slots", label)
-
-
-def wide_store(out, lib, opts, lookup=False):
-    # Keep direct dependencies below the per-image limit. A second level
-    # exercises graph indices above bit 63 in the aliases profile.
+def signed_system(out):
     system = out / "libSystem.B.dylib"
     subprocess.run([flag for flag in ld if flag != "-no_fixup_chains"] +
                    ["-fixup_chains", "-dylib", "-install_name", run["LIBSYS"],
                     "-compatibility_version", "1", "-current_version", "1",
                     "-o", system, build / "libsystem.o"], check=True)
+
+    return system
+
+
+def dense_fixups(out, lib, opts):
+    system = signed_system(out)
+
+    def array(index, slots, chained=False, signed=True):
+        obj = out / f"array-{slots}.o"
+        if not obj.exists():
+            subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+                            "-fno-stack-protector", f"-DSLOT_COUNT={slots}", "-c",
+                            root / "fixtures/fixup_array.c", "-o", obj], check=True)
+        name = f"/usr/lib/libarray{index}.dylib"
+        path = out / Path(name).name
+        flags = list(ld)
+        if chained:
+            flags[flags.index("-no_fixup_chains")] = "-fixup_chains"
+        if not signed:
+            flags[flags.index("-adhoc_codesign")] = "-no_adhoc_codesign"
+        subprocess.run(flags + ["-dylib", "-install_name", name, "-o", path, obj, system], check=True)
+        return name, str(path)
+
+    def check(case, libraries, options, refusal=None, total=None):
+        main = out / f"dense-{case}"
+        subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", main, build / "prog_s.o",
+                             build / "prog.o", system, lib, *[p for _, p in libraries]], check=True)
+        images = [(run["MAIN"], str(main)), (run["LIBSYS"], str(system)),
+                  (run["FIX"], str(lib)), *libraries]
+        for variant, (label, slides) in enumerate(run["SLIDES"].items()):
+            flags = list(options)
+            for j, (install, _) in enumerate(libraries):
+                va = 0x400000000 + variant * 0x10000000 + j * 0x1000000
+                flags += ["--slide", f"{install}={va:#x}"]
+            dest = out / f"dense-{case}-{label}"
+            rc, launch, err = run["tstart"](str(dest), files, slides, extra=flags, images=images)
+            if refusal:
+                reason, detail = refusal
+                if (rc != 1 or launch.get("reason") != reason or
+                        detail not in launch.get("detail", "") or dest.exists()):
+                    raise RuntimeError((case, launch, err))
+                print("PASS refused", case, reason, label)
+                continue
+            if rc:
+                raise RuntimeError((launch, err))
+            counts = launch["fixup_counts"]
+            if total is not None and sum(counts) != total:
+                raise RuntimeError((case, total, counts))
+            pcs = [int(pc, 16) for _, pc in launch["inits"]]
+            arrays = [r for r in launch["regions"] if r["name"].startswith("libarray")
+                      and r["name"].endswith(":__TEXT")]
+            if len(arrays) != len(libraries) or not all(
+                    any(int(r["va"], 16) <= pc < int(r["va"], 16) + int(r["len"], 16)
+                        for pc in pcs) for r in arrays):
+                raise RuntimeError("missing pointer-array initializer")
+            serial = run["qemu"](str(dest), files["kernel.elf"], 15)
+            if "C05 K EXIT status=37 via=libSystem" not in serial:
+                raise RuntimeError(serial[-600:])
+            print("PASS signed fixups", case, sum(counts), label, counts)
+        if not refusal:
+            return counts
+
+    # Three arrays exceed the signed text probe's 153,188 fixups.
+    libraries = [array(i, 51200) for i in range(4)]
+    aggregate = ("too_many", "fixups")
+    check("default", libraries[:3], ["--aliases"], aggregate)
+    counts = check("verified", libraries[:3], opts)
+    check("normal-over", libraries, opts, aggregate)
+
+    # Account for the main, libSystem, fixture and compiler-generated actions
+    # outside each array. Change just one slot at the large-store boundary.
+    large = [*opts, "--large-store"]
+    libraries.append(array(4, 51200))
+    limit = 274432
+    overhead = counts[3] - 51200
+    last = limit - sum(counts[:3]) - 5 * 51200 - 6 * overhead
+    check("large", libraries + [array(5, last)], large, total=limit)
+    check("large-over", libraries + [array(5, last + 1)], large, aggregate)
+    # Classic constructors use a rebased pointer. Chained images may
+    # instead use an initializer offset, so measure each format separately.
+    for chained in (False, True):
+        fmt = "chain" if chained else "classic"
+        base = check(fmt, [array(0, 65536 - overhead, chained)], opts)
+        extra = base[3] - (65536 - overhead)
+        refusal = ("too_many_fixups", "/usr/lib/libarray0.dylib")
+        check(fmt + "-default-over", [array(0, 65537 - extra, chained)], opts, refusal)
+        check(fmt + "-unsigned", [array(0, 65537 - extra, chained, False)], large, refusal)
+        for size in (67287, 67303, 69632):
+            check(f"{fmt}-{size}", [array(0, size - extra, chained)], large,
+                  total=sum(base[:3]) + size)
+        # Keep the enlarged image parseable but invalidate a signed text page.
+        path = out / "libarray0.dylib"
+        data = bytearray(path.read_bytes())
+        data[0x1000] ^= 1
+        path.write_bytes(data)
+        check(fmt + "-tampered", [(refusal[1], str(path))], large,
+              ("image_mismatch", "signature preflight denied"))
+        check(fmt + "-over", [array(0, 69633 - extra, chained)], large, refusal)
+
+
+def wide_store(out, lib, opts, lookup=False):
+    # Keep direct dependencies below the per-image limit. A second level
+    # exercises graph indices above bit 63 in the aliases profile.
+    system = signed_system(out)
     if lookup:
         for stem, flags in [("leaf", []), ("provider", ["-DPROVIDER"])]:
             subprocess.run(["clang", "--target=arm64-apple-macos14", "-ffreestanding",

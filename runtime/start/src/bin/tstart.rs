@@ -411,6 +411,12 @@ fn main() {
         .join(",");
     j.push(']');
     if verify {
+        // Count the applied actions in launch image order, excluding dyld.
+        let mut counts = vec![0usize; l.program.images.len()];
+        for &(image, _, _) in &l.program.fixups {
+            counts[image] += 1;
+        }
+        j += &format!(",\"fixup_counts\":{counts:?}");
         j += &format!(
             ",\"k08_main_slots\":{},\"k08_main_text_bytes\":{}",
             report.checked, report.compared
