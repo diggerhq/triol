@@ -44,12 +44,13 @@ static u32 bound_count;
 static struct {
   const u8 *data;
   u64 length;
+  const char *path;
 } image_files[MAX_IMAGES];
 
 // Every program image stays loaded. C05 never grants write access to
 // originally read-only pages. Consult the immutable TST0 load commands,
 // not the caller's pointer or the public image list.
-static _Bool memory_immutable(const void *address, u64 length) {
+static const char *segment_path(const void *address, u64 length, _Bool immutable_only) {
   u64 start = (u64)address;
   if (!start || !length || length > ~0ul - start)
     return 0;
@@ -70,13 +71,24 @@ static _Bool memory_immutable(const void *address, u64 length) {
       if (rd32(cmd) == 0x19) { // LC_SEGMENT_64
         if (size < 72) return 0;
         u64 base = rd64(cmd + 24);
-        if (va >= base && inside(va - base, length, rd64(cmd + 32)))
-          return (rd32(cmd + 60) & 3) == 1; // readable, never writable
+        u32 prot = rd32(cmd + 60);
+        if (prot && va >= base && inside(va - base, length, rd64(cmd + 32))) {
+          if (immutable_only && (prot & 3) != 1) return 0;
+          return image_files[i].path;
+        }
       }
       at += size;
     }
   }
   return 0;
+}
+
+static _Bool memory_immutable(const void *address, u64 length) {
+  return segment_path(address, length, 1) != 0;
+}
+
+static const char *image_path_containing_address(const void *address) {
+  return segment_path(address, 1, 0);
 }
 
 // Keep the original read-only launch path separate from the public image
@@ -246,6 +258,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)get_executable_path;
   else if (matches(name, "__dyld_is_memory_immutable"))
     *result = (void *)memory_immutable;
+  else if (matches(name, "__dyld_image_path_containing_address"))
+    *result = (void *)image_path_containing_address;
   else if (matches(name, "__dyld_dladdr"))
     *result = (void *)header_address;
   else if (matches(name, "__dyld_process_is_restricted"))
@@ -326,6 +340,7 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count,
       fail(3);
     image_files[i].data = data;
     image_files[i].length = len;
+    image_files[i].path = records[i].path;
     if (i == 0) {
       executable_path = records[i].path;
       executable_size = (u32)(at - start + 1);
