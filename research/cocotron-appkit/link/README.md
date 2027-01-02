@@ -1,5 +1,9 @@
 # ARM64 AppKit export check for Ghostty
 
+Follow the [combined AppKit relink](appkit.md) and [Swift overlay](overlay/README.md)
+to check Ghostty’s separate framework and Swift dependencies.
+See the [HIToolbox experiment](hitoolbox.md) for event dispatch and queue checks.
+
 Research only. Both strict links fail. The subsequent diagnostic links use
 `-undefined dynamic_lookup` to inspect exports despite missing dependencies.
 Keep these images out of the guest store. No API behaviour, process startup
@@ -99,3 +103,9 @@ compatibility or guest execution. Keep all build products outside Git.
 See [CoreText font and shaping coverage](fonts.md) for the expanded host diagnostic.
 
 [Check Onyx2D bindings](onyx.md) after building both graphics and text diagnostics.
+
+[Font engines](engines.md) checks HarfBuzz and FreeType bindings in the Onyx2D and CoreText diagnostics.
+
+[Fontconfig bindings for Onyx2D](fontconfig.md) extend the FreeType experiment.
+
+[Native image codec check](jpeg.md) checks the ARM64 JPEG, PNG, GIF and zlib bindings.

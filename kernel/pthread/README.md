@@ -13,7 +13,7 @@ that runs multi-threaded programs through them.
 | `ulock_wait`, `ulock_wait2` | 515, 544 | `UL_COMPARE_AND_WAIT`, `UL_COMPARE_AND_WAIT64`, `UL_UNFAIR_LOCK`. Compare and block are one step. Returns the count of other waiters; a changed value returns at once; EDOM on an opcode clash; EOWNERDEAD when an unfair lock names no thread; `ULF_NO_ERRNO` gives `-errno`. |
 | `ulock_wake` | 516 | Oldest waiter first; `ULF_WAKE_ALL`; `ULF_WAKE_THREAD` is unsupported until F03 has a targeted wake. ENOENT with no waiters. Each woken waiter returns the waiters still left. |
 | `workq_open` | 367 | After register. |
-| `workq_kernreturn` | 368 | `QUEUE_NEWSPISUPP`, `QUEUE_REQTHREADS`, `THREAD_RETURN`, `SHOULD_NARROW` (never narrows), `SET_EVENT_MANAGER_PRIORITY` (recorded). |
+| `workq_kernreturn` | 368 | `QUEUE_NEWSPISUPP`, `QUEUE_REQTHREADS`, `THREAD_RETURN`, `SHOULD_NARROW` (never narrows), `SET_EVENT_MANAGER_PRIORITY` (recorded), `SETUP_DISPATCH` (v2). |
 
 **First thread-request policy.** Requests are counted, not queued by QoS (one
 vCPU runs one thread at a time; libdispatch orders the work in user space). A
@@ -31,7 +31,15 @@ mapping; the upcall is libpthread's: `x0` self, `x1` port, `x2` stack bottom,
 `pthread_markcancel`, `pthread_canceled`, `semwait_signal`, and the paths
 `bsdthread_suspended`, `bsdthread_terminate_sem`, `ulock_wake_thread`, `ulock_timeout` (only when
 the wait would block), `ulock_shared`, `workq_reqthreads2`,
-`workq_kevent_return`, `workq_workloop_return`, `workq_setup_dispatch`.
+`workq_kevent_return`, `workq_workloop_return`.
+
+After pthread registration, operation 0x400 stores the serial and label
+offsets from a 24-byte version 2 record with zero flags. The signed
+HIToolbox probe passed offsets 64 and 0. The kernel copies values only
+and starts no worker. Identical repeats succeed. Conflicting repeats
+return EBUSY, invalid headers or sizes EINVAL, and unreadable records
+EFAULT. The EL0 test checks a truncated record followed by two valid
+calls before creating the eight threads.
 `os_sync_wait_on_address` is libSystem over `ulock_wait2`, so it needs no
 call of its own; timed waits are refused until F03 has timeouts.
 

@@ -605,3 +605,60 @@ Run `C05_TEST_DISK=1 bash check.sh` with e2fsprogs on PATH. Two signed
 boots test a 32 KiB file, redirected child output, truncation of an existing file,
 fresh-boot readback, unchanged neighbors and a byte-identical second disk
 after a read-only workload. The test creates its own temporary image.
+
+### Single-task Unix streams
+
+Set `C05_UNIX=1` when running `harness/build.sh OUT` to route signed
+launches with an initial thread through K06. The normal harness still
+reports ENOSYS for socket. This opt-in kernel has a private /tmp, one
+32-slot K06 descriptor table and no NIC. K06 stores F01 handles behind
+guest descriptors. File operations translate the handle before entering
+F01. SCM_RIGHTS duplicates a reference to the open file description so
+a queued descriptor survives unlink and sender close. EL1 has 8 MiB of
+stack for construction of the fixed socket tables.
+
+Darwin poll (230) uses the F07 event hub with K06 Unix stream readiness.
+Up to 32 pollfd entries can observe pending accepts, queued bytes, peer
+buffer capacity and half-closes without consuming data or rights. Negative
+descriptors are ignored, closed slots report POLLNVAL, and arrays containing
+open F01 files return EOPNOTSUPP. Zero-timeout scans may return zero.
+If no entry is ready and the timeout requests a wait, the single-task
+profile returns EAGAIN, including for an infinite timeout.
+
+Only AF_UNIX streams are enabled. K06 owns socket names separately
+from the filesystem. There is no prebound compositor or host socket.
+The single-task harness returns EAGAIN when K06 requests a wait and
+reports EPIPE without signal delivery. Serial input and fork/exec
+builds cannot use this profile.
+
+`tools/unix.py` runs from check.sh. It boots the same signed client
+against both kernels at two slide sets. The default kernel returns
+ENOSYS. The Unix kernel checks an absent listener, connects a client
+and server, and transfers an unlinked buffer via sendmsg and recvmsg.
+After the sender closes its handle, the receiver reads the pixel and
+checks peer EOF and descriptor closure. This tests transport only.
+
+### One-frame Wayland test
+
+From runtime/start, create an output directory and run
+`C05_DISPLAY=1 sh harness/build.sh OUT`. This opts into the Unix profile
+and starts the X01 software compositor inside EL1. For a libwayland
+client set the guest's `XDG_RUNTIME_DIR=/tmp` and use the default
+`wayland-0` display. No host socket, NIC or GPU is involved.
+
+One EL0 client connects to a separate K06 descriptor table. The harness
+services the peer synchronously after network calls. It snapshots regular
+files received via SCM_RIGHTS with pread and releases the references.
+Finish writing before sending the descriptor. Later writes are invisible.
+A single file may use all 512 existing F01 blocks (256 KiB) in this
+profile. The 16 MiB allocation arena lasts one boot and never reclaims
+space. Use only short, trusted tests. X01 requests close after the first
+mapped frame. At exit the serial log gives the mapping flag and FNV-1a
+hash of the 800×600 BGRA output.
+
+`tools/display.py` runs in check.sh. Its signed ARM64 wire client uses
+the fixture libSystem and sends a 320×200 XRGB pattern in a 256800-byte
+unlinked file. Both layouts must match an independent full-frame model
+and receive buffer release, sync and close. Omitting the final commit
+must leave the background unchanged. This exercises the Wayland protocol
+directly. Running a libwayland application is a separate check.

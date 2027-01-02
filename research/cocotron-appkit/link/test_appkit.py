@@ -1,0 +1,61 @@
+"""Offline controls for the combined AppKit diagnostic."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from link.appkit import COLLECTION, KEYS, LAYOUT, UI, check_client
+from link.onyx import verify
+from link.imageio import native_heif
+
+
+class AppKit(unittest.TestCase):
+    def test_optional_elf_backend(self):
+        load = "    pthread_once(&backend_once, loadBackend);"
+        fixture = "\n".join(["#include <elfcalls.h>", "extern struct elf_calls *_elfcalls;",
+                             "static struct {} host;", "static pthread_once_t backend_once;",
+                             "loadBackend", "static bool formatAvailable", load,
+                             "return host.supported && host.supported(type);", load,
+                             "if (!host.open) return nil;"])
+        native = native_heif(fixture)
+        self.assertNotIn("elfcalls", native)
+        self.assertNotIn("loadBackend", native)
+        self.assertIn("if (!host.open) return nil;", native)
+        self.assertIn("host.supported &&", native)
+        for remove in [load, "if (!host.open)", "host.supported &&"]:
+            with self.assertRaises(ValueError):
+                native_heif(fixture.replace(remove, "", 1))
+
+    def test_reexport_and_ordinal(self):
+        info = {"dylibs": [{"name": UI, "kind": "reexport"}, {"name": LAYOUT, "kind": "load"}]}
+        binds = [("key", 1, False), ("other", -2, True)]
+        providers = [(UI, {"key"}, 1), (LAYOUT, set(), 0)]
+
+        def check(rows):
+            verify(info, rows, {"key", "other"}, providers, weak_flat={"other"}, reexports={UI})
+
+        check(binds)
+        with self.assertRaises(ValueError):
+            check([("key", 2, False), binds[1]])
+        info["dylibs"][0]["kind"] = "load"
+        with self.assertRaises(ValueError):
+            check(binds)
+
+    def test_client_names(self):
+        direct = {f"direct{i}" for i in range(84)}
+        required = direct | KEYS
+        weak = {f"weak{i}" for i in range(6)}
+        direct.update({"_NSApplicationMain", "_NSBeep"})
+        providers = {UI: KEYS, LAYOUT: set(), COLLECTION: set()}
+        check_client(required, weak, direct, providers)
+        for name in ("_NSApplicationMain", "_NSBeep", "direct0"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                check_client(required, weak, direct - {name}, providers)
+        with self.assertRaises(ValueError):
+            check_client(required, weak, direct, {**providers, UI: set()})
+        with self.assertRaises(ValueError):
+            check_client(required, weak, direct, {**providers, LAYOUT: {"weak0"}})
+
+
+if __name__ == "__main__":
+    unittest.main()

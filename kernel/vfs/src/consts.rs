@@ -73,7 +73,11 @@ pub const MAX_DIRENTS: usize = 128;
 pub const BLOCK: usize = 512;
 pub const MAX_BLOCKS: usize = 512;
 /// Blocks one file may index: files larger than FILE_BLOCKS * BLOCK bytes give EFBIG.
+#[cfg(not(feature = "large-files"))]
 pub const FILE_BLOCKS: usize = 64;
+/// Display tests can use the entire existing store for one shared buffer.
+#[cfg(feature = "large-files")]
+pub const FILE_BLOCKS: usize = MAX_BLOCKS;
 pub const MAX_FILE: u64 = (FILE_BLOCKS * BLOCK) as u64;
 /// System-wide open file descriptions (ENFILE).
 pub const MAX_OPEN: usize = 64;
