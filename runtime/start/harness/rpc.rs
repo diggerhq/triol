@@ -117,6 +117,8 @@ pub unsafe extern "C" fn c05_rpc(
         Err(_) => return SEND_INVALID_HEADER,
     };
     let destination_ok = match m.id {
+        #[cfg(feature = "entry-owner")]
+        4902 => ports.entry.as_ref().is_some_and(|s| s.has_entry(&ports.ipc, task, m.remote)),
         200 | 206 => ports.host.refs != 0 && m.remote == ports.host.send,
         1000 => ports.clock.refs != 0 && m.remote == ports.clock.send,
         _ => ports.ipc.task_of_name(task, m.remote) == Some(task),
@@ -132,6 +134,10 @@ pub unsafe extern "C" fn c05_rpc(
     }
     if m.voucher != 0 {
         return SEND_INVALID_VOUCHER;
+    }
+    #[cfg(feature = "entry-owner")]
+    if let Some(status) = crate::entry_owner::dispatch(ports, &m, buf, args, writable_reply_bytes, out) {
+        return status;
     }
     let d = &m.data;
     enum Reply {
@@ -419,7 +425,9 @@ pub unsafe extern "C" fn c05_rpc(
             // Destroy only after the receive capacity check above.
             #[cfg(feature = "unix")]
             let status = ports.destroy_local(task, name);
-            #[cfg(not(feature = "unix"))]
+            #[cfg(feature = "entry-owner")]
+            let status = crate::entry_owner::update(&mut ports.entry, &mut ports.ipc, |i| i.destroy_name(task, name));
+            #[cfg(not(any(feature = "unix", feature = "entry-owner")))]
             let status = ports.ipc.destroy_name(task, name);
             if status == KERN_SUCCESS {
                 for service in [&mut ports.host, &mut ports.clock]

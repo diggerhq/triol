@@ -8,6 +8,10 @@
 
 use tirol_commpage::{caps, layout, page};
 use tirol_mach::{Ipc, TaskId};
+#[cfg(feature = "entry-owner")]
+mod entry_owner;
+#[cfg(all(feature = "entry-owner", any(feature = "unix", feature = "single-child")))]
+compile_error!("entry-owner requires the single base task");
 #[cfg(feature = "ext2")]
 mod disk;
 mod files;
@@ -89,6 +93,8 @@ impl Service {
 }
 
 pub struct Ports {
+    #[cfg(feature = "entry-owner")]
+    entry: Option<entry_owner::State>,
     #[cfg(feature = "unix")]
     runloop: runloop::Names,
     ipc: Ipc,
@@ -101,6 +107,8 @@ pub struct Ports {
 #[no_mangle]
 pub static mut C05_PORTS: Ports = EMPTY_PORTS;
 const EMPTY_PORTS: Ports = Ports {
+    #[cfg(feature = "entry-owner")]
+    entry: None,
     #[cfg(feature = "unix")]
     runloop: [None; tirol_mach::MAX_NAMES],
     ipc: Ipc::new(),
@@ -180,6 +188,9 @@ pub extern "C" fn c05_self_trap(
             ipc.change_member(task, x1, x2, selector == -22)
         }
         -18 if ipc.task_of_name(task, x0) == Some(task) => {
+            #[cfg(feature = "entry-owner")]
+            let result = entry_owner::update(&mut ports.entry, ipc, |i| i.deallocate(task, x1));
+            #[cfg(not(feature = "entry-owner"))]
             let result = ipc.deallocate(task, x1);
             if result == 0 {
                 ports.host.release(x1);

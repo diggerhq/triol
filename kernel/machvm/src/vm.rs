@@ -890,7 +890,7 @@ impl Vm {
     }
 
     /// The verified allocation trap supplies the lifetime of the task owning this map.
-    pub(crate) fn allocate_for_task<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
+    pub fn allocate_for_task<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
         &mut self,
         env: Env<'_, M, A, F, T>,
         map: MapId,

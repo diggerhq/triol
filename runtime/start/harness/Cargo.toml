@@ -10,6 +10,8 @@ path = "commpage.rs"
 crate-type = ["staticlib"]
 
 [dependencies]
+tirol-memory = { path = "../../../kernel/memory", optional = true }
+tirol-mmu = { path = "../../../kernel/mmu", optional = true }
 tirol-traps = { path = "../../../kernel/traps", optional = true }
 tirol-vfs-darwin = { path = "../../../kernel/vfs-darwin" }
 tirol-pthread = { path = "../../../kernel/pthread", optional = true }
@@ -38,6 +40,7 @@ codegen-units = 1
 [workspace]
 
 [features]
+entry-owner = ["dep:tirol-memory", "dep:tirol-mmu"]
 worker = ["unix", "dep:tirol-traps"]
 display-input = ["display"]
 display = ["dep:tirol-bootscreen", "unix", "dep:tirol-compositor", "tirol-vfs/display-pools"]
