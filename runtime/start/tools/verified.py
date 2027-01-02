@@ -728,6 +728,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 raise RuntimeError((label, mode, serial[-500:]))
             print("PASS sparse arena", label, mode)
         for mode, expected in [("f", "C05 K FAULT ec=0x24 iss=0x4f "),
+                               ("g", "C05 K FAULT ec=0x24 iss=0x4f "),
                                ("m", "C05 K EXIT status=37 via=libSystem"),
                                ("b", "C05 K EXIT status=37 via=libSystem"),
                                ("p", "C05 K EXIT status=37 via=libSystem"),

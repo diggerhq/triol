@@ -433,7 +433,7 @@ u32 c05_replace_page(u64 va, u64 reply) {
   return 0;
 }
 
-/* Restrict one permanent anonymous page. A maximum is an upper bound,
+/* Restrict one private launch page. A maximum is an upper bound,
  * so never make a currently inaccessible page readable. */
 #define MAX_READ (1ul << 57)
 u32 c05_max_read(u64 va, u64 reply) {
@@ -442,7 +442,7 @@ u32 c05_max_read(u64 va, u64 reply) {
   if (reply < va + 16384 && reply + 44 > va) return 4;
   u64 *p = user_leaf(va);
   if (!p) return 1;
-  u64 required = PERMANENT | ORIGINAL_RW | UXN;
+  u64 required = ORIGINAL_RW | UXN;
   if ((*p & required) != required) return 2;
   *p |= MAX_READ;
   if ((*p & AP_RO) == AP_RW) *p |= AP_RO;
