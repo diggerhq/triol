@@ -703,19 +703,23 @@ port sets as the task RPCs. The dispatch subset of mach_port_construct
 optional queue limit. mach_port_destruct (-25) checks the full guard
 and accepts a send delta of zero or minus one. Guard mismatches return
 an error without raising a guard exception. Ordinary destroy cannot
-remove a guarded port. The idle mk_timer subset allocates a receive
-right (-91), cancels with zero time remaining (-94) and destroys (-92).
-Arming (-93, -95) returns KERN_NOT_SUPPORTED. No timer fires.
-The signed Unix fixture exercises both port types beyond the capacity
-of the name table, including failed construction and stale names.
+remove a guarded port. The Unix mk_timer subset creates a receive right
+(-91), arms or replaces an absolute virtual-counter deadline (-93),
+cancels and returns the prior unexpired deadline or zero (-94), and
+destroys the timer (-92). Leeway (-95) remains unsupported. Each timer
+keeps one pending expiration. Cancellation preserves a due notification
+and repeated expirations coalesce until successful delivery.
 
-The Unix profile also supports receive-only mach_msg polls (-31) with
-zero timeout, send size and notify name. Options 0x102 and the observed
-CFRunLoop 0x07000906 are accepted. An empty receive right or a set with
-no queued messages returns MACH_RCV_TIMED_OUT without writing the buffer.
-Invalid and stale names return MACH_RCV_INVALID_NAME. Queued messages,
-blocking waits and trailer delivery remain unsupported. The harness
-rejects these without consuming a message.
+Receive-only mach_msg (-31) accepts zero-time polls (0x102, 0x07000906)
+and the CFRunLoop wait (0x07000806) with zero send size and notify name.
+An empty poll returns MACH_RCV_TIMED_OUT without writing the buffer.
+Invalid names return MACH_RCV_INVALID_NAME. The earliest timer on the
+right or in the set supplies a 48-byte expiration message with an 8-byte
+or 68-byte format-0 trailer. Audit and label fields are zero in this
+single-task profile. An undersized or unwritable buffer leaves it pending.
+Delivery is synchronous. EL1 spins only for a wait within one second of
+the deadline. Longer waits, waits without a timer and ordinary queued
+traffic remain unsupported. This does not provide scheduler wakeups.
 
 Darwin kqueue (362) allocates in the same descriptor table as sockets
 and files. The single-task profile connects kevent64 (369) and

@@ -109,13 +109,39 @@ static int check_ports(void) {
   }
   if (trap(-24,task,1,guard,(word)&port,0) != 1 ||
       trap(-24,task,(word)&options,guard,1,0) != 1) return 87;
+  unsigned a = trap(-91,0,0,0,0,0), b = trap(-91,0,0,0,0,0);
+  word deadline, hz, cancelled = 0;
+  __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+  if (!a || !b || trap(-22,task,a,set,0,0) || trap(-22,task,b,set,0,0) ||
+      trap(-93,a,~0ul,0,0,0) || trap(-93,b,~0ul,0,0,0) ||
+      trap(-31,(word)buffer,poll,0,sizeof buffer,set) != timeout ||
+      trap(-94,b,1,0,0,0) != 1 || trap(-94,b,(word)&cancelled,0,0,0) ||
+      cancelled != ~0ul) return 97;
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(deadline));
+  deadline += hz / 200;
+  buffer[29] = 0xabc;
+  if (trap(-93,b,deadline,0,0,0) ||
+      trap_args(-31,(word)buffer,0x07000806,0,sizeof buffer,set,~0u,0)) return 98;
+  word now;
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(now));
+  if (now < deadline || buffer[0] != 0x1100 || buffer[1] != 48 ||
+      buffer[2] || buffer[3] != b || buffer[4] || buffer[5] ||
+      buffer[12] || buffer[13] != 68 || buffer[14] || buffer[29] != 0xabc ||
+      trap(-31,(word)buffer,poll,0,sizeof buffer,set) != timeout) return 99;
+  if (trap(-93,a,0,0,0,0) || trap(-94,a,(word)&cancelled,0,0,0) || cancelled ||
+      trap(-31,(word)buffer,poll,0,48,set) != 0x10004004 ||
+      trap(-31,1,poll,0,sizeof buffer,set) != 0x10004008 ||
+      trap(-31,(word)buffer,poll,0,sizeof buffer,set) || buffer[3] != a ||
+      trap(-93,a,1,0,0,0) || trap(-31,(word)buffer,poll,0,sizeof buffer,set) ||
+      buffer[14] != 1 || trap(-92,a,0,0,0,0) || trap(-92,b,0,0,0,0) ||
+      trap(-31,(word)buffer,poll,0,sizeof buffer,set) != timeout) return 100;
   word idle = 123;
   for (int i=0; i<40; i++) {
     unsigned timer = trap(-91,0,0,0,0,0);
     if (!timer || trap(-22,task,timer,set,0,0) ||
         trap(-23,task,timer,set,0,0)) return 88;
     if (trap(-94,timer,(word)&idle,0,0,0) || idle ||
-        trap(-93,timer,1,0,0,0) != 46) return 89;
+        trap(-95,timer,0,1,0,0) != 46) return 89;
     if ((i%2 ? destroy_port(task,reply,timer) : trap(-92,timer,0,0,0,0)) || !trap(-92,timer,0,0,0,0) ||
         !trap(-92,set,0,0,0,0)) return 90;
   }
