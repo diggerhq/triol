@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
 # Without a Foundation module this only compiles the isolated object.
+sources=(Entity.swift)
+digest=dbb3eff83bbaf0710f2b2bf3ad159d4a74ad561e2d149b7e8b453a2dbb6cb956
+if [[ ${1:-} == --uuid ]]; then
+    shift
+    if (( $# < 4 )); then
+        echo "--uuid requires a combined Foundation module" >&2
+        exit 2
+    fi
+    sources+=(UUIDEntity.swift)
+    digest=488cf4693771f43fd171339f288d01e9c8a46baa15beca082535436deb5e84ab
+fi
 if (( $# != 3 && $# != 4 && $# != 6 )); then
-    echo "usage: $0 CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
+    echo "usage: $0 [--uuid] CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
     exit 2
 fi
 set -euo pipefail
@@ -33,7 +44,7 @@ if (( $# == 3 )); then
     module=$out/Foundation.swiftmodule
     compile -module-name Foundation -emit-module FoundationInterface.swift -o "$module"
 fi
-compile -module-name AppIntents -I "$(dirname "$module")" -emit-object Entity.swift \
+compile -module-name AppIntents -I "$(dirname "$module")" -emit-object "${sources[@]}" \
     -emit-loaded-module-trace-path "$out/loaded.json" -o "$out/Entity.o"
 python3 -I tests/module.py "$out/loaded.json" "$module"
 llvm-nm -gj --defined-only "$out/Entity.o" | sort -u >"$out/names"
@@ -46,7 +57,7 @@ awk -F '\t' '$4 ~ /AppIntents.framework/ && $6 ~ /ghostty/ {print $5}' \
     ../../../research/v2-demand/matrix.tsv | sort -u >"$out/demand"
 comm -12 "$out/demand" "$out/names" >"$out/matches"
 grep -Fxq '_$s10AppIntents0A6EntityMp' "$out/matches"
-echo "dbb3eff83bbaf0710f2b2bf3ad159d4a74ad561e2d149b7e8b453a2dbb6cb956  $out/matches" | sha256sum -c -
+echo "$digest  $out/matches" | sha256sum -c -
 if (( $# == 6 )); then
     sw=$runtime/install/lib/swift
     compile -module-name AppIntents -parse-stdlib -emit-object Default.swift -o "$out/Default.o"

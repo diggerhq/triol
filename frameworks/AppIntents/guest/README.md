@@ -96,3 +96,16 @@ and six also requests a strict host link with the default foreground policy
 and projected value. This mode first verifies failure without Foundation,
 then checks that the linked image retains the entity matches and both
 existing getters. It never links the test resource.
+
+### UUID entity identifiers
+
+With the shared Foundation sources from #857 and #855, run
+`./uuid-check.sh /path/to/Localization.swift /path/to/UUID.swift` on Linux.
+The client imports the UUID conformance through AppIntents. The test checks
+the exact witness reference, an omitted-conformance link failure, canonical
+round trips, malformed inputs and an interpolated display title.
+
+Pass `--uuid` before CACHE in the ARM64 command when the supplied Foundation
+module includes UUID. This adds one required witness. Conversion delegates
+to Foundation's UUID initializer and uuidString getter. The uppercase
+canonical spelling is a compatibility assumption pending native comparison.
