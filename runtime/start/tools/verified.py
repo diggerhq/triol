@@ -96,7 +96,7 @@ def dense_fixups(out, lib, opts):
     # outside each array. Change just one slot at the large-store boundary.
     large = [*opts, "--large-store"]
     libraries.append(array(4, 51200))
-    limit = 274432
+    limit = 294912
     overhead = counts[3] - 51200
     last = limit - sum(counts[:3]) - 5 * 51200 - 6 * overhead
     check("large", libraries + [array(5, last)], large, total=limit)
