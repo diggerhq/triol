@@ -1,0 +1,201 @@
+diff -ruN a/include/trl.h b/include/trl.h
+--- a/include/trl.h
++++ b/include/trl.h
+@@ -279,13 +279,18 @@
+  * launch number, which only the kernel knows. */
+ _Noreturn void trl_unsupported(const char *what);
+ void trl_runloop_add_port(trl_runloop *rl, void *port, const char *mode);                 /* NSPort/NSMachPort */
+-void trl_runloop_add_observer(trl_runloop *rl, void *observer, const char *mode);         /* CFRunLoopObserver */
+-void trl_runloop_perform_block(trl_runloop *rl, const char *mode, void (*fn)(void *), void *ctx); /* CFRunLoopPerformBlock */
+ void trl_notification_queue_enqueue(const trl_notification *n, int posting_style);       /* NSNotificationQueue */
+ trl_center *trl_center_distributed(void);                                                 /* NSDistributedNotificationCenter */
+ void trl_thread_set_stack_size(trl_thread *t, size_t bytes);                              /* -[NSThread setStackSize:] */
+ void trl_operation_set_qos(trl_operation *op, int qos);                                   /* qualityOfService */
+ 
++/* ---- observers and perform blocks (N03-1, trlo.h) -------------------------- */
++
++/* CFRunLoopAddObserver with a trlo_observer; see trlo_add_observer. */
++void trl_runloop_add_observer(trl_runloop *rl, void *observer, const char *mode);
++/* CFRunLoopPerformBlock for one mode (NULL: default) with a function; see trlo_perform_fn. */
++void trl_runloop_perform_block(trl_runloop *rl, const char *mode, void (*fn)(void *), void *ctx);
++
+ #ifdef __cplusplus
+ }
+ #endif
+diff -ruN a/src/rl_runloop.c b/src/rl_runloop.c
+--- a/src/rl_runloop.c
++++ b/src/rl_runloop.c
+@@ -1,15 +1,21 @@
+ /* NSRunLoop / CFRunLoop engine: modes, timers and perform requests.
+  *
+- * One pass of trl_runloop_run_in_mode, in the order CF services them:
+- *   1. perform requests ("version 0 sources") queued before the pass, FIFO;
++ * A run notifies entry, then each pass, in the order CF services them:
++ *   beforeTimers and beforeSources observers, queued blocks (N03-1);
++ *   1. perform requests ("version 0 sources") queued before the pass, FIFO,
++ *      then blocks again if one ran;
++ *   unless a request ran or the run polls: beforeWaiting observers, sleep until
++ *   the next timer in this mode, the limit, or a wakeup, afterWaiting observers;
+  *   2. the main dispatch queue, only on the main loop and only in a common mode;
+  *   3. timers in the mode whose fire date has passed, by fire date, each once;
+- * then return (source handled / stopped / timed out / mode empty) or sleep until
+- * the next timer in this mode, the limit, or a wakeup. Timers and requests not in
+- * the running mode stay pending until a run in one of their modes.
++ *   queued blocks;
++ * then return (source handled / timed out / stopped / mode empty) after exit
++ * observers, or start the next pass. Timers, requests and blocks not in the
++ * running mode stay pending until a run in one of their modes.
+  */
+ #define _GNU_SOURCE
+ #include "rl_internal.h"
++#include "trlo_engine.h"
+ 
+ #include <errno.h>
+ #include <stdlib.h>
+@@ -159,6 +165,7 @@
+ 
+ void rl_runloop_free(trl_runloop *rl) {
+     rl_runloop_thread_exit(rl);
++    trlo_engine_runloop_freed(rl);
+     pthread_mutex_lock(&rl->mu);
+     trl_timer *t = rl->timers;
+     rl->timers = NULL;
+@@ -209,6 +216,7 @@
+         if (atomic_load(&t->valid) && timer_in_mode(rl, t, mode)) return false;
+     for (const rl_request *r = rl->requests; r; r = r->next)
+         if (in_mode(rl, &r->modes, mode)) return false;
++    if (trlo_engine_mode_has_blocks((trl_runloop *)rl, mode, rl_modeset_has(&rl->common, mode))) return false;
+     return true;
+ }
+ 
+@@ -513,12 +521,26 @@
+     }
+     if (rl->depth >= RL_MAX_DEPTH) trl_unsupported("runloop_nesting_depth");
+     rl->mode_stack[rl->depth++] = mode;
++    bool poll = seconds <= 0;
+ 
++    /* Observers and blocks call out: drop the lock around each hook. The common
++     * set is read under the lock each time, so a mode made common mid-run counts. */
++#define RL_COMMON() rl_modeset_has(&rl->common, mode)
++#define RL_NOTIFY(act) do { bool c_ = RL_COMMON(); pthread_mutex_unlock(&rl->mu); \
++        trlo_engine_notify(rl, mode, c_, (act)); pthread_mutex_lock(&rl->mu); } while (0)
++#define RL_BLOCKS(did) do { bool c_ = RL_COMMON(); pthread_mutex_unlock(&rl->mu); \
++        (did) = trlo_engine_do_blocks(rl, mode, c_); pthread_mutex_lock(&rl->mu); } while (0)
++
++    RL_NOTIFY(TRLO_ENTRY);
+     int result = 0;
+     while (!result) {
+-        bool handled = false;
++        bool handled = false, ran_blocks;
+         rl->pass++;
+ 
++        RL_NOTIFY(TRLO_BEFORE_TIMERS);
++        RL_NOTIFY(TRLO_BEFORE_SOURCES);
++        RL_BLOCKS(ran_blocks);
++
+         /* 1. perform requests queued before this pass */
+         uint64_t limit = rl->seq;
+         rl_request *r;
+@@ -529,6 +551,30 @@
+             pthread_mutex_lock(&rl->mu);
+             handled = true;
+         }
++        if (handled) RL_BLOCKS(ran_blocks);
++
++        /* sleep until the next timer in this mode, the limit, or a wakeup; a mode
++         * left empty by this pass ends the run without sleeping (N03's rule) */
++        if (!handled && !poll && !mode_is_empty(rl, mode)) {
++#ifndef TRLO_FAULT_BW_AFTER_WAIT
++            RL_NOTIFY(TRLO_BEFORE_WAITING);
++#endif
++            double until = next_timer_date(rl, mode);
++            if (until > deadline) until = deadline;
++            struct timespec ts;
++            rl_abstime(until, &ts);
++            while (!rl->wake && !rl->stop && trl_now() < until) {
++                int e = pthread_cond_timedwait(&rl->cv, &rl->mu, &ts);
++                if (e == ETIMEDOUT) break;
++            }
++            rl->wake = false;
++#ifdef TRLO_FAULT_BW_AFTER_WAIT
++            /* Negative-control build: beforeWaiting after the wait. check.sh
++             * proves the grader catches it. Never enable in a product build. */
++            RL_NOTIFY(TRLO_BEFORE_WAITING);
++#endif
++            RL_NOTIFY(TRLO_AFTER_WAITING);
++        }
+ 
+         /* 2. main dispatch queue */
+         if (mode_services_main_queue(rl, mode)) {
+@@ -567,24 +613,18 @@
+             trl_timer_release(t);
+             pthread_mutex_lock(&rl->mu);
+         }
++        RL_BLOCKS(ran_blocks);
++        (void)ran_blocks;
+ 
+         if (return_after_source && handled) result = TRL_RUN_HANDLED_SOURCE;
+-        else if (rl->stop) { rl->stop = false; result = TRL_RUN_STOPPED; }
+         else if (trl_now() >= deadline) result = TRL_RUN_TIMED_OUT;
++        else if (rl->stop) { rl->stop = false; result = TRL_RUN_STOPPED; }
+         else if (mode_is_empty(rl, mode)) result = TRL_RUN_FINISHED;
+-        if (result || handled) continue;
+-
+-        /* sleep until the next timer in this mode, the limit, or a wakeup */
+-        double until = next_timer_date(rl, mode);
+-        if (until > deadline) until = deadline;
+-        struct timespec ts;
+-        rl_abstime(until, &ts);
+-        while (!rl->wake && !rl->stop && trl_now() < until) {
+-            int e = pthread_cond_timedwait(&rl->cv, &rl->mu, &ts);
+-            if (e == ETIMEDOUT) break;
+-        }
+-        rl->wake = false;
+     }
++    RL_NOTIFY(TRLO_EXIT);
++#undef RL_COMMON
++#undef RL_NOTIFY
++#undef RL_BLOCKS
+     rl->depth--;
+     pthread_mutex_unlock(&rl->mu);
+     return result;
+diff -ruN a/src/rl_thread.c b/src/rl_thread.c
+--- a/src/rl_thread.c
++++ b/src/rl_thread.c
+@@ -1,6 +1,7 @@
+ /* NSThread, the NSLock family, performSelector:onThread: and unsupported traps. */
+ #define _GNU_SOURCE
+ #include "rl_internal.h"
++#include "trlo.h"
+ 
+ #include <errno.h>
+ #include <stdio.h>
+@@ -415,8 +416,12 @@
+ }
+ 
+ void trl_runloop_add_port(trl_runloop *rl, void *port, const char *mode) { (void)rl; (void)port; (void)mode; trl_unsupported("add_port"); }
+-void trl_runloop_add_observer(trl_runloop *rl, void *o, const char *mode) { (void)rl; (void)o; (void)mode; trl_unsupported("add_observer"); }
+-void trl_runloop_perform_block(trl_runloop *rl, const char *mode, void (*fn)(void *), void *ctx) { (void)rl; (void)mode; (void)fn; (void)ctx; trl_unsupported("perform_block"); }
++/* N03-1 (trlo.h) implements these; the trl.h names forward to it. */
++void trl_runloop_add_observer(trl_runloop *rl, void *o, const char *mode) { trlo_add_observer(rl, (trlo_observer *)o, mode); }
++void trl_runloop_perform_block(trl_runloop *rl, const char *mode, void (*fn)(void *), void *ctx) {
++    const char *modes[] = {mode, NULL};
++    trlo_perform_fn(rl, mode ? modes : NULL, fn, ctx);
++}
+ void trl_notification_queue_enqueue(const trl_notification *n, int style) { (void)n; (void)style; trl_unsupported("notification_queue"); }
+ trl_center *trl_center_distributed(void) { trl_unsupported("distributed_center"); }
+ void trl_thread_set_stack_size(trl_thread *t, size_t bytes) { (void)t; (void)bytes; trl_unsupported("thread_stack_size"); }
+diff -ruN a/tests/test_main.c b/tests/test_main.c
+--- a/tests/test_main.c
++++ b/tests/test_main.c
+@@ -515,9 +515,8 @@
+ }
+ 
+ static void test_traps(void) {
++    /* cases 1 and 2 (observers, perform blocks) are N03-1's now: no trap */
+     trap_case(0, "T0 UNSUPPORTED 0 rl_add_port\n");
+-    trap_case(1, "T0 UNSUPPORTED 0 rl_add_observer\n");
+-    trap_case(2, "T0 UNSUPPORTED 0 rl_perform_block\n");
+     trap_case(3, "T0 UNSUPPORTED 0 rl_notification_queue\n");
+     trap_case(4, "T0 UNSUPPORTED 0 rl_distributed_center\n");
+     trap_case(5, "T0 UNSUPPORTED 0 rl_thread_stack_size\n");

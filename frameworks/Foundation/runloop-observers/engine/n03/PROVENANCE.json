@@ -1,0 +1,29 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-n03-foundation-runloop",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts", "model-generated"],
+    "status": "recorded",
+    "unknowns": [
+      "Event order on a real Mac not observed: tests/expected/rl_trace.txt is hand-derived",
+      "Order of NSNotificationCenter delivery and of removal during a post on current macOS",
+      "Intra-pass order between main-queue blocks and due timers"
+    ],
+    "notes": "Original code written from public interface facts: Apple's NSRunLoop, NSTimer, NSThread, NSLock, NSConditionLock, NSCondition, NSNotificationCenter, NSOperation and NSOperationQueue documentation, and from the behaviour of CFRunLoop as described in the model's background knowledge of swift-corelibs-foundation (Apache-2.0) CFRunLoop.c (common modes; main dispatch queue serviced only in common modes; timer rescheduling on the original grid). No source was fetched, vendored or translated. No SDK, headers or private inputs. tests/mac/rl_trace.m imports the Mac's own Foundation only when built on a reference Mac."
+  }]
+}
