@@ -118,3 +118,36 @@ successful link against a diagnostic dependency still needs that dependency
 rebuilt strictly before any guest trial. ImageIOASTC.m is GPL-3.0-or-later
 and the texture decoder C sources are GPL-3.0-only. See upstream notices
 for the other units. Keep all inputs and outputs in scratch.
+
+## QuartzCore with Metal enabled
+
+Start from the --imageio output above as "$scratch/relink". Use headers
+from the pinned darling-metal private tree and its Indium submodule
+(27ca5c6c, see LICENSE), plus Khronos Vulkan-Headers v1.4.321
+(Apache-2.0 or MIT, see LICENSE.md). Only the seven additional Cocotron
+QuartzCore units are compiled (see individual notices including GPL-3.0-or-later).
+All inputs and outputs stay in scratch.
+
+```sh
+git -C "$scratch/metal" -c submodule.deps/indium.url=https://github.com/darlinghq/indium.git \
+  submodule update --init --depth 1 deps/indium
+git clone --depth 1 --branch v1.4.321 https://github.com/KhronosGroup/Vulkan-Headers.git "$scratch/vk"
+python3 -IB link/metal_layer.py "$scratch/src" "$scratch/metal" "$scratch/vk" \
+  "$scratch/relink" "$thin" "$scratch/quartz-metal"
+```
+
+Ghostty's arm64 slice requires eight names at ordinal 21. The baseline
+lacks the CAMetalLayer class. It also imports 82 GL, 18 CGL and 18
+IOSurface names. Adding the six Objective-C++ units with Metal enabled
+and the C++ scheduler covers all eight names, preserving every original
+export. Omitting CAMetalLayer.mm.o restores the unresolved class.
+
+With only the same four providers, flat imports rise from 282 to 478
+(one removed, 197 added). These include MTLCreateSystemDefaultDevice,
+MTLResidencySetDescriptor and 74 Indium names, 31 of them DynamicVK.
+The optional zero-copy probe in CAMetalZeroCopyEGL.mm attempts to load
+/usr/lib/native/libEGL.dylib at runtime. Static linking cannot verify
+that path. QuartzCore.inputs records the arguments for follow-up links.
+
+This is a host diagnostic using dynamic lookup. Keep it out of the guest.
+Neither a Metal device nor a rendered frame was tested.
