@@ -25,3 +25,9 @@ Append FRESH/ServiceManagement after libswiftAppKit.dylib in the host-only
 ../cf_overlay/plan.py command. Both layouts have 130 disjoint inputs totaling
 119805056 bytes. tplan reaches Sparkle loading WebKit. The original signed
 tstart stops earlier at the 129-entry store limit including dyld.
+
+With both tools rebuilt at fee2e4bc, insert `--expanded-store` immediately
+after plan.py in that same command. This changes the expected result only,
+without changing either tool's arguments. All 130 inputs are required.
+Both tools must now identify Sparkle loading WebKit on each layout.
+Keep the original command and tools as the store-limit regression control.

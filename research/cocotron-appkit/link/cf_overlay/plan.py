@@ -38,7 +38,9 @@ def disjoint(spans):
 
 
 def main():
-    source, plan, start, *extra_images = map(Path, sys.argv[1:])
+    expanded = sys.argv[1:2] == ["--expanded-store"]
+    source, plan, start, *extra_images = map(Path, sys.argv[2 if expanded else 1 :])
+
     paths = json.loads(source.read_text()) if source.is_file() else {}
     rows = json.loads(Path(__file__).with_name("closure.json").read_text())
     darwin = "/usr/lib/swift/libswiftDarwin.dylib"
@@ -93,6 +95,8 @@ def main():
             webkit,
         ),
     ]
+    if expanded and len(extra_images) != len(additions):
+        raise ValueError("expanded store replay needs all 130 inputs")
     if len(extra_images) > len(additions):
         raise ValueError(
             "expected optional Darwin, Dispatch, ObjectiveC, System, _StringProcessing, os, AppKit, ServiceManagement in order"
@@ -187,7 +191,7 @@ def main():
                         raise ValueError(result.stderr)
                     report = json.loads(result.stdout)
                     # The 130th entry exceeds the original 128 images plus dyld.
-                    if want == webkit and tool == start:
+                    if want == webkit and tool == start and not expanded:
                         if (
                             report["reason"] != "store"
                             or report["detail"]
