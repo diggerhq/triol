@@ -550,6 +550,14 @@ A loader supporting unloads must retain observers and notify them after
 terminators and before unmapping. The signed guest checks registration
 during initialization, during add callbacks and from main on both layouts.
 
+The exact `__dyld__NSGetExecutablePath` lookup returns the path of the
+first verified executable in the read-only launch handoff. It does no
+filesystem canonicalization. A short buffer receives no partial copy.
+The size output then includes the trailing NUL. A successful copy leaves
+the supplied capacity unchanged. Both slide layouts exercise a different
+argv[0], a size query, one byte short, exact fit and the 1026-byte buffer
+seen in CoreFoundation's process-path query.
+
 `__dyld_objc_notify_register` reports images containing
 `__objc_imageinfo` in a segment starting with `__DATA`. The mapped
 callback receives a nonempty batch in dependency order. The init
