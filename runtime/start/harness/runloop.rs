@@ -26,7 +26,7 @@ pub struct Timer {
     sequence: u32,
 }
 
-fn ticks() -> u64 {
+pub(crate) fn ticks() -> u64 {
     let now;
     // SAFETY: EL1 reads the same virtual counter used for guest absolute time.
     unsafe {

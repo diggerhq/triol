@@ -1,0 +1,96 @@
+// Signed EL0 client for the cooperative, single-worker profile.
+typedef unsigned long word;
+extern int getpid(void);
+
+static long call(long nr, word a, word b, word c, word d, word e, word f) {
+  register long x0 __asm__("x0") = a;
+  register word x1 __asm__("x1") = b;
+  register word x2 __asm__("x2") = c;
+  register word x3 __asm__("x3") = d;
+  register word x4 __asm__("x4") = e;
+  register word x5 __asm__("x5") = f;
+  register long x16 __asm__("x16") = nr;
+  __asm__ volatile("svc #0x80\n\ttbnz x16, #63, 1f\n\tcneg x0, x0, cs\n1:" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(x16) : "cc", "memory");
+  return x0;
+}
+static word tsd(void) {
+  word addr;
+  __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(addr));
+  return addr;
+}
+static word marker(void) {
+  word a, b;
+  __asm__ volatile("mrs %0, tpidr_el0\n\tfmov %1, d20" : "=r"(a), "=r"(b));
+  return a == b ? a : ~0ul;
+}
+static inline __attribute__((always_inline)) void mark(word value) {
+  __asm__ volatile("msr tpidr_el0, %0\n\tfmov d20, %0" :: "r"(value) : "v20", "memory");
+}
+static unsigned char memory[32768] __attribute__((aligned(16384)));
+static volatile word done, tid, initial_port;
+static volatile word sleeping;
+static word now(void) {
+  word ticks;
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(ticks) :: "memory");
+  return ticks;
+}
+static void work(word arg) {
+  if (arg == 1) {
+    if (!sleeping) call(1,175,0,0,0,0,0);
+    word deadline = now() + 10000;
+    if (call(-90,deadline,0,0,0,0,0) || now() < deadline)
+      call(1,176,0,0,0,0,0);
+  }
+  done = arg;
+}
+
+static void start(word self, word port, void (*fn)(word), word arg, word stack, word flags) {
+  word sp;
+  __asm__ volatile("mov %0, sp" : "=r"(sp));
+  if (sp < (word)memory || sp > stack || stack != self || self != (word)memory + 16384 ||
+      tsd() != self + 224 || *(word *)(tsd() + 24) != port || !port || port == initial_port ||
+      flags != 0x190008ff || fn != work || marker() != 0)
+    call(1, 161,0,0,0,0,0);
+  mark(55);
+  if (call(-27,0,0,0,0,0,0) != port || call(-18,call(-28,0,0,0,0,0,0),port,0,0,0,0))
+    call(1, 162,0,0,0,0,0);
+  tid = call(372,0,0,0,0,0,0);
+  if (marker() != 55 || tsd() != self + 224) call(1,163,0,0,0,0,0);
+  fn(arg);
+  call(361,0,0,port,0,0,0);
+  call(1,164,0,0,0,0,0);
+}
+
+int main(void) {
+  if (getpid() <= 0) return 165;
+  word self = (word)memory + 16384;
+  long before = call(360,(word)work,0,self,self,0x90008ff,0);
+  if (before == -78) return 78;
+  if (before != -22) return 166;
+  if (call(-90,0,0,0,0,0,0) || call(-90,~0ul,0,0,0,0,0) != 4) return 174;
+  word data[] = {52,160,0,224ul | (40ul << 32),24,0,392};
+  if (call(366,(word)start,(word)start,16384,(word)data,52,160)) return 167;
+  if (call(360,(word)work,0,self,0,0x90008ff,0) != -14) return 168;
+  if (call(360,(word)work,0,1,self,0x90008ff,0) != -14 ||
+      call(360,(word)work,0,self,~0ul,0x90008ff,0) != -14) return 172;
+  word main_tid = call(372,0,0,0,0,0,0), base = tsd();
+  initial_port = *(word *)(base + 24);
+  mark(77);
+  for (word i = 1; i <= 3; i++) {
+    word previous = tid;
+    if (call(360,(word)work,i,self,self,0x90008ff,0) != self) return 169;
+    if (call(360,(word)work,i,self,self,0x90008ff,0) != -12) return 173;
+    if (i == 1) {
+      sleeping = 1;
+      word deadline = now() + 6250000;
+      if (call(-90,deadline,0,0,0,0,0) || now() < deadline || done != 1) return 177;
+      sleeping = 0;
+    }
+    for (int j = 0; j < 12 && done != i; ++j)
+      if (call(372,0,0,0,0,0,0) != main_tid) return 170;
+    if (done != i || !tid || tid == previous || tid == main_tid ||
+        marker() != 77 || tsd() != base || call(-27,0,0,0,0,0,0) != initial_port) return 171;
+  }
+  return 37;
+}

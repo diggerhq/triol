@@ -19,6 +19,7 @@ dependencies = [
  "tirol-net",
  "tirol-network",
  "tirol-pthread",
+ "tirol-traps",
  "tirol-tty",
  "tirol-vfs",
  "tirol-vfs-darwin",
