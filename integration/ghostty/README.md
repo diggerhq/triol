@@ -91,3 +91,17 @@ weak FORCE_LOAD names in the symbol table are excluded.
 All 191 AppIntents names use Swift mangling. The framework has a required
 load command even though 26 imports are weak. These counts measure demand
 only. They do not establish which symbols a provider exports or executes.
+
+## Offline bundle consistency
+
+With the verified DMG cached as above, run `python3 -IB integration/ghostty/seal.py`
+from the repository root. This separate diagnostic follows the pinned release's
+explicit ARM64 inventory through Sparkle, its four helpers and DockTilePlugin.
+It compares 1,424 SHA-256 code pages across seven images, the primary CodeDirectory
+special slots, six nested code hashes and 939 files2 resource digests, including
+optional localizations present in this release. Three in-memory controls require
+specific failures for inconsistent executable, Info.plist and plugin asset bytes.
+
+This measures internal consistency only. It does not evaluate CMS trust,
+timestamps, designated requirements, entitlement policy, resource exclusion
+rules or unlisted files. It cannot authorize a launch or write launch files.
