@@ -597,6 +597,18 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
+    for label, slides in run["SLIDES"].items():
+        for mode, extra in [("L1", []), ("L2", ["--large-store", "--stack-size", "0x2000000"])]:
+            dest = out / ("stack-limit-" + label + mode)
+            layout = dict(slides, stack_top=min(slides["stack_top"], 0x7ffff0000000))
+            rc, result, err = run["tstart"](str(dest), inputs, layout, extra=opts + extra,
+                                           args=[run["MAIN"], mode])
+            if rc:
+                raise RuntimeError((result, err))
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if "C05 K EXIT status=37 via=libSystem" not in serial:
+                raise RuntimeError((label, mode, serial[-500:]))
+            print("PASS signed main stack limit", label, mode)
     if os.environ.get("C05_TEST_DISK") == "1":
         kernel = out / "disk-build"
         kernel.mkdir()

@@ -232,6 +232,24 @@ fn main() {
     let tsd = if verify { PTHREAD + TSD_OFFSET } else { 0 };
     if verify {
         use tirol_memory::Perm;
+        // Keep the last word available for the interpreter record. The
+        // immutable handoff tail is separate from the apple strings that
+        // pthread consumes and clears during initialization.
+        if l.handoff.1 <= PAGE - 16 {
+            let usable = l.stack.1 - l.stack.0;
+            space
+                .kernel_write(
+                    &mut mem,
+                    &mut hw,
+                    l.handoff.0 + PAGE - 16,
+                    &usable.to_le_bytes(),
+                )
+                .unwrap_or_else(|e| {
+                    refuse(&StartError::Layout {
+                        why: format!("stack limit: {e:?}"),
+                    })
+                });
+        }
         space
             .map_zeroed(
                 &mut *frames,
