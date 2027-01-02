@@ -42,7 +42,7 @@ static int drain_listener(unsigned service) {
   return 37;
 }
 
-static int drain_server(void) {
+static int drain_server(int spawned_case) {
   unsigned service = 0, reply = mach(-26, 0, 0), set = 0, port = 0;
   struct {
     unsigned flags, limit;
@@ -72,6 +72,12 @@ static int drain_server(void) {
   unsigned timer = mach(-91, 0, 0);
   u64 hz;
   __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+  // Bound the post-close work before the first run-loop wait. It lasts
+  // longer than the lookup budget, so a listener skipped at EOF loses.
+  if (spawned_case) {
+    u64 ready = queue_ticks() + hz / 5;
+    while (queue_ticks() < ready) __asm__ volatile("yield");
+  }
   if (queue_member_rpc(3226, reply, timer, set) || mach(-93, timer, queue_ticks() + hz / 2))
     return 200;
   if (transfer(scratch, 0x07000806, 0, sizeof scratch, set) || scratch[3] != port ||
@@ -80,7 +86,17 @@ static int drain_server(void) {
   return 37;
 }
 
-static int drain_client(void) {
+// Optional #831 overlay. Exercise Darwin 244 with no attributes or actions.
+static long drain_spawn(unsigned *out, const char **args) {
+  register long x0 __asm__("x0") = (long)out, nr __asm__("x16") = 244;
+  register u64 x1 __asm__("x1") = (u64)args[0], x2 __asm__("x2") = 0;
+  register u64 x3 __asm__("x3") = (u64)args, x4 __asm__("x4") = (u64)(args + 2);
+  __asm__ volatile("svc #0x80\n\tcneg x0, x0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(nr), "r"(x2), "r"(x3), "r"(x4) : "cc", "memory");
+  return x0;
+}
+
+static int drain_client(int spawn) {
   unsigned status = 0, reply = mach(-26, 0, 0), service = 0;
   long child = launch_stage("=");
   if (child <= 0 || file_call(7, child, (u64)&status, 1, 0))
@@ -90,7 +106,16 @@ static int drain_client(void) {
   __asm__ volatile("svc #0x80\n\tcset %w2, cs" : "=r"(reader), "=r"(writer), "=r"(failed)
                    : "r"(nr) : "memory", "cc");
   if (failed || reader != 3 || writer != 4) return 211;
-  long peer = launch_stage("+");
+  long peer;
+  if (spawn) {
+    const char *args[] = {"/bin/c05prog", "+G", 0};
+    unsigned id = 0;
+    const char *missing[] = {"/missing", "+G", 0};
+    if (drain_spawn(&id, missing) != -2 || id || drain_spawn(&id, args)) return 213;
+    peer = id;
+  } else {
+    peer = launch_stage("+");
+  }
   if (peer <= 0 || file_call(7, peer, (u64)&status, 1, 0))
     return status ? status >> 8 : 202;
   char marker;
@@ -108,7 +133,7 @@ static int drain_client(void) {
   data[40] = peer;
   if (transfer(request, 0x11, sizeof request, 0, 0))
     return 204;
-  if (timed_transfer(m, 0x106, 0, sizeof m, rx, 1000))
+  if (timed_transfer(m, 0x106, 0, sizeof m, rx, spawn ? 100 : 1000))
     return 205;
   if (m[1] != 116 || m[5] != 0x4c534464 || !m[7] || m[9] != 17u << 16)
     return 206;

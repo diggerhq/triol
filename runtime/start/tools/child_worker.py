@@ -22,14 +22,18 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
                     "-no_uuid", "-adhoc_codesign", "-no_fixup_chains", "-pagezero_size", "0x4000",
                     "-o", client, obj, system], check=True)
-    for mode, enabled, queues, expected in [
+    cases = [
             ("%", "1", "1", 37),
             ("S", "0", "0", 78), ("S", "1", "0", 37), ("P", "1", "0", 37), ("P", "1", "1", 37),
-            ("T", "1", "0", 78), ("T", "1", "1", 37), ("#", "1", "1", 37), ("&", "1", "1", 37)]:
+            ("T", "1", "0", 78), ("T", "1", "1", 37), ("#", "1", "1", 37), ("&", "1", "1", 37)]
+    if os.getenv("C05_SPAWN") == "1":
+        cases.append(("G", "1", "1", 37))
+    for mode, enabled, queues, expected in cases:
         env = dict(os.environ, C05_SINGLE_CHILD="1", C05_CHILD_WORKER=enabled, C05_CHILD_KQUEUE=queues)
+        env["C05_SPAWN"] = "1" if mode == "G" else "0"
         env.pop("C05_BOOTSTRAP_SERVICE", None)
         env.pop("C05_BOOTSTRAP_SECOND_SERVICE", None)
-        if mode in ("P", "#", "&"):
+        if mode in ("P", "#", "&", "G"):
             env["C05_BOOTSTRAP_SERVICE"] = "com.apple.coreservices.launchservicesd.mach"
         subprocess.run(["sh", root / "harness/build.sh", out], check=True,
                        env=env)

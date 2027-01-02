@@ -1426,6 +1426,24 @@ MOVE_RECEIVE descriptor. Only the bootstrap service check-in transfers
 the listener receive right. The test covers transport and scheduling,
 without running AppKit or answering AX queries.
 
+The optional G case requires #831 4f75b160 spawn support. Overlay its
+harness changes, retaining worker_image() with the timer-adjusted wake,
+the !spawned guard on fork detachment, both pipe paths, the SIGKILL
+waiter check before spawn signals, and kqueue dispatch before child_call.
+Keep this branch's fixtures and runner. From runtime/start run
+`C05_SPAWN=1 python3 -IB tools/child_worker.py "$OUT"` with an existing
+C05 run directory. Only G enables syscall 244. Other cases retain their
+original profiles, including the unsupported SIGTERM control.
+
+G checks rollback on a missing executable, then spawns bank 2. After
+the marker and EOF it allows 100 ms for lookup while the writer performs
+200 ms of guest work before entering the set wait. On the first timed
+receive the parent gives a second-slot deferred kevent one retry before
+returning to a child stopped at close. A retry keeps the absolute deadline
+and cannot repeat that preference. The spawn path uses exchange only,
+without restoring a fork snapshot. The timing is a regression condition,
+not a measurement of SDK startup latency.
+
 Interface references are XNU xnu-12377.121.6
 `osfmk/ipc/ipc_pset.c` (filt_machportattach and filt_machportprocess),
 `osfmk/ipc/mach_msg.c` (mach_msg_receive_results),
