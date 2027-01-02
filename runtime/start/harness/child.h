@@ -56,11 +56,11 @@ static struct exited_child { u64 id, group; u32 status; } exited[MAX_EXITED];
 static unsigned nexited;
 
 static struct context {
-  u64 id, parent, group, tid, tsd, frame[34], *arena;
+  u64 id, parent, group, tid, tsd, frame[34], *arena, deadline;
   u32 bank, tables, signing, alt, version;
   struct tirol_fp_state fp;
 } parked;
-static u64 stream_ino;
+static u64 stream_ino, receive_deadline;
 
 static int has_group(int group) {
   if (parked.id && group == (int)parked.group) return 1;
@@ -90,6 +90,7 @@ static u32 reap_child(u64 *f) {
 }
 
 static u32 start_child(u64 *f) {
+  if (parked.id && parked.bank == 2) return 35; /* no spare exec bank */
   if (suspended.parent_pid || nexited + !!parked.id >= MAX_EXITED) return 35; /* EAGAIN */
   if (!pid || pid >= 0x7ffffffful || suspended.next_pid >= 0x7ffffffful) return 35;
   if (last_version == ~0u) return 35;
@@ -123,6 +124,7 @@ extern void c05_exchange(struct files *, struct ports *, u32);
 
 static void capture(struct context *c, u64 *f) {
   c->id = pid;
+  c->deadline = receive_deadline;
   c->version = pidversion;
   c->parent = suspended.parent_pid;
   c->group = suspended.child_group;
@@ -144,6 +146,7 @@ static void exchange(u64 *f, int exiting) {
   else capture(&parked, f);
   c05_exchange(&C05_FILES, &C05_PORTS, exiting);
   pid = next.id;
+  receive_deadline = next.deadline;
   pidversion = next.version;
   suspended.parent_pid = next.parent;
   suspended.child_group = next.group;
@@ -160,6 +163,7 @@ static void exchange(u64 *f, int exiting) {
 }
 
 static void return_to_shell(u64 *f) {
+  receive_deadline = 0;
   if (replaced) restore_space();
   checkpoint_memory(1);
   SYSREG_W(TPIDR_EL0, suspended.tid);
@@ -171,6 +175,41 @@ static void return_to_shell(u64 *f) {
   pidversion = suspended.parent_version;
   suspended.parent_pid = 0;
   f[1] = 0;
+}
+
+/* Empty timed receive. Retry SVC in the receiving task, with a single
+ * absolute deadline across all switches. Only an exec image has private
+ * page tables and can detach from the suspended fork parent. */
+static int yield_receive(u64 *f, u32 ms) {
+  if (!hz || hz > 0xfffffffful || (!replaced && suspended.parent_pid)) {
+    f[0] = 0x10000010;
+    return 1;
+  }
+  u64 now = ticks_now();
+  if (!receive_deadline) receive_deadline = now + (hz * ms + 999) / 1000;
+  if (now >= receive_deadline) return 0;
+  if (parked.id && parked.frame[16] == (u64)-31 && parked.deadline) {
+    f[31] -= 4;
+    exchange(f, 0);
+    return 1;
+  }
+  if (!parked.id && replaced && suspended.parent_pid) {
+    f[31] -= 4;
+    stream_ino = 0;
+    capture(&parked, f);
+    c05_park(&C05_FILES, &C05_PORTS);
+    return_to_shell(f);
+    return 1;
+  }
+  /* With no other Mach waiter, this single thread cannot receive
+   * asynchronously. Do not convert an unrelated pipe wait to a wakeup. */
+  if (parked.id && parked.frame[16] != 7 && parked.frame[16] != 400) {
+    receive_deadline = 0;
+    f[0] = 0x10000010;
+    return 1;
+  }
+  while (ticks_now() < receive_deadline) __asm__ volatile("yield");
+  return 0;
 }
 
 static int yield_pipe(u64 nr, u64 *f) {
@@ -201,7 +240,7 @@ static int yield_pipe(u64 nr, u64 *f) {
 
 static void finish_child(u64 *f, u32 status) {
   exited[nexited++] = (struct exited_child){pid, suspended.child_group, status};
-  if (replaced == 1 && parked.id) {
+  if (parked.id && (replaced == 1 || (replaced == 2 && !parked.bank))) {
     exchange(f, 1);
     return;
   }

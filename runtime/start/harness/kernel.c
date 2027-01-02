@@ -721,6 +721,10 @@ static void serve(u64 kind, u64 *f) {
         extern u32 c05_delivery(struct ports *, const u64 *);
         u32 kr = c05_delivery(&C05_PORTS, f);
         u32 ms = (u32)f[5];
+        if (kr == 0x10004003 && ms) {
+          if (yield_receive(f, ms)) return;
+        }
+        receive_deadline = 0;
         if (kr == 0x10000004 && ms) { /* MACH_SEND_TIMED_OUT */
           // The child scheduler cannot park a Mach sender yet. Never
           // report timeout while preventing another process from draining.
@@ -743,16 +747,25 @@ static void serve(u64 kind, u64 *f) {
       f[0] = semaphore_timedwait((u32)f[0], (u32)f[1], (u32)f[2]);
       return;
     }
-    if (thread_ready && (nr == (u64)-16 || nr == (u64)-21 || nr == (u64)-22 || nr == (u64)-23 ||
+    int port_output = nr == (u64)-16;
+#ifdef C05_SINGLE_CHILD
+    port_output |= nr == (u64)-76;
+    if (thread_ready && nr == (u64)-19) {
+      u32 unused;
+      f[0] = c05_self_trap(&C05_PORTS, -19, f[0], f[1], f[2], f[3], &unused);
+      return;
+    }
+#endif
+    if (thread_ready && (port_output || nr == (u64)-21 || nr == (u64)-22 || nr == (u64)-23 ||
                          nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
                          nr == (u64)-29 || nr == (u64)-18 || nr == (u64)-33 || nr == (u64)-36)) {
       u32 name = 0;
-      if (nr == (u64)-16 && (f[2] >= (1ul << 47) || !user_writable(f[2], sizeof name))) {
+      if (port_output && (f[2] >= (1ul << 47) || !user_writable(f[2], sizeof name))) {
         f[0] = 1; /* KERN_INVALID_ADDRESS */
         return;
       }
       f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1], (u32)f[2], (u32)f[3], &name);
-      if (nr == (u64)-16 && !f[0]) {
+      if (port_output && !f[0]) {
         volatile u8 *dst = (volatile u8 *)f[2];
         for (unsigned i = 0; i < sizeof name; ++i) dst[i] = (u8)(name >> (8 * i));
       }

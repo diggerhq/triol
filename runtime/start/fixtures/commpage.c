@@ -159,6 +159,7 @@ static int check_directory(long fd) {
 
 #include "child.h"
 #include "registry.h"
+#include "ax_lookup.h"
 
 static int check_files(int seeded) {
   u64 path = (u64)"sample/message";
@@ -306,6 +307,9 @@ int main(int argc, char **argv) {
     case 'b': return child_probe();
     case 'v': return exec_probe();
     case 'S': return stream_probe();
+    case 'P': return lookup_probe();
+    case 'I': return lookup_listener();
+    case 'K': return lookup_client();
     case 'B': case 'X': case 'A': return registry_probe(argv[1][0]);
     case 'L': case 'Y': case 'J': return service_child(argv[1][0]);
     case 'W': case 'Q': case 'N': case 'E': return stream_stage(argv[1][0]);

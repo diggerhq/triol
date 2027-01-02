@@ -201,6 +201,20 @@ pub extern "C" fn c05_self_trap(
             *allocated = name;
             0
         }
+        #[cfg(feature = "single-child")]
+        -76 if ipc.task_of_name(task, x0) == Some(task) => match ipc.port_type(task, x1) {
+            Ok(bits) => {
+                *allocated = bits;
+                0
+            }
+            Err(error) => error,
+        },
+        #[cfg(feature = "single-child")]
+        -19 if ipc.task_of_name(task, x0) == Some(task)
+            && x2 == tirol_mach::abi::RIGHT_RECEIVE && x3 == u32::MAX =>
+        {
+            ipc.mod_refs(task, x1, x2, -1)
+        }
         -21 if ipc.task_of_name(task, x0) == Some(task) => {
             if x1 != x2 || x3 != u32::from(tirol_mach::abi::MAKE_SEND) {
                 return tirol_machvm::abi::KERN_NOT_SUPPORTED;
