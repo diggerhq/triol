@@ -1,0 +1,10 @@
+PASS false libsystem_m export rejected by name: _getline
+PASS 1080 names, 315 exported, 9 pinned images
+drop None minimal 12 -> 9 replay 94 -> 61
+Stubs.cpp.o plus 18 math references: 9 undefined
+libsystem_c ___stderrp ___stdinp ___stdoutp _flockfile _funlockfile _getline _putc _strtold_l
+libsystem_platform _strlen
+drop libsystem_m minimal 12 -> 9 replay 94 -> 79
+Stubs.cpp.o plus 18 math references: 27 undefined
+math restored in replay: _cos _cosf _exp _exp2 _exp2f _expf _fmod _fmodf _log _log10 _log10f _log2 _log2f _logf _remainder _remainderf _sin _sinf
+drop libsystem_pthread minimal 12 -> 12 replay 94 -> 68
