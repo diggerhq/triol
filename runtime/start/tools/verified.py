@@ -27,6 +27,53 @@ def signed_system(out):
     return system
 
 
+def dense_exports(out, signed, opts):
+    # Keep the normal fix_state binding and constructor, with enough additional
+    # leaves to exceed the default node budget even before counting branches.
+    source = out / "exports.s"
+    obj = out / "exports.o"
+    with source.open("w") as asm:
+        asm.write(".text\n")
+        for i in range(32768):
+            asm.write(f".globl _wide{i:05}\n_wide{i:05}: ret\n")
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-c", source, "-o", obj],
+                   check=True)
+    lib = out / "exports.dylib"
+    inputs = dict(signed, **{"libc05fix.dylib": str(lib)})
+    large = [*opts, "--large-store"]
+    for case, flags, refusal in [
+        ("unsigned", large, "export trie too large"),
+        ("default", opts, "export trie too large"),
+        ("large", large, None),
+        ("tampered", large, "signature preflight denied"),
+    ]:
+        if case in ("unsigned", "default"):
+            link = list(ld)
+            if case == "unsigned":
+                link[link.index("-adhoc_codesign")] = "-no_adhoc_codesign"
+            subprocess.run(link + ["-dylib", "-install_name", run["FIX"],
+                                   "-compatibility_version", "1.0.0", "-current_version", "1.0.0",
+                                   "-o", lib, build / "fix.o", obj, files["libSystem.B.dylib"]],
+                           check=True)
+        if case == "tampered":
+            data = bytearray(lib.read_bytes())
+            data[0x1000] ^= 1
+            lib.write_bytes(data)
+        for label, slides in run["SLIDES"].items():
+            dest = out / f"exports-{case}-{label}"
+            rc, result, err = run["tstart"](str(dest), inputs, slides, extra=flags)
+            if refusal:
+                if rc != 1 or refusal not in result.get("detail", "") or dest.exists():
+                    raise RuntimeError((case, result, err))
+            else:
+                if rc:
+                    raise RuntimeError((case, result, err))
+                serial = run["qemu"](str(dest), files["kernel.elf"], 15)
+                if "C05 K EXIT status=37 via=libSystem" not in serial:
+                    raise RuntimeError(serial[-600:])
+            print("PASS dense exports", case, label)
+
+
 def dense_fixups(out, lib, opts):
     system = signed_system(out)
 
@@ -238,6 +285,7 @@ with tempfile.TemporaryDirectory() as tmp:
     signed = dict(files, c05prog=str(main))
     signed[lib.name] = str(lib)
     opts = ["--aliases", "--verify-signatures"]
+    dense_exports(out, signed, opts)
     dense_fixups(out, lib, opts)
     wide_store(out, lib, opts)
     (out / "lookup-wide").mkdir()

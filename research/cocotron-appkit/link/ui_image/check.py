@@ -8,6 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from link.ui_image.presentation import bridge
 from link.ui_stroke import check as stroke
 
 button = stroke.button
@@ -25,7 +26,7 @@ def prepare(a, work, target):
         updated.write_text(
             code.replace(
                 "public import HostingKit",
-                "public import HostingKit\nimport Presentation",
+                "public import HostingKit\nimport ObjectiveC\nimport Presentation",
             ).replace(marker, (PRESENT / "draw.swift.inc").read_text() + "\n" + marker)
         )
         src[src.index(source)] = updated
@@ -138,15 +139,18 @@ def build(a):
     headers = button.prior.toolchain(a)[0]
     compile_raster(headers, host, raster)
     compile_present(headers, host)
+    bridge.build(a.cache, a.runtime, headers, host)
     image, *_ = button.check_group(
         a,
         HERE,
         extra,
         "0fdaefb9dc4f1846970865a939d54d51d68b3019146757dc111811ec05a01c4d",
         (654, 14, 462, 4),
-        (330, {"rebase": 2434, "bind": 443}),
+        (330, {"rebase": 2440, "bind": 443}),
         prepare,
         flags_extra=[
+            "-I",
+            host,
             "-Xcc",
             f"-fmodule-map-file={PRESENT}/module.modulemap",
             "-Xcc",
@@ -172,6 +176,12 @@ def providers(a, image):
         "root setter demand",
         setter in button.output("llvm-nm", "-uj", a.work / "Client.o")
         and setter in button.prior.exports(image),
+        True,
+    )
+    require(
+        "flipped override",
+        "_$s7SwiftUI13NSHostingViewC9isFlippedSbvgTo"
+        in button.output("llvm-nm", "-j", image),
         True,
     )
     full = a.work / "Full.o"

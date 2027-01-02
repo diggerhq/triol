@@ -303,7 +303,7 @@ fn trie_err(path: &str, e: TrieError) -> PlanError {
     }
 }
 
-fn exports_of(img: &Image<'_>, aliases: bool) -> Result<Vec<Export>, TrieError> {
+fn exports_of(img: &Image<'_>, aliases: bool, large: bool) -> Result<Vec<Export>, TrieError> {
     let b = img
         .dyld_info
         .map(|d| d.export)
@@ -313,6 +313,7 @@ fn exports_of(img: &Image<'_>, aliases: bool) -> Result<Vec<Export>, TrieError> 
         &img.bytes[b.off as usize..b.off as usize + b.size as usize],
         b.off as u64,
         aliases,
+        img.large_dylib(aliases, large),
     )
 }
 
@@ -320,7 +321,7 @@ fn exports_of(img: &Image<'_>, aliases: bool) -> Result<Vec<Export>, TrieError> 
 pub fn survey(bytes: &[u8]) -> Result<Vec<Unsupported>, Malformed> {
     let img = macho::parse(bytes)?;
     let mut out = img.unsupported.clone();
-    if let Err(TrieError::Unsupported(u)) = exports_of(&img, false) {
+    if let Err(TrieError::Unsupported(u)) = exports_of(&img, false, false) {
         out.push(u);
     }
     if let Err(FixupError::Unsupported(u)) = fixups::decode(&img) {
@@ -764,7 +765,8 @@ fn build<S: Store + ?Sized>(
     let mut exports = Vec::new();
     for l in &imgs {
         exports.push(
-            exports_of(&l.img, profile == Profile::Aliases).map_err(|e| trie_err(&l.path, e))?,
+            exports_of(&l.img, profile == Profile::Aliases, store.large_store())
+                .map_err(|e| trie_err(&l.path, e))?,
         );
     }
 

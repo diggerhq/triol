@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import HostingKit
+import ObjectiveC
 import LabelBridge
 import Presentation
 import LeafRaster
 
-private final class Scene: ProbeOrientation {
+private final class Scene: NSView, OrientationInput {
+    var topDown = false
+    override var isFlipped: Bool { topDown }
     var rootView = "Add" { didSet { needsDisplay = true } }
     var calls = 0
     var expectedFlip = false
@@ -31,9 +34,10 @@ private final class Scene: ProbeOrientation {
     }
 }
 @_cdecl("scene")
-public func scene(_ alternate: Int32) -> UnsafeMutableRawPointer {
+public func scene(_ alternate: Int32) -> UnsafeMutableRawPointer? {
     let view = Scene(frame: NSMakeRect(0, 0, 336, 224))
-    if alternate != 0 { view.expectedFlip = true; view.topDown = true; view.rootView = "I" }
+    guard CheckOrientation(view, alternate) == 1 else { return nil }
+    if alternate != 0 { view.expectedFlip = true; view.rootView = "I" }
     return Unmanaged.passRetained(view).toOpaque()
 }
 @_cdecl("draws")

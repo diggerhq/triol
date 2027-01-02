@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Check both submitted frames against independent host pixels."""
 
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parents[2]))
 from link.ui_draw import check as draw
 from link.ui_image import check as image
+from link.ui_image.presentation import bridge
 
 layout, runtime, src, sdk, tstart, kernel, cache, repeat, reference, out = (
     Path(p).resolve() for p in sys.argv[1:]
@@ -33,6 +35,7 @@ draw.require(
 )
 out.mkdir()
 headers = src / "darling/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+bridge.build(cache, runtime, headers, out)
 raster = image.stroke.raster_source()
 image.compile_raster(headers, out, raster)
 image.compile_present(headers, out)
@@ -52,7 +55,7 @@ draw.clients(
     paths,
     Path(paths[draw.APP]),
     sources=[here / "Scene.swift", here.parent / "GlyphLine.swift"],
-    flags_extra=flags,
+    flags_extra=["-I", out, *flags],
     link_extra=[
         out / "raster.o",
         out / "Present.o",
@@ -94,3 +97,14 @@ draw.require(
     ["6cf0f0bcdf97d255", "75db6fb8d2cd74a5"],
 )
 draw.replay(a, pins, paths, Path(paths[draw.APP]), repeat, colors, ("repeat", "stale"))
+
+proof = json.loads((out / "proof.json").read_text())["results"]
+draw.require("BOOL cases", len(proof), 8)
+for name, result in proof.items():
+    serial = result["serial"].splitlines()
+    draw.require(name + " BOOL", serial.count("Swift BOOL Y/N"), 1)
+    draw.require(
+        name + " dispatch before drawing",
+        serial.index("Swift BOOL Y/N") < serial.index("Swift.draw"),
+        True,
+    )
