@@ -30,6 +30,22 @@ binds 103 CoreGraphics and nine CoreText names with 153 flat remaining.
 Both strict links must fail. The two .inputs files record linker inputs
 for independent comparisons. Never stage dynamic-lookup images in a guest.
 
+## Optional process calls
+
+Add `--processes` to the first command with a fresh output directory.
+The baseline stays intact. The `processes/` subdirectory contains a
+separate HIToolbox with the same 19 exports and 148 flat imports.
+Five calls bind to HIServices, including ShowHideProcess and GetNextProcess.
+Processes.cpp uses C++17 to preserve the four-question-mark signature
+literal. Three bindings go to LSRunning.m and two to CoreGraphics.
+LaunchServices retains 21 flat imports and HIServices retains six.
+Combine the objects and export lists with the icon providers when
+testing a shared stack to avoid duplicate install names.
+
+This host check cannot establish visibility or enumeration in Tirol.
+The pinned implementation reads /proc to enumerate processes. All
+three diagnostic images must stay out of the guest.
+
 ## Separate queue test
 
 With Rust available, build an isolated signed client and a three-unit
