@@ -552,6 +552,31 @@ def reexport_cases():
                 {**descriptor(), "/bin/tplan": exe(binds=[("got", 0, 1, "_thread", True, 0)])},
                 {**descriptor(), "/bin/tplan": exe(exports={"_alias": (8, (1, "_thread"))})}]:
         check(run(bad, "--aliases")[1].get("reason") == "tlv_export", "reject invalid or used TLV export")
+    def imported(chained=False, size=8, addend=0, weak=False, symbol="_thread",
+                 offset=0x4200, flags=1, align=3, fileoff=0x4000):
+        binds = [] if symbol is None else [("got", 0, 1, symbol, weak, addend)]
+        consumer = bytearray(lib(deps=[(load, mid)], binds=binds, chained=chained))
+        pos = consumer.index(b"__got".ljust(16, b"\0"))
+        consumer[pos:pos+16] = b"__thread_ptrs".ljust(16, b"\0")
+        struct.pack_into("<QII", consumer, pos+40, size, fileoff, align)
+        struct.pack_into("<I", consumer, pos+64, 0x14)
+        return {**descriptor(), root: consumer, mid: lib(
+            install=mid, deps=[(load, leaf)], exports={"_thread": (flags, offset)},
+            binds=[("tlv", 0, 1, "__tlv_bootstrap", False, 0)],
+            tlv=dict(offsets=[0], data=bytes(4), bss=0))}
+
+    for chained in (False, True):
+        sample = imported(chained)
+        check(run(sample, "--weak")[1].get("reason") == "tlv_variable_pointers", "opt-in TLV pointers")
+        for stride in (0x200000000, 0x300000000):
+            code, p = run(sample, "--aliases", stride)
+            check(code == 0 and any(f.get("symbol") == "_thread" and
+                  int(f["addr"], 16) == stride + 0x4000 and int(f["value"], 16) == 3*stride + 0x4200
+                  for f in p["fixups"]), "bind pointer to slid TLV descriptor " + str(p.get("reason")))
+    for kw in (dict(size=16), dict(size=7), dict(addend=8), dict(weak=True), dict(flags=0),
+               dict(symbol=None), dict(offset=0x4208), dict(align=2), dict(fileoff=0x4008)):
+        check(run(imported(**kw), "--aliases")[0] != 0, "reject invalid TLV pointer " + str(kw))
+
 
     tag = 1 << 63
     table = "__ZTVN10__cxxabiv117__class_type_infoE"

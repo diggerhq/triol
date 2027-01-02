@@ -538,7 +538,7 @@ fn validate<'a, S: Store + ?Sized>(
                 WeakCoalescing | InitFuncOffsets => false,
                 LoadCommand(macho::LC_ROUTINES_64) => img.routine.is_none(),
                 Rpath | RelativeDylibPath => img.kind != macho::Kind::Executable,
-                ReexportDylib | UpwardDylib => img.kind != macho::Kind::Dylib,
+                ReexportDylib | UpwardDylib | TlvVariablePointers => img.kind != macho::Kind::Dylib,
                 _ => true,
             })
         } else if profile != LinkProfile::Strict && img.kind == macho::Kind::Dylib {

@@ -204,3 +204,56 @@ fn bootstrap_offset() -> u64 {
         .unwrap();
     u64::from_str_radix(line.split_whitespace().next().unwrap(), 16).unwrap()
 }
+
+#[test]
+fn imported_descriptor_is_bound_and_rechecked() {
+    use tirol_linker::{load_c05_profile, LinkProfile};
+    for case in ["import-opcodes", "import-chained"] {
+        let st = store(fixture(case));
+        for delta in [0, 0x1234_4000] {
+            let vars = 0x4_0000_0000 + delta;
+            let req = Request {
+                main: REQ.main,
+                slides: &[
+                    (REQ.slides[0].0, SLIDE + delta),
+                    REQ.slides[1],
+                    ("/usr/lib/libvars.dylib", vars),
+                ],
+            };
+            let plan = LinkProfile::Aliases.plan(&st[..], &req).unwrap();
+            let mut m = Machine::new();
+            let mut space = m.space();
+            let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+            let slot = SLIDE + delta + 0x4000;
+            let mut forged = plan.clone();
+            forged.fixups.retain(|f| f.addr != slot);
+            assert!(load_c05_profile(
+                LinkProfile::Aliases,
+                &forged,
+                &st[..],
+                &mut space,
+                &mut m.frames,
+                &mut mem,
+                &mut m.hw
+            )
+            .is_err());
+            assert_eq!(space.mapped_pages(), 0);
+            let p = load_c05_profile(
+                LinkProfile::Aliases,
+                &plan,
+                &st[..],
+                &mut space,
+                &mut m.frames,
+                &mut mem,
+                &mut m.hw,
+            )
+            .unwrap();
+            assert!(p.images[1].tlv_v0.is_none());
+            let desc = p.images[2].tlv_v0.as_ref().unwrap().descriptors;
+            assert_eq!(desc, vars + 0x4200);
+            let cpu = Interp::new(&space, &mut mem);
+            assert_eq!(cpu.read_u64(slot), Some(desc));
+            assert_eq!(cpu.read_u64(desc), Some(PROVIDER + bootstrap_offset()));
+        }
+    }
+}
