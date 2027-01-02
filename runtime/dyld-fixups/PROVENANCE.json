@@ -1,0 +1,30 @@
+{
+ "v": 0,
+ "note": "L02-1 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l02-1-dyld-fixups",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer L02-1 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L02-1 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "Mach-O load command, LC_DYLD_CHAINED_FIXUPS header/starts/import/pointer layouts, rebase and bind opcode and export-trie encodings were written from the model's knowledge of the public formats and checked against LLVM 19.1.7 llvm-objdump output (Apache-2.0 WITH LLVM-exception, host tool, not vendored); no APSL source (dyld, ld64, cctools) was opened in this thread, but no independence review of those interface facts exists yet (A11 open decision 2)"
+   ],
+   "notes": "no_std Rust decoder with no external crates, original C fixtures (libsys.c defines stand-ins for the __tlv_bootstrap and dyld_stub_binder symbols by name only), original Python corpus mutator and checker, test vector. Fixture Mach-O bytes are built at test time under target/corpus with clang and ld64.lld and never committed; their sha256 values are pinned in vectors/v0.json."
+  }
+ ]
+}

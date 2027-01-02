@@ -1,0 +1,13 @@
+[package]
+name = "tirol-dyld-fixups"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+description = "L02-1: Mach-O chained fixups, export tries and classic dyld opcodes to a portable fixup plan (v=0)"
+
+[dependencies]
+
+# Standalone until the coordinator links crates.
+[workspace]
