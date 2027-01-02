@@ -12712,6 +12712,46 @@
    ],
    "subsystem": "mach_vm"
   },
+  "memory_entry": {
+   "base": 4900,
+   "file": "osfmk/mach/memory_entry.defs",
+   "routines": [
+    {
+     "args": [
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "mem_entry",
+       "type": "mem_entry_name_port_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "owner",
+       "type": "task_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "ledger_tag",
+       "type": "int"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "ledger_flags",
+       "type": "int"
+      }
+     ],
+     "id": 4902,
+     "index": 2,
+     "kind": "routine",
+     "line": 55,
+     "name": "mach_memory_entry_ownership"
+    }
+   ],
+   "subsystem": "memory_entry"
+  },
   "task": {
    "base": 3400,
    "file": "osfmk/mach/task.defs",
