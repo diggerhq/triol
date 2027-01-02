@@ -1,0 +1,49 @@
+# URL actions and delegated drops
+
+This host-only extension of the [image build](../ui_image/README.md)
+adds 17 strong imports at Ghostty ordinal 22. The combined image supplies
+479 of 654 strong names and four weak names. There are 175 strong names
+remaining. The independently compiled ARM64 client needs all 17 names
+and links directly to the restricted SwiftUI exports.
+
+From research/cocotron-appkit use the same inputs as ui_image/check.py,
+including UI_PAINT, FREETYPE_INCLUDE and FREETYPE_LIB. Keep the image
+output and its sibling headers directory together. Supply the output of
+[uti/check.py](../uti/README.md) in UTI_OUTPUT and a new work directory.
+
+```sh
+export UTI_OUTPUT
+python3 -IB link/ui_routing/check.py "$CACHE" "$RUNTIME" "$SRC" "$SDK" \
+  "$THIN" "$FONT_OUTPUT" "$BASE_OUTPUT" "$DIRECT_OUTPUT" "$TRANSACTION_OUTPUT" \
+  "$OBSERVATION_OUTPUT" "$COMBINE" "$COLOR_DIR" "$HOST_DIR" "$IMAGE_OUTPUT" \
+  "$scratch/routing"
+```
+
+The link checks 340 positive, nonweak imports, 462 bind sites and 2,543
+rebases. UTType comes from the pinned Swift overlay at ordinal 13. A
+forward declaration lets that module share the SDK's complete NSString
+interface. Omitting the overlay breaks the client link. The checker
+matches the five DropDelegate requirements to the references starting
+at 0x100f3a650 in the pinned caller. The offsets from the protocol
+descriptor are 24, 32, 40, 48 and 56.
+
+The installed Foundation lacks Swift Foundation.URL. The ARM64 check
+builds a narrow NSURL-backed Swift value and links its object privately
+into this research image. It verifies URLWithString: and the item
+provider conformance selector on the real Foundation binary. This does
+not establish Foundation.URL ABI compatibility with existing clients.
+
+The Linux client uses Foundation.URL and actual byte payloads keyed by
+media type. It tests action replacement, snapshot independence, handled
+and discarded URLs, and both outcomes of an injected system handler.
+No handler opens a URL. An unattached environment rejects requests.
+A drop session mounts a single hit-tested subtree. It preserves provider
+order, filters by offered type, prefers nested targets, keeps the previous
+proposal on nil and consumes the drop before invoking its handler. Controls
+cover rejected validation, cancellation, changed types, forbidden proposals,
+failed delivery and reentrant delivery.
+
+The ARM64 path queries NSItemProvider with UTType identifiers. Linux
+uses exact media-type matches. No platform drag events, guest callback
+execution or system URL launcher are claimed. This build stays outside
+the guest and is separate from the typed label runtime.
