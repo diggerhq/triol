@@ -939,6 +939,25 @@ and server, and transfers an unlinked buffer via sendmsg and recvmsg.
 After the sender closes its handle, the receiver reads the pixel and
 checks peer EOF and descriptor closure. This tests transport only.
 
+### Synchronous display child test
+
+After `python3 -I tools/run.py --out target/c05-run`, run
+`python3 -I tools/display_child.py target/c05-run`. This separate test
+uses `C05_DISPLAY_CHILD=1` to enable the small child-first checkpoint
+with the Unix display transport. The parent keeps its surface mapped.
+The child inherits copies of K06 entries with shared open descriptions,
+including the Wayland connection. Close inherited sockets in the child
+before opening a new control stream. The child may use socket, connect,
+read, write, close, getpid, getppid and exit. The parent resumes at child
+exit and can reap with wait4. Kqueues prevent fork. Neither task has raw
+F01 dup, dup2 or pipe. Workers, exec and concurrent clients are outside
+this fixture.
+
+The probe binds a second AF_UNIX path in the guest, checks the child PID
+sent on that stream and verifies EOF, descriptor reuse, rollback, private
+memory restoration and the original framebuffer hash. Display policy and
+redraw are separate from this transport check.
+
 ### One-frame Wayland test
 
 From runtime/start, create an output directory and run

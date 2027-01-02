@@ -39,6 +39,7 @@ codegen-units = 1
 
 [features]
 worker = ["unix", "dep:tirol-traps"]
+display-child = ["display", "single-child"]
 display-input = ["display"]
 display = ["dep:tirol-bootscreen", "unix", "dep:tirol-compositor", "tirol-vfs/display-pools"]
 ext2 = ["dep:tirol-virt-disk", "dep:tirol-ext2", "dep:tirol-fs-api", "single-child"]
