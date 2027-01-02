@@ -32,3 +32,26 @@ bundle. NSWindow.m asks that display for newWindowWithDelegate:. The base
 display cannot supply it. A concrete window must also implement flushing.
 This probe intentionally uses neither a SwiftUI view nor a Metal surface.
 It cannot establish that Ghostty launches.
+
+## Check a borderless view independently
+
+From research/cocotron-appkit, compile the separate NSView test with the
+same pinned source and unwrapped toolchain. Supply the AppKit and CoreGraphics
+images to check the imported class and drawing symbols.
+
+```sh
+python3 -IB link/view_pixels.py build "$scratch/src" "$appkit" "$graphics" "$scratch/view"
+python3 -IB link/view_pixels.py check "$capture/screen.ppm"
+```
+
+Between those steps, link view.o against strict AppKit, CoreGraphics, libobjc
+and libSystem. Record the signed executable digest and verify signatures at
+launch. Use the one-frame Tirol display and C05 ramfb with X01 at 2x.
+Capture the QMP screendump at shutdown for each slide. Require the same
+run to reach drawRect: (stderr trace `view: drew`), exit 37 and pass the
+pixel check. Exit 45 means no draw with a current context. The checker
+only compares bytes and cannot identify the process that produced them.
+
+The view fills a 320 by 200 point blue field with a red upper-left corner
+and a green lower-right corner. Unequal sizes expose flips, channel swaps
+and scaling errors. The test client has no direct compositor calls.
