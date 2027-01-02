@@ -330,8 +330,9 @@ static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
   if (!sec && !nsec) return timed_out;
 #ifdef C05_WORKER
   /* A peer could signal. Never spin with that peer unable to run. */
-  return unsupported;
-#else
+  extern u32 c05_has_peer(const struct files *);
+  if (c05_has_peer(&C05_FILES)) return unsupported;
+#endif
   /* Bound synchronous EL1 work as in runloop.rs. With a 32-bit frequency
    * the product fits in u64. Round up so a partial tick never expires early. */
   if (sec > 1 || (sec && nsec)) return unsupported;
@@ -340,7 +341,6 @@ static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
   const u64 start = ticks_now();
   while (ticks_now() - start < duration) __asm__ volatile("yield");
   return timed_out;
-#endif
 }
 
 static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {

@@ -551,9 +551,9 @@ permit. An empty untimed wait returns KERN_NOT_SUPPORTED. Mach trap -38
 takes a port, relative seconds and nanoseconds in w0, w1 and w2. It rejects
 nanoseconds >= 1 billion before consuming a permit. With no permit it
 returns KERN_OPERATION_TIMED_OUT (49) immediately for a zero interval.
-For positive waits up to one second the single-thread harness polls the
+For positive waits up to one second a lone thread polls the
 ARM virtual counter in EL1, rounding fractional ticks up. Longer blocking
-waits and positive blocking waits in the cooperative worker profile return
+waits and positive blocking waits with a live cooperative peer return
 KERN_NOT_SUPPORTED (46). No peer wakeups or clock alarms are implemented.
 The signed RPC fixture in tools/verified.py checks invalid and stale names,
 permit consumption, zero and over-limit intervals and a 5 ms lower bound.
