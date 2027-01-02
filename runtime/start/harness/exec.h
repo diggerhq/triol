@@ -1,6 +1,28 @@
 /* Trusted boot catalog produced by tools/execpack.py. Like the initial
  * launch, it is supplied by the test driver, never writable from EL0. */
 extern u32 c05_exec(struct files *, struct ports *, u32);
+/* Versioned boot layouts. Only a matching kernel may interpret the
+ * frame offset. The parent checkpoint and both sparse pools stay put. */
+#ifdef C05_LARGE_CHILD
+#define CATALOG_MAGIC "C05EXEC2"
+#define CHILD_LIMIT 5120u
+#define CHILD_HEADER 0x20000ul
+#define CHILD_FIRST 0x56000000ul
+#define CHILD_SECOND 0x5b000000ul
+#define CATALOG_END CHILD_FIRST
+_Static_assert(CHILD_FIRST + CHILD_LIMIT * 16384ul <= CHILD_SECOND, "exec bank overlap");
+#else
+#define CATALOG_MAGIC "C05EXEC1"
+#define CHILD_LIMIT MAX_PAGES
+#define CHILD_HEADER 0x10000ul
+#define CHILD_FIRST 0x4a000000ul
+#define CHILD_SECOND 0x5e800000ul
+#define CATALOG_END CHILD_SECOND
+_Static_assert(CHILD_FIRST + CHILD_LIMIT * 16384ul <= 0x4c000000ul, "exec pool overlap");
+#endif
+_Static_assert((16 + 3 * CHILD_LIMIT) * sizeof(u64) <= CHILD_HEADER, "child descriptor overflow");
+_Static_assert(CHILD_SECOND + CHILD_LIMIT * 16384ul <= 0x60000000ul, "exec outside RAM");
+
 struct catalog {
   u8 magic[8];
   u64 count;
@@ -69,7 +91,7 @@ static u32 vector_in(u64 addr) {
 static const struct catalog *const cat = (const struct catalog *)0x50000000ul;
 long c05_catalog_id(const u8 *path, u64 len) {
   for (unsigned i = 0; i < 8; ++i)
-    if (cat->magic[i] != "C05EXEC1"[i]) return -78;
+    if (cat->magic[i] != CATALOG_MAGIC[i]) return -78;
   if (cat->count > 8 || len >= 1024) return -8;
   for (u64 i = 0; i < cat->count; ++i) {
     if (cat->item[i].len != len) continue;
@@ -77,7 +99,7 @@ long c05_catalog_id(const u8 *path, u64 len) {
     while (j < len && path[j] == cat->item[i].path[j]) ++j;
     if (j != len) continue;
     u64 off = cat->item[i].offset;
-    if (off < 16384 || off > 0xe7f0000 || (off & 0x3fff)) return -8;
+    if (off < 16384 || off > CATALOG_END - (u64)cat - CHILD_HEADER || (off & 0x3fff)) return -8;
     return i + 1;
   }
   return 0;
@@ -92,8 +114,8 @@ static u32 replace_child(u64 *f) {
   long id = c05_catalog_id(path, len);
   if (id <= 0) return id ? -id : 2;
   const u64 *d = (const u64 *)((const u8 *)cat + cat->item[id-1].offset);
-  if (d[0] != DESC_MAGIC || d[6] != 6 || d[4] || !d[15] || d[5] > MAX_PAGES ||
-      (u64)d + 65536 + d[5]*16384 > 0x5e800000ul) return 8;
+  if (d[0] != DESC_MAGIC || d[6] != 6 || d[4] || !d[15] || !d[5] || d[5] > CHILD_LIMIT ||
+      (u64)d + CHILD_HEADER + d[5]*16384 > CATALOG_END) return 8;
   for (u64 i = 0; i < d[5]; ++i)
     if (d[16+3*i] - VM_BASE < EXEC_PAGES * 16384ul) return 8;
   args.n = 1;
@@ -129,8 +151,8 @@ static u32 replace_child(u64 *f) {
     l2[((VM_BASE >> 25) & (ENT-1)) + i] = (u64)(arena_entries + i*ENT) | TABLE;
   u64 *handoff = 0;
   for (u64 i = 0; i < d[5]; ++i) {
-    u64 va = d[16+3*i], pa = (replaced == 2 ? 0x5e800000ul : 0x4a000000ul) + i*16384;
-    copy_words((void *)pa, (const u8 *)d + 65536 + i*16384, 16384);
+    u64 va = d[16+3*i], pa = (replaced == 2 ? CHILD_SECOND : CHILD_FIRST) + i*16384;
+    copy_words((void *)pa, (const u8 *)d + CHILD_HEADER + i*16384, 16384);
     map_user(va, pa, d[18+3*i]);
     if (va == d[3]) handoff = (u64 *)pa;
   }

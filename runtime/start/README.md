@@ -451,6 +451,42 @@ to check that a missing candidate is rejected. No basename fallback,
 directory enumeration of the catalog, shell scripts, disk loading or
 second exec in the same child is implemented here.
 
+#### Opt-in large signed child
+
+For a small parent and a large listener, use matching version 2 tools.
+From `runtime/start`, with an existing empty kernel output directory:
+
+```sh
+C05_LARGE_CHILD=1 \
+C05_BOOTSTRAP_SERVICE=com.apple.coreservices.launchservicesd.mach \
+C05_BOOTSTRAP_SECOND_SERVICE=com.apple.coreservices.launchservicesd \
+  sh harness/build.sh "$kernel_out"
+python3 -I tools/execpack.py --large-child "$catalog" "$listener"
+```
+
+Use the existing QEMU loader address and keep the listener in slot 1.
+The listener directory must be trusted `tstart --verify-signatures
+--large-store` output. Use the ordinary parent descriptor and up to 1,536
+parent frames. A standalone large launch still conflicts with child memory.
+The two catalog versions have distinct magic and reject mismatched kernels.
+The default remains version 1.
+
+All addresses are physical, with exclusive ends. Both profiles keep the
+parent at 0x48000000 and the two sparse pools at 0x4c000000–0x50000000.
+Version 2 reserves 0x50000000–0x56000000 for the entire 96 MiB catalog
+including a 16 KiB index and 128 KiB per descriptor. Only mapped frames
+are packed. Each signed child gets at most 5,120 16 KiB frames and 144
+page tables. The largest descriptor is 128 + 24 × 5,120 = 123,008 bytes.
+The first bank occupies 0x56000000–0x5b000000 and the second
+0x5b000000–0x60000000. The two banks allow independent copies of one
+image. They do not increase the catalog budget or add a third task.
+
+`bash check.sh` exercises signed dual-service exec at 4,627 and 5,120
+pages on both slides using extra stack pages to match the footprint.
+It checks two live banks with the stream fixture, incompatible catalog
+versions, 5,121 pages and invalid signing fields. These are capacity
+checks. The actual LaunchServices listener needs its own SDK replay.
+
 For nonlocal jumps, sigreturn (184) supports only UC_SET_ALT_STACK and
 UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without
 reading a context. A read-only sigaltstack (53) query reports this bit and
