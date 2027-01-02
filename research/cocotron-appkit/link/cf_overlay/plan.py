@@ -47,6 +47,7 @@ def main():
     system = "/usr/lib/swift/libswiftSystem.dylib"
     regex = "/usr/lib/swift/libswift_StringProcessing.dylib"
     logger = "/usr/lib/swift/libswiftos.dylib"
+    webkit = "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit"
     service = "/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement"
     sparkle = "/Applications/Ghostty.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"
     appkit = "/usr/lib/swift/libswiftAppKit.dylib"
@@ -86,10 +87,15 @@ def main():
             "840be421e6073b360eea75c24c8633759aaf2831ef8d69f8a420a834e3141840",
             service,
         ),
+        (
+            service,
+            "7bfdbe65838f9550cf88c7e0f372aaac4eb23fe8145d363e09ef62f8392867df",
+            webkit,
+        ),
     ]
     if len(extra_images) > len(additions):
         raise ValueError(
-            "expected optional Darwin, Dispatch, ObjectiveC, System, _StringProcessing, os, AppKit in order"
+            "expected optional Darwin, Dispatch, ObjectiveC, System, _StringProcessing, os, AppKit, ServiceManagement in order"
         )
     cases = [({UN, CF}, UN), ({CF}, CF), (set(), darwin)]
     extra = {}
@@ -180,7 +186,16 @@ def main():
                     if result.returncode != 1 or dest.exists():
                         raise ValueError(result.stderr)
                     report = json.loads(result.stdout)
-                    if want == service and sparkle not in report.get(
+                    # The 130th entry exceeds the original 128 images plus dyld.
+                    if want == webkit and tool == start:
+                        if (
+                            report["reason"] != "store"
+                            or report["detail"]
+                            != 'Store { path: "/usr/lib/dyld", why: "too many entries" }'
+                        ):
+                            raise ValueError(report)
+                        continue
+                    if want in (service, webkit) and sparkle not in report.get(
                         "image", report["detail"]
                     ):
                         raise ValueError(report)
