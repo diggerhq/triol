@@ -1,0 +1,13 @@
+[package]
+name = "c05-mach-ready"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+tirol-kevent-ext = { path = "../../../kernel/kevent-ext" }
+tirol-mach = { path = "../../../kernel/mach" }
+
+[workspace]

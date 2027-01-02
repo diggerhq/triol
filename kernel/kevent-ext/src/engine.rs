@@ -479,6 +479,24 @@ impl<const Q: usize, const K: usize, const W: usize> Engine<Q, K, W> {
         }
     }
 
+    /// Reconcile this task's Mach sources after IPC in another namespace.
+    /// Sender-side names need not match the receiver's. Unlike an enqueue
+    /// hook this can run repeatedly, so only signal newly ready sources.
+    pub fn refresh_ports(&mut self, ports: &dyn Ports, wake: &mut dyn FnMut(Wake)) {
+        for i in self.by_birth() {
+            let Some(k) = self.knotes[i] else { continue };
+            if k.filter != abi::EVFILT_MACHPORT || k.vanished {
+                continue;
+            }
+            match ports.queued(k.ident as u32) {
+                None => self.port_gone(k.ident as u32, wake),
+                Some(0) => self.knotes[i].as_mut().unwrap().queued = None,
+                Some(_) if k.enabled && k.queued.is_none() => self.activate(i, wake),
+                Some(_) => {}
+            }
+        }
+    }
+
     /// The receive right `name` died.
     pub fn port_gone(&mut self, name: u32, wake: &mut dyn FnMut(Wake)) {
         for i in self.by_birth() {
