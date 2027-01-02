@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-l05-4-libc-strings",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer", "Codex via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5) and Codex, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Mac capture pending: darwin rows (strtod and strtof range boundaries, ctype 128..255, strtonum availability and errno, qsort_r order) are from public manuals, not observed on macOS"],
+    "notes": "Runner, providers, shims, generator and vectors are original. Expected values come from ISO C11 (N1570), POSIX.1-2024, Apple's public man pages (developer.apple.com archive) and OpenBSD/FreeBSD strtonum(3), cited per row in vectors/sources.tsv. glibc, musl and libbsd were used only as host libraries under test (Ubuntu 24.04 with Nix musl and SHA-256 pinned Debian archive libbsd0 0.8.3-1, not committed). No SDK, Apple source or binary was read or imported."
+  }]
+}
