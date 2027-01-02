@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 #import <objc/NSObject.h>
+#if __has_include(<TirolSharedURL.h>)
+#include <TirolSharedURL.h>
+#else
 #pragma clang assume_nonnull begin
 @interface NSString : NSObject
 - (instancetype)initWithBytes:(const void *)bytes length:(unsigned long)length
                      encoding:(unsigned long)encoding;
 @end
+#pragma clang assume_nonnull end
+#endif
+
+#pragma clang assume_nonnull begin
 typedef NSString *NSNotificationName __attribute__((swift_wrapper(struct)));
 @interface NSNotification : NSObject
 @property (readonly) NSNotificationName name;

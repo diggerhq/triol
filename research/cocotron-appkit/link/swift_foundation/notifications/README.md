@@ -15,6 +15,12 @@ python3 -IB "$base/build.py" "$CACHE" "$RUNTIME" "$T/build" "$SRC" "$OUT" \
 python3 -IB "$N/check.py" --thin "$THIN" --image "$OUT/Foundation"
 ```
 
+When combining with #862 and the shared String profile, also pass
+`--include "$LINK/swift_url" --include "$LINK/swift_string/shared"`.
+The shared header imports TirolURLInterop before the nullability region.
+Omit the shared directory for standalone notifications. Use a fresh Clang
+module cache per profile, since changing include paths can reuse an old PCM.
+
 Use the same includes for downstream Swift clients. Keep Combine in the
 loader closure. The source uses a Foundation extension on NSNotificationCenter.
 The pinned darling-foundation 4bca94dd CMake build already includes
