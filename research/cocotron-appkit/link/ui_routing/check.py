@@ -162,8 +162,7 @@ def clients(raster, obj, lib):
 
 
 if layer:
-    # Fixup counts come from the ARM64 link, which only the SDK replay runs.
-    coverage, fixups = (654, 86, 548, 4), None
+    coverage, fixups = (654, 86, 548, 4), (362, {"rebase": 3034, "bind": 532})
 elif access:
     coverage, fixups = (654, 67, 529, 4), (362, {"rebase": 2889, "bind": 530})
 elif scroll:
@@ -209,6 +208,9 @@ providers = [
     framework,
     core,
     a.numeric / "libswiftCoreGraphics.dylib",
+    # The separate layering client's value witnesses call bzero.
+    a.sdk / "usr/lib/libSystem.B.dylib",
+    # UT stays last: the negative control below drops it.
     uti / Path(UT).name,
 ]
 client = a.work / "StrictClient"

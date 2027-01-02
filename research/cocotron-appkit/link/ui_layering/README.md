@@ -18,9 +18,10 @@ witness table instead of the conformance descriptor Ghostty uses. Nine
 support names are checked to lie outside Ghostty's imports: that table, the
 `ViewModifier` protocol, direct metadata for four modifiers, the two
 generic decoration accessors and the opaque descriptor for `position(_:)`.
-The fixup counts are printed rather than pinned until the first ARM64
-replay. The check exits non-zero after all other checks pass until they
-are pinned.
+The ARM64 replay pins 362 imports, 532 binds and 3034 rebases. The strict
+client also links `libSystem.B.dylib`, because its value witnesses call
+`bzero`; UT stays the last provider so the missing-UTType control still
+drops exactly it.
 
 `layout.patch` adds the layout rules. A decoration is proposed exactly the
 content's size and never changes the content's extent. Opacity is clamped
