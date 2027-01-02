@@ -303,3 +303,56 @@ fn stdout_is_the_console() {
         Ret::Err(ENOTSOCK)
     );
 }
+
+fn failed_receive(stage: &str) {
+    let mut w = World::loopback();
+    let (a, b) = w.socketpair(0, SOCK_STREAM);
+    let counts = |w: &World| {
+        (
+            w.procs[0].fdt.free(),
+            w.kproc.live_fds(),
+            w.vfs.live_open_files(),
+            w.bsd.net.live(),
+        )
+    };
+    let before = counts(&w);
+    let f = w.open(
+        0,
+        "/etc/rights",
+        tirol_vfs::consts::O_CREAT | tirol_vfs::consts::O_RDWR,
+    );
+    let (x, y) = w.socketpair(0, SOCK_STREAM);
+    assert_eq!(w.sendmsg(0, a, b"xy", &[f, x, y]), Ret::Ok(2));
+    for fd in [f, x, y] {
+        w.close(0, fd);
+    }
+    let data = w.mem.alloc(2);
+    let iov = w
+        .mem
+        .put(&[data, 1, data + 1, 1].map(u64::to_le_bytes).concat());
+    let len = cmsg_space(12);
+    let ctl = w.mem.alloc(len);
+    let msg = w.mem.put(&msghdr(0, 0, iov, 2, ctl, len));
+    w.mem.deny_write = Some(match stage {
+        "scatter" => data + 1,
+        "namelen" => msg + 8,
+        "control" => ctl,
+        "controllen" => msg + 40,
+        "flags" => msg + 44,
+        _ => unreachable!(),
+    });
+    assert_eq!(w.call(0, RECVMSG, &[b as u64, msg, 0]), Ret::Err(EFAULT));
+    assert_eq!(counts(&w), before, "leaked received rights at {stage}");
+}
+
+#[test]
+fn failed_receive_scatter() {
+    failed_receive("scatter");
+}
+
+#[test]
+fn failed_receive_metadata() {
+    for stage in ["namelen", "control", "controllen", "flags"] {
+        failed_receive(stage);
+    }
+}

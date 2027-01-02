@@ -28,7 +28,6 @@
     "tests/common/mod.rs",
     "check.sh",
     "mutants.py",
-    "tools/fetch-f10.sh",
     "README.md",
     "Cargo.toml",
     "Cargo.lock",
@@ -39,7 +38,7 @@
    "unknowns": [
     "Record layouts and option values are from public documentation and man pages, not yet checked against a Mac capture (no Mac reference profile in this run)"
    ],
-   "notes": "Written from the public socket(2), setsockopt(2), recvmsg(2), unix(4), route(4), sysctl(3), getifaddrs(3) and resolver(5) interfaces: Darwin syscall numbers, constant values, sockaddr/msghdr/cmsghdr/rt_msghdr/if_msghdr layouts. No FreeBSD, Darling, xnu or Apple source or headers were read or copied. No external crates; depends on this repository's drivers/network (F10, pinned by tools/fetch-f10.sh) and kernel/vfs (F01)."
+   "notes": "Written from the public socket(2), setsockopt(2), recvmsg(2), unix(4), route(4), sysctl(3), getifaddrs(3) and resolver(5) interfaces: Darwin syscall numbers, constant values, sockaddr/msghdr/cmsghdr/rt_msghdr/if_msghdr layouts. No FreeBSD, Darling, xnu or Apple source or headers were read or copied. No external crates; depends on this repository's drivers/network (F10) and kernel/vfs (F01)."
   },
   {
    "location": "repo",

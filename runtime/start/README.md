@@ -597,3 +597,27 @@ Run `C05_TEST_DISK=1 bash check.sh` with e2fsprogs on PATH. Two signed
 boots test a 32 KiB file, redirected child output, truncation of an existing file,
 fresh-boot readback, unchanged neighbors and a byte-identical second disk
 after a read-only workload. The test creates its own temporary image.
+
+### Single-task Unix streams
+
+Set `C05_UNIX=1` when running `harness/build.sh OUT` to route signed
+launches with an initial thread through K06. The normal harness still
+reports ENOSYS for socket. This opt-in kernel has a private /tmp, one
+32-slot K06 descriptor table and no NIC. K06 stores F01 handles behind
+guest descriptors. File operations translate the handle before entering
+F01. SCM_RIGHTS duplicates a reference to the open file description so
+a queued descriptor survives unlink and sender close. EL1 has 8 MiB of
+stack for construction of the fixed socket tables.
+
+Only AF_UNIX streams are enabled. K06 owns socket names separately
+from the filesystem. There is no prebound compositor or host socket.
+The single-task harness returns EAGAIN when K06 requests a wait and
+reports EPIPE without signal delivery. Serial input and fork/exec
+builds cannot use this profile.
+
+`tools/unix.py` runs from check.sh. It boots the same signed client
+against both kernels at two slide sets. The default kernel returns
+ENOSYS. The Unix kernel checks an absent listener, connects a client
+and server, and transfers an unlinked buffer via sendmsg and recvmsg.
+After the sender closes its handle, the receiver reads the pixel and
+checks peer EOF and descriptor closure. This tests transport only.
