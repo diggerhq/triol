@@ -40,6 +40,7 @@ static int equal(const char *a, const char *b) {
 
 typedef void (*callback)(const void *, long);
 static void (*add_image)(callback);
+static void (*remove_image)(callback);
 static const word *images;
 static unsigned outer_count, nested_count;
 static int failed;
@@ -72,6 +73,13 @@ static int check_cache(void) {
   return !range(&length) && length == 0x123456789abcdef0ul && !range(0);
 }
 
+// A fixed launch never unloads an image, even during nested registration.
+static void unexpected_removal(const void *mh, long slide) {
+  (void)mh;
+  (void)slide;
+  failed = 1;
+}
+
 static void nested(const void *mh, long slide) {
   if (!valid_image(mh, slide, nested_count++))
     failed = 1;
@@ -81,6 +89,7 @@ static void outer(const void *mh, long slide) {
   if (!valid_image(mh, slide, outer_count++) || !check_cache())
     failed = 1;
   if (outer_count == 1) {
+    remove_image(unexpected_removal);
     add_image(nested);
     if (nested_count != 3)
       failed = 1;
@@ -182,6 +191,12 @@ static int verify(int initialized) {
     return 76;
   if (lookup("__dyld_process_is_restricte", &fn) || fn)
     return 77;
+  if (lookup("__dyld_register_func_for_remove_imag", &fn) || fn ||
+      lookup("__dyld_register_func_for_remove_image_extra", &fn) || fn ||
+      !lookup("__dyld_register_func_for_remove_image", &fn) || !fn)
+    return 91;
+  remove_image = fn;
+  remove_image(unexpected_removal);
   if (!lookup("__dyld_register_func_for_add_image", &fn) || !fn)
     return 78;
   add_image = fn;

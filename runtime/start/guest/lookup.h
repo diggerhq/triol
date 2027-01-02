@@ -67,13 +67,28 @@ static int header_address(const void *address, struct address_info *out) {
   return 0;
 }
 
-static void register_add_image(void (*notify)(const void *, long)) {
+typedef void (*image_observer)(const void *, long);
+enum image_event { IMAGE_ADDED, IMAGE_REMOVED };
+
+static void register_observer(enum image_event event, image_observer notify) {
+  // Only a verified, immutable launch can discard the subscription after
+  // replay. Removal is prospective only. The interpreter has no dlclose.
+  if (!store_only || !bound_images || !bound_count)
+    fail(1);
   const u8 *table = bound_images;
-  u32 count = bound_count;
+  u32 count = event == IMAGE_ADDED ? bound_count : 0;
   for (u32 i = 0; i < count; ++i) {
     const u8 *image = table + 16 * i;
     notify((const void *)rd64(image), (long)rd64(image + 8));
   }
+}
+
+static void register_add_image(image_observer notify) {
+  register_observer(IMAGE_ADDED, notify);
+}
+
+static void register_remove_image(image_observer notify) {
+  register_observer(IMAGE_REMOVED, notify);
 }
 
 /* TST0 maps individual files. Without a cache the ABI leaves length untouched. */
@@ -180,6 +195,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)process_is_restricted;
   else if (matches(name, "__dyld_register_func_for_add_image"))
     *result = (void *)register_add_image;
+  else if (matches(name, "__dyld_register_func_for_remove_image"))
+    *result = (void *)register_remove_image;
   else if (matches(name, "__dyld_get_shared_cache_range"))
     *result = (void *)shared_cache_range;
   else if (matches(name, TIROL_DYLD_CACHE_OVERRIDE_LOOKUP))
