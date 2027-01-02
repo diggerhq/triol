@@ -33,6 +33,29 @@ into this research image. It verifies URLWithString: and the item
 provider conformance selector on the real Foundation binary. This does
 not establish Foundation.URL ABI compatibility with existing clients.
 
+### Shared Foundation
+
+To drop the stand-in and use the Foundation from
+[#857's shared build](../swift_foundation/README.md) instead, set
+FOUNDATION_OUTPUT to that build's OUT. Also set FOUNDATION_INCLUDES to the
+Clang module directories its module needs, joined with `:`. For example,
+use `$PWD/link/swift_url/underlying:$PWD/link/swift_date/interop` for
+URL, Date and AttributedString.
+
+In this mode no URL.o is built. SwiftUI compiles with `-I OUT` and links
+OUT/Foundation as ordinal 6 in place of the SDK stub. That provider must
+carry Foundation's install name and define every Foundation name the
+client needs. SwiftUI must not export or send URLWithString:, and it
+must not define any `$s10Foundation` symbol. Every Foundation bind
+must be at ordinal 6. The strict client links OUT/Foundation and binds
+URL and Date metadata there. Dropping that provider must break the link
+on both Date names.
+
+`ui_routing/Routing.h` still includes the SDK's NSURL and NSString
+headers, and #862's underlying module redeclares both. Clang rejects
+only a name used from both modules, and SwiftUI no longer uses them.
+The ARM64 replay is the first build of this combination.
+
 The Linux client uses Foundation.URL and actual byte payloads keyed by
 media type. It tests action replacement, snapshot independence, handled
 and discarded URLs, and both outcomes of an injected system handler.

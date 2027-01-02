@@ -13,6 +13,13 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
+# FOUNDATION_OUTPUT is the OUT of #857's shared build (OUT/Foundation and
+# OUT/Foundation.swiftmodule). FOUNDATION_INCLUDES lists, with the path
+# separator, the Clang module directories that module needs, such as
+# swift_url/underlying and swift_date/interop. When set, SwiftUI compiles and
+# links against that Foundation and no stand-in is built.
+shared = Path(os.environ["FOUNDATION_OUTPUT"]).resolve() if os.environ.get("FOUNDATION_OUTPUT") else None
+includes = [Path(d).resolve() for d in os.environ.get("FOUNDATION_INCLUDES", "").split(os.pathsep) if d]
 timeline = HERE.parent / "ui_timeline" if "--timeline" in sys.argv else None
 effects = HERE.parent / "ui_effects" if timeline or "--effects" in sys.argv else None
 controls = HERE.parent / "ui_controls" if effects or "--controls" in sys.argv else None
@@ -65,7 +72,12 @@ flags = [
     "-Xcc",
     f"-fmodule-map-file={raster}/module.modulemap",
 ]
-for mode, name in [
+if shared:
+    require("shared Foundation module", (shared / "Foundation.swiftmodule").exists(), True)
+    flags.extend(["-I", shared])
+    for directory in includes:
+        flags.extend(["-I", directory, "-Xcc", f"-fmodule-map-file={directory}/module.modulemap"])
+for mode, name in [] if shared else [
     ("-emit-object", "URL.o"),
     ("-emit-module", "Foundation.swiftmodule"),
 ]:
@@ -275,7 +287,8 @@ framework, group, *_ = button.check_group(
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
-    linked_objects=[host / "raster.o", host / "Present.o", host / "URL.o"],
+    linked_objects=[host / "raster.o", host / "Present.o", *([] if shared else [host / "URL.o"])],
+    foundation=shared / "Foundation" if shared else None,
     libraries=[
         (image.FT, "50eb8c5878b0497f71e3b9a7e4210da292a57abc9904cecedbd4cd63098b0c1f"),
         (image.CG, "48ddc4b443623091e2ddd6abe971d70d11b0d831f688ba1542f9b4948e94c033"),
@@ -296,6 +309,8 @@ providers = [
     a.numeric / "libswiftCoreGraphics.dylib",
     # The separate layering client's value witnesses call bzero.
     a.sdk / "usr/lib/libSystem.B.dylib",
+    # Only the shared Foundation provides URL and Date to the strict client.
+    *([shared / "Foundation"] if shared else []),
     # UT stays last: the negative control below drops it.
     uti / Path(UT).name,
 ]
@@ -305,28 +320,34 @@ subprocess.run([*cmd, "-o", client], check=True)
 bindings = button.probe.chained(client.read_bytes())
 require("strict client", {n for n, o, w in bindings if o == 1 and not w} & group, group)
 require("client ordinals", all(o > 0 and not w for n, o, w in bindings), True)
+FD = button.prior.FD
+swiftui = button.probe.macho.read(framework.read_bytes())["id"]
+dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
+# Ghostty binds URL and Date metadata from Foundation (ordinal 4, checked in
+# check_group). With the shared Foundation the strict client binds them to it;
+# otherwise it has no Foundation and the SwiftUI stand-in exports them.
+owner = FD if shared else swiftui
 if controls:
-    # Ghostty binds URL metadata from Foundation (checked at ordinal 4 in
-    # check_group); the strict client has no Foundation and must resolve its
-    # own ordinal to the SwiftUI provider, whose URL.o stand-in exports it.
-    url = [(o, w) for n, o, w in bindings if n == "_$s10Foundation3URLVMa"]
-    require("strict URL metadata binds", len(url) == 1 and not url[0][1], True)
-    dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
-    require("strict URL provider", dylibs[url[0][0] - 1]["name"],
-            button.probe.macho.read(framework.read_bytes())["id"])
+    url = [(dylibs[o - 1]["name"], w) for n, o, w in bindings if n == "_$s10Foundation3URLVMa"]
+    require("strict URL metadata provider", url, [(owner, False)])
 if timeline:
-    # Timeline content closures take Date. Like URL, the strict client has no
-    # Foundation and resolves Date's accessor and descriptor to SwiftUI.
-    dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
     date = sorted((n, dylibs[o - 1]["name"], w) for n, o, w in bindings if n.startswith("_$s10Foundation4DateV"))
-    swiftui = button.probe.macho.read(framework.read_bytes())["id"]
     require("strict Date binds", date,
-            [("_$s10Foundation4DateVMa", swiftui, False), ("_$s10Foundation4DateVMn", swiftui, False)])
-    nodate = subprocess.run([*ld, "-dylib", a.work / "Client.o", framework.parent / "NoDate", *providers[1:],
+            [("_$s10Foundation4DateVMa", owner, False), ("_$s10Foundation4DateVMn", owner, False)])
+    # Negative control: the same link without the Date provider must fail.
+    missing = ([p for p in providers if p != shared / "Foundation"] if shared
+               else [framework.parent / "NoDate", *providers[1:]])
+    nodate = subprocess.run([*ld, "-dylib", a.work / "Client.o", *missing,
                              "-o", a.work / "nodate"], capture_output=True, text=True, check=False)
-    require("strict client without Date exports",
+    require("strict client without Date provider",
             nodate.returncode != 0 and "_$s10Foundation4DateVMn" in nodate.stderr
             and "_$s10Foundation4DateVMa" in nodate.stderr, True)
+if shared:
+    # No Foundation definition may be linked into SwiftUI itself.
+    require("SwiftUI Foundation definitions",
+            sorted(n for n in button.prior.exports(framework) if n.startswith("_$s10Foundation")), [])
+    require("SwiftUI Foundation binds", all(
+        o == 6 for n, o, _ in button.probe.chained(framework.read_bytes()) if n.startswith("_$s10Foundation")), True)
 failure = subprocess.run(
     [*cmd[:-1], "-o", a.work / "missing"], capture_output=True, text=True, check=False
 )
@@ -345,7 +366,9 @@ for selector, method in [
     ),
     ("URLWithString:", "+[NSURL(NSURL) URLWithString:]"),
 ]:
-    require(selector, selector in info["selectors"], True)
+    # The stand-in URL sends URLWithString: from SwiftUI; a shared Foundation
+    # owns URL parsing, so SwiftUI must not.
+    require(selector, selector in info["selectors"], not (shared and selector == "URLWithString:"))
     require(method, any(method in line for line in methods), True)
 require(
     "native routing imports",
@@ -355,7 +378,7 @@ require(
         if o == 13 or n == "_OBJC_CLASS_$_NSURL"
     },
     {
-        ("_OBJC_CLASS_$_NSURL", 6),
+        *([] if shared else [("_OBJC_CLASS_$_NSURL", 6)]),
         ("_$s22UniformTypeIdentifiers6UTTypeVMn", 13),
         ("_$s22UniformTypeIdentifiers6UTTypeVMa", 13),
         ("_$s22UniformTypeIdentifiers6UTTypeV10identifierSSvg", 13),
