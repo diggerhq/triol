@@ -47,5 +47,7 @@ if __name__ == "__main__":
     parser.add_argument("--thin", type=Path, required=True)
     parser.add_argument("--values", type=Path, default=HERE.parent/"ui_values/Values.swift")
     args = parser.parse_args()
+    if not args.values.is_file():
+        parser.error("pass --values with the path to ui_values/Values.swift from #707")
     with tempfile.TemporaryDirectory() as tmp:
         run(args.thin, args.values.resolve(), Path(tmp))

@@ -47,25 +47,27 @@ public struct EnvironmentValues {
 }
 
 @propertyWrapper
-public struct Environment<Value> {
-    public enum Content {
+@frozen public struct Environment<Value> {
+    @frozen public enum Content {
         case keyPath(KeyPath<EnvironmentValues, Value>)
         case value(Value)
     }
-    private let keyPath: KeyPath<EnvironmentValues, Value>
-    private var content: Content
-    public init(_ path: KeyPath<EnvironmentValues, Value>) {
-        keyPath = path
+    @usableFromInline internal var content: Content
+    @inlinable public init(_ path: KeyPath<EnvironmentValues, Value>) {
         content = .keyPath(path)
     }
-    public var wrappedValue: Value {
+    @inlinable public var wrappedValue: Value {
         switch content {
         case .keyPath(let path): return EnvironmentValues()[keyPath: path]
         case .value(let value): return value
         }
     }
-    public mutating func update(from values: EnvironmentValues) {
-        content = .value(values[keyPath: keyPath])
+    // Keep the original key path in the declaration, outside each snapshot.
+    public func resolved(in values: EnvironmentValues) -> Self {
+        guard case .keyPath(let path) = content else { return self }
+        var snapshot = self
+        snapshot.content = .value(values[keyPath: path])
+        return snapshot
     }
 }
 

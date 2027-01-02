@@ -25,3 +25,12 @@ an equality witness conservatively reports a change. FocusState stores
 a shared location. It does not move a window's first responder. Automatic
 view updates, graph integration, Darwin layout compatibility and execution
 remain unverified. Keep diagnostic objects out of the guest store.
+
+Ghostty imports the Environment descriptor and Content metadata but no
+Environment initializer or wrapped-value accessor. This is consistent
+with client-side construction, though it does not establish the layout.
+The frozen wrapper stores just Content. Keep the key-path declaration
+and call resolved(in:) on it for each new snapshot. Resolving an already
+captured value preserves that value. The native client compares size,
+stride and alignment for four payloads against Content. Adding a second
+stored Int failed the size check. These comparisons only test our types.

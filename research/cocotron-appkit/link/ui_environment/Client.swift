@@ -11,7 +11,18 @@ extension FocusedValues {
     }
 }
 
+func checkLayout<T>(_ type: T.Type) {
+    typealias Wrapper = Environment<T>
+    precondition(MemoryLayout<Wrapper>.size == MemoryLayout<Wrapper.Content>.size)
+    precondition(MemoryLayout<Wrapper>.stride == MemoryLayout<Wrapper.Content>.stride)
+    precondition(MemoryLayout<Wrapper>.alignment == MemoryLayout<Wrapper.Content>.alignment)
+}
+
 func check() {
+    checkLayout(Bool.self)
+    checkLayout(Int?.self)
+    checkLayout(ColorScheme.self)
+    checkLayout((Int, Int, Int).self)
     var count = 0
     var root = EnvironmentValues(dismiss: DismissAction { count += 1 })
     root[Limit.self] = nil
@@ -28,10 +39,11 @@ func check() {
     precondition(root.multilineTextAlignment == .leading)
     child.dismiss()
     precondition(count == 1)
-    var scheme = Environment(\.colorScheme)
-    scheme.update(from: child)
-    precondition(scheme.wrappedValue == .dark)
-    scheme.update(from: root)
+    let scheme = Environment(\.colorScheme)
+    let dark = scheme.resolved(in: child)
+    precondition(dark.wrappedValue == .dark)
+    precondition(scheme.resolved(in: root).wrappedValue == .light)
+    precondition(dark.resolved(in: root).wrappedValue == .dark)
     precondition(scheme.wrappedValue == .light)
 
     var focused = FocusedValues()
