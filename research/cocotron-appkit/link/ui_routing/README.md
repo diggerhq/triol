@@ -98,7 +98,10 @@ Linux host and SelectionDemand.swift, six imports. `--transition` (implies
 `--selection`) adds [ui_transition](../ui_transition/README.md): its
 layout.patch and render.patch after ui_effects', its Linux host,
 TransitionDemand.swift, five imports and three support exports. Both
-need FOUNDATION_OUTPUT, and their shared fixups are not pinned yet.
+need FOUNDATION_OUTPUT. The SDK replay of 676f6412 pins the shared
+`--transition` fixups at 448 imports, 647 binds and 3677 rebases (SDK
+SwiftUI 189eb210, strict client 77f948d8, 621 of 654 strong plus 4 weak).
+`--selection` alone is not pinned yet.
 
 `--popover` (implies `--transition`) adds [ui_popover](../ui_popover/README.md):
 Popover.swift, its Linux host, PopoverDemand.swift and five imports. No
