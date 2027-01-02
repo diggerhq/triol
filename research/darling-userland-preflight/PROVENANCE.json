@@ -1,0 +1,31 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "i02-2-preflight",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenAI Codex for Mohamed Habib"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex in cs_ze9cnwtedn9js7dn",
+      "license": "Apache-2.0",
+      "status": "recorded",
+      "upstream": {},
+      "notices": [],
+      "object_only": false,
+      "unknowns": [],
+      "classes": [],
+      "sdk_access": "none",
+      "redistribution": "owner-decision",
+      "service_use": "Local container and QEMU runs.",
+      "notes": "Original diagnostics, preflight and measurements for I02-2. jq identity from A03 and D01. No external code or binary included."
+    }
+  ]
+}
