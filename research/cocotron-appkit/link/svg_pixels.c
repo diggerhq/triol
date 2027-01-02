@@ -1,5 +1,6 @@
 // Host research only. Input must be trusted, static SVG with a positive canvas.
 #include <darling-native-svg.h>
+#include "svg_size.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,8 +42,8 @@ void darling_svg_dimensions(DarlingSVGRenderer *r, DarlingSVGDimensions *d) {
 
 int darling_svg_render(DarlingSVGRenderer *r, double cw, double ch,
                        uint32_t w, uint32_t h, uint8_t *rgba, uint32_t length) {
-    if (!r || !rgba || !w || !h || w > 8192 || h > 8192 ||
-        length != w * h * 4 || cw != r->image->width || ch != r->image->height)
+    if (!r || !rgba || !length ||
+        length != svg_pixel_bytes(w, h) || cw != r->image->width || ch != r->image->height)
         return 0;
     // NanoSVG supports a uniform raster scale only.
     float scale = w / cw;

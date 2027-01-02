@@ -1,7 +1,13 @@
 #include <darling-native-svg.h>
 #include <assert.h>
+#include "svg_size.h"
 
 int main(void) {
+    assert(svg_pixel_bytes(8192, 8192) == 268435456);
+    assert(!svg_pixel_bytes(8193, 1));
+    assert(!svg_pixel_bytes(1, 8193));
+    assert(!svg_pixel_bytes(0, 1));
+    assert(!svg_pixel_bytes(1, UINT32_MAX));
     const uint8_t src[] = "<svg width='4' height='2'><rect width='2' height='2' "
                           "fill='#ff8000' fill-opacity='0.5'/></svg>";
     assert(!darling_svg_create(src, sizeof(src)));

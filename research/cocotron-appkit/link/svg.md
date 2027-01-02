@@ -23,11 +23,11 @@ The native C test checks 32 pixels at 2x scale, including transparent pixels
 and premultiplied orange (127,63,0,127). It rejects a short buffer, invalid
 input and a nonuniform scale. This is a trusted static shape experiment.
 NanoSVG supports only part of SVG and can ignore unsupported elements.
-Inputs are limited to 1 MiB, output to 8192 per side. No general parsing
+Inputs are limited to 1 MiB, output to 8192 per side before pixel allocation. No general parsing
 safety, color management or guest drawing claim is made.
 
 The separate ARM64 Mach-O measurement exports only the five requested
-symbols. Dead stripping drops the file reader. CoreSVG 51ecb3b5 still needs
+symbols. Dead stripping drops the file reader. CoreSVG ce486b8f still needs
 47 imports, including CoreGraphics and CoreFoundation. The isolated AppKit
 relink 11e5bf40 keeps 5,444 exports and 1,055 flat imports. Both builds use
 dynamic lookup after confirming strict failure. To repeat with runtime

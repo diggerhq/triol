@@ -42,11 +42,16 @@ def build(a):
     glue = (root/"SVGRenderer.c").read_text()
     glue = (glue[:glue.index("#include <elfcalls")] + "#include <stdlib.h>\n"
             + glue[glue.index("static void release_pixels"):])
+    sizes = "    uint32_t stride = width * 4;\n    uint32_t length = stride * height;"
+    require("allocation site", glue.count(sizes), 1)
+    glue = glue.replace(sizes, "    uint32_t length = svg_pixel_bytes(width, height);\n"
+                        "    if (!length) return NULL;\n    uint32_t stride = width * 4;")
+    glue = '#include "svg_size.h"\n' + glue
     (a.work/"SVGRenderer.c").write_text(glue.replace("host.render(", "darling_svg_render("))
     (a.work/"CoreSVG.c").write_text(doc)
     profile = measure.load("profile.json")
     profile["appkit"]["prefix"] = []
-    flags = [*inc, "-I" + str(root), "-I" + str(root/"include"), "-DDARLING",
+    flags = [*inc, "-I" + str(HERE), "-I" + str(root), "-I" + str(root/"include"), "-DDARLING",
              f"-ffile-prefix-map={a.src}=/tirol-src", f"-ffile-prefix-map={a.nano}=/nano",
              f"-ffile-prefix-map={a.work}=/work"]
     flags += ["-Dsvg_renderer_" + n + "=darling_svg_" + n for n in ("destroy", "dimensions")]
