@@ -22,10 +22,10 @@
    "lane": "original-support",
    "origin": "original",
    "authors": [
-    "Claude via OpenComputer L15 worker thread"
+    "Claude via OpenComputer L15 worker thread", "Codex via OpenComputer"
    ],
    "generated": "yes",
-   "generated_by": "Claude (OpenComputer L15 worker thread), 2027-01-01",
+   "generated_by": "Claude (OpenComputer L15 worker thread), 2027-01-01 and Codex, 2027-01-02",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
@@ -52,10 +52,10 @@
    "lane": "original-support",
    "origin": "original",
    "authors": [
-    "Claude via OpenComputer L15 worker thread"
+    "Claude via OpenComputer L15 worker thread", "Codex via OpenComputer"
    ],
    "generated": "yes",
-   "generated_by": "tools/mktbd.py over the undefined symbols of this build's objects, 2027-01-01",
+   "generated_by": "tools/mktbd.py symbol inventory, adjusted for the compiler-rt availability object by Codex, 2027-01-02",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
@@ -69,7 +69,7 @@
    "status": "recorded",
    "unknowns": [
     "current-version values (libSystem 1351, libc++ 1900, libobjc 228) are placeholders, not observed on the reference Mac.",
-    "Compiler-rt builtins (___divti3, ___isPlatformVersionAtLeast, ...) are routed to libSystem; on the Mac some come from libclang_rt.osx.a (L08)."
+    "Arithmetic builtins (___divti3, ___modti3, ...) are routed to libSystem; on the Mac some come from libclang_rt.osx.a (L08)."
    ],
    "notes": "Link-only stand-ins for libSystem.B (libSystem owner), libc++.1 (L08) and libobjc.A (R01). Names and install names only; no Apple .tbd was read."
   },
@@ -137,7 +137,7 @@
     "The Swift version of the reference profile (Xcode 27.2) is assumed to be 6.4.x; 6.4.4 is the newest release tag. Confirm with `swift --version` on the reference Mac.",
     "Apple's shipped libswiftCore current_version is unknown; 6.4.4 is used (TIROL_SWIFT_DYLIB_CURRENT_VERSION)."
    ],
-   "notes": "Compiled into libswiftCore/libswiftSwiftOnoneSupport unmodified (no patches). Deviations from the Apple vendor cache: backtracing, stdlib tracing, optimization remarks and runtime function counters OFF. Licence detail: Apache-2.0 WITH Swift-exception (Runtime Library Exception)",
+   "notes": "Compiled into libswiftCore/libswiftSwiftOnoneSupport unmodified (no patches). Deviations from the Apple vendor cache: backtracing, stdlib tracing, optimization remarks and runtime function counters OFF. Read-only static objects disabled. Licence detail: Apache-2.0 WITH Swift-exception (Runtime Library Exception)",
    "license_evidence": "https://github.com/swiftlang/swift/blob/92e53ed5986fdf5c873876b5fb2ea6e0e4143eda/LICENSE.txt"
   },
   {
@@ -162,14 +162,14 @@
    },
    "license": "Apache-2.0 WITH LLVM-exception",
    "notices": [
-    "libcxx/LICENSE.TXT"
+    "libcxx/LICENSE.TXT", "compiler-rt/LICENSE.TXT"
    ],
    "sdk_access": "none",
    "classes": [
     "permissive-oss-source"
    ],
    "unknowns": [],
-   "notes": "Only libc++/libc++abi headers are installed into the build sysroot (Apple.cmake cache); not linked, not shipped.",
+   "notes": "The sysroot uses libc++ and libc++abi headers. Swift Core privately links compiler-rt/lib/builtins/os_version_check.c from the pinned checkout. No LLVM source or binary is distributed here.",
    "license_evidence": "https://github.com/llvm/llvm-project/blob/2078da43e25a4623cab2d0d60decddf709aaea28/LICENSE.TXT"
   },
   {

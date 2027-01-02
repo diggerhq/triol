@@ -19,6 +19,21 @@ Host needs: git curl cmake (>= 3.29) ninja perl ed unifdef python3, LLVM
 `ld64.lld` and `llvm-install-name-tool`/`llvm-otool`/`llvm-nm` (LLVM 19 tested),
 and `libncursesw.so.6`. The swift.org toolchain's own lld has no Mach-O support.
 
+## ARM64 relocation and availability checks
+
+The pinned Swift compiler can emit static arrays containing a reference to
+the absolute symbol `__swiftImmortalRefCount`. LLD 19 and 21 emit a rebase
+for that constant. Sliding it would change the count. The frontend option
+`-disable-readonly-static-objects` uses runtime initialization instead.
+The loader still rejects unsupported tagged pointers.
+
+Core privately links the pinned LLVM compiler-rt `os_version_check.c` for
+the single and dual platform checks. The link-only libSystem declaration
+lists the additional dependencies of this object. The implementation can
+call libxpc through the libSystem re-export. Darling libxpc has a fallback
+version when its sysctl query fails, so an availability result alone cannot
+verify guest version reporting.
+
 ## What check.sh proves (host, static)
 
 | id | check |
@@ -30,6 +45,9 @@ and `libncursesw.so.6`. The swift.org toolchain's own lld has no Mach-O support.
 | P5 | ObjC interop: `_TtCs12_SwiftObject` ObjC class, `swift_unknownObject*`, `__objc_imageinfo` |
 | P6 | exports equal upstream's macOS arm64 ABI baseline (`test/abi`, with its Added/Removed lists) except `tests/abi-known-missing.tsv` |
 | P7 | the positive test CLI (`tests/cli/main.swift`) links for arm64-apple-macosx, and every symbol it binds from libswiftCore is exported |
+| P8 | no decoded chained rebase targets the absolute immortal reference count |
+| P9 | both platform helpers are private text definitions |
+| N5 | a decoded rebase redirected to the refcount is rejected |
 | N1–N4 | the checks reject an `@rpath` install name, a wrong dependency set, one dropped ABI symbol, one unresolved runtime import |
 
 ## Blocked (needs a Darwin guest or the reference Mac)
