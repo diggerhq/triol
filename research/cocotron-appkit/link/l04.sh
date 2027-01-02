@@ -7,6 +7,7 @@ w=${1:?fresh absolute path}
 [[ "$w" == /* ]] || { echo "Expected an absolute output path" >&2; exit 2; }
 mkdir -- "$w"
 cp research/cocotron-appkit/link/getcpu.S "$w/"
+cp research/cocotron-appkit/link/pgroup{,_test}.c "$w/"
 b=runtime/libsystem_kernel
 c=runtime/darling-closure
 git archive 44139e0a6bce897bfaefc237fff63ab8b5ab3409 "$b" spec | tar -xC "$w"
@@ -45,3 +46,12 @@ llvm-nm -gjU "${objs[@]}" | grep '^_' | grep -Ev '^(_tirol_linux_refusal|_cpy|_l
 test "$(wc -l <exports)" = 957
 ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports -o full615.dylib "${objs[@]}"
 echo '1a0448fc73aab963e6fda27c733102b5d752b6d35144275ffb600ec7f87694c5  full615.dylib' | sha256sum -c -
+# Keep the pinned baseline intact. Build a second image for Foundation.
+cc -O2 ../pgroup_test.c ../pgroup.c -o pgroup-test
+./pgroup-test
+"${cc[@]}" -O2 -ffreestanding -fno-stack-protector -ffixed-x18 -mgeneral-regs-only -c ../pgroup.c -o pgroup.o
+{ cat exports; echo _posix_spawnattr_setpgroup; } | sort -u >exports-layout
+test "$(wc -l <exports-layout)" = 958
+ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-layout -o layout.dylib "${objs[@]}" pgroup.o
+llvm-nm -gjU layout.dylib | sort | diff -u exports-layout -
+echo "088812467041064c745a72a968995e48ff2ffd09c91cedadf95790042c5618f8  layout.dylib" | sha256sum -c -
