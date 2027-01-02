@@ -210,7 +210,7 @@ strict_link() {
     shift 2
     ld64.lld -arch arm64 -platform_version macos 11 11 -dylib -fixup_chains \
       -no_uuid -adhoc_codesign -Z -syslibroot "$sdk" -install_name "$id" \
-      -compatibility_version "$version" -current_version "$version" \
+      -compatibility_version "$version" -current_version "${current:-$version}" \
       "$@" "$lib/libSystem.B.dylib" -o "$out/${id##*/}"
 }
 strict_link "$da" 1 @"$scratch/disk/DiskArbitration.inputs" "$cf"
@@ -231,3 +231,37 @@ python3 -IB link/web_arm64/recover.py "$scratch/inventory" "$work" "$i02/build" 
 
 Expect exit 1 for the incomplete inventory. Check the full digests via
 inventory.json. No guest boot or WebCore link is established by this scan.
+
+### Four more strict matches
+
+Continue in the same Bash shell with the same SDK. Run
+[appkit.py](../appkit.md) to populate relink/obj. Initialize the
+`fmdb`, `sqlite` and `libtrace` submodules under
+`$scratch/src/darling/src/external` at their gitlinks. Run the
+[icons.py --fmdb](../icons.md) and [UTType](../uttype.md) recipes.
+For [surface.py](../surface.md), use the **87736d1b** checkout and
+`$scratch/surface681` as the output directory. The later #699 variant
+matches the overlay manifest instead of the stock one. The Ghostty
+slice used by appkit.py and surface.py must pass the existing digest check.
+
+```sh
+fw="$sdk/System/Library/Frameworks"
+fd="$fw/Foundation.framework/Versions/C/Foundation"
+objc="$lib/libobjc.A.dylib"
+lslib="$fw/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices"
+private=/System/Library/PrivateFrameworks
+public=/System/Library/Frameworks
+strict_link "$private/CollectionViewCore.framework/Versions/A/CollectionViewCore" 1 \
+  "$scratch"/relink/obj/CollectionViewCore/*.o "$fd" "$cf" "$objc"
+strict_link "$private/FMDB.framework/Versions/A/FMDB" 1 \
+  @"$scratch/db/FMDB.inputs" "$lib/libsqlite3.0.dylib" "$fd" "$objc"
+current=709 strict_link "$public/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers" 1 \
+  @"$scratch/ut/UniformTypeIdentifiers.inputs" "$lslib" "$fd" "$cf" "$objc"
+strict_link "$public/IOSurface.framework/Versions/A/IOSurface" 1 \
+  "$scratch"/surface681/{api,constants,surface}.m.o -dead_strip \
+  -exported_symbols_list "$scratch/surface681/IOSurface.api" "$fd" "$cf" "$objc"
+python3 -IB link/web_arm64/recover.py "$scratch/inventory65" "$work" "$i02/build" \
+  "$out" "$scratch"/{gif-out,jpeg-out,tiff-out,codecs,profiles}
+```
+
+The scan matched 65/105 stock and 0/4 parents. The expected exit remains 1.
