@@ -92,6 +92,17 @@ build products in scratch.
 | HIToolbox | 4 CarbonCore and 10 AE | 139 |
 | AppKit | 2 CarbonCore and 6 AE | 584 |
 
+Add `--resources` to the Apple Events command with a fresh output
+directory to include the menu calls. MenuTracking.m looks up icons
+with GetResource and Menus.c translates key codes with UCKeyTranslate.
+The pinned Resources.cpp, ResourcesImpl.cpp and UnicodeUtilities.cpp
+build as C++17. Include FileManager.cpp and Files.cpp only once when
+combining with the file reference experiment. CarbonCore now has 17
+exports and 120 flat imports including volume and filesystem helpers.
+HIToolbox binds six CarbonCore calls and retains 137 flat imports.
+AE and AppKit keep the same bindings. This host check does not exercise
+resource forks or keyboard input.
+
 Two AE names are shared by HIToolbox and AppKit. The AE export list
 also covers the 12 names from the LaunchServices open path. Seven are
 additional descriptor operations, bringing the union to 21 without adding
