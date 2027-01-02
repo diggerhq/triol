@@ -1,0 +1,22 @@
+{
+ "name": "bootstrap_cmds",
+ "type": "git",
+ "url": "https://github.com/apple-oss-distributions/bootstrap_cmds",
+ "revision": "df328dc7b4a9f8093469a9dcb6a9aad8adf30a68",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence incl. APSL; pinned source, notices and PROVENANCE.json required)",
+ "authors": ["Apple Inc.", "Carnegie Mellon University"],
+ "class": "apple-oss-source",
+ "exclude": [
+  {"glob": ".gitignore", "reason": "repository metadata, not needed to build migcom"},
+  {"glob": "mig.xcodeproj/**", "reason": "Xcode project, not used by the Linux host build (tools/mig.sh lists the sources)"},
+  {"glob": "xcodescripts/**", "reason": "Xcode install script, not used by the Linux host build"},
+  {"glob": "migcom.tproj/mig.sh", "reason": "Darwin driver (needs xcrun and -arch); tools/mig.sh is Tirol's own driver"},
+  {"glob": "migcom.tproj/*.1", "reason": "man pages, not needed to build migcom"}
+ ],
+ "overrides": [
+  {"glob": "migcom.tproj/lexxer.l", "license": "APSL-1.0", "evidence": "file header: 'APSL version 1.0 grant'"},
+  {"glob": "migcom.tproj/mig_machine.h", "license": "APSL-2.0", "evidence": "file header: 'APSL version 2.0 grant'"}
+ ],
+ "license_texts": {},
+ "modifications": []
+}

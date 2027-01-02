@@ -1,0 +1,4 @@
+# kind	name	url	tag	commit
+mig	bootstrap_cmds	https://github.com/apple-oss-distributions/bootstrap_cmds	bootstrap_cmds-99.260.1	df328dc7b4a9f8093469a9dcb6a9aad8adf30a68
+defs	xnu	https://github.com/apple-oss-distributions/xnu	xnu-12377.121.6	ac9718fb1af618d5ce8678d0dc6e8a58f252216f
+l15	triol	https://github.com/diggerhq/triol	worker/L15	20f4d7eaf8ef2b593d9cc6af6fe43fffb41209b3

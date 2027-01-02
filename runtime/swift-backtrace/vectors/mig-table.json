@@ -1,0 +1,8985 @@
+{
+ "comment": "Derived from xnu .defs by tools/migtable.py derive; see README.",
+ "arch": "arm64",
+ "pack": 4,
+ "subsystems": [
+  {
+   "subsystem": "clock",
+   "base": 1000,
+   "routines": [
+    {
+     "name": "clock_get_time",
+     "id": 1000,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "clock_get_attributes",
+     "id": 1001,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "clock_attrCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "clock_alarm",
+     "id": 1002,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "alarm_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "alarm_type",
+        48,
+        4
+       ],
+       [
+        "alarm_time",
+        52,
+        8
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "clock.defs",
+   "header": "clock.h"
+  },
+  {
+   "subsystem": "clock_priv",
+   "base": 1200,
+   "routines": [
+    {
+     "name": "clock_set_time",
+     "id": 1200,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "new_time",
+        32,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "clock_set_attributes",
+     "id": 1201,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "clock_attrCnt",
+        36,
+        4
+       ],
+       [
+        "clock_attr",
+        40,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "clock_priv.defs",
+   "header": "clock_priv.h"
+  },
+  {
+   "subsystem": "clock_reply",
+   "base": 3125107,
+   "routines": [
+    {
+     "name": "clock_alarm_reply",
+     "id": 3125107,
+     "simple": true,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "alarm_code",
+        32,
+        4
+       ],
+       [
+        "alarm_type",
+        36,
+        4
+       ],
+       [
+        "alarm_time",
+        40,
+        8
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "clock_reply.defs",
+   "header": "clock_reply.h"
+  },
+  {
+   "subsystem": "exc",
+   "base": 2401,
+   "routines": [
+    {
+     "name": "exception_raise",
+     "id": 2401,
+     "simple": false,
+     "request": {
+      "size": 76,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "thread",
+        28,
+        12
+       ],
+       [
+        "task",
+        40,
+        12
+       ],
+       [
+        "NDR",
+        52,
+        8
+       ],
+       [
+        "exception",
+        60,
+        4
+       ],
+       [
+        "codeCnt",
+        64,
+        4
+       ],
+       [
+        "code",
+        68,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "exception_raise_state",
+     "id": 2402,
+     "simple": false,
+     "request": {
+      "size": 5240,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "exception",
+        32,
+        4
+       ],
+       [
+        "codeCnt",
+        36,
+        4
+       ],
+       [
+        "code",
+        40,
+        8
+       ],
+       [
+        "flavor",
+        48,
+        4
+       ],
+       [
+        "old_stateCnt",
+        52,
+        4
+       ],
+       [
+        "old_state",
+        56,
+        5184
+       ]
+      ]
+     }
+    },
+    {
+     "name": "exception_raise_state_identity",
+     "id": 2403,
+     "simple": false,
+     "request": {
+      "size": 5268,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "thread",
+        28,
+        12
+       ],
+       [
+        "task",
+        40,
+        12
+       ],
+       [
+        "NDR",
+        52,
+        8
+       ],
+       [
+        "exception",
+        60,
+        4
+       ],
+       [
+        "codeCnt",
+        64,
+        4
+       ],
+       [
+        "code",
+        68,
+        8
+       ],
+       [
+        "flavor",
+        76,
+        4
+       ],
+       [
+        "old_stateCnt",
+        80,
+        4
+       ],
+       [
+        "old_state",
+        84,
+        5184
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "exc.defs",
+   "header": "exc.h"
+  },
+  {
+   "subsystem": "host_priv",
+   "base": 400,
+   "routines": [
+    {
+     "name": "host_get_boot_info",
+     "id": 400,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_reboot",
+     "id": 401,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "options",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_priv_statistics",
+     "id": 402,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "host_info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_default_memory_manager",
+     "id": 403,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "default_manager",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "cluster_size",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_wire",
+     "id": 404,
+     "simple": false,
+     "request": {
+      "size": 68,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "task",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "desired_access",
+        64,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_wire",
+     "id": 405,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "thread",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "wired",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_allocate_cpm",
+     "id": 406,
+     "simple": false,
+     "request": {
+      "size": 68,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "task",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "flags",
+        64,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_processors",
+     "id": 407,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_get_clock_control",
+     "id": 408,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "clock_id",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "kmod_create",
+     "id": 409,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "info",
+        32,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "kmod_destroy",
+     "id": 410,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "module",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "kmod_control",
+     "id": 411,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "data",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "module",
+        52,
+        4
+       ],
+       [
+        "flavor",
+        56,
+        4
+       ],
+       [
+        "dataCnt",
+        60,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_get_special_port",
+     "id": 412,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "node",
+        32,
+        4
+       ],
+       [
+        "which",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_set_special_port",
+     "id": 413,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "which",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_set_exception_ports",
+     "id": 414,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "exception_mask",
+        48,
+        4
+       ],
+       [
+        "behavior",
+        52,
+        4
+       ],
+       [
+        "new_flavor",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_get_exception_ports",
+     "id": 415,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "exception_mask",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_swap_exception_ports",
+     "id": 416,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "exception_mask",
+        48,
+        4
+       ],
+       [
+        "behavior",
+        52,
+        4
+       ],
+       [
+        "new_flavor",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_wire",
+     "id": 418,
+     "simple": false,
+     "request": {
+      "size": 68,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "task",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "desired_access",
+        64,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_processor_sets",
+     "id": 419,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_processor_set_priv",
+     "id": 420,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "set_name",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_set_UNDServer",
+     "id": 423,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "server",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_get_UNDServer",
+     "id": 424,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "kext_request",
+     "id": 425,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "request_data",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "user_log_flags",
+        52,
+        4
+       ],
+       [
+        "request_dataCnt",
+        56,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "host_priv.defs",
+   "header": "host_priv.h"
+  },
+  {
+   "subsystem": "host_security",
+   "base": 600,
+   "routines": [
+    {
+     "name": "host_security_create_task_token",
+     "id": 600,
+     "simple": false,
+     "request": {
+      "size": 124,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "parent_task",
+        28,
+        12
+       ],
+       [
+        "host",
+        40,
+        12
+       ],
+       [
+        "ledgers",
+        52,
+        16
+       ],
+       [
+        "NDR",
+        68,
+        8
+       ],
+       [
+        "sec_token",
+        76,
+        8
+       ],
+       [
+        "audit_token",
+        84,
+        32
+       ],
+       [
+        "ledgersCnt",
+        116,
+        4
+       ],
+       [
+        "inherit_memory",
+        120,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_security_set_task_token",
+     "id": 601,
+     "simple": false,
+     "request": {
+      "size": 100,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "target_task",
+        28,
+        12
+       ],
+       [
+        "host",
+        40,
+        12
+       ],
+       [
+        "NDR",
+        52,
+        8
+       ],
+       [
+        "sec_token",
+        60,
+        8
+       ],
+       [
+        "audit_token",
+        68,
+        32
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "host_security.defs",
+   "header": "host_security.h"
+  },
+  {
+   "subsystem": "mach_eventlink",
+   "base": 716200,
+   "routines": [
+    {
+     "name": "mach_eventlink_create",
+     "id": 716200,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "option",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_eventlink_destroy",
+     "id": 716201,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_eventlink_associate",
+     "id": 716202,
+     "simple": false,
+     "request": {
+      "size": 84,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "thread",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "copyin_addr_wait",
+        48,
+        8
+       ],
+       [
+        "copyin_mask_wait",
+        56,
+        8
+       ],
+       [
+        "copyin_addr_signal",
+        64,
+        8
+       ],
+       [
+        "copyin_mask_signal",
+        72,
+        8
+       ],
+       [
+        "option",
+        80,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_eventlink_disassociate",
+     "id": 716203,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "option",
+        32,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "mach_eventlink.defs",
+   "header": "mach_eventlink.h"
+  },
+  {
+   "subsystem": "mach_exc",
+   "base": 2405,
+   "routines": [
+    {
+     "name": "mach_exception_raise",
+     "id": 2405,
+     "simple": false,
+     "request": {
+      "size": 84,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "thread",
+        28,
+        12
+       ],
+       [
+        "task",
+        40,
+        12
+       ],
+       [
+        "NDR",
+        52,
+        8
+       ],
+       [
+        "exception",
+        60,
+        4
+       ],
+       [
+        "codeCnt",
+        64,
+        4
+       ],
+       [
+        "code",
+        68,
+        16
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_exception_raise_state",
+     "id": 2406,
+     "simple": false,
+     "request": {
+      "size": 5248,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "exception",
+        32,
+        4
+       ],
+       [
+        "codeCnt",
+        36,
+        4
+       ],
+       [
+        "code",
+        40,
+        16
+       ],
+       [
+        "flavor",
+        56,
+        4
+       ],
+       [
+        "old_stateCnt",
+        60,
+        4
+       ],
+       [
+        "old_state",
+        64,
+        5184
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_exception_raise_state_identity",
+     "id": 2407,
+     "simple": false,
+     "request": {
+      "size": 5276,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "thread",
+        28,
+        12
+       ],
+       [
+        "task",
+        40,
+        12
+       ],
+       [
+        "NDR",
+        52,
+        8
+       ],
+       [
+        "exception",
+        60,
+        4
+       ],
+       [
+        "codeCnt",
+        64,
+        4
+       ],
+       [
+        "code",
+        68,
+        16
+       ],
+       [
+        "flavor",
+        84,
+        4
+       ],
+       [
+        "old_stateCnt",
+        88,
+        4
+       ],
+       [
+        "old_state",
+        92,
+        5184
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "mach_exc.defs",
+   "header": "mach_exc.h"
+  },
+  {
+   "subsystem": "mach_host",
+   "base": 200,
+   "routines": [
+    {
+     "name": "host_info",
+     "id": 200,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "host_info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_kernel_version",
+     "id": 201,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "_host_page_size",
+     "id": 202,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_memory_object_memory_entry",
+     "id": 203,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "pager",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "internal",
+        48,
+        4
+       ],
+       [
+        "size",
+        52,
+        8
+       ],
+       [
+        "permission",
+        60,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_processor_info",
+     "id": 204,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_get_io_main",
+     "id": 205,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_get_clock_service",
+     "id": 206,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "clock_id",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "kmod_get_info",
+     "id": 207,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_virtual_physical_table_info",
+     "id": 209,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_default",
+     "id": 213,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_create",
+     "id": 214,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_memory_object_memory_entry_64",
+     "id": 215,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "pager",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "internal",
+        48,
+        4
+       ],
+       [
+        "size",
+        52,
+        8
+       ],
+       [
+        "permission",
+        60,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_statistics",
+     "id": 216,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "host_info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_request_notification",
+     "id": 217,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "notify_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "notify_type",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_lockgroup_info",
+     "id": 218,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_statistics64",
+     "id": 219,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "host_info64_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_zone_info",
+     "id": 220,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_create_mach_voucher",
+     "id": 222,
+     "simple": false,
+     "request": {
+      "size": 5156,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "recipesCnt",
+        32,
+        4
+       ],
+       [
+        "recipes",
+        36,
+        5120
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_register_mach_voucher_attr_manager",
+     "id": 223,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "attr_manager",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "default_value",
+        48,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_register_well_known_mach_voucher_attr_manager",
+     "id": 224,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "attr_manager",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "default_value",
+        48,
+        8
+       ],
+       [
+        "key",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_set_atm_diagnostic_flag",
+     "id": 225,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "diagnostic_flag",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_get_atm_diagnostic_flag",
+     "id": 226,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_memory_info",
+     "id": 227,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_set_multiuser_config_flags",
+     "id": 228,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "multiuser_flags",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_get_multiuser_config_flags",
+     "id": 229,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "host_check_multiuser_mode",
+     "id": 230,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_zone_info_for_zone",
+     "id": 231,
+     "simple": false,
+     "request": {
+      "size": 112,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        80
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_memory_info_redacted",
+     "id": 235,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "mach_host.defs",
+   "header": "mach_host.h"
+  },
+  {
+   "subsystem": "mach_port",
+   "base": 3200,
+   "routines": [
+    {
+     "name": "mach_port_names",
+     "id": 3200,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_type",
+     "id": 3201,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_rename",
+     "id": 3202,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "old_name",
+        32,
+        4
+       ],
+       [
+        "new_name",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_allocate_name",
+     "id": 3203,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "right",
+        32,
+        4
+       ],
+       [
+        "name",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_allocate",
+     "id": 3204,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "right",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_destroy",
+     "id": 3205,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_deallocate",
+     "id": 3206,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_get_refs",
+     "id": 3207,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "right",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_mod_refs",
+     "id": 3208,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "right",
+        36,
+        4
+       ],
+       [
+        "delta",
+        40,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_peek",
+     "id": 3209,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "trailer_type",
+        36,
+        4
+       ],
+       [
+        "request_seqnop",
+        40,
+        4
+       ],
+       [
+        "trailer_infopCnt",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_set_mscount",
+     "id": 3210,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "mscount",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_get_set_status",
+     "id": 3211,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_move_member",
+     "id": 3212,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "member",
+        32,
+        4
+       ],
+       [
+        "after",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_request_notification",
+     "id": 3213,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "notify",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "name",
+        48,
+        4
+       ],
+       [
+        "msgid",
+        52,
+        4
+       ],
+       [
+        "sync",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_insert_right",
+     "id": 3214,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "poly",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "name",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_extract_right",
+     "id": 3215,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "msgt_name",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_set_seqno",
+     "id": 3216,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "seqno",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_get_attributes",
+     "id": 3217,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "flavor",
+        36,
+        4
+       ],
+       [
+        "port_info_outCnt",
+        40,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_set_attributes",
+     "id": 3218,
+     "simple": false,
+     "request": {
+      "size": 112,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "flavor",
+        36,
+        4
+       ],
+       [
+        "port_infoCnt",
+        40,
+        4
+       ],
+       [
+        "port_info",
+        44,
+        68
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_allocate_qos",
+     "id": 3219,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "right",
+        32,
+        4
+       ],
+       [
+        "qos",
+        36,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_allocate_full",
+     "id": 3220,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "proto",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "right",
+        48,
+        4
+       ],
+       [
+        "qos",
+        52,
+        8
+       ],
+       [
+        "name",
+        60,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_port_space",
+     "id": 3221,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "table_entries",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_get_srights",
+     "id": 3222,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_space_info",
+     "id": 3223,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_dnrequest_info",
+     "id": 3224,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_kernel_object",
+     "id": 3225,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_insert_member",
+     "id": 3226,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "pset",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_extract_member",
+     "id": 3227,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "pset",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_get_context",
+     "id": 3228,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_set_context",
+     "id": 3229,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "context",
+        36,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_kobject",
+     "id": 3230,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_construct",
+     "id": 3231,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "options",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "context",
+        52,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_destruct",
+     "id": 3232,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "srdelta",
+        36,
+        4
+       ],
+       [
+        "guard",
+        40,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_guard",
+     "id": 3233,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "guard",
+        36,
+        8
+       ],
+       [
+        "strict",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_unguard",
+     "id": 3234,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "guard",
+        36,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_space_basic_info",
+     "id": 3235,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_guard_with_flags",
+     "id": 3237,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "guard",
+        36,
+        8
+       ],
+       [
+        "flags",
+        44,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_swap_guard",
+     "id": 3238,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "old_guard",
+        36,
+        8
+       ],
+       [
+        "new_guard",
+        44,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_kobject_description",
+     "id": 3239,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_is_connection_for_service",
+     "id": 3240,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "connection_port",
+        32,
+        4
+       ],
+       [
+        "service_port",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_get_service_port_info",
+     "id": 3241,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_port_assert_attributes",
+     "id": 3242,
+     "simple": false,
+     "request": {
+      "size": 112,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "name",
+        32,
+        4
+       ],
+       [
+        "flavor",
+        36,
+        4
+       ],
+       [
+        "infoCnt",
+        40,
+        4
+       ],
+       [
+        "info",
+        44,
+        68
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "mach_port.defs",
+   "header": "mach_port.h"
+  },
+  {
+   "subsystem": "mach_vm",
+   "base": 4800,
+   "routines": [
+    {
+     "name": "mach_vm_allocate",
+     "id": 4800,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "flags",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_deallocate",
+     "id": 4801,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_protect",
+     "id": 4802,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "set_maximum",
+        48,
+        4
+       ],
+       [
+        "new_protection",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_inherit",
+     "id": 4803,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "new_inheritance",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_read",
+     "id": 4804,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_read_list",
+     "id": 4805,
+     "simple": false,
+     "request": {
+      "size": 4132,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "data_list",
+        32,
+        4096
+       ],
+       [
+        "count",
+        4128,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_write",
+     "id": 4806,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "data",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "address",
+        52,
+        8
+       ],
+       [
+        "dataCnt",
+        60,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_copy",
+     "id": 4807,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "source_address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "dest_address",
+        48,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_read_overwrite",
+     "id": 4808,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "data",
+        48,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_msync",
+     "id": 4809,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "sync_flags",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_behavior_set",
+     "id": 4810,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "new_behavior",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_map",
+     "id": 4811,
+     "simple": false,
+     "request": {
+      "size": 100,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "object",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "mask",
+        64,
+        8
+       ],
+       [
+        "flags",
+        72,
+        4
+       ],
+       [
+        "offset",
+        76,
+        8
+       ],
+       [
+        "copy",
+        84,
+        4
+       ],
+       [
+        "cur_protection",
+        88,
+        4
+       ],
+       [
+        "max_protection",
+        92,
+        4
+       ],
+       [
+        "inheritance",
+        96,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_machine_attribute",
+     "id": 4812,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "attribute",
+        48,
+        4
+       ],
+       [
+        "value",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_remap",
+     "id": 4813,
+     "simple": false,
+     "request": {
+      "size": 92,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "src_task",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "target_address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "mask",
+        64,
+        8
+       ],
+       [
+        "flags",
+        72,
+        4
+       ],
+       [
+        "src_address",
+        76,
+        8
+       ],
+       [
+        "copy",
+        84,
+        4
+       ],
+       [
+        "inheritance",
+        88,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_page_query",
+     "id": 4814,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "offset",
+        32,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_region_recurse",
+     "id": 4815,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "nesting_depth",
+        40,
+        4
+       ],
+       [
+        "infoCnt",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_region",
+     "id": 4816,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "flavor",
+        40,
+        4
+       ],
+       [
+        "infoCnt",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "_mach_make_memory_entry",
+     "id": 4817,
+     "simple": false,
+     "request": {
+      "size": 68,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "parent_handle",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "size",
+        48,
+        8
+       ],
+       [
+        "offset",
+        56,
+        8
+       ],
+       [
+        "permission",
+        64,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_purgable_control",
+     "id": 4818,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "control",
+        40,
+        4
+       ],
+       [
+        "state",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_page_info",
+     "id": 4819,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "flavor",
+        40,
+        4
+       ],
+       [
+        "infoCnt",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_page_range_query",
+     "id": 4820,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "dispositions",
+        48,
+        8
+       ],
+       [
+        "dispositions_count",
+        56,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_remap_new",
+     "id": 4821,
+     "simple": false,
+     "request": {
+      "size": 100,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "src_task",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "target_address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "mask",
+        64,
+        8
+       ],
+       [
+        "flags",
+        72,
+        4
+       ],
+       [
+        "src_address",
+        76,
+        8
+       ],
+       [
+        "copy",
+        84,
+        4
+       ],
+       [
+        "cur_protection",
+        88,
+        4
+       ],
+       [
+        "max_protection",
+        92,
+        4
+       ],
+       [
+        "inheritance",
+        96,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_range_create",
+     "id": 4825,
+     "simple": false,
+     "request": {
+      "size": 1064,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "recipesCnt",
+        36,
+        4
+       ],
+       [
+        "recipes",
+        40,
+        1024
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_update_pointers_with_remote_tags",
+     "id": 4827,
+     "simple": false,
+     "request": {
+      "size": 8232,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "in_pointer_listCnt",
+        32,
+        4
+       ],
+       [
+        "in_pointer_list",
+        36,
+        8192
+       ],
+       [
+        "out_pointer_listCnt",
+        8228,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_reallocate",
+     "id": 4829,
+     "simple": false,
+     "request": {
+      "size": 80,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "src",
+        32,
+        8
+       ],
+       [
+        "src_size",
+        40,
+        8
+       ],
+       [
+        "dst",
+        48,
+        8
+       ],
+       [
+        "dst_size",
+        56,
+        8
+       ],
+       [
+        "align_mask",
+        64,
+        8
+       ],
+       [
+        "options",
+        72,
+        4
+       ],
+       [
+        "flags",
+        76,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "mach_vm.defs",
+   "header": "mach_vm.h"
+  },
+  {
+   "subsystem": "mach_voucher",
+   "base": 5400,
+   "routines": [
+    {
+     "name": "mach_voucher_extract_attr_content",
+     "id": 5400,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "key",
+        32,
+        4
+       ],
+       [
+        "contentCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_voucher_extract_attr_recipe",
+     "id": 5401,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "key",
+        32,
+        4
+       ],
+       [
+        "recipeCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_voucher_extract_all_attr_recipes",
+     "id": 5402,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "recipesCnt",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_voucher_attr_command",
+     "id": 5403,
+     "simple": false,
+     "request": {
+      "size": 4144,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "key",
+        32,
+        4
+       ],
+       [
+        "command",
+        36,
+        4
+       ],
+       [
+        "in_contentCnt",
+        40,
+        4
+       ],
+       [
+        "in_content",
+        44,
+        4096
+       ],
+       [
+        "out_contentCnt",
+        4140,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_voucher_debug_info",
+     "id": 5404,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "voucher_name",
+        32,
+        4
+       ],
+       [
+        "recipesCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "mach_voucher.defs",
+   "header": "mach_voucher.h"
+  },
+  {
+   "subsystem": "memory_entry",
+   "base": 4900,
+   "routines": [
+    {
+     "name": "mach_memory_entry_purgable_control",
+     "id": 4900,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "control",
+        32,
+        4
+       ],
+       [
+        "state",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_memory_entry_access_tracking",
+     "id": 4901,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "access_tracking",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_memory_entry_ownership",
+     "id": 4902,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "owner",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "ledger_tag",
+        48,
+        4
+       ],
+       [
+        "ledger_flags",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_memory_entry_get_page_counts",
+     "id": 4903,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "memory_entry.defs",
+   "header": "memory_entry.h"
+  },
+  {
+   "subsystem": "processor",
+   "base": 3000,
+   "routines": [
+    {
+     "name": "processor_start",
+     "id": 3000,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_exit",
+     "id": 3001,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_info",
+     "id": 3002,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "processor_info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_control",
+     "id": 3003,
+     "simple": false,
+     "request": {
+      "size": 116,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "processor_cmdCnt",
+        32,
+        4
+       ],
+       [
+        "processor_cmd",
+        36,
+        80
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_assign",
+     "id": 3004,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_set",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "wait",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_get_assignment",
+     "id": 3005,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "processor.defs",
+   "header": "processor.h"
+  },
+  {
+   "subsystem": "processor_set",
+   "base": 4000,
+   "routines": [
+    {
+     "name": "processor_set_statistics",
+     "id": 4000,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_destroy",
+     "id": 4001,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_max_priority",
+     "id": 4002,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "max_priority",
+        32,
+        4
+       ],
+       [
+        "change_threads",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_policy_enable",
+     "id": 4003,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "policy",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_policy_disable",
+     "id": 4004,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "policy",
+        32,
+        4
+       ],
+       [
+        "change_threads",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_tasks",
+     "id": 4005,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_threads",
+     "id": 4006,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_policy_control",
+     "id": 4007,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "policy_infoCnt",
+        36,
+        4
+       ],
+       [
+        "policy_info",
+        40,
+        20
+       ],
+       [
+        "change",
+        60,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_stack_usage",
+     "id": 4008,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_info",
+     "id": 4009,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "processor_set_tasks_with_flavor",
+     "id": 4010,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "processor_set.defs",
+   "header": "processor_set.h"
+  },
+  {
+   "subsystem": "task",
+   "base": 3400,
+   "routines": [
+    {
+     "name": "task_create",
+     "id": 3400,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "ledgers",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "ledgersCnt",
+        52,
+        4
+       ],
+       [
+        "inherit_memory",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_terminate",
+     "id": 3401,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_threads",
+     "id": 3402,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_ports_register",
+     "id": 3403,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "init_port_set",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "init_port_setCnt",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_ports_lookup",
+     "id": 3404,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_info",
+     "id": 3405,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "task_info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_info",
+     "id": 3406,
+     "simple": false,
+     "request": {
+      "size": 416,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "task_info_inCnt",
+        36,
+        4
+       ],
+       [
+        "task_info_in",
+        40,
+        376
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_suspend",
+     "id": 3407,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_resume",
+     "id": 3408,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_special_port",
+     "id": 3409,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "which_port",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_special_port",
+     "id": 3410,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "special_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "which_port",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_create",
+     "id": 3411,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_create_running",
+     "id": 3412,
+     "simple": false,
+     "request": {
+      "size": 5224,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "new_stateCnt",
+        36,
+        4
+       ],
+       [
+        "new_state",
+        40,
+        5184
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_exception_ports",
+     "id": 3413,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "exception_mask",
+        48,
+        4
+       ],
+       [
+        "behavior",
+        52,
+        4
+       ],
+       [
+        "new_flavor",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_exception_ports",
+     "id": 3414,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "exception_mask",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_swap_exception_ports",
+     "id": 3415,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "exception_mask",
+        48,
+        4
+       ],
+       [
+        "behavior",
+        52,
+        4
+       ],
+       [
+        "new_flavor",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "lock_set_create",
+     "id": 3416,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "n_ulocks",
+        32,
+        4
+       ],
+       [
+        "policy",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "lock_set_destroy",
+     "id": 3417,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "lock_set",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "semaphore_create",
+     "id": 3418,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "policy",
+        32,
+        4
+       ],
+       [
+        "value",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "semaphore_destroy",
+     "id": 3419,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "semaphore",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_policy_set",
+     "id": 3420,
+     "simple": false,
+     "request": {
+      "size": 104,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "policy_infoCnt",
+        36,
+        4
+       ],
+       [
+        "policy_info",
+        40,
+        64
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_policy_get",
+     "id": 3421,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "policy_infoCnt",
+        36,
+        4
+       ],
+       [
+        "get_default",
+        40,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_sample",
+     "id": 3422,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "reply",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_policy",
+     "id": 3423,
+     "simple": false,
+     "request": {
+      "size": 68,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "policy",
+        32,
+        4
+       ],
+       [
+        "baseCnt",
+        36,
+        4
+       ],
+       [
+        "base",
+        40,
+        20
+       ],
+       [
+        "set_limit",
+        60,
+        4
+       ],
+       [
+        "change",
+        64,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_emulation",
+     "id": 3424,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "routine_entry_pt",
+        32,
+        8
+       ],
+       [
+        "routine_number",
+        40,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_emulation_vector",
+     "id": 3425,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_emulation_vector",
+     "id": 3426,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "emulation_vector",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "vector_start",
+        52,
+        4
+       ],
+       [
+        "emulation_vectorCnt",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_ras_pc",
+     "id": 3427,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "basepc",
+        32,
+        8
+       ],
+       [
+        "boundspc",
+        40,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_zone_info",
+     "id": 3428,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_assign",
+     "id": 3429,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_set",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "assign_threads",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_assign_default",
+     "id": 3430,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "assign_threads",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_assignment",
+     "id": 3431,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_policy",
+     "id": 3432,
+     "simple": false,
+     "request": {
+      "size": 88,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "pset",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "policy",
+        48,
+        4
+       ],
+       [
+        "baseCnt",
+        52,
+        4
+       ],
+       [
+        "base",
+        56,
+        20
+       ],
+       [
+        "limitCnt",
+        76,
+        4
+       ],
+       [
+        "limit",
+        80,
+        4
+       ],
+       [
+        "change",
+        84,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_state",
+     "id": 3433,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "old_stateCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_state",
+     "id": 3434,
+     "simple": false,
+     "request": {
+      "size": 5224,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "new_stateCnt",
+        36,
+        4
+       ],
+       [
+        "new_state",
+        40,
+        5184
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_phys_footprint_limit",
+     "id": 3435,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "new_limit",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_suspend2",
+     "id": 3436,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_resume2",
+     "id": 3437,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_purgable_info",
+     "id": 3438,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_mach_voucher",
+     "id": 3439,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "which",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_mach_voucher",
+     "id": 3440,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "voucher",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_swap_mach_voucher",
+     "id": 3441,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_voucher",
+        28,
+        12
+       ],
+       [
+        "old_voucher",
+        40,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_generate_corpse",
+     "id": 3442,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_map_corpse_info",
+     "id": 3443,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "corspe_task",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_register_dyld_image_infos",
+     "id": 3444,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "dyld_images",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "dyld_imagesCnt",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_unregister_dyld_image_infos",
+     "id": 3445,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "dyld_images",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "dyld_imagesCnt",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_dyld_image_infos",
+     "id": 3446,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "id": 3447,
+     "withheld": "A11 marker dyld-shared-cache"
+    },
+    {
+     "name": "task_register_dyld_set_dyld_state",
+     "id": 3448,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "dyld_state",
+        32,
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_register_dyld_get_process_state",
+     "id": 3449,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_map_corpse_info_64",
+     "id": 3450,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "corspe_task",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_inspect",
+     "id": 3451,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_exc_guard_behavior",
+     "id": 3452,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_exc_guard_behavior",
+     "id": 3453,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "behavior",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_dyld_process_info_notify_register",
+     "id": 3456,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "notify",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_create_identity_token",
+     "id": 3457,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_identity_token_get_task_port",
+     "id": 3458,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_dyld_process_info_notify_deregister",
+     "id": 3459,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "notify",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_get_exception_ports_info",
+     "id": 3460,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "exception_mask",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_test_sync_upcall",
+     "id": 3461,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "port",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_set_corpse_forking_behavior",
+     "id": 3462,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "behavior",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_test_async_upcall_propagation",
+     "id": 3463,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "qos",
+        48,
+        4
+       ],
+       [
+        "iotier",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_map_kcdata_object_64",
+     "id": 3464,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "kcdata_object",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_register_hardened_exception_handler",
+     "id": 3465,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_exception_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "signed_pc_key",
+        48,
+        4
+       ],
+       [
+        "exceptions_allowed",
+        52,
+        4
+       ],
+       [
+        "behaviors_allowed",
+        56,
+        4
+       ],
+       [
+        "flavors_allowed",
+        60,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "task.defs",
+   "header": "task.h"
+  },
+  {
+   "subsystem": "thread_act",
+   "base": 3600,
+   "routines": [
+    {
+     "name": "thread_terminate",
+     "id": 3600,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "act_get_state",
+     "id": 3601,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "old_stateCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "act_set_state",
+     "id": 3602,
+     "simple": false,
+     "request": {
+      "size": 5224,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "new_stateCnt",
+        36,
+        4
+       ],
+       [
+        "new_state",
+        40,
+        5184
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_get_state",
+     "id": 3603,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "old_stateCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_set_state",
+     "id": 3604,
+     "simple": false,
+     "request": {
+      "size": 5224,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "new_stateCnt",
+        36,
+        4
+       ],
+       [
+        "new_state",
+        40,
+        5184
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_suspend",
+     "id": 3605,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_resume",
+     "id": 3606,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_abort",
+     "id": 3607,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_abort_safely",
+     "id": 3608,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_depress_abort",
+     "id": 3609,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_get_special_port",
+     "id": 3610,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "which_port",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_set_special_port",
+     "id": 3611,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "special_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "which_port",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_info",
+     "id": 3612,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "thread_info_outCnt",
+        36,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_set_exception_ports",
+     "id": 3613,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "exception_mask",
+        48,
+        4
+       ],
+       [
+        "behavior",
+        52,
+        4
+       ],
+       [
+        "new_flavor",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_get_exception_ports",
+     "id": 3614,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "exception_mask",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_swap_exception_ports",
+     "id": 3615,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "exception_mask",
+        48,
+        4
+       ],
+       [
+        "behavior",
+        52,
+        4
+       ],
+       [
+        "new_flavor",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_policy",
+     "id": 3616,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "policy",
+        32,
+        4
+       ],
+       [
+        "baseCnt",
+        36,
+        4
+       ],
+       [
+        "base",
+        40,
+        20
+       ],
+       [
+        "set_limit",
+        60,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_policy_set",
+     "id": 3617,
+     "simple": false,
+     "request": {
+      "size": 104,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "policy_infoCnt",
+        36,
+        4
+       ],
+       [
+        "policy_info",
+        40,
+        64
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_policy_get",
+     "id": 3618,
+     "simple": false,
+     "request": {
+      "size": 44,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "flavor",
+        32,
+        4
+       ],
+       [
+        "policy_infoCnt",
+        36,
+        4
+       ],
+       [
+        "get_default",
+        40,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_sample",
+     "id": 3619,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "reply",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "etap_trace_thread",
+     "id": 3620,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "trace_status",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_assign",
+     "id": 3621,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_set",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_assign_default",
+     "id": 3622,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_get_assignment",
+     "id": 3623,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_set_policy",
+     "id": 3624,
+     "simple": false,
+     "request": {
+      "size": 84,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "pset",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "policy",
+        48,
+        4
+       ],
+       [
+        "baseCnt",
+        52,
+        4
+       ],
+       [
+        "base",
+        56,
+        20
+       ],
+       [
+        "limitCnt",
+        76,
+        4
+       ],
+       [
+        "limit",
+        80,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_get_mach_voucher",
+     "id": 3625,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "which",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_set_mach_voucher",
+     "id": 3626,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "voucher",
+        28,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_swap_mach_voucher",
+     "id": 3627,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "new_voucher",
+        28,
+        12
+       ],
+       [
+        "old_voucher",
+        40,
+        12
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_convert_thread_state",
+     "id": 3628,
+     "simple": false,
+     "request": {
+      "size": 5232,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "direction",
+        32,
+        4
+       ],
+       [
+        "flavor",
+        36,
+        4
+       ],
+       [
+        "in_stateCnt",
+        40,
+        4
+       ],
+       [
+        "in_state",
+        44,
+        5184
+       ],
+       [
+        "out_stateCnt",
+        5228,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_get_exception_ports_info",
+     "id": 3630,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "exception_mask",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_adopt_exception_handler",
+     "id": 3631,
+     "simple": false,
+     "request": {
+      "size": 60,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "exc_port",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "exc_mask",
+        48,
+        4
+       ],
+       [
+        "behavior_mask",
+        52,
+        4
+       ],
+       [
+        "flavor_mask",
+        56,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_suspend2",
+     "id": 3632,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "thread_resume2",
+     "id": 3633,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "thread_act.defs",
+   "header": "thread_act.h"
+  },
+  {
+   "subsystem": "vm_map",
+   "base": 3800,
+   "routines": [
+    {
+     "name": "vm_region",
+     "id": 3800,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "flavor",
+        40,
+        4
+       ],
+       [
+        "infoCnt",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_allocate",
+     "id": 3801,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "flags",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_deallocate",
+     "id": 3802,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_protect",
+     "id": 3803,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "set_maximum",
+        48,
+        4
+       ],
+       [
+        "new_protection",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_inherit",
+     "id": 3804,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "new_inheritance",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_read",
+     "id": 3805,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_read_list",
+     "id": 3806,
+     "simple": false,
+     "request": {
+      "size": 4132,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "data_list",
+        32,
+        4096
+       ],
+       [
+        "count",
+        4128,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_write",
+     "id": 3807,
+     "simple": false,
+     "request": {
+      "size": 64,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "data",
+        28,
+        16
+       ],
+       [
+        "NDR",
+        44,
+        8
+       ],
+       [
+        "address",
+        52,
+        8
+       ],
+       [
+        "dataCnt",
+        60,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_copy",
+     "id": 3808,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "source_address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "dest_address",
+        48,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_read_overwrite",
+     "id": 3809,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "data",
+        48,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_msync",
+     "id": 3810,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "sync_flags",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_behavior_set",
+     "id": 3811,
+     "simple": false,
+     "request": {
+      "size": 52,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "new_behavior",
+        48,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_map",
+     "id": 3812,
+     "simple": false,
+     "request": {
+      "size": 100,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "object",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "mask",
+        64,
+        8
+       ],
+       [
+        "flags",
+        72,
+        4
+       ],
+       [
+        "offset",
+        76,
+        8
+       ],
+       [
+        "copy",
+        84,
+        4
+       ],
+       [
+        "cur_protection",
+        88,
+        4
+       ],
+       [
+        "max_protection",
+        92,
+        4
+       ],
+       [
+        "inheritance",
+        96,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_machine_attribute",
+     "id": 3813,
+     "simple": false,
+     "request": {
+      "size": 56,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "size",
+        40,
+        8
+       ],
+       [
+        "attribute",
+        48,
+        4
+       ],
+       [
+        "value",
+        52,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_remap",
+     "id": 3814,
+     "simple": false,
+     "request": {
+      "size": 92,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "src_task",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "target_address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "mask",
+        64,
+        8
+       ],
+       [
+        "flags",
+        72,
+        4
+       ],
+       [
+        "src_address",
+        76,
+        8
+       ],
+       [
+        "copy",
+        84,
+        4
+       ],
+       [
+        "inheritance",
+        88,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "task_wire",
+     "id": 3815,
+     "simple": false,
+     "request": {
+      "size": 36,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "must_wire",
+        32,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_make_memory_entry",
+     "id": 3816,
+     "simple": false,
+     "request": {
+      "size": 68,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "parent_entry",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "size",
+        48,
+        8
+       ],
+       [
+        "offset",
+        56,
+        8
+       ],
+       [
+        "permission",
+        64,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_map_page_query",
+     "id": 3817,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "offset",
+        32,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_region_info",
+     "id": 3818,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_mapped_pages_info",
+     "id": 3819,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_region_recurse",
+     "id": 3821,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "nesting_depth",
+        40,
+        4
+       ],
+       [
+        "infoCnt",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_region_recurse_64",
+     "id": 3822,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "nesting_depth",
+        40,
+        4
+       ],
+       [
+        "infoCnt",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_vm_region_info_64",
+     "id": 3823,
+     "simple": false,
+     "request": {
+      "size": 40,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_region_64",
+     "id": 3824,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "flavor",
+        40,
+        4
+       ],
+       [
+        "infoCnt",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "mach_make_memory_entry_64",
+     "id": 3825,
+     "simple": false,
+     "request": {
+      "size": 68,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "parent_entry",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "size",
+        48,
+        8
+       ],
+       [
+        "offset",
+        56,
+        8
+       ],
+       [
+        "permission",
+        64,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_map_64",
+     "id": 3826,
+     "simple": false,
+     "request": {
+      "size": 100,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "object",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "mask",
+        64,
+        8
+       ],
+       [
+        "flags",
+        72,
+        4
+       ],
+       [
+        "offset",
+        76,
+        8
+       ],
+       [
+        "copy",
+        84,
+        4
+       ],
+       [
+        "cur_protection",
+        88,
+        4
+       ],
+       [
+        "max_protection",
+        92,
+        4
+       ],
+       [
+        "inheritance",
+        96,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_purgable_control",
+     "id": 3830,
+     "simple": false,
+     "request": {
+      "size": 48,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "address",
+        32,
+        8
+       ],
+       [
+        "control",
+        40,
+        4
+       ],
+       [
+        "state",
+        44,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_map_exec_lockdown",
+     "id": 3831,
+     "simple": false,
+     "request": {
+      "size": 24,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_remap_new",
+     "id": 3832,
+     "simple": false,
+     "request": {
+      "size": 100,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "msgh_body",
+        24,
+        4
+       ],
+       [
+        "src_task",
+        28,
+        12
+       ],
+       [
+        "NDR",
+        40,
+        8
+       ],
+       [
+        "target_address",
+        48,
+        8
+       ],
+       [
+        "size",
+        56,
+        8
+       ],
+       [
+        "mask",
+        64,
+        8
+       ],
+       [
+        "flags",
+        72,
+        4
+       ],
+       [
+        "src_address",
+        76,
+        8
+       ],
+       [
+        "copy",
+        84,
+        4
+       ],
+       [
+        "cur_protection",
+        88,
+        4
+       ],
+       [
+        "max_protection",
+        92,
+        4
+       ],
+       [
+        "inheritance",
+        96,
+        4
+       ]
+      ]
+     }
+    },
+    {
+     "name": "vm_reallocate",
+     "id": 3833,
+     "simple": false,
+     "request": {
+      "size": 80,
+      "fields": [
+       [
+        "Head",
+        0,
+        24
+       ],
+       [
+        "NDR",
+        24,
+        8
+       ],
+       [
+        "src",
+        32,
+        8
+       ],
+       [
+        "src_size",
+        40,
+        8
+       ],
+       [
+        "dst",
+        48,
+        8
+       ],
+       [
+        "dst_size",
+        56,
+        8
+       ],
+       [
+        "align_mask",
+        64,
+        8
+       ],
+       [
+        "options",
+        72,
+        4
+       ],
+       [
+        "flags",
+        76,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "defs": "vm_map.defs",
+   "header": "vm_map.h"
+  }
+ ]
+}
