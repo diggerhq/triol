@@ -1,0 +1,13 @@
+#!/bin/sh
+# Scope only I02's final keep-going invocation to the requested closure.
+set -eu
+if [ "${1:-}" = -C ] && [ "${2:-}" = "${OUT:-}/build" ] && [ "${3:-}" = -k ]; then
+    here=$(cd "$(dirname "$0")/.." && pwd)
+    targets=$(python3 -I -c 'import runpy,sys
+f = runpy.run_path(sys.argv[1])
+for name in f["NAMES"]:
+    print(f["image"](name)["image"])' "$here/facts.py")
+    # I02 image paths are relative and contain no whitespace.
+    set -- "$@" $targets
+fi
+exec /usr/bin/ninja "$@"

@@ -1,0 +1,1069 @@
+{
+  "v": 0,
+  "darling_rev": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+  "l04_exports": 789,
+  "e04_sha256": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c",
+  "rows": [
+    {
+      "name": "libsystem_c",
+      "image": "src/external/libc/libsystem_c.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_unlink",
+          "apps": 24
+        },
+        {
+          "symbol": "_mach_timebase_info",
+          "apps": 19
+        },
+        {
+          "symbol": "_rmdir",
+          "apps": 17
+        },
+        {
+          "symbol": "_kill",
+          "apps": 13
+        },
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_mmap",
+          "apps": 12
+        },
+        {
+          "symbol": "_munmap",
+          "apps": 11
+        },
+        {
+          "symbol": "_mach_port_deallocate",
+          "apps": 10
+        },
+        {
+          "symbol": "_ioctl",
+          "apps": 9
+        },
+        {
+          "symbol": "_getrlimit",
+          "apps": 8
+        },
+        {
+          "symbol": "_setrlimit",
+          "apps": 7
+        },
+        {
+          "symbol": "_execve",
+          "apps": 6
+        },
+        {
+          "symbol": "_mach_host_self",
+          "apps": 6
+        },
+        {
+          "symbol": "_posix_spawnattr_destroy",
+          "apps": 5
+        },
+        {
+          "symbol": "_posix_spawnattr_init",
+          "apps": 5
+        },
+        {
+          "symbol": "_posix_spawnattr_setflags",
+          "apps": 5
+        },
+        {
+          "symbol": "_posix_spawn",
+          "apps": 4
+        },
+        {
+          "symbol": "_posix_spawn_file_actions_adddup2",
+          "apps": 4
+        },
+        {
+          "symbol": "_posix_spawn_file_actions_destroy",
+          "apps": 4
+        },
+        {
+          "symbol": "_posix_spawn_file_actions_init",
+          "apps": 4
+        },
+        {
+          "symbol": "_bootstrap_port",
+          "apps": 2
+        },
+        {
+          "symbol": "_posix_spawn_file_actions_addclose",
+          "apps": 2
+        },
+        {
+          "symbol": "_posix_spawn_file_actions_addinherit_np",
+          "apps": 2
+        },
+        {
+          "symbol": "_proc_name",
+          "apps": 2
+        },
+        {
+          "symbol": "_posix_spawnattr_setsigdefault",
+          "apps": 1
+        },
+        {
+          "symbol": "_posix_spawnattr_setsigmask",
+          "apps": 1
+        },
+        {
+          "symbol": "_setpriority",
+          "apps": 1
+        },
+        {
+          "symbol": "___commpage_gettimeofday",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_nanosleep",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "__get_cpu_capabilities",
+          "apps": 0
+        },
+        {
+          "symbol": "__os_alloc_once_table",
+          "apps": 0
+        },
+        {
+          "symbol": "_abort_with_payload",
+          "apps": 0
+        },
+        {
+          "symbol": "_fcntl$NOCANCEL",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_approximate_time",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_boottime_usec",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_continuous_approximate_time",
+          "apps": 0
+        },
+        {
+          "symbol": "_open$NOCANCEL",
+          "apps": 0
+        },
+        {
+          "symbol": "_open_dprotected_np",
+          "apps": 0
+        },
+        {
+          "symbol": "_openat$NOCANCEL",
+          "apps": 0
+        },
+        {
+          "symbol": "_sigsuspend",
+          "apps": 0
+        },
+        {
+          "symbol": "_sigsuspend$NOCANCEL",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        }
+      ],
+      "private": [
+        {
+          "symbol": "___darling_nanosleep",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        }
+      ]
+    },
+    {
+      "name": "libsystem_pthread",
+      "image": "src/external/libpthread/src/libsystem_pthread.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_mmap",
+          "apps": 12
+        },
+        {
+          "symbol": "_mach_port_deallocate",
+          "apps": 10
+        },
+        {
+          "symbol": "_getrlimit",
+          "apps": 8
+        },
+        {
+          "symbol": "_mach_host_self",
+          "apps": 6
+        },
+        {
+          "symbol": "_mach_thread_self",
+          "apps": 5
+        },
+        {
+          "symbol": "_mach_port_mod_refs",
+          "apps": 4
+        },
+        {
+          "symbol": "_vm_page_size",
+          "apps": 4
+        },
+        {
+          "symbol": "_vm_page_mask",
+          "apps": 2
+        },
+        {
+          "symbol": "___darling_rseq_cpu_id_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___linux_syscall",
+          "apps": 0
+        },
+        {
+          "symbol": "___syscall_logger",
+          "apps": 0
+        },
+        {
+          "symbol": "__os_alloc_once_table",
+          "apps": 0
+        },
+        {
+          "symbol": "__os_xbs_chrooted",
+          "apps": 0
+        },
+        {
+          "symbol": "__thread_set_tsd_base",
+          "apps": 0
+        },
+        {
+          "symbol": "_abort_with_reason",
+          "apps": 0
+        },
+        {
+          "symbol": "_posix_spawnattr_get_qos_clamp_np",
+          "apps": 0
+        },
+        {
+          "symbol": "_posix_spawnattr_set_qos_clamp_np",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        },
+        {
+          "symbol": "_thread_destruct_special_reply_port",
+          "apps": 0
+        }
+      ],
+      "private": [
+        {
+          "symbol": "___darling_rseq_cpu_id_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___linux_syscall",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        }
+      ]
+    },
+    {
+      "name": "libsystem_malloc",
+      "image": "src/external/libmalloc/libsystem_malloc.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_mach_timebase_info",
+          "apps": 19
+        },
+        {
+          "symbol": "_kill",
+          "apps": 13
+        },
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_vm_page_size",
+          "apps": 4
+        },
+        {
+          "symbol": "_vm_page_mask",
+          "apps": 2
+        },
+        {
+          "symbol": "___darling_free_host_block",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_rseq_cpu_id_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___linux_syscall",
+          "apps": 0
+        },
+        {
+          "symbol": "_kdebug_trace",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        },
+        {
+          "symbol": "_thread_switch",
+          "apps": 0
+        },
+        {
+          "symbol": "_vm_kernel_page_mask",
+          "apps": 0
+        },
+        {
+          "symbol": "_vm_kernel_page_shift",
+          "apps": 0
+        },
+        {
+          "symbol": "_vm_kernel_page_size",
+          "apps": 0
+        },
+        {
+          "symbol": "_vm_page_shift",
+          "apps": 0
+        }
+      ],
+      "private": [
+        {
+          "symbol": "___darling_free_host_block",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_rseq_cpu_id_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___linux_syscall",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        }
+      ]
+    },
+    {
+      "name": "libsystem_platform",
+      "image": "src/external/libplatform/libsystem_platform.dylib",
+      "license": "Apache-2.0",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_mach_timebase_info",
+          "apps": 19
+        },
+        {
+          "symbol": "_fcntl",
+          "apps": 13
+        },
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_getrlimit",
+          "apps": 8
+        },
+        {
+          "symbol": "_vm_page_size",
+          "apps": 4
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___libkernel_platform_init",
+          "apps": 0
+        },
+        {
+          "symbol": "__os_alloc_once_table",
+          "apps": 0
+        },
+        {
+          "symbol": "_semaphore_signal",
+          "apps": 0
+        },
+        {
+          "symbol": "_semaphore_wait",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        },
+        {
+          "symbol": "_thread_switch",
+          "apps": 0
+        }
+      ],
+      "private": [
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        }
+      ]
+    },
+    {
+      "name": "libdispatch",
+      "image": "src/external/libdispatch/libdispatch.dylib",
+      "license": "Apache-2.0",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_mach_timebase_info",
+          "apps": 19
+        },
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_munmap",
+          "apps": 11
+        },
+        {
+          "symbol": "_mach_port_deallocate",
+          "apps": 10
+        },
+        {
+          "symbol": "_mach_host_self",
+          "apps": 6
+        },
+        {
+          "symbol": "_mach_error_string",
+          "apps": 4
+        },
+        {
+          "symbol": "_mach_port_mod_refs",
+          "apps": 4
+        },
+        {
+          "symbol": "_vm_page_size",
+          "apps": 4
+        },
+        {
+          "symbol": "_NDR_record",
+          "apps": 3
+        },
+        {
+          "symbol": "_mach_port_request_notification",
+          "apps": 2
+        },
+        {
+          "symbol": "_vm_page_mask",
+          "apps": 2
+        },
+        {
+          "symbol": "_mach_msg_destroy",
+          "apps": 1
+        },
+        {
+          "symbol": "_mach_port_destruct",
+          "apps": 1
+        },
+        {
+          "symbol": "_voucher_mach_msg_set",
+          "apps": 1
+        },
+        {
+          "symbol": "___darling_kqueue_internal",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_rseq_cpu_id_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___linux_syscall",
+          "apps": 0
+        },
+        {
+          "symbol": "_fcntl$NOCANCEL",
+          "apps": 0
+        },
+        {
+          "symbol": "_guarded_open_np",
+          "apps": 0
+        },
+        {
+          "symbol": "_kdebug_trace",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_eventlink_associate",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_eventlink_create",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_eventlink_destroy",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_eventlink_disassociate",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_eventlink_signal",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_eventlink_signal_wait_until",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_eventlink_wait_until",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_get_times",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_port_construct",
+          "apps": 0
+        },
+        {
+          "symbol": "_open$NOCANCEL",
+          "apps": 0
+        },
+        {
+          "symbol": "_proc_importance_assertion_begin_with_msg",
+          "apps": 0
+        },
+        {
+          "symbol": "_proc_importance_assertion_complete",
+          "apps": 0
+        },
+        {
+          "symbol": "_semaphore_signal",
+          "apps": 0
+        },
+        {
+          "symbol": "_semaphore_timedwait",
+          "apps": 0
+        },
+        {
+          "symbol": "_semaphore_wait",
+          "apps": 0
+        },
+        {
+          "symbol": "_sigsuspend$NOCANCEL",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        },
+        {
+          "symbol": "_thread_destruct_special_reply_port",
+          "apps": 0
+        },
+        {
+          "symbol": "_thread_switch",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_copy_port",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_create",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_destroy",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_get_flags_from_port",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_alloc",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_clear",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_finish",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_free",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_set_deadline",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_set_finish",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_set_start",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_start",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_instance_update",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_join",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_join_port",
+          "apps": 0
+        },
+        {
+          "symbol": "_work_interval_leave",
+          "apps": 0
+        }
+      ],
+      "private": [
+        {
+          "symbol": "___darling_kqueue_internal",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_rseq_cpu_id_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "___linux_syscall",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        }
+      ]
+    },
+    {
+      "name": "libdyld",
+      "image": "src/external/dyld/libdyld.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_open",
+          "apps": 25
+        },
+        {
+          "symbol": "_unlink",
+          "apps": 24
+        },
+        {
+          "symbol": "_fcntl",
+          "apps": 13
+        },
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_mmap",
+          "apps": 12
+        },
+        {
+          "symbol": "_munmap",
+          "apps": 11
+        },
+        {
+          "symbol": "_mach_port_deallocate",
+          "apps": 10
+        },
+        {
+          "symbol": "_ioctl",
+          "apps": 9
+        },
+        {
+          "symbol": "_mach_port_allocate",
+          "apps": 6
+        },
+        {
+          "symbol": "_mach_port_insert_right",
+          "apps": 6
+        },
+        {
+          "symbol": "_vm_page_size",
+          "apps": 4
+        },
+        {
+          "symbol": "_mach_port_request_notification",
+          "apps": 2
+        },
+        {
+          "symbol": "_mach_msg_destroy",
+          "apps": 1
+        },
+        {
+          "symbol": "_mach_port_destruct",
+          "apps": 1
+        },
+        {
+          "symbol": "_csr_check",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_port_construct",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_task_is_self",
+          "apps": 0
+        },
+        {
+          "symbol": "_proc_regionfilename",
+          "apps": 0
+        },
+        {
+          "symbol": "_vm_kernel_page_mask",
+          "apps": 0
+        }
+      ],
+      "private": []
+    },
+    {
+      "name": "libsystem_info",
+      "image": "src/external/Libinfo/libsystem_info.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_open",
+          "apps": 25
+        },
+        {
+          "symbol": "_mach_timebase_info",
+          "apps": 19
+        },
+        {
+          "symbol": "_fcntl",
+          "apps": 13
+        },
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_mmap",
+          "apps": 12
+        },
+        {
+          "symbol": "_munmap",
+          "apps": 11
+        },
+        {
+          "symbol": "_mach_port_deallocate",
+          "apps": 10
+        },
+        {
+          "symbol": "_ioctl",
+          "apps": 9
+        },
+        {
+          "symbol": "___darwin_check_fd_set_overflow",
+          "apps": 6
+        },
+        {
+          "symbol": "_mach_port_allocate",
+          "apps": 6
+        },
+        {
+          "symbol": "_mach_port_mod_refs",
+          "apps": 4
+        },
+        {
+          "symbol": "_bootstrap_port",
+          "apps": 2
+        },
+        {
+          "symbol": "_mach_msg_destroy",
+          "apps": 1
+        },
+        {
+          "symbol": "_mach_port_extract_right",
+          "apps": 1
+        }
+      ],
+      "private": []
+    },
+    {
+      "name": "libsystem_blocks",
+      "image": "src/external/libclosure/libsystem_blocks.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "linked (flat)",
+      "missing": [],
+      "private": []
+    },
+    {
+      "name": "libxpc",
+      "image": "src/external/libxpc/libxpc.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_open",
+          "apps": 25
+        },
+        {
+          "symbol": "_kill",
+          "apps": 13
+        },
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_mach_port_deallocate",
+          "apps": 10
+        },
+        {
+          "symbol": "_mach_port_allocate",
+          "apps": 6
+        },
+        {
+          "symbol": "_mach_port_insert_right",
+          "apps": 6
+        },
+        {
+          "symbol": "_mach_port_mod_refs",
+          "apps": 4
+        },
+        {
+          "symbol": "_bootstrap_port",
+          "apps": 2
+        },
+        {
+          "symbol": "_mach_msg_destroy",
+          "apps": 1
+        },
+        {
+          "symbol": "_mach_port_unguard",
+          "apps": 1
+        },
+        {
+          "symbol": "_abort_with_reason",
+          "apps": 0
+        },
+        {
+          "symbol": "_mach_port_get_refs",
+          "apps": 0
+        }
+      ],
+      "private": []
+    },
+    {
+      "name": "libobjc.A",
+      "image": "src/external/objc4/runtime/libobjc.A.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "_open",
+          "apps": 25
+        },
+        {
+          "symbol": "_mach_task_self_",
+          "apps": 13
+        },
+        {
+          "symbol": "_mach_port_deallocate",
+          "apps": 10
+        },
+        {
+          "symbol": "_vm_page_size",
+          "apps": 4
+        },
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "_abort_with_reason",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        }
+      ],
+      "private": [
+        {
+          "symbol": "___darling_tsd_slot_offset",
+          "apps": 0
+        },
+        {
+          "symbol": "_sys_thread_get_tsd_base",
+          "apps": 0
+        }
+      ]
+    },
+    {
+      "name": "libSystem.B",
+      "image": "src/external/libsystem/libSystem.B.dylib",
+      "license": "AGPL-3.0-or-later",
+      "link": "failed",
+      "missing": [
+        {
+          "symbol": "___darling_kqueue_fork_child",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_kqueue_fork_parent",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_kqueue_fork_prepare",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_libkernel_init",
+          "apps": 0
+        },
+        {
+          "symbol": "___libkernel_init_late",
+          "apps": 0
+        },
+        {
+          "symbol": "__mach_fork_child",
+          "apps": 0
+        },
+        {
+          "symbol": "__mach_fork_parent",
+          "apps": 0
+        },
+        {
+          "symbol": "_kdebug_trace",
+          "apps": 0
+        },
+        {
+          "symbol": "_kqueue_atfork",
+          "apps": 0
+        },
+        {
+          "symbol": "_kqueue_close",
+          "apps": 0
+        },
+        {
+          "symbol": "_kqueue_closed_fd",
+          "apps": 0
+        }
+      ],
+      "private": [
+        {
+          "symbol": "___darling_kqueue_fork_child",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_kqueue_fork_parent",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_kqueue_fork_prepare",
+          "apps": 0
+        },
+        {
+          "symbol": "___darling_libkernel_init",
+          "apps": 0
+        },
+        {
+          "symbol": "_kqueue_atfork",
+          "apps": 0
+        },
+        {
+          "symbol": "_kqueue_close",
+          "apps": 0
+        },
+        {
+          "symbol": "_kqueue_closed_fd",
+          "apps": 0
+        }
+      ]
+    }
+  ]
+}
