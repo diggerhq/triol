@@ -1,0 +1,17 @@
+EC02 BOOT
+EC02 PCI 00:01.0 1b36:0010 class=010802 bar0=0x10000000 size=0x4000
+EC02 MSIX table=65 vectors=2 target=ram-mailbox
+EC02 NVME vid=1b36 vs=0x10400 sn=tirol-ec02 mn=QEMU NVMe Ctrl nn=256 nsze=98304 lba=512
+EC02 GPT disk=02ec027e0000004080007469726f6c00 entries=128 usable=34..98270
+EC02 ESP index=0 lba=2048..83967
+EC02 FILE /TIROL/KERNEL.ELF size=1641328 sha256=5a1e5e2f473c986dbc093739cf3ca43cbe921f6c8c6860de39d9526a2b9d5172 mismatch
+EC02 FILE /TIROL/HELLO.TXT size=2183 sha256=20134a67872832ba1e82d283880e498409caffbf0b1970a4903ed88f329a291f match
+EC02 MANIFEST files=2
+EC02 VFS /disk/hello.txt size=2183 sha256=20134a67872832ba1e82d283880e498409caffbf0b1970a4903ed88f329a291f
+EC02 WRITE lba=83968 bytes=8192 sha256=aa84d0f7c265ac9f9b0be9dde4bccc675841879a348b96a49cba997f87441250 readback=match
+EC02 PROBE driver-range Err(Range) buf=untouched
+EC02 PROBE device-range Err(Status { sct: 0, sc: 128 }) buf=untouched
+EC02 PROBE after Ok(())
+EC02 STATS commands=9740 interrupts=9740 errors=1 rejected=0 recoveries=0
+EC02 RESULT fail
+EC02 OFF

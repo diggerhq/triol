@@ -1,0 +1,8 @@
+EC02 BOOT
+EC02 PCI 00:01.0 1b36:0010 class=010802 bar0=0x10000000 size=0x4000
+EC02 MSIX table=65 vectors=2 target=ram-mailbox
+EC02 NVME vid=1b36 vs=0x10400 sn=tirol-ec02 mn=QEMU NVMe Ctrl nn=256 nsze=73728 lba=512
+EC02 GPT ERR OutsideDisk
+EC02 STATS commands=6 interrupts=6 errors=0 rejected=0 recoveries=0
+EC02 RESULT fail
+EC02 OFF

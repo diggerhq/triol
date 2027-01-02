@@ -1,0 +1,26 @@
+{
+ "corrupt-data": {
+  "detail": "EC02 FILE /TIROL/KERNEL.ELF size=1641328 sha256=5a1e5e2f473c986dbc093739cf3ca43cbe921f6c8c6860de39d9526a2b9d5172 mismatch",
+  "pass": true
+ },
+ "good": {
+  "detail": "kernel sha256=6b6e83fd032357b4.. matches build, hello+vfs match, scratch write on host image matches, commands=9740 interrupts=9740 0.9s",
+  "pass": true
+ },
+ "gpt-crc": {
+  "detail": "EC02 GPT ERR BadHeaderCrc",
+  "pass": true
+ },
+ "reproducible": {
+  "detail": "image sha256=dd264fc547c6eb04.. twice",
+  "pass": true
+ },
+ "short-chain": {
+  "detail": "EC02 FILE /TIROL/KERNEL.ELF ERR ShortChain { have: 1604, want: 3206 }",
+  "pass": true
+ },
+ "truncate": {
+  "detail": "EC02 GPT ERR OutsideDisk",
+  "pass": true
+ }
+}

@@ -1,0 +1,69 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (build/ec02-host/debug/deps/tirol_nvme-f4a43cddc7047ccb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host.rs (build/ec02-host/debug/deps/host-7af9faf3459f9ed3)
+
+running 19 tests
+test checksums_and_names ... ok
+test bad_identify_completion_fails_init ... FAILED
+test completion_with_stale_phase_is_rejected ... FAILED
+test completion_with_wrong_command_id_is_rejected ... FAILED
+test completion_with_wrong_queue_id_is_rejected ... FAILED
+test missing_completion_and_missing_interrupt ... ok
+test short_read_is_an_error_not_data ... ok
+test clock_bounds_the_wait_not_the_spin_count ... ok
+test stale_phase_after_a_wrap_is_rejected ... FAILED
+test identify_read_write_flush_poll_and_msix ... ok
+test phase_flips_across_many_wraps ... ok
+test truncated_disk_is_refused ... ok
+test short_cluster_chain_delivers_no_bytes ... ok
+test corrupt_gpt_header_is_refused ... ok
+test corrupt_data_changes_the_digest ... ok
+test gpt_esp_and_known_files ... ok
+test corrupt_entry_array_is_refused ... ok
+test vfs_import_of_a_short_file_creates_nothing ... ok
+test vfs_import_and_refusals ... ok
+
+failures:
+
+---- bad_identify_completion_fails_init stdout ----
+
+thread 'bad_identify_completion_fails_init' panicked at tests/host.rs:434:5:
+assertion failed: matches!(nvme(&f, Irq::Poll), Err(Error::BadCompletion { .. }))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- completion_with_stale_phase_is_rejected stdout ----
+
+thread 'completion_with_stale_phase_is_rejected' panicked at tests/host.rs:360:5:
+StalePhase: got Ok(())
+
+---- completion_with_wrong_command_id_is_rejected stdout ----
+
+thread 'completion_with_wrong_command_id_is_rejected' panicked at tests/host.rs:360:5:
+WrongCid: got Ok(())
+
+---- completion_with_wrong_queue_id_is_rejected stdout ----
+
+thread 'completion_with_wrong_queue_id_is_rejected' panicked at tests/host.rs:360:5:
+WrongSqid: got Ok(())
+
+---- stale_phase_after_a_wrap_is_rejected stdout ----
+
+thread 'stale_phase_after_a_wrap_is_rejected' panicked at tests/host.rs:418:5:
+assertion failed: matches!(d.read(1, &mut b), Err(Error::StalePhase { .. }))
+
+
+failures:
+    bad_identify_completion_fails_init
+    completion_with_stale_phase_is_rejected
+    completion_with_wrong_command_id_is_rejected
+    completion_with_wrong_queue_id_is_rejected
+    stale_phase_after_a_wrap_is_rejected
+
+test result: FAILED. 14 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+error: test failed, to rerun pass `--test host`
