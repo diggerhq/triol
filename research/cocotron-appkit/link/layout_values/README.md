@@ -22,7 +22,8 @@ with SHA-256 `43ded9251533a0c5da9d209da3153c5ccbfc6a17b7a42fc7391ec08c7a3b42ee`.
 
 The check compares the export trie to the strong chained imports for the
 five selected types. Four weak Edge.Corner.Style imports (two functions and
-two metadata symbols) remain unsupported. A freestanding Clang swiftcall
+two metadata symbols) have a [separate diagnostic](corners/README.md).
+A freestanding Clang swiftcall
 caller invokes the unchanged Mach-O code at the exported offsets under
 Linux ARM64 user emulation. It exits 0 and must exit 11 when the caller
 swaps the top and bottom targets.
