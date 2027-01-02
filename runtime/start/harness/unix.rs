@@ -142,6 +142,10 @@ pub extern "C" fn c05_unix_init(files: &mut Files, pid: i32) -> u32 {
 
 #[no_mangle]
 pub extern "C" fn c05_unix(files: &mut Files, nr: u64, args: &[u64; 6], result: &mut i64) -> i32 {
+    if nr == tirol_events::abi::SYS_POLL {
+        *result = poll(&files.unix, args).unwrap_or_else(|e| -i64::from(e));
+        return 1;
+    }
     if !LocalBsd::handles(nr) || nr == SYSCTL {
         return 0;
     }
@@ -202,4 +206,70 @@ pub extern "C" fn c05_readback(files: &Files) {
         u8::from(peer.display.mapped())
     );
     Guest.write(1, line.as_bytes());
+}
+
+// The hub lives for a single scan. EL0 cannot close or reuse an fd during it.
+impl tirol_events::events::Files for Local {
+    fn probe(&self, fd: i32) -> Option<tirol_events::events::Probe> {
+        use tirol_events::events::{Level, Probe};
+        let Obj::Sock(s) = self.proc.fdt.get(fd).ok()?.obj else {
+            return None;
+        };
+        let r = self.bsd.as_ref()?.net.unix_ready(s).ok()?;
+        Some(Probe {
+            file: fd as u64,
+            read: Some(Level {
+                data: r.readable as i64,
+                eof: r.read_eof,
+            }),
+            write: Some(Level {
+                data: r.writable as i64,
+                eof: r.write_eof,
+            }),
+        })
+    }
+}
+
+fn poll(local: &Local, args: &[u64; 6]) -> Result<i64, i32> {
+    use tirol_events::{
+        abi::{PollFd, POLLFD_SIZE},
+        events::{Hub, Outcome},
+    };
+    use tirol_net::fdt::NFD;
+    let count = args[1] as u32 as usize;
+    if count > NFD {
+        return Err(EINVAL);
+    }
+    let mut buf = [0u8; NFD * POLLFD_SIZE];
+    let bytes = &mut buf[..count * POLLFD_SIZE];
+    if !Guest.copyin(args[0], bytes) {
+        return Err(EFAULT);
+    }
+    let mut entries = [PollFd::default(); NFD];
+    let fds = &mut entries[..count];
+    for (entry, raw) in fds.iter_mut().zip(bytes.chunks_exact(POLLFD_SIZE)) {
+        *entry = PollFd::decode(raw.try_into().unwrap());
+        // A live F01 handle is not an invalid socket. Reject unsupported
+        // mixed arrays rather than reporting POLLNVAL for an open file.
+        if matches!(
+            local.proc.fdt.get(entry.fd).map(|e| e.obj),
+            Ok(Obj::File(_))
+        ) {
+            return Err(EOPNOTSUPP);
+        }
+    }
+    let mut hub = Hub::<1, 1, 1, NFD>::new();
+    let timeout = args[2] as i32;
+    let deadline = (timeout >= 0).then(|| timeout as u64 * 1_000_000);
+    let Outcome::Done(n) = hub.poll(local, fds, deadline, 0)? else {
+        // No scheduler in this profile. Never invent readiness or a timeout.
+        return Err(EAGAIN);
+    };
+    for (entry, raw) in fds.iter().zip(bytes.chunks_exact_mut(POLLFD_SIZE)) {
+        raw.copy_from_slice(&entry.encode());
+    }
+    if !Guest.copyout(args[0], bytes) {
+        return Err(EFAULT);
+    }
+    Ok(n as i64)
 }
