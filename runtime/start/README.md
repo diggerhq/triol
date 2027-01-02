@@ -602,7 +602,12 @@ original export trie in TST0, adding the Mach-O underscore to the C name
 are supported, including ld64 prefix terminals. Weak definitions, other
 symbol kinds, dependency traversal, special
 handles and alternate paths are outside this profile. Failed opens and
-lookups return null. There is no dlerror buffer. `__dyld_dlclose` balances
+lookups return null. On this single startup thread, `__dyld_dlerror`
+returns the most recent open, lookup or close failure once, then null.
+The next successful handle operation clears any unconsumed error.
+The static messages identify the operation without retaining caller
+strings. There is no per-thread storage for concurrent callers.
+`__dyld_dlclose` balances
 opens on the single startup thread and leaves the image mapped.
 
 The signed fixture opens two libraries before and after initialization,
