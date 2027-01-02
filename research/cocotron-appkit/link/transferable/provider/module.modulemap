@@ -1,0 +1,4 @@
+module TirolProviderInterop {
+    header "Provider.h"
+    export *
+}
