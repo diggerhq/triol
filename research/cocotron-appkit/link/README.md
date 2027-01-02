@@ -28,11 +28,13 @@ forwarding and placeholder units listed in `EXCLUDE`, then adds four font
 and three image units. UIFoundation contains just the pinned
 `NSTextAttributeKeys.m`. AppKit re-exports it via LC_REEXPORT_DYLIB.
 
-Two builds produced identical results with the versions above.
+Two different absolute source and work roots produced identical images with
+the versions above. Both compile paths map the resolved source prefix to
+`/tirol-src` so file names in diagnostics are independent of scratch paths.
 
 | Image | SHA-256 | Direct exports | Unresolved flat imports |
 |---|---|---:|---:|
-| AppKit | `9befe3c40cc15c84119c6c0788d1a7d570dec440f6ffc1eca09ca09225e1ce51` | 5444 | 1060 |
+| AppKit | `5a6cfeb3eb7e02ba9635fb527324789a5dae14388261457b6dc1b7d6dd3f59d8` | 5444 | 1060 |
 | UIFoundation | `4b9bd191b5d73dea231759971cd01b550af06bc005485a37295d4d9b3e41fb03` | 97 | 6 |
 
 The checker compares Ghostty's chained imports at ordinal 8 to direct trie

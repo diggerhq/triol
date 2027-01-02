@@ -44,7 +44,11 @@ def build(a):
     files.update("AppKit/" + name for name in EXTRA)
     profile = measure.load("profile.json")
     headers = measure.header_map(str(src), str(work), profile)
-    includes = ["-I", str(a.fontconfig), "-I", str(a.freetype),
+    # Create the shared include link before parallel compiler jobs start.
+    (work/"objc4-include").mkdir(exist_ok=True)
+    (work/"objc4-include/objc").symlink_to(src/"objc4/runtime")
+    includes = [f"-ffile-prefix-map={src}=/tirol-src",
+                "-I", str(a.fontconfig), "-I", str(a.freetype),
                 "-I", str(src/"darling/src/private-frameworks/CoreSVG/include")]
 
     def compile_one(rel):
