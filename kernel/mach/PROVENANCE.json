@@ -31,6 +31,8 @@
         "note": "Read for interface facts only under A11 decision 2 (numbers, return codes, header layout, disposition rules, observable ordering). No code or text was copied. Files fetched from the public apple-oss-distributions/xnu tag xnu-12377.121.6 (the A02 pin; syscall_sw.c and message.h hashes match spec/arm64/sources.json) into a temp directory outside the repository.",
         "license": "APSL-2.0",
         "files": {
+          "osfmk/kern/task_ident.c": "538f8cab22c5020792f022bde148b533c91630e7ca82dc5743f38de3e87e8f12",
+          "osfmk/mach/task.defs": "f5c7269165d61c377164ee322da38a56493cdfc165bd16b1dc0706b9aff16ad7",
           "osfmk/kern/syscall_sw.c": "9c84c9ea109067bbdac35c4ddcb3de872c228a7cfff51b72a6d5a109fc431820",
           "osfmk/mach/message.h": "ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465",
           "osfmk/mach/port.h": "5e1ddb4f2f620636bbdc245c142504ac221bbc7c1694d55968925702d4b13367",

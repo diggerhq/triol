@@ -50,6 +50,7 @@ enum Recv {
 enum KernelObject {
     Task(TaskId),
     MemoryEntry,
+    Identity(TaskLifetime),
 }
 
 /// Unique kernel receive handle for one VM entry. Keep it in the VM paired
@@ -342,7 +343,14 @@ impl Ipc {
 
     fn maybe_free(&mut self, p: u16) {
         let port = &mut self.ports[p as usize];
-        if port.live && port.recv == Recv::Dead && port.srights == 0 && port.sorights == 0 {
+        // Token ports have no external receive handle. Their last send
+        // right (including one in a queued message) owns their lifetime.
+        let token = matches!(port.kobject, Some(KernelObject::Identity(_)));
+        if port.live
+            && (port.recv == Recv::Dead || token)
+            && port.srights == 0
+            && port.sorights == 0
+        {
             *port = PORT0;
         }
     }
@@ -531,17 +539,47 @@ impl Ipc {
         }
     }
 
+    /// Mint a self identity send right. The token neither holds the task
+    /// open nor grants task control. It may outlive the named process.
+    pub fn create_identity_token(&mut self, task: TaskId) -> Option<u32> {
+        let id = self.task_lifetime(task)?;
+        self.new_kernel_send(task, KernelObject::Identity(id))
+            .map(|(_, name)| name)
+    }
+
+    /// Resolve an exact live identity for accounting only. Never use the
+    /// result as authority to perform a task-control operation.
+    pub fn identity_target(&self, task: TaskId, name: u32) -> Option<TaskId> {
+        let e = self.space(task)?.entries[self.lookup(task, name)?];
+        if e.send == 0 {
+            return None;
+        }
+        let KernelObject::Identity(id) = self.ports[e.port as usize].kobject? else {
+            return None;
+        };
+        let i = self
+            .spaces
+            .iter()
+            .position(|s| s.live && s.lifetime == id)?;
+        Some(TaskId(i as u8))
+    }
+
     /// Allocate the kernel receive right and its first task-local send right together.
     pub fn new_memory_entry_port(&mut self, task: TaskId) -> Option<(MemoryEntryPort, u32)> {
+        self.new_kernel_send(task, KernelObject::MemoryEntry)
+            .map(|(p, name)| (MemoryEntryPort(p), name))
+    }
+
+    fn new_kernel_send(&mut self, task: TaskId, object: KernelObject) -> Option<(u16, u32)> {
         if self.free_names(task) == 0 {
             return None;
         }
         let p = self.alloc_port(Recv::Kernel)?;
         let port = &mut self.ports[p as usize];
-        port.kobject = Some(KernelObject::MemoryEntry);
+        port.kobject = Some(object);
         port.srights = 1;
         match self.copyout(task, p, Right::Send) {
-            Ok(name) => Some((MemoryEntryPort(p), name)),
+            Ok(name) => Some((p, name)),
             Err(()) => {
                 self.ports[p as usize] = PORT0;
                 None

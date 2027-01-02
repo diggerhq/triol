@@ -55,7 +55,8 @@ link = [*ld, "-pagezero_size", "0x4000", "-fixup_chains", "-dead_strip", *object
 run(*link)
 if len(sys.argv) == 3:
     symbols = sp.check_output(["llvm-nm", "--defined-only", "client"], cwd=out, text=True)
-    for symbol in ("mach_memory_entry_ownership", "mig_get_reply_port", "mach_msg_trap"):
+    for symbol in ("task_create_identity_token", "mach_memory_entry_ownership",
+                   "mig_get_reply_port", "mach_msg_trap"):
         if f" T _{symbol}\n" not in symbols:
             raise RuntimeError(f"missing generated binding {symbol}")
 files = {name: str(out / name) for name in [system, lib, "dyld"]}

@@ -22,12 +22,26 @@ static u32 rpc(u32 *msg, u32 capacity) {
     return trap(-31, (u64)msg, 3, msg[1], capacity, msg[3]);
 }
 #ifdef L04
+extern int task_create_identity_token(u32, u32 *);
 extern int mach_memory_entry_ownership(u32, u32, u32, u32);
 extern int mach_make_memory_entry_64(u32, u64 *, u64, u32, u32 *, u32);
 extern int mach_vm_allocate(u32, u64 *, u64, u32);
 extern int mach_vm_deallocate(u32, u64, u64);
 extern u32 mig_get_reply_port(void);
 #endif
+static u32 identity(u32 task, u32 reply) {
+#ifdef L04
+    u32 token = 0;
+    if (task_create_identity_token(task,&token) || mig_get_reply_port()!=reply) return 0;
+    return token;
+#else
+    u32 msg[14] = {0x1513,32,task,reply,0,3457,0,1};
+    if (rpc(msg,sizeof msg) || msg[0]!=0x80001200 || msg[1]!=48 || msg[3]!=reply ||
+        msg[5]!=3557 || msg[6]!=1 || msg[8] || msg[9]!=(17<<16) ||
+        msg[10] || msg[11]!=1 || msg[12] || msg[13]!=8) return 0;
+    return msg[7];
+#endif
+}
 static u32 entry(u32 task, u32 reply, u64 va, u32 size) {
 #ifdef L04
     u64 n = size;
@@ -117,7 +131,18 @@ int main(void) {
         CHECK(!rpc(invalid,44) && invalid[8]==(u32)-304);
         u32 badndr[] = {0x80001513,56,full,reply,0,4902,1,task,0,19<<16,0,0,4,0};
         CHECK(!rpc(badndr,44) && badndr[8]==(u32)-304);
-        CHECK(!claim(full,reply,task,4,0,44));
+        CHECK(!claim(full,reply,task,3,0,44));
+        u32 small[14] = {0x1513,32,task,reply,0,3457,0,1};
+        CHECK(rpc(small,55)==TOO_LARGE);
+        u32 token = identity(task,reply);
+        CHECK(token && token!=task && token!=full);
+        u32 wrong[14] = {0x1513,32,token,reply,0,3457,0,1};
+        CHECK(rpc(wrong,56)==INVALID_DEST);
+        CHECK(claim(part,reply,token,4,0,44)==4);
+        CHECK(claim(full,reply,token,4,1,44)==4);
+        CHECK(!claim(full,reply,token,4,0,44));
+        CHECK(!trap(-18,task,token,0,0,0));
+        CHECK(claim(full,reply,token,3,0,44)==17);
         CHECK(p[0]==42 && p[2*PAGE-1]==77);
         if (round) break; // Leave a live mapping and rights for exit cleanup.
         CHECK(!trap(-18,task,part,0,0,0));
