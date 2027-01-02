@@ -1038,3 +1038,58 @@ fn host_survey_fixup_limit() {
         }
     }
 }
+
+#[test]
+fn umbrella_and_clients_are_bounded_metadata_only() {
+    use tirol_link_plan::macho::{LC_CODE_SIGNATURE, LC_SUB_CLIENT, LC_SUB_FRAMEWORK};
+    use tirol_link_plan::{plan_host_aliases, plan_with_aliases, survey_host_aliases};
+    let c = case("base");
+    let mut lib = c[LIB].clone();
+    let append = |b: &mut [u8], cmd, name: &str| {
+        let at = add_command(b, cmd, (13 + name.len()).next_multiple_of(8));
+        b[at + 8..at + 12].copy_from_slice(&12u32.to_le_bytes());
+        b[at + 12..at + 12 + name.len()].copy_from_slice(name.as_bytes());
+        at
+    };
+    let f = append(&mut lib, LC_SUB_FRAMEWORK, "WebKit");
+    for name in ["WebCoreTestSupport", "WebKit2", "WebKitLegacy"] {
+        append(&mut lib, LC_SUB_CLIENT, name);
+    }
+    assert!(survey_host_aliases(LIB, &lib)
+        .unwrap()
+        .contains(&Unsupported::LoadCommand(LC_SUB_FRAMEWORK)));
+    add_command(&mut lib, LC_CODE_SIGNATURE, 16);
+    let store = [(MAIN, &c[MAIN][..]), (LIB, &lib[..])];
+    let req = Request {
+        main: MAIN,
+        slides: &std_slides(),
+    };
+    assert_eq!(
+        plan_with_aliases(&store[..], &req).unwrap_err().kind,
+        ErrorKind::Unsupported(Unsupported::LoadCommand(LC_SUB_FRAMEWORK))
+    );
+    let plan = plan_host_aliases(&store, &req).unwrap();
+    assert_eq!(
+        fixup_map(&plan),
+        fixup_map(&run(&c, &std_slides()).unwrap())
+    );
+    assert!(plan.images[1].deps.is_empty());
+    assert_eq!(survey_host_aliases(LIB, &lib).unwrap(), []);
+    for (at, value) in [
+        (f + 8, 8),
+        (f + 8, 24),
+        (f + 12, 0),
+        (f + 12, 0xff),
+        (f + 12, b'/'),
+        (f + 23, 1),
+    ] {
+        let mut bad = lib.clone();
+        bad[at] = value;
+        assert!(survey_host_aliases(LIB, &bad).is_err());
+    }
+    let mut bad = lib.clone();
+    bad[f + 12..f + 24].fill(b'x');
+    assert!(survey_host_aliases(LIB, &bad).is_err());
+    append(&mut lib, LC_SUB_FRAMEWORK, "Other");
+    assert!(survey_host_aliases(LIB, &lib).is_err());
+}
