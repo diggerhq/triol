@@ -1,0 +1,146 @@
+{
+  "v": 0,
+  "corpus_sha256": "5ef8dc5e70c4d5fd621a11dd50421c4622ff38f6c5905d86e3ebf537b43dc584",
+  "binary_sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+  "closure": "7b037610b3c1643f5cac4603fd96c40ad56c7723",
+  "inputs": "dd08a914b918ec9c8bd32cd078f7837d00cfde67",
+  "provider": {
+    "compat_version": "1.0.0",
+    "current_version": "1345.120.2",
+    "kind": "LC_LOAD_DYLIB",
+    "path": "/usr/lib/libSystem.B.dylib",
+    "ordinal": 1,
+    "provider": "C04",
+    "build": "runtime/libsystem/build-protected.sh"
+  },
+  "rows": [
+    {
+      "case": "normal-add",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "1a37c27ada7165bb91a7911ac77e7c8c13fff03e8a2316bc984886393e0bd416"
+    },
+    {
+      "case": "select-map",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "8b2992c2b504ad8022729c8d9b07a65c0f2100f093b15113c5d048525d2c3d5e"
+    },
+    {
+      "case": "group-count",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "4cab8d0f14fe280eed920493b4aa3f13f67e4a76f9dae0765db5913d624079a7"
+    },
+    {
+      "case": "raw-csv",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "b797aba548f8c55f3e0d7a7137a43928adb543d1759dc9f45ff723bfabfb3a92"
+    },
+    {
+      "case": "arg-null-input",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "c7c0f2a103cbacf49f1e00448f1e30252eefa083f4f7443b41de9bee64372132"
+    },
+    {
+      "case": "unicode-explode",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "29fb3c336067e40b9b3f3774a0b5335bd84a7837b8fd2bd7b39aad6829148525"
+    },
+    {
+      "case": "slurp-file",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "4629460f9a9931b37e2c60618c1427b845550110c016f89d59627ec992a52930"
+    },
+    {
+      "case": "fail-truncated-json",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "95699df642366990e58bc62bbb626a2a0c9e1d23083768e3f939c955904a2290"
+    },
+    {
+      "case": "fail-filter-syntax",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "3a09bc3d4a82d77f5b7d885f28259d054259e083c2e4ebf4f5413fb03ff05f09"
+    },
+    {
+      "case": "fail-type-error",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "a2760162513348ef0e74e96a25a8d9953e24e1c445515330830e6f9bcaa649f9"
+    },
+    {
+      "case": "fail-error-builtin",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "5a168246386f3097ee4d3a6c6d1788b4d6334a03316127b51f338104274327d7"
+    },
+    {
+      "case": "fail-missing-file",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "f40c8211626f667ebee8daa4071cf0c13c897d08229178daf68e6f782ae50c91"
+    },
+    {
+      "case": "fail-exit-status-null",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "28067585e86fe90dd38ad96e708967c2a61ed482f4b23f1a804b8010f03b6b8b"
+    },
+    {
+      "case": "fail-halt-error-7",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "cfc4ca3076900b7428417b316cc5e596d38ae100a0f44a2ea6c2a4386bf003f9"
+    },
+    {
+      "case": "fail-unknown-option",
+      "supplied": true,
+      "fault": "UNRESOLVED_SYMBOL",
+      "detail": "__DefaultRuneLocale in /usr/lib/libSystem.B.dylib",
+      "owner": "L05",
+      "trace_sha256": "3633a8490b4f96ca349b42338096a42db77a83da82aa6f7a5b9cec6587027b71"
+    },
+    {
+      "case": "normal-add",
+      "supplied": false,
+      "fault": "MISSING_DYLIB",
+      "detail": "/usr/lib/libSystem.B.dylib",
+      "owner": "D03-3",
+      "trace_sha256": "397a26b60d39e0ee5b48b7b9be814935e47602f1846d50e6881d7151eb079b14"
+    }
+  ]
+}
