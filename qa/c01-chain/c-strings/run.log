@@ -1,0 +1,21 @@
+seed=66833 vectors=10042 sha256=d038c0c149e488799ac8cbb9b0042028e0c14670ed06dd388e6baa19edc4a38c
+Linux libc sanity check matched=80336
+strings.c sha256=b1e7d0cf99e29252147bd918a4c196fbe89a29b80392f20fc6b417b026ceb50c
+prefix-30 input='0' base=0 unsigned=False expected=(0, 1, 42) got=unsupported
+prefix-30 input='0' base=0 unsigned=True expected=(0, 1, 42) got=unsupported
+prefix-30 input='0' base=8 unsigned=False expected=(0, 1, 42) got=unsupported
+prefix-30 input='0' base=8 unsigned=True expected=(0, 1, 42) got=unsupported
+prefix-30 input='0' base=16 unsigned=False expected=(0, 1, 42) got=unsupported
+prefix-30 input='0' base=16 unsigned=True expected=(0, 1, 42) got=unsupported
+strtol base=10 matched=10042 unsupported=0
+strtoul base=10 matched=10042 unsupported=0
+strtol base=0 matched=0 unsupported=10042
+strtoul base=0 matched=0 unsupported=10042
+strtol base=8 matched=0 unsupported=10042
+strtoul base=8 matched=0 unsupported=10042
+strtol base=16 matched=0 unsupported=10042
+strtoul base=16 matched=0 unsupported=10042
+strcmp and strlen matched=10042 each
+REJECT signed on high-byte: strings expected (1, 1) got (-1, 1)
+REJECT offset on end-offset: base=10 unsigned=False expected (-42, 9, 42) got (-42, 10, 42)
+HOLD L05-1 nondecimal conversions unsupported
