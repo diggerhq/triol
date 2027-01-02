@@ -81,3 +81,6 @@ pub const RCV_INVALID_DATA: u32 = 0x1000_4008;
 pub const RCV_PORT_DIED: u32 = 0x1000_4009;
 pub const RCV_HEADER_ERROR: u32 = 0x1000_400b;
 pub const MSG_IPC_SPACE: u32 = 0x0000_2000;
+
+pub const KERN_ALREADY_IN_SET: u32 = 11;
+pub const KERN_NOT_IN_SET: u32 = 12;

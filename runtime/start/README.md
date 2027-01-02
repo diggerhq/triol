@@ -427,7 +427,13 @@ The synchronous mach_port_destroy RPC (3205) removes all rights named
 by the caller in its own task. Receive destruction also drains queued messages
 and converts other tasks' send rights to dead names. The harness rejects
 destruction of the active reply port and checks space for the reply before
-changing any rights. Port sets and guarded ports remain unsupported.
+changing any rights.
+
+The signed CoreText probe next needed mach_port_extract_member through
+CoreFoundation. Task RPCs 3226 and 3227 and traps -22 and -23 share the
+kernel membership table. Trap -16 supports local receive rights and sets
+and checks the output address before allocating a name. Set enumeration,
+receiving through a set and guarded ports remain unsupported.
 
 For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
 so the reply carries one null send-port descriptor. Other selectors return

@@ -126,7 +126,14 @@ pub extern "C" fn c05_thread_init(ports: &mut Ports) -> u32 {
 }
 
 #[no_mangle]
-pub extern "C" fn c05_self_trap(ports: &mut Ports, selector: i64, x0: u32, x1: u32) -> u32 {
+pub extern "C" fn c05_self_trap(
+    ports: &mut Ports,
+    selector: i64,
+    x0: u32,
+    x1: u32,
+    x2: u32,
+    allocated: &mut u32,
+) -> u32 {
     use tirol_mach::abi::SEND_INVALID_DEST;
     let Some((owner, receive, task)) = ports.thread else {
         return 0;
@@ -137,6 +144,22 @@ pub extern "C" fn c05_self_trap(ports: &mut Ports, selector: i64, x0: u32, x1: u
         -27 => ipc.insert_send(owner, receive, task).unwrap_or(0),
         -28 => ipc.task_self(task).unwrap_or(0),
         -29 => ports.host.issue(ipc, owner, task).unwrap_or(0),
+        -16 if ipc.task_of_name(task, x0) == Some(task) => {
+            use tirol_mach::abi::{RIGHT_PORT_SET, RIGHT_RECEIVE};
+            let name = match x1 {
+                RIGHT_RECEIVE => ipc.alloc_receive(task),
+                RIGHT_PORT_SET => ipc.alloc_set(task),
+                _ => return tirol_machvm::abi::KERN_NOT_SUPPORTED,
+            };
+            let Some(name) = name else {
+                return tirol_machvm::abi::KERN_NO_SPACE;
+            };
+            *allocated = name;
+            0
+        }
+        -22 | -23 if ipc.task_of_name(task, x0) == Some(task) => {
+            ipc.change_member(task, x1, x2, selector == -22)
+        }
         -18 if ipc.task_of_name(task, x0) == Some(task) => {
             let result = ipc.deallocate(task, x1);
             if result == 0 {

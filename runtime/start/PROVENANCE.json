@@ -1,6 +1,6 @@
 {
  "v": 0,
- "note": "The mach_port_destroy name semantics and RPC 3205 are public interface facts from apple-oss-distributions/xnu xnu-12377.121.6 osfmk/mach/mach_port.defs SHA256 f0a51838fbec52fe636068bf909f32edb5b5ffd3e2cc7fda2686220cd63d07f9 (APSL-2.0). No code copied. C05 sidecar. Guest umask (60), mkdir (136) and lseek (199) use selector facts from runtime/libsystem_kernel/facts/xnu-l04.json and in-tree F01 semantics. Engineering record, not legal clearance.",
+ "note": "Mach port name and membership semantics and RPCs 3205, 3226 and 3227 are public interface facts from apple-oss-distributions/xnu xnu-12377.121.6 osfmk/mach/mach_port.defs SHA256 f0a51838fbec52fe636068bf909f32edb5b5ffd3e2cc7fda2686220cd63d07f9 (APSL-2.0). No code copied. C05 sidecar. Guest umask (60), mkdir (136) and lseek (199) use selector facts from runtime/libsystem_kernel/facts/xnu-l04.json and in-tree F01 semantics. Engineering record, not legal clearance.",
  "records": [
   {
    "id": "tirol-c05-start",

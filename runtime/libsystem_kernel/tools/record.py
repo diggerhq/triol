@@ -425,9 +425,10 @@ def main():
         use("osfmk/mach/%s.defs" % sub)
         m, t = record_mig(os.path.join(xnu, "osfmk"), sub)
         if sub == "mach_port":
-            # Compute the index from the whole subsystem, expose only the measured call.
-            m["routines"] = [r for r in m["routines"] if r["name"] == "mach_port_destroy"]
-            assert len(m["routines"]) == 1
+            # Compute the index from the whole subsystem, expose only the selected calls.
+            m["routines"] = [r for r in m["routines"] if r["name"] in {
+                "mach_port_destroy", "mach_port_insert_member", "mach_port_extract_member"}]
+            assert len(m["routines"]) == 3
         mig[sub] = m
         for k, v in t.items():
             if k in types and types[k] != v:

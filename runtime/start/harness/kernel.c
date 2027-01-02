@@ -159,7 +159,7 @@ static void map_commpage(void) {
 struct ports;
 extern struct ports C05_PORTS __attribute__((weak));
 extern __attribute__((weak)) u32 c05_thread_init(struct ports *);
-extern __attribute__((weak)) u32 c05_self_trap(struct ports *, long, u32, u32);
+extern __attribute__((weak)) u32 c05_self_trap(struct ports *, long, u32, u32, u32, u32 *);
 extern __attribute__((weak)) u32 c05_entropy(u64, u64, u8 *);
 extern struct files C05_FILES __attribute__((weak));
 extern u32 c05_close(struct files *, int) __attribute__((weak));
@@ -487,9 +487,19 @@ static void serve(u64 kind, u64 *f) {
       f[0] = task_rpc(f);
       return;
     }
-    if (thread_ready && (nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
+    if (thread_ready && (nr == (u64)-16 || nr == (u64)-22 || nr == (u64)-23 ||
+                         nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
                          nr == (u64)-29 || nr == (u64)-18 || nr == (u64)-33 || nr == (u64)-36)) {
-      f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1]);
+      u32 name = 0;
+      if (nr == (u64)-16 && (f[2] >= (1ul << 47) || !user_writable(f[2], sizeof name))) {
+        f[0] = 1; /* KERN_INVALID_ADDRESS */
+        return;
+      }
+      f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1], (u32)f[2], &name);
+      if (nr == (u64)-16 && !f[0]) {
+        volatile u8 *dst = (volatile u8 *)f[2];
+        for (unsigned i = 0; i < sizeof name; ++i) dst[i] = (u8)(name >> (8 * i));
+      }
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */

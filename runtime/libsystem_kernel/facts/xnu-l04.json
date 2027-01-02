@@ -11534,6 +11534,60 @@
      "kind": "routine",
      "line": 154,
      "name": "mach_port_destroy"
+    },
+    {
+     "args": [
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "task",
+       "type": "ipc_space_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "name",
+       "type": "mach_port_name_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "pset",
+       "type": "mach_port_name_t"
+      }
+     ],
+     "id": 3226,
+     "index": 26,
+     "kind": "routine",
+     "line": 486,
+     "name": "mach_port_insert_member"
+    },
+    {
+     "args": [
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "task",
+       "type": "ipc_space_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "name",
+       "type": "mach_port_name_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "pset",
+       "type": "mach_port_name_t"
+      }
+     ],
+     "id": 3227,
+     "index": 27,
+     "kind": "routine",
+     "line": 505,
+     "name": "mach_port_extract_member"
     }
    ],
    "subsystem": "mach_port"

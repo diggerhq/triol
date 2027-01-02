@@ -352,6 +352,27 @@ int main(int argc, char **argv) {
       for (unsigned j = 0; j < 11; j++) if (req[j] != expected[j]) return 153 + i;
     }
   }
+  u32 set = 0, member = 0;
+  for (unsigned i = 0; i < 40; ++i)
+    if (trap(-16, task, 3, 0, 0, 0) != 1) return 160;
+  if (trap(-16, task, 3, (u64)&set, 0, 0) || !set ||
+      trap(-16, task, 1, (u64)&member, 0, 0) || !member) return 161;
+  if (trap(-22, task, member, set, 0, 0)) return 162;
+  // An invalid NDR or too-small reply must not remove the member.
+  for (unsigned i = 0; i < 6; ++i) {
+    u32 id = i == 4 ? 3226 : 3227;
+    u32 msg[11] = {0x1513,40,task,reply,0,id,0,i != 0,member,set};
+    u64 kr = trap(-31, (u64)msg, 3, 40, i == 1 ? 43 : 44, reply);
+    if (i == 1) {
+      if (kr != 0x10004004) return 163;
+      continue;
+    }
+    u32 code = i == 0 ? (u32)-304 : i == 3 ? 12 : 0;
+    u32 expected[11] = {0x1200,36,0,reply,0,id+100,0,1,code,0,8};
+    if (kr) return 164;
+    for (unsigned j = 0; j < 11; ++j) if (msg[j] != expected[j]) return 165 + i;
+  }
+  if (trap(-23, task, member, set, 0, 0) != 12) return 171;
   u32 bootstrap[14] = {0x1513,36,task,reply,0,3409,0,1,4};
   if (trap(-31, (u64)bootstrap, 3, 36, 55, reply) != 0x10004004) return 91;
   if (trap(-31, (u64)bootstrap, 3, 36, 56, reply)) return 92;
