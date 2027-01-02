@@ -1,0 +1,652 @@
+{
+ "v": 0,
+ "note": "L15 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l15-original",
+   "location": "repo",
+   "paths": [
+    ".gitignore",
+    "README.md",
+    "check.sh",
+    "pins.tsv",
+    "tools/**",
+    "cmake/**",
+    "overlay/**",
+    "tests/cli/**",
+    "tests/abi-known-missing.tsv",
+    "tests/vector.json",
+    "tests/stubs/Foundation/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L15 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L15 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "overlay/TargetConditionals.h, overlay/AvailabilityTirolAliases.h, SDKSettings.json (in mksysroot.sh) and tests/stubs/Foundation/Foundation.h are written from public interface facts (macro names, ObjC selectors the Swift runtime sources use); no Apple SDK file was opened or copied."
+   ],
+   "notes": "Build scripts, CMake toolchain, overlay headers, check script, test CLI and vectors. Nothing upstream is committed; sources are fetched at build time at the commits in pins.tsv."
+  },
+  {
+   "id": "tirol-l15-tbd-stubs",
+   "location": "repo",
+   "paths": [
+    "tests/stubs/tbd/*.tbd"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L15 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "tools/mktbd.py over the undefined symbols of this build's objects, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "current-version values (libSystem 1351, libc++ 1900, libobjc 228) are placeholders, not observed on the reference Mac.",
+    "Compiler-rt builtins (___divti3, ___isPlatformVersionAtLeast, ...) are routed to libSystem; on the Mac some come from libclang_rt.osx.a (L08)."
+   ],
+   "notes": "Link-only stand-ins for libSystem.B (libSystem owner), libc++.1 (L08) and libobjc.A (R01). Names and install names only; no Apple .tbd was read."
+  },
+  {
+   "location": "external",
+   "kind": "tool",
+   "authors": [
+    "Swift project authors"
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "swift-org-toolchain",
+   "paths": [],
+   "lane": "host-tool",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://download.swift.org/swift-6.4.4-release/ubuntu2404/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-ubuntu24.04.tar.gz",
+    "revision": "sha256:d43c5cd756284117b617ffc7a2bfa262073c2777eb13c26ef5f2fc68b6e28ef6"
+   },
+   "license": "Apache-2.0 WITH Swift-exception / LLVM-exception",
+   "notices": [
+    "LICENSE.txt in the toolchain"
+   ],
+   "sdk_access": "none",
+   "classes": [],
+   "unknowns": [
+    "The .sig PGP signature is not verified by build.sh; the sha256 is pinned."
+   ],
+   "notes": "Host compilers (clang 21, swiftc). Its Linux stdlib is not used; nothing from it ships.",
+   "license_evidence": "https://www.swift.org/install/linux/ (toolchain bundles LICENSE.txt)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Swift project authors"
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "swift-swift",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/swiftlang/swift",
+    "revision": "92e53ed5986fdf5c873876b5fb2ea6e0e4143eda",
+    "tag": "swift-6.4.4-RELEASE"
+   },
+   "license": "Apache-2.0 WITH Swift-exception",
+   "notices": [
+    "LICENSE.txt",
+    "NOTICE.txt"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "unknowns": [
+    "The Swift version of the reference profile (Xcode 27.2) is assumed to be 6.4.x; 6.4.4 is the newest release tag. Confirm with `swift --version` on the reference Mac.",
+    "Apple's shipped libswiftCore current_version is unknown; 6.4.4 is used (TIROL_SWIFT_DYLIB_CURRENT_VERSION)."
+   ],
+   "notes": "Compiled into libswiftCore/libswiftSwiftOnoneSupport unmodified (no patches). Deviations from the Apple vendor cache: backtracing, stdlib tracing, optimization remarks and runtime function counters OFF. Licence detail: Apache-2.0 WITH Swift-exception (Runtime Library Exception)",
+   "license_evidence": "https://github.com/swiftlang/swift/blob/92e53ed5986fdf5c873876b5fb2ea6e0e4143eda/LICENSE.txt"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "LLVM project authors"
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "llvm-llvm-project",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/llvm/llvm-project",
+    "revision": "2078da43e25a4623cab2d0d60decddf709aaea28",
+    "tag": "llvmorg-21.1.8"
+   },
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "notices": [
+    "libcxx/LICENSE.TXT"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "unknowns": [],
+   "notes": "Only libc++/libc++abi headers are installed into the build sysroot (Apple.cmake cache); not linked, not shipped.",
+   "license_evidence": "https://github.com/llvm/llvm-project/blob/2078da43e25a4623cab2d0d60decddf709aaea28/LICENSE.TXT"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-AvailabilityVersions",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/AvailabilityVersions",
+    "revision": "149b1777f3e8c2133042d8e188f72e3adf6a7110",
+    "tag": "AvailabilityVersions-157.2"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "AvailabilityVersions-157.2 only knows OS versions up to macOS 14.3; macOS 27 availability macros are absent.",
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Patch P2: xros availability aliases appended to AvailabilityInternal.h (overlay/AvailabilityTirolAliases.h).",
+   "license_evidence": "https://github.com/apple-oss-distributions/AvailabilityVersions/tree/149b1777f3e8c2133042d8e188f72e3adf6a7110 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-CF",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/CF",
+    "revision": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3",
+    "tag": "CF-1153.18"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "CF-1153.18 (2016) is the newest CF release on apple-oss-distributions; its headers stand in for CoreFoundation and predate the reference OS.",
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed.",
+   "license_evidence": "https://github.com/apple-oss-distributions/CF/tree/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-CarbonHeaders",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/CarbonHeaders",
+    "revision": "214a9ae7ab3c0c78ddb50328ca226e6313c4c782",
+    "tag": "CarbonHeaders-18.1"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed.",
+   "license_evidence": "https://github.com/apple-oss-distributions/CarbonHeaders/tree/214a9ae7ab3c0c78ddb50328ca226e6313c4c782 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-Libc",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/Libc",
+    "revision": "4e34d0559e3a1b081afeb8604d9e204a1f31321d",
+    "tag": "Libc-1752.120.2"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Licence detail: APSL-2.0 (some files BSD)",
+   "license_evidence": "https://github.com/apple-oss-distributions/Libc/tree/4e34d0559e3a1b081afeb8604d9e204a1f31321d (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-Libm",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/Libm",
+    "revision": "17a5f9daa3f5679f7536b26f133b40cc078753c3",
+    "tag": "Libm-2026"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed.",
+   "license_evidence": "https://github.com/apple-oss-distributions/Libm/tree/17a5f9daa3f5679f7536b26f133b40cc078753c3 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-cctools",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/cctools",
+    "revision": "e0d56624eca2a76c2ace4c21850df9e666de4ca5",
+    "tag": "cctools-1035.1.102"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed.",
+   "license_evidence": "https://github.com/apple-oss-distributions/cctools/tree/e0d56624eca2a76c2ace4c21850df9e666de4ca5 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-dyld",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/dyld",
+    "revision": "fd8d0c4d52320ebf64db34f3cb280310d905c5ae",
+    "tag": "dyld-1378"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Patch P1: DYLD_EXCLAVEKIT_UNAVAILABLE defined empty in mach-o/dyld.h.",
+   "license_evidence": "https://github.com/apple-oss-distributions/dyld/tree/fd8d0c4d52320ebf64db34f3cb280310d905c5ae (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-libclosure",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libclosure",
+    "revision": "3668b0837f47be3cc1c404fb5e360f4ff178ca13",
+    "tag": "libclosure-96"
+   },
+   "license": "unknown",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "licence: release carries an @APPLE_LLVM_LICENSE_HEADER@ placeholder; not confirmed"
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Licence detail: Apple LLVM license header placeholder (@APPLE_LLVM_LICENSE_HEADER@); unconfirmed",
+   "license_evidence": "https://github.com/apple-oss-distributions/libclosure/tree/3668b0837f47be3cc1c404fb5e360f4ff178ca13 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-libdispatch",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libdispatch",
+    "revision": "701f4d1a24ae9c6863901bbbb22624b7d1b87321",
+    "tag": "libdispatch-1542.100.32"
+   },
+   "license": "Apache-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed.",
+   "license_evidence": "https://github.com/apple-oss-distributions/libdispatch/tree/701f4d1a24ae9c6863901bbbb22624b7d1b87321 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-libmalloc",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libmalloc",
+    "revision": "c49dafa25f1efe8607701ae6014a663ad2ee437f",
+    "tag": "libmalloc-812.100.31"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Licence detail: APSL-2.0 (some files Apache-2.0)",
+   "license_evidence": "https://github.com/apple-oss-distributions/libmalloc/tree/c49dafa25f1efe8607701ae6014a663ad2ee437f (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-libplatform",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libplatform",
+    "revision": "b7ed7cf5cf7dd12b98672435db2225a860f199d8",
+    "tag": "libplatform-375.120.2"
+   },
+   "license": "Apache-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Licence detail: Apache-2.0 (repo LICENSE; per-file APSL headers)",
+   "license_evidence": "https://github.com/apple-oss-distributions/libplatform/tree/b7ed7cf5cf7dd12b98672435db2225a860f199d8 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-libpthread",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libpthread",
+    "revision": "1f4f5265b319111142f1bf3a27d4484ef5a98314",
+    "tag": "libpthread-539.100.4"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed.",
+   "license_evidence": "https://github.com/apple-oss-distributions/libpthread/tree/1f4f5265b319111142f1bf3a27d4484ef5a98314 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-objc4",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/objc4",
+    "revision": "ebfe77e64331034c867285a95d3ac205203291d5",
+    "tag": "objc4-951.7"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. objc4 headers stand in for R01 (runtime/objc/) until it lands.",
+   "license_evidence": "https://github.com/apple-oss-distributions/objc4/tree/ebfe77e64331034c867285a95d3ac205203291d5 (APPLE_LICENSE / LICENSE in the release)"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "oss-xnu",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/xnu",
+    "revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+    "tag": "xnu-12377.121.6"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Used as compile-time headers for libswiftCore (declarations, macros, possibly inline functions end up in the built dylib). A11 decision 5 keeps APSL userspace comparator-only for packaging; whether APSL headers may be compile inputs of a shipped runtime needs an A11/owner ruling. Nothing built here is distributed."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Licence detail: APSL-2.0 (some files BSD/MIT)",
+   "license_evidence": "https://github.com/apple-oss-distributions/xnu/tree/ac9718fb1af618d5ce8678d0dc6e8a58f252216f (APPLE_LICENSE / LICENSE in the release)"
+  }
+ ]
+}

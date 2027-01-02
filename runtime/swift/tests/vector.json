@@ -1,0 +1,34 @@
+{
+ "ticket": "L15",
+ "vectors": [
+  {
+   "id": "P-cli",
+   "input": "tests/cli/main.swift",
+   "input_sha256": "f3c5b9338ec0b55f10671ff33f9361c3e87639815379ccc09be8700796b57234",
+   "build": "tools/build.sh -> work/out/l15cli (arm64-apple-macosx27.0)",
+   "expected_stdout": null,
+   "expected_source": "reference Mac: build the same main.swift with Xcode 27.2 swiftc and record stdout",
+   "observed_stdout": null,
+   "status": "blocked",
+   "blocked_on": "no Darwin guest that runs Swift binaries (needs dyld, R01 libobjc, libSystem) and no Mac access for this worker"
+  },
+  {
+   "id": "P-abi",
+   "check": "check.sh P6",
+   "expected": "upstream test/abi/Inputs/macOS/arm64/stdlib/baseline minus Removed: plus Added:",
+   "known_missing": "tests/abi-known-missing.tsv",
+   "status": "host-static"
+  },
+  {
+   "id": "N-abi-version",
+   "what": "a binary built against a different Swift ABI/metadata version is refused at load",
+   "status": "blocked",
+   "blocked_on": "execution on a guest"
+  },
+  {
+   "id": "N-static",
+   "check": "check.sh N1-N4",
+   "status": "host-static"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+# Symbols in the upstream macOS arm64 ABI baseline (minus its Removed:, plus its Added:)
+# that this build does not export, with the reason. check.sh fails on any other gap.
+__swift_backtrace_demangle	SwiftCore_ENABLE_BACKTRACING=OFF (CrashHandlerMacOS.cpp needs MIG-generated mach headers)
+__swift_backtrace_isThunkFunction	SwiftCore_ENABLE_BACKTRACING=OFF (same)
