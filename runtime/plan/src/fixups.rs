@@ -8,7 +8,7 @@ use crate::{Malformed, Unsupported};
 use alloc::vec::Vec;
 
 pub const MAX_FIXUPS: usize = 1 << 16;
-/// Signed AppKit requires 67,287 actions. Keep one extra block of 4,096.
+/// Signed AppKit requires 67,303 actions. Keep one extra block of 4,096.
 pub const LARGE_DYLIB_FIXUPS: usize = MAX_FIXUPS + 4096;
 const PTR: u64 = 8;
 

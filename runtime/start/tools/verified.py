@@ -95,11 +95,12 @@ def dense_fixups(out, lib, opts):
     # Account for the main, libSystem, fixture and compiler-generated actions
     # outside each array. Change just one slot at the large-store boundary.
     large = [*opts, "--large-store"]
-    limit = 262144
+    libraries.append(array(4, 51200))
+    limit = 274432
     overhead = counts[3] - 51200
-    last = limit - sum(counts[:3]) - 4 * 51200 - 5 * overhead
-    check("large", libraries + [array(4, last)], large, total=limit)
-    check("large-over", libraries + [array(4, last + 1)], large, aggregate)
+    last = limit - sum(counts[:3]) - 5 * 51200 - 6 * overhead
+    check("large", libraries + [array(5, last)], large, total=limit)
+    check("large-over", libraries + [array(5, last + 1)], large, aggregate)
     # Classic constructors use a rebased pointer. Chained images may
     # instead use an initializer offset, so measure each format separately.
     for chained in (False, True):
@@ -109,7 +110,7 @@ def dense_fixups(out, lib, opts):
         refusal = ("too_many_fixups", "/usr/lib/libarray0.dylib")
         check(fmt + "-default-over", [array(0, 65537 - extra, chained)], opts, refusal)
         check(fmt + "-unsigned", [array(0, 65537 - extra, chained, False)], large, refusal)
-        for size in (67287, 69632):
+        for size in (67287, 67303, 69632):
             check(f"{fmt}-{size}", [array(0, size - extra, chained)], large,
                   total=sum(base[:3]) + size)
         # Keep the enlarged image parseable but invalidate a signed text page.
