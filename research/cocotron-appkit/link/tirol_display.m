@@ -14,6 +14,10 @@
 #import <Foundation/NSProcessInfo.h>
 #include <unistd.h>
 #include <string.h>
+
+@interface NSWindow (TirolPlatformFocus)
+- (void)platformWindowActivated:(CGWindow *)window displayIfNeeded:(BOOL)display;
+@end
 #endif
 
 @interface TirolWindow : CGWindow {
@@ -69,7 +73,16 @@
     if (other != 0) [self doesNotRecognizeSelector:_cmd];
     _visible = YES;
 }
+#ifdef TIROL_SERIAL_KEYS
+- (void)makeKey {
+    if (!_visible || !_owner || _key) return;
+    // AppKit calls back into makeKey while accepting platform focus.
+    _key = YES;
+    [_owner platformWindowActivated:self displayIfNeeded:NO];
+}
+#else
 - (void)makeKey { _key = YES; }
+#endif
 - (void)makeMain { _main = YES; }
 - (void)hideWindow { _visible = _key = _main = NO; }
 // This single-frame backend has no minimized state. Hiding orders the window out.
