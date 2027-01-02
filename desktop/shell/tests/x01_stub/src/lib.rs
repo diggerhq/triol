@@ -67,6 +67,7 @@ struct App {
 }
 
 pub struct StubHost {
+    work: Rect,
     apps: Vec<App>,
     /// Bottom to top.
     stack: Vec<Launch>,
@@ -79,6 +80,7 @@ pub struct StubHost {
 impl StubHost {
     pub fn new(out: Records) -> Self {
         StubHost {
+            work: tirol_shell::launcher::Launcher::default().work_area(),
             apps: Vec::new(),
             stack: Vec::new(),
             events: Vec::new(),
@@ -95,6 +97,9 @@ impl StubHost {
 }
 
 impl WindowHost for StubHost {
+    fn work_area_changed(&mut self, area: Rect) {
+        self.work = area;
+    }
     fn launch(&mut self, app: AppId) -> Result<Launch, HostError> {
         if self.apps.len() >= MAX_APPS {
             return Err(HostError::Full);
@@ -172,7 +177,11 @@ impl WindowHost for StubHost {
             .map(|a| Window {
                 launch: a.launch,
                 app: a.app,
-                rect: window_rect(a.slot),
+                rect: {
+                    let mut r = window_rect(a.slot);
+                    r.x = r.x - tirol_shell::layout::RAIL_W + self.work.x;
+                    r
+                },
             })
             .collect()
     }
@@ -281,7 +290,7 @@ pub fn run(
         let step = shell.step(&mut host, *ev, &mut sink);
         // Render before the checkpoint record leaves: a guest runner takes
         // its screendump when it reads that record.
-        if let Step::Checkpoint(_) = step {
+        if matches!(step, Step::Checkpoint(_) | Step::Redraw) {
             let mut cv = Canvas::new(
                 px,
                 tirol_shell::layout::WIDTH,
@@ -295,7 +304,7 @@ pub fn run(
         match step {
             Step::Checkpoint(id) => frame(id, px),
             Step::End => break,
-            Step::Continue => {}
+            Step::Redraw | Step::Continue => {}
         }
     }
     let (apps, wins) = host.live();

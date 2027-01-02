@@ -7,6 +7,7 @@ use core::fmt::Write;
 use crate::apps::{Action, AppId, Kind, CATALOG, MENUS};
 use crate::host::{Command, DirEntry, HostEvent, Launch, WindowHost};
 use crate::input::{Event, Key};
+use crate::launcher::Launcher;
 use crate::layout::*;
 use crate::records::{self, Line, Sink};
 
@@ -24,12 +25,14 @@ pub struct Note {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
     Continue,
+    Redraw,
     /// A checkpoint record was written; the harness takes a frame now.
     Checkpoint(u16),
     End,
 }
 
 pub struct Shell {
+    launcher: Launcher,
     /// Apps the shell believes are running, in launch order.
     pub running: Vec<(AppId, Launch)>,
     /// Focus order, most recent first. `mru[0]` has focus.
@@ -83,6 +86,7 @@ pub fn parent(path: &str) -> String {
 impl Shell {
     pub fn new() -> Self {
         Shell {
+            launcher: Launcher::default(),
             running: Vec::new(),
             mru: Vec::new(),
             super_down: false,
@@ -158,12 +162,40 @@ impl Shell {
         }
     }
 
+    pub(crate) fn with_launcher(launcher: Launcher) -> Self {
+        Self {
+            launcher,
+            ..Self::new()
+        }
+    }
+    pub fn launcher(&self) -> Launcher {
+        self.launcher
+    }
+
     pub fn step(&mut self, host: &mut dyn WindowHost, ev: Event, out: &mut dyn Sink) -> Step {
         let step = match ev {
+            Event::AutoHide(on) => {
+                if self.launcher.set_auto_hide(on) {
+                    host.work_area_changed(self.launcher.work_area());
+                    Step::Redraw
+                } else {
+                    Step::Continue
+                }
+            }
+            Event::Motion { x, y } => {
+                if self.launcher.motion(x.into(), y.into()) {
+                    Step::Redraw
+                } else {
+                    Step::Continue
+                }
+            }
             Event::Click { x, y } => {
                 self.toast = false;
+                if usize::from(x) >= RAIL_W || usize::from(y) < BAR_H {
+                    self.launcher.motion(x.into(), y.into());
+                }
                 self.click(host, x as usize, y as usize, out);
-                Step::Continue
+                Step::Redraw
             }
             Event::KeyDown(k) => {
                 self.toast = false;
@@ -260,12 +292,9 @@ impl Shell {
             }
             return;
         }
-        if x < RAIL_W {
-            for (i, info) in CATALOG.iter().enumerate() {
-                if !contains(tile_rect(i), x, y) {
-                    continue;
-                }
-                match info.kind {
+        if self.launcher.captures(x, y) {
+            if let Some(i) = self.launcher.tile(x, y) {
+                match CATALOG[i].kind {
                     Kind::App => match self.instance(i) {
                         Some(l) => self.focus(host, l),
                         None => match host.launch(i) {

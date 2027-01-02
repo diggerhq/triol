@@ -98,3 +98,16 @@ against `expect/profile.json`, the challenge echo, CLEAN and END.
   processes. Their `START`/`EXIT` records come from the stub.
 - **Input** is the replay page, not a virtio-input device.
 - **Files** come from the stub's tree, not a file system.
+
+### Launcher policy
+
+X3IN version 1 adds auto-hide (kind 6, code 0 or 1) and motion (kind 7,
+physical x/y). Version 0 retains its event set. The shell starts pinned.
+Auto-hide expands the work area from (64,28,736,572) to (0,28,800,572).
+Motion at the left edge below the menu reveals an overlay until the pointer
+leaves the rail. Only persistent changes reflow the stand-in host's cascade.
+Hidden tiles pass clicks through to windows. The compositor can paint the
+same chrome over its own 800×600 frame with draw::overlay.
+
+Run desktop/shell/check.sh --qemu for host and ramfb checks. The X03
+harness still uses the test X01 adapter. This checks the shell side only.

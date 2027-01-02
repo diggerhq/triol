@@ -69,20 +69,7 @@ fn tile(cv: &mut Canvas<'_>, r: Rect, accent: u32, letter: u8) {
 }
 
 pub fn render(shell: &Shell, host: &dyn WindowHost, cv: &mut Canvas<'_>) {
-    // Wallpaper: a flat dusk with a low range of peaks (original).
-    cv.fill(
-        Rect {
-            x: 0,
-            y: 0,
-            w: WIDTH,
-            h: HEIGHT,
-        },
-        WALL,
-    );
-    for (cx, top, half) in [(220, 470, 150), (420, 430, 190), (640, 480, 160)] {
-        peak(cv, cx, top, HEIGHT, half, WALL_PEAK);
-    }
-
+    wallpaper(cv);
     // Windows. Only the shell's own focus decides the accent title bar.
     let focused = shell.focused().map(|(_, l)| l);
     for w in host.windows() {
@@ -105,45 +92,7 @@ pub fn render(shell: &Shell, host: &dyn WindowHost, cv: &mut Canvas<'_>) {
         host.paint_body(w.launch, cv, body);
     }
 
-    // Launcher rail: tiles, amber bar for running apps, ring on the focused one.
-    cv.fill(
-        Rect {
-            x: 0,
-            y: BAR_H,
-            w: RAIL_W,
-            h: HEIGHT - BAR_H,
-        },
-        RAIL,
-    );
-    let focused_app = shell.focused().map(|(a, _)| a);
-    for (i, info) in CATALOG.iter().enumerate() {
-        let r = tile_rect(i);
-        tile(cv, r, info.accent, info.letter);
-        let lit = match info.kind {
-            Kind::App => shell.instance(i).is_some(),
-            Kind::Files => shell.files.is_some(),
-            Kind::Unimplemented(_) => false,
-        };
-        if lit {
-            cv.fill(run_rect(i), RUNNING);
-        }
-        if focused_app == Some(i) {
-            outline(cv, grow(r, 3), 2, RING);
-        }
-    }
-
-    // Menu bar.
-    cv.fill(
-        Rect {
-            x: 0,
-            y: 0,
-            w: WIDTH,
-            h: BAR_H,
-        },
-        BAR,
-    );
-    let m = MARK_RECT;
-    peak(cv, m.x + m.w / 2, m.y, m.y + m.h, m.w / 2, MARK);
+    chrome(shell, cv);
     match shell.focused() {
         Some((app, _)) => {
             let info = &CATALOG[app];
@@ -245,4 +194,67 @@ pub fn render(shell: &Shell, host: &dyn WindowHost, cv: &mut Canvas<'_>) {
             cv.text(x, p.y + p.h - 22, 1, name, BAR_TEXT);
         }
     }
+}
+
+fn wallpaper(cv: &mut Canvas<'_>) {
+    // Wallpaper: a flat dusk with a low range of peaks (original).
+    cv.fill(
+        Rect {
+            x: 0,
+            y: 0,
+            w: WIDTH,
+            h: HEIGHT,
+        },
+        WALL,
+    );
+    for (cx, top, half) in [(220, 470, 150), (420, 430, 190), (640, 480, 160)] {
+        peak(cv, cx, top, HEIGHT, half, WALL_PEAK);
+    }
+}
+fn chrome(shell: &Shell, cv: &mut Canvas<'_>) {
+    if shell.launcher().visible() {
+        // Launcher rail: tiles, amber bar for running apps, ring on the focused one.
+        cv.fill(
+            Rect {
+                x: 0,
+                y: BAR_H,
+                w: RAIL_W,
+                h: HEIGHT - BAR_H,
+            },
+            RAIL,
+        );
+        let focused_app = shell.focused().map(|(a, _)| a);
+        for (i, info) in CATALOG.iter().enumerate() {
+            let r = tile_rect(i);
+            tile(cv, r, info.accent, info.letter);
+            let lit = match info.kind {
+                Kind::App => shell.instance(i).is_some(),
+                Kind::Files => shell.files.is_some(),
+                Kind::Unimplemented(_) => false,
+            };
+            if lit {
+                cv.fill(run_rect(i), RUNNING);
+            }
+            if focused_app == Some(i) {
+                outline(cv, grow(r, 3), 2, RING);
+            }
+        }
+    }
+    // Menu bar.
+    cv.fill(
+        Rect {
+            x: 0,
+            y: 0,
+            w: WIDTH,
+            h: BAR_H,
+        },
+        BAR,
+    );
+    let m = MARK_RECT;
+    peak(cv, m.x + m.w / 2, m.y, m.y + m.h, m.w / 2, MARK);
+}
+
+/// Paint the launcher and menu over a compositor frame.
+pub fn overlay(launcher: crate::launcher::Launcher, cv: &mut Canvas<'_>) {
+    chrome(&Shell::with_launcher(launcher), cv);
 }

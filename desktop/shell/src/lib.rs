@@ -15,6 +15,7 @@ pub mod apps;
 pub mod draw;
 pub mod host;
 pub mod input;
+pub mod launcher;
 pub mod layout;
 pub mod records;
 pub mod shell;

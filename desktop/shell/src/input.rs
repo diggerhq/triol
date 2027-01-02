@@ -1,17 +1,18 @@
-//! Replayed input, wire format v0.
+//! Replayed input, wire format v0 and v1.
 //!
 //! The host runner writes this after the 16 challenge bytes of A01's input
 //! page (guest physical `0x41000010`). All fields little-endian:
 //!
 //! ```text
 //! 0   4  magic "X3IN"
-//! 4   2  version, 0
+//! 4   2  version, 0 or 1
 //! 6   2  record count n (at most MAX_RECORDS)
 //! 8   8n records: kind u8, code u8, x u16, y u16, reserved u16 (zero)
 //! ```
 //!
 //! Kinds: 1 click at (x, y), 2 key down `code`, 3 key up `code`,
-//! 4 checkpoint `x` (id), 5 end. Key codes are [`Key`]. Anything else is
+//! 4 checkpoint `x` (id), 5 end. Version 1 adds 6 auto-hide (code 0/1)
+//! and 7 motion (x,y). Key codes are [`Key`]. Anything else is
 //! rejected; the last record must be `end`.
 
 use alloc::vec::Vec;
@@ -49,6 +50,8 @@ pub enum Event {
     KeyDown(Key),
     KeyUp(Key),
     Checkpoint(u16),
+    AutoHide(bool),
+    Motion { x: u16, y: u16 },
     End,
 }
 
@@ -93,7 +96,8 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<Event>, InputError> {
     if bytes[..4] != MAGIC {
         return Err(InputError::Magic);
     }
-    if u16_at(bytes, 4) != 0 {
+    let version = u16_at(bytes, 4);
+    if version > 1 {
         return Err(InputError::Version);
     }
     let n = u16_at(bytes, 6) as usize;
@@ -113,11 +117,23 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<Event>, InputError> {
         }
         let key = || Key::from_code(code).ok_or(InputError::Key(i));
         let ev = match kind {
-            1 => {
+            1 | 7 if kind == 1 || version == 1 => {
                 if x as usize >= crate::layout::WIDTH || y as usize >= crate::layout::HEIGHT {
                     return Err(InputError::Bounds(i));
                 }
-                Event::Click { x, y }
+                if kind == 1 {
+                    Event::Click { x, y }
+                } else if code == 0 {
+                    Event::Motion { x, y }
+                } else {
+                    return Err(InputError::Reserved(i));
+                }
+            }
+            6 if version == 1 => {
+                if code > 1 || x != 0 || y != 0 {
+                    return Err(InputError::Reserved(i));
+                }
+                Event::AutoHide(code == 1)
             }
             2 => Event::KeyDown(key()?),
             3 => Event::KeyUp(key()?),
@@ -137,7 +153,10 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<Event>, InputError> {
 pub fn encode(events: &[Event]) -> Vec<u8> {
     let mut b = Vec::with_capacity(HEADER + events.len() * RECORD);
     b.extend_from_slice(&MAGIC);
-    b.extend_from_slice(&0u16.to_le_bytes());
+    let extended = events
+        .iter()
+        .any(|e| matches!(e, Event::AutoHide(_) | Event::Motion { .. }));
+    b.extend_from_slice(&u16::from(extended).to_le_bytes());
     b.extend_from_slice(&(events.len() as u16).to_le_bytes());
     for e in events {
         let code = |k: Key| match k {
@@ -153,6 +172,8 @@ pub fn encode(events: &[Event]) -> Vec<u8> {
             Event::KeyUp(k) => (3, code(k), 0, 0),
             Event::Checkpoint(id) => (4, 0, id, 0),
             Event::End => (5, 0, 0, 0),
+            Event::AutoHide(on) => (6, on.into(), 0, 0),
+            Event::Motion { x, y } => (7, 0, x, y),
         };
         b.extend_from_slice(&[kind, c]);
         b.extend_from_slice(&x.to_le_bytes());
@@ -181,6 +202,25 @@ mod tests {
     }
 
     #[test]
+    fn launcher_input() {
+        let events = [
+            Event::AutoHide(true),
+            Event::Motion { x: 0, y: 28 },
+            Event::End,
+        ];
+        let mut b = encode(&events);
+        assert_eq!(parse(&b).unwrap(), events);
+        b[4] = 0;
+        assert_eq!(parse(&b), Err(InputError::Kind(0)));
+        b[4] = 1;
+        b[9] = 2;
+        assert_eq!(parse(&b), Err(InputError::Reserved(0)));
+        b[9] = 0;
+        b[20..22].copy_from_slice(&600u16.to_le_bytes());
+        assert_eq!(parse(&b), Err(InputError::Bounds(1)));
+    }
+
+    #[test]
     fn rejects_bad_scripts() {
         let good = encode(&[Event::Click { x: 1, y: 1 }, Event::End]);
         assert_eq!(parse(&good[..7]), Err(InputError::Short));
@@ -189,7 +229,7 @@ mod tests {
         b[0] = b'Y';
         assert_eq!(parse(&b), Err(InputError::Magic));
         let mut b = good.clone();
-        b[4] = 1;
+        b[4] = 2;
         assert_eq!(parse(&b), Err(InputError::Version));
         let mut b = good.clone();
         b[6..8].copy_from_slice(&(MAX_RECORDS as u16 + 1).to_le_bytes());

@@ -49,4 +49,7 @@ else
     echo "== host-sim replay cases"
 fi
 python3 -I $S/check.py "${ARGS[@]}"
+LAUNCHER=(build/x03-host/release/x03-sim)
+if [ "$QEMU_RUN" = 1 ]; then LAUNCHER+=("$G"); fi
+python3 -I "$S/tests/launcher.py" "${LAUNCHER[@]}"
 echo "CHECK PASS"
