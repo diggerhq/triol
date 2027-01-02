@@ -173,6 +173,8 @@ static void lib_call(struct frame *f) {
     int ok = f->x[16] == s->want_x16;
     if (s->check_args)
       ok = ok && f->x[0] == s->want_x0 && f->x[1] == s->want_x1 && f->x[2] == s->want_x2;
+    if (s->check_args == 6)
+      ok = ok && f->x[3] == s->want_x3 && f->x[4] == s->want_x4 && (u32)f->x[5] == s->want_x5;
     if (!ok) note("SCRIPT_MISMATCH x16=", f->x[16]);
     if (f->x[16] == 1 && !s->resume_after_exit) end_launch("EXIT", (u64)(u32)f->x[0]);
     f->x[0] = s->x0;

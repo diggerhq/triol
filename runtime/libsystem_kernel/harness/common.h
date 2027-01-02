@@ -20,6 +20,7 @@ struct script {
   u64 armed;     /* kernel clears it when consumed */
   u64 want_x16;  /* expected selector (sign-extended for Mach traps) */
   u64 want_x0, want_x1, want_x2;
+  u64 want_x3, want_x4, want_x5;
   u64 check_args;
   u64 carry; /* raw result: PSTATE.C */
   u64 x0;    /* raw result: x0 */

@@ -28,6 +28,17 @@ L04 T PASS errno_tsd_vector_two_threads
 L04 T PASS errno_tsd_null_slot1_uses_static
 L04 T PASS errno_tsd_zero_tpidrro_uses_static
 L04 T PASS errno_tsd_registers_preserved
+L04 T PASS proc_list_estimate
+L04 T PASS proc_list_count
+L04 T PASS proc_list_error
+L04 T PASS proc_info_bytes
+L04 T PASS proc_info_error
+L04 T PASS proc_path_small
+L04 T PASS proc_path_large
+L04 T PASS proc_path_no_trap
+L04 T PASS proc_path_length
+L04 T PASS proc_path_fault
+L04 T PASS proc_path_unterminated
 L04 K UNSUPPORTED 1 bsd_26
 L04 K UNSUPPORTED 1 bsd_66
 L04 T PASS bsd_sweep stubs=443
@@ -135,5 +146,5 @@ L04 K START 5
 L04 K BRK 5 0x4c06 lib
 L04 K START 6
 L04 K BRK 6 0x4c06 lib
-L04 K SVC 1363 MSG 204 NOTES 0
+L04 K SVC 1371 MSG 204 NOTES 0
 L04 K END
