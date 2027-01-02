@@ -5,7 +5,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.appkit import COLLECTION, KEYS, LAYOUT, UI, check_client
-from link.onyx import verify
+from link.onyx import CG, verify
+from link.tirol_display import select, check_bindings
 from link.layout import ALLOCATORS, check_delta
 from link.imageio import native_heif
 
@@ -85,6 +86,25 @@ class AppKit(unittest.TestCase):
             check_client(required, weak, direct, {**providers, UI: set()})
         with self.assertRaises(ValueError):
             check_client(required, weak, direct, {**providers, LAYOUT: {"weak0"}})
+
+
+class DisplayTests(unittest.TestCase):
+    def test_selection(self):
+        alloc = "processDisplay = [[NSDisplay alloc] init];"
+        self.assertIn("[[TirolDisplay alloc] init]", select(alloc))
+        for wrong in ("", alloc + alloc):
+            with self.assertRaises(ValueError):
+                select(wrong)
+
+    def test_binding(self):
+        old = [("_objc_msgSend", -2, False)]
+        meta = "_OBJC_METACLASS_$_CGWindow"
+        good = old + [(meta, 2, False)]
+        check_bindings(old, good, [UI, CG])
+        for wrong in (old, good[1:], good + old, old + [(meta, -2, False)],
+                      old + [(meta, 1, False)], old + [(meta, 2, True)]):
+            with self.assertRaises(ValueError):
+                check_bindings(old, wrong, [UI, CG])
 
 
 if __name__ == "__main__":
