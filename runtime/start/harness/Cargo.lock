@@ -6,6 +6,7 @@ version = 4
 name = "c05-el1"
 version = "0.1.0"
 dependencies = [
+ "tirol-bootscreen",
  "tirol-commpage",
  "tirol-compositor",
  "tirol-events",
@@ -27,6 +28,13 @@ dependencies = [
 [[package]]
 name = "tirol-boot"
 version = "0.1.0"
+
+[[package]]
+name = "tirol-bootscreen"
+version = "0.1.0"
+dependencies = [
+ "tirol-boot",
+]
 
 [[package]]
 name = "tirol-commpage"

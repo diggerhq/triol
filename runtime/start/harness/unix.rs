@@ -240,6 +240,11 @@ pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: 
 #[no_mangle]
 pub extern "C" fn c05_readback(files: &Files) {
     let Some(peer) = &files.unix.peer else { return };
+    match crate::scanout::publish(peer.display.pixels()) {
+        Ok(true) => { Guest.write(1, b"C05 RAMFB ready\n"); }
+        Ok(false) => {}
+        Err(()) => { Guest.write(2, b"C05 RAMFB failed\n"); }
+    }
     let hash = peer
         .display
         .pixels()

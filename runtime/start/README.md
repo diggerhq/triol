@@ -709,3 +709,13 @@ unlinked file. Both layouts must match an independent full-frame model
 and receive buffer release, sync and close. Omitting the final commit
 must leave the background unchanged. This exercises the Wayland protocol
 directly. Running a libwayland application is a separate check.
+
+With QEMU virt TCG and `-device ramfb`, the display profile also publishes
+the final compositor frame at client exit. It uses V01's fw_cfg helpers,
+EL1 identity-mapped RAM and the existing device mapping. Without ramfb
+the serial check is unchanged. The display test starts a separate QEMU
+instance paused, enables QMP and resumes it. After guest shutdown it
+compares all 480,000 pixels from `screendump` with the wire client's
+expected RGB output, including the background-only control at both slides.
+This tests final scanout only. Interactive refresh, an AppKit backend and
+Ghostty startup remain separate work.
