@@ -1,6 +1,6 @@
 {
   "v": 0,
-  "note": "Mach port name and membership semantics and RPCs 3205, 3211, 3218, 3223, 3226 and 3227 are public interface facts from apple-oss-distributions/xnu xnu-12377.121.6 osfmk/mach/mach_port.defs SHA256 f0a51838fbec52fe636068bf909f32edb5b5ffd3e2cc7fda2686220cd63d07f9 (APSL-2.0). LP64 out-of-line message layout from osfmk/mach/message.h SHA256 ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465 at the same tag. IPC space and name layouts from osfmk/mach_debug/ipc_info.h SHA256 99cc388f6be292feea3ecf344dacb5d0e43f9eae10eb7e3957dee679fc929828 at the same tag. Right bits and queue limits from osfmk/mach/port.h SHA256 5e1ddb4f2f620636bbdc245c142504ac221bbc7c1694d55968925702d4b13367 at the same tag. No code copied. L04 sidecar. Engineering record, not legal clearance.",
+  "note": "Mach port name and membership semantics and RPCs 3205, 3211, 3218, 3223, 3226 and 3227 are public interface facts from apple-oss-distributions/xnu xnu-12377.121.6 osfmk/mach/mach_port.defs SHA256 f0a51838fbec52fe636068bf909f32edb5b5ffd3e2cc7fda2686220cd63d07f9 (APSL-2.0). LP64 out-of-line message layout from osfmk/mach/message.h SHA256 ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465 at the same tag. IPC space and name layouts from osfmk/mach_debug/ipc_info.h SHA256 99cc388f6be292feea3ecf344dacb5d0e43f9eae10eb7e3957dee679fc929828 at the same tag. Right bits and queue limits from osfmk/mach/port.h SHA256 5e1ddb4f2f620636bbdc245c142504ac221bbc7c1694d55968925702d4b13367 at the same tag. Voucher API, unchanged sentinel and message fields from darlinghq/darling-xnu 45136fd13d19159d3486cddce2d354710b2456fb (APSL-2.0) libsyscall/mach/mach/mach.h SHA256 63eae17bcda61e45faf1a5eeac8da06884989c8c50f1550a1d74c5ce1184fde5 and osfmk/mach/message.h SHA256 a452d22383af21de9b16b9245028dc7195abeb5a33e2c2e407e6b9c4fef23d54. No code copied. L04 sidecar. Engineering record, not legal clearance.",
   "records": [
     {
       "id": "tirol-l04-libsystem-kernel",
@@ -11,7 +11,7 @@
       "kind": "source",
       "lane": "original-support",
       "origin": "original",
-      "authors": ["Codex via OpenComputer (Mach port destruction)",
+      "authors": ["Codex via OpenComputer (Mach ports and message voucher handling)",
         "Claude via OpenComputer L04 worker thread",
         "Claude via OpenComputer L04-1 worker thread (errno through TSD slot 1)"
       ],

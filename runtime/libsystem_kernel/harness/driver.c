@@ -619,7 +619,42 @@ static void mig_exact(void) {
         block[0] == 0 && (u32)(block[2] >> 32) == 0 && block[3] == 0);
 }
 
+void *voucher_mach_msg_adopt(void *msg);
+void voucher_mach_msg_revert(void *state);
+
+static void voucher_vector(void) {
+  u32 msg[6] = {0x80001200, 24, 0, 0x103, 0, 54};
+  voucher_mach_msg_revert((void *)~0ul);
+  for (u32 i = 0; i < 4; ++i) {
+    msg[0] = 0x80001200 | (i < 2 ? 0 : i == 2 ? 0x20110000 : 0x20130000);
+    msg[4] = i == 1 ? 0x12345678 : 0;
+    void *state = voucher_mach_msg_adopt(msg);
+    check("voucher_unchanged", (u64)state == ~0ul && msg[0] == 0x80001200 &&
+          msg[1] == 24 && !msg[2] && msg[3] == 0x103 &&
+          msg[4] == (i == 1 ? 0x12345678 : 0) && msg[5] == 54);
+    voucher_mach_msg_revert(state);
+  }
+}
+
+void el0_live_voucher(void) {
+  u32 msg[6] = {0x110000, 24, 0, 0, 0x203, 0};
+  voucher_mach_msg_adopt(msg);
+  say("FAIL ", "live_voucher_returned", "");
+}
+
+void el0_bad_voucher(void) {
+  u32 msg[6] = {0x120000, 24, 0, 0, 0, 0};
+  voucher_mach_msg_adopt(msg);
+  say("FAIL ", "bad_voucher_returned", "");
+}
+
+void el0_changed_state(void) {
+  voucher_mach_msg_revert((void *)0xfffffffful);
+  say("FAIL ", "changed_state_returned", "");
+}
+
 void el0_main(void) {
+  voucher_vector();
   errno_vector();
   errno_tsd_vector();
   bsd_sweep();

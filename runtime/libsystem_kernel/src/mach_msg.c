@@ -79,3 +79,28 @@ void mig_dealloc_reply_port(mach_port_t port) {
 void mig_put_reply_port(mach_port_t port) {
   (void)port;
 }
+
+/* F04 passes unmarked legacy words through and admits no live vouchers.
+ * An unchanged state is the full LP64 sentinel, including the high bits.
+ * Stop on any ownership transfer that would require a voucher provider. */
+void *voucher_mach_msg_adopt(mach_msg_header_t *msg) {
+  u8 *header = (u8 *)msg;
+  u32 bits = g32(header, 0);
+  u32 disposition = (bits >> 16) & 31;
+  if (disposition) {
+    if ((disposition != 17 && disposition != 19) || g32(header, 16)) {
+      __asm__ volatile("brk #0x4c06");
+      __builtin_unreachable();
+    }
+    /* A marked null right transfers nothing. Clear only its metadata. */
+    p32(header, 0, bits & ~0x201f0000u);
+  }
+  return (void *)~0ul;
+}
+
+void voucher_mach_msg_revert(void *state) {
+  if (state != (void *)~0ul) {
+    __asm__ volatile("brk #0x4c06");
+    __builtin_unreachable();
+  }
+}
