@@ -233,7 +233,7 @@ static u8 resident[2][ENT];
 #else
 /* Large launches use the same demand paging as exec, backed by the
  * ordinary initial pool. No child checkpoint exists in this profile. */
-#define SPARSE_PAGES (12u * ENT)
+#define SPARSE_PAGES (16u * ENT)
 static u64 large_pt[SPARSE_PAGES] __attribute__((aligned(16384)));
 static u8 large_used[ENT];
 #define SPARSE (arena_entries == large_pt)

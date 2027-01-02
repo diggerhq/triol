@@ -758,7 +758,7 @@ with tempfile.TemporaryDirectory() as tmp:
         expanded = opts + ["--large-store", "--stack-size", "0x2000000"]
         slides = dict(wide, handoff=0x12fffc000)
         reject("wide-overlap-" + label, inputs, expanded, "Mach VM arena overlap")
-        slides = dict(wide, handoff=0x137ffc000)
+        slides = dict(wide, handoff=0x13fffc000)
         reject("wide-last-" + label, inputs, expanded, "Mach VM arena overlap")
         slides = run["SLIDES"][label]
         for mode in ("s", "w", "z", "m"):
