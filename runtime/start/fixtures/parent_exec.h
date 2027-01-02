@@ -1,5 +1,5 @@
-/* A signed launcher parks the writer, then becomes the peer. Keep a
- * bootstrap receive right and pipe reader across the image switch. */
+/* A signed launcher parks the writer, then becomes the peer. Only the
+ * pipe reader survives. The old task owned the published receive right. */
 static int parent_launch(void) {
   unsigned service = publish_port();
   long parent = current_pid();
@@ -22,9 +22,11 @@ static int parent_launch(void) {
       file_call(7,writer,0,1,0)) return 114;
   if (failed == -8) return 115; /* descriptor rejected before reading argv */
   if (failed != -14) return 122;
-  unsigned state[] = {parent,writer,service};
-  char arg[26] = "J";
-  for (unsigned i=0; i<24; i++)
+  unsigned endpoint = take_right(service,101,0,writer,3);
+  if (!endpoint || endpoint == ~0u || send_right(endpoint,102,service,19)) return 117;
+  unsigned state[] = {parent,writer};
+  char arg[18] = "J";
+  for (unsigned i=0; i<16; i++)
     arg[i+1] = 'a' + ((state[i/8] >> (4*(i%8))) & 15);
   const char *args[] = {peer,arg,0};
   private_word = 99;
@@ -33,14 +35,13 @@ static int parent_launch(void) {
 }
 
 static int parent_peer(const char *arg) {
-  unsigned state[3] = {0};
-  for (unsigned i=0; i<24; i++)
+  unsigned state[2] = {0};
+  for (unsigned i=0; i<16; i++)
     state[i/8] |= (unsigned)(arg[i+1]-'a') << (4*(i%8));
-  unsigned parent = state[0], writer = state[1], service = state[2], status = 0;
+  unsigned parent = state[0], writer = state[1], status = 0;
   if (current_pid() != parent || audit_version() != 4 || file_call(6,4,0,0,0) != -9 ||
       file_call(7,writer,0,1,0)) return 116;
-  unsigned peer = take_right(service,101,0,writer,3);
-  if (!peer || peer == ~0u || send_right(peer,102,service,19)) return 117;
+  if (bootstrap() != ~0u) return 124;
   private_word = 61;
   long reader = file_call(2,0,0,0,0);
   if (current_pid() != parent) {
@@ -52,7 +53,6 @@ static int parent_peer(const char *arg) {
   }
   if (reader <= writer || file_call(7,reader,(u64)&status,0,0) != reader ||
       status != 24*256 || private_word != 61 || audit_version() != 4) return 120;
-  if (file_call(7,writer,(u64)&status,0,0) != writer || status != 23*256 ||
-      take_right(service,103,1,writer,3) != ~0u) return 121;
+  if (file_call(7,writer,(u64)&status,0,0) != writer || status != 23*256) return 121;
   return 37;
 }

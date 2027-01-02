@@ -356,7 +356,13 @@ static int stream_stage(char mode) {
     if (i == 4 && mode == 'E') return n == -32 ? 26 : 205;
     if (n != 1024 || private_word != (u64)me || current_pid() != me) return 206;
   }
-  if (take_right(endpoint,102,0,file_call(39,0,0,0,0),mode == 'w' ? 4 : 1) != service ||
+  if (mode == 'w') {
+    // The launcher's receive right died on replacement, even in transit.
+    if (take_right(endpoint,102,0,file_call(39,0,0,0,0),1) != ~0u ||
+        send_right(service,103,endpoint,20) != 0x10000003) return 125;
+    return audit_version() == version ? 23 : 227;
+  }
+  if (take_right(endpoint,102,0,file_call(39,0,0,0,0),1) != service ||
       send_right(service,103,endpoint,20)) return 230;
   return audit_version() == version ? 23 : 227;
 }

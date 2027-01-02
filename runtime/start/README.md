@@ -530,9 +530,10 @@ roles. A second full peer catalog entry would exceed capacity.
 With the Rust `c05_parent_exec(files, ports)` transaction linked, add
 `C05_PARENT_EXEC=1` to the peer build. The small launcher can call
 execve once on slot 2 after the first child parks in bank 1. The
-transaction must preserve the registry and inherited rights, close
+transaction must preserve the registry and bootstrap special right, close
 CLOEXEC files and return the thread send name, or return zero with
-no changes. The parent keeps its PID and advances its audit version.
+no changes. Ordinary receive rights retire with the old IPC space.
+The parent keeps its PID and advances its audit version.
 Register endpoints after replacement so they carry the new version.
 
 Bank 0 reuses the initial frame range for at most 1,536 private frames
