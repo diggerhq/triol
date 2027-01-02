@@ -24,12 +24,18 @@ name = "tirol-memory"
 version = "0.1.0"
 
 [[package]]
+name = "tirol-packages"
+version = "0.1.0"
+
+[[package]]
 name = "tirol-start"
 version = "0.1.0"
 dependencies = [
+ "tirol-codesign",
  "tirol-link-plan",
  "tirol-linker",
  "tirol-memory",
+ "tirol-packages",
  "tirol-traps",
 ]
 

@@ -13,7 +13,14 @@ pub const CPU_SUBTYPE_ARM64_V8: u32 = 1;
 pub const CPU_SUBTYPE_ARM64E: u32 = 2;
 pub const MAX_FAT_ARCHS: usize = 16;
 const MH_MAGIC_64: u32 = 0xfeed_facf;
-const MH_EXECUTE: u32 = 2;
+/// Expected Mach-O file type. Selection alone confers no load authority.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u32)]
+pub enum CodeKind {
+    Executable = 2,
+    Dylib = 6,
+    Bundle = 8,
+}
 const FAT_MAGIC: u32 = 0xcafe_babe;
 const FAT_MAGIC_64: u32 = 0xcafe_babf;
 
@@ -55,10 +62,14 @@ fn suitable(cputype: u32, subtype: u32) -> Result<()> {
     }
 }
 
-/// Final checks on the chosen thin image: an executable whose load commands fit.
-fn executable(b: &[u8]) -> Result<()> {
-    if le32(b, 12)? != MH_EXECUTE {
-        return Err(Error::Unsupported("not an executable"));
+/// Final checks on the chosen thin image: the expected file type and load command bounds.
+fn check_code(b: &[u8], kind: CodeKind) -> Result<()> {
+    if le32(b, 12)? != kind as u32 {
+        return Err(Error::Unsupported(if kind == CodeKind::Executable {
+            "not an executable"
+        } else {
+            "unexpected code type"
+        }));
     }
     let sizeofcmds = le32(b, 20)? as usize;
     if 32usize.checked_add(sizeofcmds).is_none_or(|e| e > b.len()) {
@@ -69,15 +80,20 @@ fn executable(b: &[u8]) -> Result<()> {
 
 /// Pick the slice this profile can run from a thin or universal executable.
 pub fn select(exe: &[u8]) -> Result<Slice> {
+    select_code(exe, CodeKind::Executable)
+}
+
+/// Select a specific code type for inspection using the same container checks.
+pub fn select_code(exe: &[u8], kind: CodeKind) -> Result<Slice> {
     if exe.len() >= 4 {
         let magic = be32(exe, 0)?;
         if magic == FAT_MAGIC || magic == FAT_MAGIC_64 {
-            return select_fat(exe, magic == FAT_MAGIC_64);
+            return select_fat(exe, magic == FAT_MAGIC_64, kind);
         }
     }
     let (cputype, subtype) = header(exe)?;
     suitable(cputype, subtype)?;
-    executable(exe)?;
+    check_code(exe, kind)?;
     Ok(Slice {
         range: 0..exe.len(),
         cputype,
@@ -86,7 +102,7 @@ pub fn select(exe: &[u8]) -> Result<Slice> {
     })
 }
 
-fn select_fat(exe: &[u8], wide: bool) -> Result<Slice> {
+fn select_fat(exe: &[u8], wide: bool, kind: CodeKind) -> Result<Slice> {
     let n = be32(exe, 4)? as usize;
     if n == 0 {
         return Err(Error::Malformed("empty fat header"));
@@ -153,7 +169,7 @@ fn select_fat(exe: &[u8], wide: bool) -> Result<Slice> {
         match suitable(cputype, subtype) {
             Ok(()) => {
                 let range = off..off + size;
-                executable(&exe[range.clone()])?;
+                check_code(&exe[range.clone()], kind)?;
                 return Ok(Slice {
                     range,
                     cputype,
@@ -166,4 +182,57 @@ fn select_fat(exe: &[u8], wide: bool) -> Result<Slice> {
         }
     }
     Err(why)
+}
+
+#[cfg(test)]
+mod inspection_tests {
+    use super::*;
+
+    #[test]
+    fn explicit_kind_only() {
+        let mut image = [0; 32];
+        image[..4].copy_from_slice(&MH_MAGIC_64.to_le_bytes());
+        image[4..8].copy_from_slice(&CPU_TYPE_ARM64.to_le_bytes());
+        for kind in [CodeKind::Dylib, CodeKind::Bundle] {
+            image[12..16].copy_from_slice(&(kind as u32).to_le_bytes());
+            assert!(select(&image).is_err());
+            assert_eq!(select_code(&image, kind).unwrap().range, 0..image.len());
+            let wrong = if kind == CodeKind::Bundle {
+                CodeKind::Dylib
+            } else {
+                CodeKind::Bundle
+            };
+            assert!(select_code(&image, wrong).is_err());
+            let mut fat = [0u8; 112];
+            for (i, field) in [
+                FAT_MAGIC,
+                2,
+                CPU_TYPE_ARM64,
+                0,
+                48,
+                32,
+                2,
+                0x01000007,
+                3,
+                80,
+                32,
+                2,
+            ]
+            .iter()
+            .enumerate()
+            {
+                fat[i * 4..i * 4 + 4].copy_from_slice(&field.to_be_bytes());
+            }
+            fat[48..80].copy_from_slice(&image);
+            fat[80..84].copy_from_slice(&MH_MAGIC_64.to_le_bytes());
+            fat[84..88].copy_from_slice(&0x01000007u32.to_le_bytes());
+            fat[88..92].copy_from_slice(&3u32.to_le_bytes());
+            assert_eq!(select_code(&fat, kind).unwrap().range, 48..80);
+            assert!(select(&fat).is_err());
+            assert!(select_code(&fat, wrong).is_err());
+            // A malformed nonselected slice invalidates the whole file.
+            fat[84] ^= 1;
+            assert!(select_code(&fat, kind).is_err());
+        }
+    }
 }

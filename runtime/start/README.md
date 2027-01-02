@@ -1013,3 +1013,69 @@ compares all 480,000 pixels from `screendump` with the wire client's
 expected RGB output, including the background-only control at both slides.
 This tests final scanout only. Interactive refresh, an AppKit backend and
 Ghostty startup remain separate work.
+
+### Host-only bundle preflight
+
+Build with `bundle-preflight` to add `--bundle-root` to the verified CPU
+profile. The option always refuses before planning, staging or boot. It
+accepts a local, stable, unpacked application directory. The ordinary
+build rejects the option. No executable, interpreter or dependency gains
+launch authority from the diagnostic.
+
+H03 checks the XML application metadata and chooses the unmodified ARM64
+slice of `Contents/MacOS/<CFBundleExecutable>`. The entire slice must equal
+the executable at the requested main path in GuestStore. The file limits
+are 130 MiB for the universal or thin file, 1 MiB for Info.plist and
+16 MiB for the initial CodeResources read. The recursive pass requires
+manifests at most 512 KiB, other nested files at most 16 MiB, up to 2048
+entries and 160 MiB of regular files. It reads each file once and never
+follows bundle aliases. Use a stable local directory. The inventory
+does not guard against concurrent replacement.
+
+C03 runs K08 on the same immutable GuestStore bytes, checks executable
+coverage and compares the original Info.plist and CodeResources bytes
+against slots 1 and 3 of every CodeDirectory. K08 handles embedded slots
+2, 5 and 7. The main-only privacy diagnostic reads that signature.
+`Report.entitlements` records presence even for a rejected signing profile
+and remains `None` if signature preflight fails.
+
+The recursive pass implements the ARM64 inventory of #900 at aeac1582
+in process. It requires one SHA-256 CodeDirectory per image. H03 checks
+the full universal container and selects each expected ARM64 file type.
+K08 checks the code pages and embedded slots. Each child CodeDirectory
+must match its own parent's 20-byte cdhash. This covers DockTilePlugin,
+Sparkle, Autoupdate, Updater, Installer and Downloader. If supplied under
+the Sparkle.framework/Versions/B/Sparkle path suffix, the corresponding
+store image must equal the selected framework slice. This check does
+not resolve the dependency graph.
+
+Only the direct files and files2 dictionaries get a 1024-key parser limit.
+All other dictionaries retain the 256-key bound. The inventory verifies
+files2 SHA-256 hashes, including optional localizations, both PkgInfo
+values and all six expected framework symlink targets. Missing, repeated
+and unlisted files fail. The pinned bundle yields 939 resource hashes,
+six nested cdhashes and 1424 ARM64 code pages. This profile checks the
+observed bundle layout, not general packaging rules or x86 code pages.
+
+These claims remain unauthenticated. CMS trust, timestamp and revocation
+policy, signer requirements, library validation and entitlement
+authorization remain unavailable. No grant or diagnostic state crosses
+the guest boundary. The ordinary ad hoc loader, child exec and dependency
+verification paths do not consume bundle inputs.
+
+For the local pinned Ghostty 1.4.0 fixture set APP to the unpacked
+Ghostty.app with symlinks preserved and run from runtime/start. The Python suite checks refusal
+and absence of output. It mutates only temporary copies. The separate
+C03 test calls the shared verifier directly with the main, the same
+claims in dependency mode, and the real Sparkle dylib.
+
+```sh
+D=$(mktemp -d)
+llvm-lipo "$APP/Contents/MacOS/ghostty" -thin arm64 -output "$D/main"
+llvm-lipo "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle" -thin arm64 -output "$D/sparkle"
+cargo build --release --locked --features bundle-preflight
+python3 -IB tools/bundle_preflight.py "$D/main" "$APP" "$D/sparkle"
+(cd ../linker && C03_CMS_MAIN="$D/main" C03_CMS_DYLIB="$D/sparkle" cargo test --locked --lib cms_refusal -- --ignored)
+# Expected exit 1, seven unauthenticated paired requests, no grants or output.
+target/release/tstart --aliases --verify-signatures --large-store --cpu-frames --main /bin/app --image "/bin/app=$D/main" --bundle-root "$APP" --out "$D/out"
+```
