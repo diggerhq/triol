@@ -1,0 +1,20 @@
+{
+  "name": "zsh",
+  "type": "tarball",
+  "url": "https://deb.debian.org/debian/pool/main/z/zsh/zsh_5.9.orig.tar.xz",
+  "revision": "sha256:9b8d1ecedd5b5e81fbf1918e876752a7dd948e05c1a0dba10ab863842d45acd5",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 open-source licence policy, subject to I01 checks",
+  "authors": [
+    "Zsh Development Group"
+  ],
+  "exclude": [
+    {
+      "glob": "Functions/**",
+      "reason": "Optional shell functions outside core build, separate grants per LICENCE"
+    },
+    {
+      "glob": "Doc/help/true",
+      "reason": "Unneeded generated help page flagged FONT_UNVERIFIED by I01"
+    }
+  ]
+}
