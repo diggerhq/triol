@@ -2,6 +2,17 @@
 // Exercise 361 with the 15 launch stack pages below the current page.
 static u64 retired_port, retired_stack;
 
+// A detached manager blocks before 361. No local timer can wake it.
+static void await_manager_input(void) {
+  char byte = 0;
+  unsigned action = park_manager;
+  park_manager = 0;
+  long n = file_call(3, 5, (u64)&byte, 1, 0);
+  if (action == 6 ? n != -35 : (n != 1 || byte != 'x'))
+    file_call(1, 153, 0, 0, 0);
+  if (release_manager != action) file_call(1, 154, 0, 0, 0);
+}
+
 static void surviving_manager(void) {
   unsigned type = 0;
   if (port_call(-76, retired_port, (u64)&type, 0)) file_call(1, 126, 0, 0, 0);
@@ -11,7 +22,7 @@ static void surviving_manager(void) {
   if (file_call(4, 4, retired_stack, 1, 0) != -14) file_call(1, 149, 0, 0, 0);
   // If enabled, leave a K04 object for the last-thread teardown to reap.
   long queue = file_call(362, 0, 0, 0, 0);
-  if (queue != -78 && queue != 5) file_call(1, 151, 0, 0, 0);
+  if (queue != -78 && queue != (release_manager >= 5 ? 7 : 5)) file_call(1, 151, 0, 0, 0);
   last_work = release_manager == 4;
   // The parked workqueue has its original right, TSD and stack.
   if (file_call(368, 0x20, 0, 1, 0x02000000)) file_call(1, 127, 0, 0, 0);
@@ -46,17 +57,33 @@ static int retire_main(unsigned action) {
       file_call(361, retired_stack, 0x40000, retired_port, 0) != -78 ||
       file_call(361, retired_stack, 0x3c000, manager_port, 0) != -22 ||
       *(volatile unsigned char *)retired_stack != 42) return 132;
+  if (action >= 5) {
+    park_manager = action;
+    file_call(372, 0, 0, 0, 0);
+    if (park_manager) return 155;
+  }
   release_manager = action;
   long err = file_call(361, retired_stack, 0x3c000, retired_port, 0);
   return err < 0 ? -err : 133;
 }
 
 static int main_exit_probe(void) {
-  for (unsigned pass = 0; pass < 3; ++pass) {
+  for (unsigned pass = 0; pass < 5; ++pass) {
     register long r __asm__("x0"), w __asm__("x1"), nr __asm__("x16") = 42;
     __asm__ volatile("svc #0x80" : "=r"(r), "=r"(w) : "r"(nr) : "memory", "cc");
     if (r != 3 || w != 4) return 134;
-    long child = launch_stage(pass == 2 ? "^" : pass ? "m" : "~");
+    if (pass >= 3) {
+      nr = 42;
+      __asm__ volatile("svc #0x80" : "=r"(r), "=r"(w) : "r"(nr) : "memory", "cc");
+      if (r != 5 || w != 6) return 156;
+    }
+    const char *modes[] = {"~", "m", "^", "{", "}"};
+    long child = launch_stage(modes[pass]);
+    if (pass >= 3) {
+      if (child <= 0 || file_call(7, child, 0, 1, 0) != 0) return 157;
+      if (pass == 3 && file_call(4, 6, (u64)"x", 1, 0) != 1) return 158;
+      if (file_call(6, 5, 0, 0, 0) || file_call(6, 6, 0, 0, 0)) return 159;
+    }
     unsigned status;
     if (child <= 0 || file_call(6, 4, 0, 0, 0) ||
         file_call(7, child, (u64)&status, 0, 0) != child) return 135;

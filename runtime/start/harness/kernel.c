@@ -1034,9 +1034,9 @@ void trap(u64 kind, u64 *f) {
     }
 #endif
     u64 tls[] = { SYSREG_R(TPIDRRO_EL0), SYSREG_R(TPIDR_EL0) };
-    u32 ended = c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls, dispatch);
+    u32 outcome = c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls, dispatch);
 #ifdef C05_CHILD_WORKER
-    if (ended) {
+    if (outcome == 1) {
       // Rust released its borrows. Restore the waiting task through the
       // normal child teardown path, never the last pthread's TLS.
       finish_child(f, 0);
@@ -1053,6 +1053,9 @@ void trap(u64 kind, u64 *f) {
     SYSREG_W(TPIDRRO_EL0, tls[0]);
     SYSREG_W(TPIDR_EL0, tls[1]);
     __asm__ volatile("isb" ::: "memory");
+#ifdef C05_CHILD_WORKER
+    if (outcome == 2) yield_deferred(f);
+#endif
   } else
 #endif
     serve(kind, f);

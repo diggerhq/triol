@@ -1277,3 +1277,19 @@ pthread with a parked worker, and one leaves a callback running. For
 implicit exit the scheduler reports status zero only when no ordinary
 thread or active callback remains. The normal child teardown then releases
 IPC, descriptors and worker state before the parent resumes.
+
+A detached waiter may defer a retry-safe operation via
+`c05_defer_retry(&C05_FILES)` before changing the original SVC arguments
+or PC. On acceptance return directly from the syscall handler. The
+scheduler saves the blocked frame, retries after local peer progress,
+or restores the waiter and returns 2 for a task handoff after Rust has
+released all borrows. A suspended launcher or timed receiver can run.
+With no eligible peer, the original caller gets EAGAIN. A provider that
+consumed a changelist must maintain pending state across retries. This
+protocol does not add kevent or workloop operations.
+
+Two additional P cases park the detached manager on an empty blocking
+pipe before main exits. The parent must observe a live child via WNOHANG.
+One supplies input and the other blocks in wait4 without sending. Both
+check the manager resumes with the appropriate result, can still use
+the workqueue, and leaves one reaped status.

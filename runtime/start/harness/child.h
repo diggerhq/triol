@@ -57,7 +57,7 @@ static unsigned nexited;
 
 static struct context {
   u64 id, parent, group, tid, tsd, frame[34], *arena, deadline;
-  u32 bank, tables, signing, alt, version;
+  u32 bank, tables, signing, alt, version, deferred;
   struct tirol_fp_state fp;
 } parked, second;
 static u64 stream_ino, receive_deadline;
@@ -135,6 +135,7 @@ static void rotate_parked(void) {
 }
 
 static void capture(struct context *c, u64 *f) {
+  c->deferred = 0;
   c->id = pid;
   c->deadline = receive_deadline;
   c->version = pidversion;
@@ -201,6 +202,39 @@ u64 c05_swap_receive(u64 next) {
   return old;
 }
 #endif
+#ifdef C05_CHILD_WORKER
+extern u32 c05_defer_retry(struct files *);
+// Rust has restored the waiting pthread. Only now may we move the
+// task's worker table, IPC space and descriptors to a parked slot.
+static void yield_deferred(u64 *f) {
+  // A second fork/exec may be waiting alongside an earlier listener.
+  // Both need private banks before returning to the suspended launcher.
+  if (replaced == 2 && parked.id && parked.bank == 1 && !second.id &&
+      (parked.deferred || parked.deadline)) rotate_parked();
+  if (replaced && suspended.parent_pid && !parked.id) {
+    f[31] -= 4;
+    capture(&parked, f);
+    parked.deferred = 1;
+    c05_park(&C05_FILES, &C05_PORTS);
+    if (second.id) rotate_parked();
+    return_to_shell(f);
+    return;
+  }
+  // A timed receiver can advance independently. Two indefinite
+  // receivers or a parent blocked in wait4 cannot wake one another.
+  if (second.id && second.deadline && !parked.deadline) rotate_parked();
+  if (parked.id && parked.deadline) {
+    f[31] -= 4;
+    exchange(f, 0);
+    parked.deferred = 1;
+    if (second.id) rotate_parked();
+    return;
+  }
+  f[0] = 35; // EAGAIN, with PC still after the original SVC
+  f[32] |= 1ul << 29;
+}
+#endif
+
 static int yield_receive(u64 *f, u32 ms) {
   if (!hz || hz > 0xfffffffful || (!replaced && suspended.parent_pid)) {
     f[0] = 0x10000010;
@@ -229,8 +263,8 @@ static int yield_receive(u64 *f, u32 ms) {
     return_to_shell(f);
     return 1;
   }
-  if (second.id && !parked.deadline) rotate_parked();
-  if (parked.id && parked.frame[16] == (u64)-31 && parked.deadline) {
+  if (second.id && !parked.deadline && !parked.deferred) rotate_parked();
+  if (parked.id && (parked.deferred || (parked.frame[16] == (u64)-31 && parked.deadline))) {
     f[31] -= 4;
     exchange(f, 0);
     if (second.id) rotate_parked();
@@ -252,6 +286,9 @@ static int yield_pipe(u64 nr, u64 *f) {
   if (!writing && nr != 3 && nr != 396) return 0;
   u64 ino = c05_blocking_pipe(&C05_FILES, (int)f[0]);
   if (!ino) return 0;
+#ifdef C05_CHILD_WORKER
+  if (!writing && replaced && c05_defer_retry(&C05_FILES)) return 1;
+#endif
   if (parked.id) {
     if (ino != stream_ino || writing != (replaced == 1)) return 0;
     if (writing && (parked.frame[16] == 7 || parked.frame[16] == 400)) {

@@ -2,12 +2,17 @@
 static unsigned char manager_stack[0x8c000] __attribute__((aligned(16384)));
 static volatile u64 manager_tid, manager_runs, manager_port, release_manager;
 
+static volatile unsigned park_manager;
+static void await_manager_input(void);
 static void surviving_manager(void);
 static void manager(u64 arg) {
   if (arg || manager_runs || !manager_tid || manager_tid == worker_tid)
     file_call(1, 116, 0, 0, 0);
   ++manager_runs;
-  while (!release_manager) file_call(372, 0, 0, 0, 0);
+  while (!release_manager) {
+    if (park_manager) await_manager_input();
+    else file_call(372, 0, 0, 0, 0);
+  }
   if (release_manager >= 2) surviving_manager();
 }
 

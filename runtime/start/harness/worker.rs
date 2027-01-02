@@ -190,6 +190,22 @@ pub extern "C" fn c05_retry_peer(files: &mut Files, deadline: u64) -> u32 {
     }))
 }
 
+// Only defer operations whose original SVC arguments can be retried.
+// A provider with consumed changes must retain its pending state itself.
+#[cfg(feature = "child-worker")]
+#[no_mangle]
+pub extern "C" fn c05_defer_retry(files: &mut Files) -> u32 {
+    let Some(pair) = &mut files.workers.pair else {
+        return 0;
+    };
+    let tid = pair.threads.current();
+    if pair.detached != Some(tid) || pair.retry.is_some() {
+        return 0;
+    }
+    pair.retry = Some(tid);
+    1
+}
+
 #[derive(Clone, Copy)]
 struct Saved {
     tid: Option<Tid>,
@@ -211,6 +227,8 @@ impl Saved {
 }
 
 pub struct Pair {
+    #[cfg(feature = "child-worker")]
+    retry: Option<Tid>,
     queue: Option<(Tid, tirol_kevent_ext::calls::Pending)>,
     mutex: Option<(Tid, u64, u32)>,
     conditions: [Option<(u64, u32)>; SLOTS],
@@ -352,6 +370,8 @@ pub extern "C" fn c05_reschedule(
         saved[slot(main)].tid = Some(main);
         saved[slot(main)].receive = receive;
         Pair {
+            #[cfg(feature = "child-worker")]
+            retry: None,
             queue: None,
             mutex: None,
             waits: [None; SLOTS],
@@ -488,6 +508,18 @@ pub extern "C" fn c05_reschedule(
             (namespace << 32) | (current >> 8)
         };
     }
+    #[cfg(feature = "child-worker")]
+    if let Some(waiter) = pair.retry {
+        if waiter == current {
+            threads.park_current();
+        } else if !exited && !parked {
+            // A local peer made a syscall. Recheck the original operation,
+            // without treating the scheduling point itself as success.
+            pair.retry = None;
+            threads.frame_mut(waiter).elr_el1 -= 4;
+            assert!(threads.unpark(waiter));
+        }
+    }
     if exited || parked {
         if let Some((tid, _, _)) = pair.mutex.take() {
             assert!(threads.unpark(tid));
@@ -503,6 +535,10 @@ pub extern "C" fn c05_reschedule(
     if (exited || parked) && threads.live() == local.pthread.wq.idle() {
         return 1;
     }
+    #[cfg(feature = "child-worker")]
+    let mut handoff = 0;
+    #[cfg(feature = "worker")]
+    let handoff = 0;
     let next = loop {
         // Resume K04's original waiter, never apply the changelist twice.
         #[cfg(feature = "worker")]
@@ -532,7 +568,32 @@ pub extern "C" fn c05_reschedule(
             Next::Empty => unreachable!("last thread handled before scheduling"),
             Next::AllBlocked => {
                 // No runnable peer. Spin only until the earliest bounded wait.
-                let first = pair.waits.iter().flatten().map(|w| w.1).min().unwrap();
+                let Some(first) = pair.waits.iter().flatten().map(|w| w.1).min() else {
+                    #[cfg(feature = "child-worker")]
+                    if let Some(tid) = pair.retry.take() {
+                        // Load the live waiter's frame, even if main just
+                        // exited. C can exchange tasks only after we return.
+                        assert!(threads.unpark(tid));
+                        handoff = 2;
+                        continue;
+                    }
+                    #[cfg(feature = "worker")]
+                    if let Some((tid, pending)) = pair.queue.take() {
+                        local.queues.cancel(pending.id);
+                        result(
+                            threads.frame_mut(tid),
+                            Err(tirol_pthread::abi::errno::EAGAIN),
+                        );
+                        assert!(threads.unpark(tid));
+                        continue;
+                    }
+                    // No owner can drop the outstanding private mutex.
+                    if let Some((tid, _, _)) = pair.mutex.take() {
+                        assert!(threads.unpark(tid));
+                        continue;
+                    }
+                    unreachable!("every non-idle parked thread has a wait record");
+                };
                 // If main is asleep and the worker is polling, check its
                 // timers as well, bounded by main's sleep deadline.
                 if pair.queue.is_some() {
@@ -576,5 +637,5 @@ pub extern "C" fn c05_reschedule(
     raw[31] = saved.elr_el1;
     raw[32] = saved.spsr_el1;
     raw[33] = saved.sp_el0;
-    0
+    handoff
 }

@@ -322,6 +322,8 @@ int main(int argc, char **argv) {
     case '~': return retire_main(2);
     case 'm': return retire_main(3);
     case '^': return retire_main(4);
+    case '{': return retire_main(5);
+    case '}': return retire_main(6);
 #else
     case 'P': return lookup_probe();
 #endif
