@@ -320,6 +320,9 @@ static void mmu_on(void) {
 void el0_main(void);
 void el0_exit(void);
 void el0_exit_resumed(void);
+void el0_live_voucher(void);
+void el0_bad_voucher(void);
+void el0_changed_state(void);
 
 static void start(void (*fn)(void)) {
   launch++;
@@ -340,6 +343,9 @@ void kmain(void) {
   start(el0_main);
   start(el0_exit);
   start(el0_exit_resumed);
+  start(el0_live_voucher);
+  start(el0_bad_voucher);
+  start(el0_changed_state);
   puts_("L04 K SVC ");
   putdec(st.nsvc);
   puts_(" MSG ");
