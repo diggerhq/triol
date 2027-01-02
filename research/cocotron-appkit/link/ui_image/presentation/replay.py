@@ -12,6 +12,9 @@ from link.ui_draw import check as draw
 from link.ui_image import check as image
 from link.ui_image.presentation import bridge
 
+typed = sys.argv[-1] == "--typed"
+if typed:
+    sys.argv.pop()
 layout, runtime, src, sdk, tstart, kernel, cache, repeat, reference, out = (
     Path(p).resolve() for p in sys.argv[1:]
 )
@@ -39,58 +42,61 @@ bridge.build(cache, runtime, headers, out)
 raster = image.stroke.raster_source()
 image.compile_raster(headers, out, raster)
 image.compile_present(headers, out)
-image.compile_present(headers, out, "Orientation")
-(out / "Orientation.h").write_bytes((here / "Orientation.h").read_bytes())
-(out / "module.modulemap").write_text(
-    'module LabelBridge { header "Bridge.h" header "Orientation.h" export * }\n'
-)
-(out / "Bridge.h").write_bytes((here.parent / "Bridge.h").read_bytes())
-flags = [
-    v
-    for path in [here, raster, out]
-    for v in ["-Xcc", f"-fmodule-map-file={path}/module.modulemap"]
-]
-draw.clients(
-    a,
-    paths,
-    Path(paths[draw.APP]),
-    sources=[here / "Scene.swift", here.parent / "GlyphLine.swift"],
-    flags_extra=["-I", out, *flags],
-    link_extra=[
-        out / "raster.o",
-        out / "Present.o",
-        out / "Orientation.o",
-        paths[image.CG],
-        paths[image.FT],
-        paths[image.button.prior.FD],
-    ],
-)
+if typed:
+    from link.ui_image.runtime.build import build
 
-
-def generic_imports(client):
-    data = client.read_bytes()
-    loads = [d["name"] for d in draw.probe.macho.read(data)["dylibs"]]
-    required = {
-        "_swift_allocateGenericClassMetadata",
-        "_swift_allocateGenericValueMetadata",
-        "_swift_getGenericMetadata",
-        "_swift_getTypeByMangledNameInContext2",
-        "_swift_initClassMetadata2",
-    }
-    draw.require(
-        "generic metadata",
-        {
-            n
-            for n, o, weak in draw.probe.chained(data)
-            if o > 0 and loads[o - 1] == draw.CORE and not weak and n in required
-        },
-        required,
+    build(a, headers, raster, pins, paths)
+else:
+    image.compile_present(headers, out, "Orientation")
+    (out / "Orientation.h").write_bytes((here / "Orientation.h").read_bytes())
+    (out / "module.modulemap").write_text(
+        'module LabelBridge { header "Bridge.h" header "Orientation.h" export * }\n'
     )
-    draw.require("standalone providers", set(loads) - set(pins), set())
+    (out / "Bridge.h").write_bytes((here.parent / "Bridge.h").read_bytes())
+    flags = [
+        v
+        for path in [here, raster, out]
+        for v in ["-Xcc", f"-fmodule-map-file={path}/module.modulemap"]
+    ]
+    draw.clients(
+        a,
+        paths,
+        Path(paths[draw.APP]),
+        sources=[here / "Scene.swift", here.parent / "GlyphLine.swift"],
+        flags_extra=["-I", out, *flags],
+        link_extra=[
+            out / "raster.o",
+            out / "Present.o",
+            out / "Orientation.o",
+            paths[image.CG],
+            paths[image.FT],
+            paths[image.button.prior.FD],
+        ],
+    )
 
+    def generic_imports(client):
+        data = client.read_bytes()
+        loads = [d["name"] for d in draw.probe.macho.read(data)["dylibs"]]
+        required = {
+            "_swift_allocateGenericClassMetadata",
+            "_swift_allocateGenericValueMetadata",
+            "_swift_getGenericMetadata",
+            "_swift_getTypeByMangledNameInContext2",
+            "_swift_initClassMetadata2",
+        }
+        draw.require(
+            "generic metadata",
+            {
+                n
+                for n, o, weak in draw.probe.chained(data)
+                if o > 0 and loads[o - 1] == draw.CORE and not weak and n in required
+            },
+            required,
+        )
+        draw.require("standalone providers", set(loads) - set(pins), set())
 
-for executable in ("draw", "stale"):
-    generic_imports(out / executable)
+    for executable in ("draw", "stale"):
+        generic_imports(out / executable)
 
 
 def screen(name):
@@ -125,7 +131,12 @@ draw.require(
 draw.replay(a, pins, paths, Path(paths[draw.APP]), repeat, colors, ("repeat", "stale"))
 
 proof = json.loads((out / "proof.json").read_text())["results"]
-draw.require("BOOL cases", len(proof), 8)
+draw.require("display cases", len(proof), 8)
+if typed:
+    from link.ui_image.runtime.client import verify
+
+    verify(a, pins, paths, repeat)
+    sys.exit(0)
 for name, result in proof.items():
     serial = result["serial"].splitlines()
     draw.require(name + " BOOL", serial.count("Swift BOOL Y/N"), 1)

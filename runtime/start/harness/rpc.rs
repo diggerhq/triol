@@ -57,14 +57,14 @@ fn free_range(
     // K02 find_space searches from the truncated hint, then from the
     // bottom. A nonzero leaf includes an untouched reservation.
     let hint = address.saturating_sub(base) >> 14;
-    // In the expanded exec window, prefer the lower half for requests
-    // smaller than half the window. An ANYWHERE hint in the upper half
+    // In sparse windows, prefer the first 128 MiB for requests
+    // smaller than 128 MiB. An ANYWHERE hint in the upper half
     // must not fragment the last large aligned run unnecessarily.
     let end = pages.len();
-    let half = end / 2;
-    let prefer_low = end > 2048 && bytes < (half as u64) << 14;
+    let low = end.min(8192);
+    let prefer_low = end > 2048 && bytes < (low as u64) << 14;
     let hint = hint as usize;
-    let starts = [(hint, half), (0, half), (hint, end), (0, end)];
+    let starts = [(hint, low), (0, low), (hint, end), (0, end)];
     for &(start, limit) in &starts[if prefer_low { 0 } else { 2 }..] {
         let mut run = 0;
         for (index, entry) in pages[..limit].iter().enumerate().skip(start) {
@@ -100,7 +100,7 @@ pub unsafe extern "C" fn c05_rpc(
     count: usize,
     out: &mut [u64; 5],
     names: &mut [u32; SPACE_WORDS],
-    writable_port_reply: u32,
+    writable_reply_bytes: u32,
 ) -> u32 {
     // SAFETY: EL1 supplies the active arena while EL0 is stopped.
     let pages = unsafe { core::slice::from_raw_parts(entries, count) };
@@ -141,10 +141,13 @@ pub unsafe extern "C" fn c05_rpc(
         Members(u64, usize),
         Space(u64),
         Mapping(u64, u64),
+        Permanent(u64),
+        Protect,
         Release(u64, u64),
         Port(u32),
         Time(u32, u32),
         PriorityInfo,
+        DyldInfo(u64),
     }
     let result = match m.id {
         // Both vm_allocate and mach_vm_allocate use 64-bit address and size
@@ -163,6 +166,24 @@ pub unsafe extern "C" fn c05_rpc(
                     .map(|(offset, len)| Reply::Mapping(offset, len))
             }
         }
+        3803 | 4802 if !m.complex && m.len == 32 && d[..8] == NDR => {
+            if wide(d, 16) != 0x4000 || word(d, 24) != 1 || word(d, 28) != 1 {
+                Err(vm::KERN_NOT_SUPPORTED)
+            } else if (args[3] as u32) < 36 + TRAILER_SIZE as u32 {
+                return RCV_TOO_LARGE;
+            } else {
+                extern "C" {
+                    fn c05_max_read(va: u64, reply: u64) -> u32;
+                }
+                // SAFETY: EL0 is stopped. C prechecked 44 writable reply bytes
+                // and excludes the borrowed arena and reply from the change.
+                match unsafe { c05_max_read(wide(d, 8), args[0]) } {
+                    0 => Ok(Reply::Protect),
+                    code => Err(code),
+                }
+            }
+        }
+        3803 | 4802 => Err(MIG_BAD_ARGUMENTS as u32),
         3802 | 4801 if !m.complex && m.len == 24 && d[..8] == NDR => {
             let addr = wide(d, 8);
             let size = wide(d, 16);
@@ -192,7 +213,34 @@ pub unsafe extern "C" fn c05_rpc(
             && m.desc[0].name == PORT_NULL
             && m.desc[0].disp == COPY_SEND =>
         {
-            anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
+            if word(d, 32) == (vm::VM_FLAGS_OVERWRITE | vm::VM_FLAGS_PERMANENT)
+                && wide(d, 16) == 0x4000
+                && wide(d, 24) <= 0x3fff
+                && wide(d, 36) == 0
+                && word(d, 44) == 0
+                && word(d, 48) == vm::VM_PROT_DEFAULT
+                && word(d, 52) == vm::VM_PROT_DEFAULT
+                && word(d, 56) == vm::VM_INHERIT_DEFAULT
+            {
+                if (args[3] as u32) < 44 + TRAILER_SIZE as u32 {
+                    return RCV_TOO_LARGE;
+                }
+                if writable_reply_bytes < 52 {
+                    return RCV_INVALID_DATA;
+                }
+                extern "C" {
+                    fn c05_replace_page(va: u64, reply: u64) -> u32;
+                }
+                let va = wide(d, 8);
+                // SAFETY: EL0 is stopped. C checks the existing leaf, excludes
+                // the borrowed arena and checks the reply before zeroing.
+                match unsafe { c05_replace_page(va, args[0]) } {
+                    0 => Ok(Reply::Permanent(va)),
+                    code => Err(code),
+                }
+            } else {
+                anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
+            }
         }
         3223 if !m.complex && m.len == 0 => ports.ipc.space_table(task, names).and_then(|()| {
             free_range(0, (SPACE_WORDS * 4) as u64, 0, base, pages)
@@ -235,6 +283,17 @@ pub unsafe extern "C" fn c05_rpc(
             }
             Ok(Reply::Destroy(name))
         }
+        3405 if !m.complex && m.len == 16 && d[..8] == NDR => {
+            unsafe extern "C" {
+                fn c05_dyld_info() -> u64;
+            }
+            // SAFETY: read-only snapshot of the current standalone launch.
+            match (word(d, 8), word(d, 12), unsafe { c05_dyld_info() }) {
+                (17, 5.., addr) if addr != 0 => Ok(Reply::DyldInfo(addr)),
+                (17, 0..=4, _) => Err(vm::KERN_INVALID_ARGUMENT),
+                _ => Err(vm::KERN_NOT_SUPPORTED),
+            }
+        }
         3409 if !m.complex && m.len == 12 && d[..8] == NDR => {
             // TASK_BOOTSTRAP_PORT is unset in this single-task harness.
             match word(d, 8) {
@@ -256,7 +315,7 @@ pub unsafe extern "C" fn c05_rpc(
                 Err(vm::KERN_INVALID_ARGUMENT)
             } else if (args[3] as u32) < 56 {
                 return RCV_TOO_LARGE;
-            } else if writable_port_reply == 0 {
+            } else if writable_reply_bytes < 56 {
                 return RCV_INVALID_DATA;
             } else {
                 // Publish the right only after validating the entire reply range.
@@ -293,16 +352,18 @@ pub unsafe extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3205 | 3211 | 3218 | 3223 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800
-        | 4801 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        200 | 206 | 1000 | 3405 | 3205 | 3211 | 3218 | 3223 | 3226 | 3227 | 3418 | 3801 | 3802
+        | 4800 | 4801 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
         Ok(Reply::Space(_)) => (100, BITS_COMPLEX),
         Ok(Reply::Members(..)) => (56, BITS_COMPLEX),
+        Ok(Reply::DyldInfo(_)) => (60, 0),
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
-        Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
+        Ok(Reply::Time(..) | Reply::Mapping(..) | Reply::Permanent(_)) => (44, 0),
+        Ok(Reply::Protect) => (36, 0),
         Ok(Reply::Limit(..) | Reply::Member(..) | Reply::Destroy(_) | Reply::Release(..))
         | Err(_) => (36, 0),
     };
@@ -375,6 +436,14 @@ pub unsafe extern "C" fn c05_rpc(
             buf[32..36].copy_from_slice(&status.to_le_bytes());
             (0, 0)
         }
+        Ok(Reply::DyldInfo(addr)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..40].copy_from_slice(&5u32.to_le_bytes());
+            buf[40..48].copy_from_slice(&addr.to_le_bytes());
+            buf[48..56].copy_from_slice(&328u64.to_le_bytes());
+            buf[56..60].copy_from_slice(&1u32.to_le_bytes()); // TASK_DYLD_ALL_IMAGE_INFO_64
+            (0, 0)
+        }
         Ok(Reply::PriorityInfo) => {
             // HOST_PRIORITY_INFO ABI levels, independent of run queue policy.
             // Kernel, system, server, user, depressed, idle, minimum, maximum.
@@ -399,9 +468,18 @@ pub unsafe extern "C" fn c05_rpc(
             buf[40..48].copy_from_slice(&NDR);
             (0, 0)
         }
+        Ok(Reply::Protect) => {
+            buf[24..32].copy_from_slice(&NDR);
+            (0, 0)
+        }
         Ok(Reply::Release(offset, len)) => {
             buf[24..32].copy_from_slice(&NDR);
             (offset, len)
+        }
+        Ok(Reply::Permanent(address)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..44].copy_from_slice(&address.to_le_bytes());
+            (0, 0)
         }
         Ok(Reply::Mapping(offset, len)) => {
             buf[24..32].copy_from_slice(&NDR);

@@ -17,6 +17,8 @@ pub const FLAG_STUB_AND_RESOLVER: u64 = 0x10;
 // Large Swift libraries exceed the old 16K limit. Keep a fixed per-image
 // budget and logarithmic offset lookups even for a wide export trie.
 const MAX_NODES: usize = 1 << 15;
+// ARM64 JavaScriptCore uses 33,819 nodes. Allow one extra block.
+const LARGE_DYLIB_NODES: usize = MAX_NODES + 4096;
 const MAX_DEPTH: usize = 128;
 const MAX_NAME: usize = 1024;
 
@@ -46,10 +48,20 @@ impl From<Malformed> for TrieError {
 
 /// Walk the whole trie. Exports come back sorted by name.
 pub fn exports(t: &[u8], base_off: u64) -> Result<Vec<Export>, TrieError> {
-    walk(t, base_off, false)
+    walk(t, base_off, false, false)
 }
 
-pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export>, TrieError> {
+pub(crate) fn walk(
+    t: &[u8],
+    base_off: u64,
+    extended: bool,
+    large_dylib: bool,
+) -> Result<Vec<Export>, TrieError> {
+    let limit = if large_dylib {
+        LARGE_DYLIB_NODES
+    } else {
+        MAX_NODES
+    };
     let mut out = Vec::new();
     if t.is_empty() {
         return Ok(out);
@@ -67,7 +79,7 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
         if !seen.insert(node) {
             return Err(bad("export trie node reached twice", node));
         }
-        if seen.len() > MAX_NODES {
+        if seen.len() > limit {
             return Err(bad("export trie too large", node));
         }
         let mut p = node;
@@ -145,11 +157,11 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
             if edge.is_empty() && uleb(t, &mut terminal, "export terminal size")? == 0 {
                 return Err(bad("empty nonterminal edge", child));
             }
-            let mut nm = name.clone();
-            nm.push_str(edge);
-            if nm.len() > MAX_NAME {
+            if edge.len() > MAX_NAME - name.len() {
                 return Err(bad("export name too long", p));
             }
+            let mut nm = name.clone();
+            nm.push_str(edge);
             stack.push((child, nm, depth + 1));
         }
     }
@@ -173,16 +185,16 @@ mod tests {
             0, 1, b'_', b'a', 0, 6, 0, 2, b'b', 0, 13, 0, 17, 2, 0, 2, 0, 2, 0, 1, 0,
         ];
         assert!(exports(&t, 0).is_err());
-        let out = walk(&t, 0, true).unwrap();
+        let out = walk(&t, 0, true, false).unwrap();
         assert_eq!((out[0].name.as_str(), out[0].offset), ("_a", 1));
         assert_eq!((out[1].name.as_str(), out[1].offset), ("_ab", 2));
         let mut zero = t[..17].to_vec();
         zero.extend_from_slice(&[0x80, 0, 0]);
-        assert!(walk(&zero, 0, true).is_err());
+        assert!(walk(&zero, 0, true, false).is_err());
         for (i, v) in [(17, 0), (8, 0), (12, 13), (12, 6), (12, 21)] {
             let mut bad = t;
             bad[i] = v;
-            assert!(walk(&bad, 0, true).is_err());
+            assert!(walk(&bad, 0, true, false).is_err());
         }
     }
 
@@ -220,9 +232,51 @@ mod tests {
         assert_eq!(out[0].name, "aaaaaaaaaaaaaaa");
         assert_eq!(out.last().unwrap().name, "bbbbbbbbbbbbbb");
         assert!(matches!(
-            walk(&binary_trie(nodes + 1), 0, true),
+            walk(&binary_trie(nodes + 1), 0, true, false),
             Err(TrieError::Malformed(Malformed {
                 what: "export trie too large",
+                ..
+            }))
+        ));
+    }
+
+    #[test]
+    fn signed_large_dylib_trie_is_bounded() {
+        let nodes = 36_864;
+        let out = walk(&binary_trie(nodes), 0, true, true).unwrap();
+        assert_eq!(out.len(), nodes / 2);
+        assert_eq!(out[0].name, "a".repeat(15));
+        assert_eq!(out.last().unwrap().name, "b".repeat(14));
+        assert!(matches!(
+            walk(&binary_trie(nodes + 1), 0, true, true),
+            Err(TrieError::Malformed(Malformed {
+                what: "export trie too large",
+                ..
+            }))
+        ));
+    }
+
+    #[test]
+    fn large_trie_retains_name_and_repeated_node_checks() {
+        let mut t = alloc::vec![0, 1];
+        t.extend_from_slice(&[b'x'; MAX_NAME]);
+        // Child starts at 1029 (ULEB 0x85 0x08).
+        t.extend_from_slice(&[0, 0x85, 8, 2, 0, 1, 0]);
+        assert_eq!(walk(&t, 0, true, true).unwrap()[0].name.len(), MAX_NAME);
+        t.insert(2, b'x');
+        t[MAX_NAME + 4] = 0x86;
+        assert!(matches!(
+            walk(&t, 0, true, true),
+            Err(TrieError::Malformed(Malformed {
+                what: "export name too long",
+                ..
+            }))
+        ));
+        let cycle = [0, 1, b'_', 0, 5, 0, 1, b'a', 0, 5];
+        assert!(matches!(
+            walk(&cycle, 0, true, true),
+            Err(TrieError::Malformed(Malformed {
+                what: "export trie node reached twice",
                 ..
             }))
         ));
