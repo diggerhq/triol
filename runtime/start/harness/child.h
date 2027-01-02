@@ -192,6 +192,15 @@ static void return_to_shell(u64 *f) {
 /* Empty timed receive. Retry SVC in the receiving task, with a single
  * absolute deadline across all switches. Only an exec image has private
  * page tables and can detach from the suspended fork parent. */
+#ifdef C05_CHILD_WORKER
+// The active receive deadline follows the current frame. The inactive
+// thread's deadline is saved with its F03 registers, including on rotation.
+u64 c05_swap_receive(u64 next) {
+  u64 old = receive_deadline;
+  receive_deadline = next;
+  return old;
+}
+#endif
 static int yield_receive(u64 *f, u32 ms) {
   if (!hz || hz > 0xfffffffful || (!replaced && suspended.parent_pid)) {
     f[0] = 0x10000010;
@@ -200,6 +209,13 @@ static int yield_receive(u64 *f, u32 ms) {
   u64 now = ticks_now();
   if (!receive_deadline) receive_deadline = now + (hz * ms + 999) / 1000;
   if (now >= receive_deadline) return 0;
+#ifdef C05_CHILD_WORKER
+  extern u32 c05_retry_peer(struct files *, u64);
+  if (replaced && c05_retry_peer(&C05_FILES, receive_deadline)) {
+    f[31] -= 4;
+    return 1; // c05_reschedule hands the CPU to the other local thread.
+  }
+#endif
   /* With a waiting listener in bank 1, detach the client in bank 2
    * from the fork snapshot too. Resume the parent once, as fork requires. */
   if (replaced == 2 && parked.id && parked.bank == 1 && parked.deadline && !second.id)

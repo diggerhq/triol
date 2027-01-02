@@ -787,6 +787,17 @@ static void serve(u64 kind, u64 *f) {
     }
 #ifdef C05_SINGLE_CHILD
     if (thread_ready && child_call(nr, f)) return;
+#ifdef C05_CHILD_WORKER
+    if (thread_ready && replaced && (nr == 366 || nr == 368)) {
+      extern u32 c05_child_registration(struct files *, u64, const u64 *, long *);
+      long value;
+      if (c05_child_registration(&C05_FILES, nr, f, &value)) {
+        if (value < 0) f[32] |= 1ul << 29;
+        f[0] = value < 0 ? -value : value;
+        return;
+      }
+    }
+#endif
 #endif
     if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {
       /* CS_OPS_STATUS for the only task in this snapshot. */
@@ -979,7 +990,14 @@ void trap(u64 kind, u64 *f) {
   tirol_fpsimd_save(&task_fp);
 #ifdef C05_WORKER
   u64 esr = SYSREG_R(ESR_EL1);
-  if (thread_ready && kind == 8 && !(f[32] & 15) && (esr >> 26) == 0x15 && (esr & 0xffff) == 0x80) {
+  if (thread_ready &&
+#ifdef C05_CHILD_WORKER
+      replaced &&
+#endif
+      kind == 8 && !(f[32] & 15) && (esr >> 26) == 0x15 && (esr & 0xffff) == 0x80) {
+#ifdef C05_CHILD_WORKER
+    u32 before = pidversion;
+#endif
     u32 dispatch = f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
         f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90 ||
         f[16] == 367 || (f[16] == 368 && (f[0] == 0x20 || f[0] == 4));
@@ -987,6 +1005,13 @@ void trap(u64 kind, u64 *f) {
       el0_traps++;
     else
       serve(kind, f);
+#ifdef C05_CHILD_WORKER
+    // Exit, park or exchange may already have installed a different frame.
+    if (pidversion != before) {
+      tirol_fpsimd_restore(&task_fp);
+      return;
+    }
+#endif
     u64 tls[] = { SYSREG_R(TPIDRRO_EL0), SYSREG_R(TPIDR_EL0) };
     c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls, dispatch);
     SYSREG_W(TPIDRRO_EL0, tls[0]);

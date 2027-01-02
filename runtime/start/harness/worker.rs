@@ -1,7 +1,11 @@
 //! Opt-in C05 scheduler for one main thread and one detached or reusable worker.
 //! EL0 is stopped and interrupts masked for the entire handoff.
+#[cfg(feature = "child-worker")]
+use super::ticks;
 use super::{Files, Guest};
-use crate::{runloop::ticks, Ports};
+#[cfg(feature = "worker")]
+use crate::runloop::ticks;
+use crate::Ports;
 use tirol_machvm::abi::KERN_INVALID_ARGUMENT;
 use tirol_pthread::abi::errno::{EINVAL, ENOSYS, ETIMEDOUT};
 use tirol_pthread::abi::sys::{BSDTHREAD_CREATE, BSDTHREAD_TERMINATE, WORKQ_KERNRETURN};
@@ -45,6 +49,7 @@ fn result(frame: &mut TrapFrame, value: Result<u64, u64>) {
 }
 
 impl Pair {
+    #[cfg(feature = "worker")]
     pub(super) fn defer_queue(&mut self, pending: tirol_kevent_ext::calls::Pending) -> bool {
         let tid = self.threads.current();
         if tid == self.main || self.mutex.is_some() || self.queue.is_some() {
@@ -157,7 +162,20 @@ impl Pair {
     }
 }
 
+#[cfg(feature = "child-worker")]
+#[no_mangle]
+pub extern "C" fn c05_retry_peer(files: &mut Files, deadline: u64) -> u32 {
+    let local = &mut files.workers;
+    let Some(pair) = &local.pair else { return 0 };
+    // After another process ran, either receive might now have a message.
+    // Probe both once, then let the earlier deadline govern process parking.
+    let recheck = core::mem::take(&mut local.recheck_peer);
+    u32::from(pair.threads.runnable() != 0 && (recheck || pair.other_deadline < deadline))
+}
+
 pub struct Pair {
+    #[cfg(feature = "child-worker")]
+    other_deadline: u64,
     queue: Option<(Tid, tirol_kevent_ext::calls::Pending)>,
     mutex: Option<(Tid, u64, u32)>,
     conditions: [Option<(u64, u32)>; 2],
@@ -241,12 +259,15 @@ impl Vm for Arena {
 // synchronous wait in the same trap.
 #[no_mangle]
 pub extern "C" fn c05_has_peer(files: &Files) -> u32 {
+    #[cfg(feature = "worker")]
+    let local = &files.unix;
+    #[cfg(feature = "child-worker")]
+    let local = &files.workers;
     u32::from(
-        files
-            .unix
+        local
             .pair
             .as_ref()
-            .is_some_and(|p| p.threads.live() > 1 && files.unix.pthread.wq.idle() == 0),
+            .is_some_and(|p| p.threads.live() > 1 && local.pthread.wq.idle() == 0),
     )
 }
 
@@ -261,7 +282,10 @@ pub extern "C" fn c05_reschedule(
     tls: &mut [u64; 2],
     routed: u32,
 ) {
+    #[cfg(feature = "worker")]
     let local = &mut files.unix;
+    #[cfg(feature = "child-worker")]
+    let local = &mut files.workers;
     let nr = raw[16];
     // The C vector selects operations before serve() overwrites x0.
     let dispatch = routed != 0;
@@ -277,6 +301,8 @@ pub extern "C" fn c05_reschedule(
         let mut threads = F03Threads::new();
         let main = threads.adopt_main(frame);
         Pair {
+            #[cfg(feature = "child-worker")]
+            other_deadline: 0,
             queue: None,
             mutex: None,
             waits: [None; 2],
@@ -359,6 +385,25 @@ pub extern "C" fn c05_reschedule(
             }
         }
     }
+    #[cfg(feature = "child-worker")]
+    if dispatch && nr == tirol_pthread::abi::sys::THREAD_SELFID {
+        extern "C" {
+            fn c05_task_audit(out: *mut u32);
+        }
+        let mut audit = [0u32; 8];
+        // SAFETY: EL1 copies the current process identity into eight words.
+        unsafe {
+            c05_task_audit(audit.as_mut_ptr());
+        }
+        let pid = u64::from(audit[5]);
+        // Preserve the child ABI for main. The one worker slot uses F03's
+        // generation (bits 8..40) and a separate high-bit namespace.
+        frame.x[0] = if current == pair.main {
+            (1 << 32) | pid
+        } else {
+            (1 << 63) | (pid << 32) | (current >> 8)
+        };
+    }
     if exited || parked {
         if let Some((tid, _, _)) = pair.mutex.take() {
             assert!(threads.unpark(tid));
@@ -371,6 +416,7 @@ pub extern "C" fn c05_reschedule(
     }
     let next = loop {
         // Resume K04's original waiter, never apply the changelist twice.
+        #[cfg(feature = "worker")]
         if let Some((tid, pending)) = pair.queue {
             if let Some(value) = super::queue::resume(&mut local.queues, pending) {
                 pair.queue = None;
@@ -417,6 +463,14 @@ pub extern "C" fn c05_reschedule(
         }
     }
     if current != next {
+        #[cfg(feature = "child-worker")]
+        {
+            extern "C" {
+                fn c05_swap_receive(next: u64) -> u64;
+            }
+            // SAFETY: both EL0 threads are stopped during this frame swap.
+            pair.other_deadline = unsafe { c05_swap_receive(pair.other_deadline) };
+        }
         core::mem::swap(&mut pair.fp, fp);
         core::mem::swap(&mut pair.tls, &mut tls[1]);
         if exited {
