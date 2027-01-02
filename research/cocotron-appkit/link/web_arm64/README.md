@@ -88,3 +88,60 @@ The narrow include directory keeps SDK C headers behind libc++ wrappers.
 Later links still lack frameworks including Accelerate, AudioToolbox
 and AVFoundation. No claim of WebCore, WebKit, XPC service execution,
 HTML rendering or Ghostty launch.
+
+## Recover lost input paths
+
+From the repository root with unwrapped LLVM 21.1.8, Python 3.12 and a
+host C compiler, rebuild two exact inputs. The interpreter predates the
+dlerror change. Use the lookup variant unchanged. The kernel library is
+the reply variant, even though the script also builds a sleep variant.
+
+```sh
+work=$(mktemp -d)
+link=research/cocotron-appkit/link
+git archive 87736d1b75831b4ea380a804fefdd16e260331bd \
+  runtime/start/guest runtime/start/tools runtime/tlv/guest \
+  runtime/objc/port/include | tar -xC "$work"
+sh "$work/runtime/start/guest/build.sh" "$work"
+bash "$link/l04.sh" "$work/l04"
+sha256sum "$work/dyld-lookup" "$work/l04/obj/reply.dylib"
+```
+
+The hashes start with 725a9f01 and fec2d787. For an inventory with just
+these two inputs, supply only "$work" as a search root below. Otherwise
+include the real build directories for the #681 keyboard run, #684 Swift
+runtime and the four parent frameworks. Use a fresh output each time.
+
+```sh
+inputs="$work/inputs"
+python3 -IB "$link/web_arm64/recover.py" "$inputs" "$work" \
+  "$KEYBOARD_BUILD" "$SWIFT_BUILD" "$PARENT_BUILD"
+```
+
+This searches local thin ARM64 images by SHA-256, including renamed files.
+It skips Git metadata and does not descend through directory symlinks.
+Keep the original builds in place. Inspect inventory.json for missing
+install names and full hashes. A partial set exits 1. With all 105 stock
+matches, the script writes a path-only layout for draw.inputs and links
+Swift Core where that reader expects it. This is sufficient for the runtime
+arguments below only. The layout is not a tstart invocation. All four
+additional parents must match for paths.json and exit 0.
+
+```sh
+RUNTIME="$inputs/runtime"
+LAYOUT="$inputs/layout.json"
+PATHS="$inputs/paths.json"
+python3 -IB "$link/web_arm64/test_recover.py"
+```
+
+If no build survives, start with
+`I02_MACH_DEADLINES=1 JOBS=14 bash research/darling-userland/run.sh "$work/i02"`.
+Inspect logs/build.log and logs/ninja.log even if the wrapper exits zero.
+The [I02 table](../../../darling-userland/TABLE.md) covers
+only part of the set by install name. A name match cannot establish a
+byte match. The [strict keyboard replay](../first_window.md#serial-keyboard-dispatch-probe)
+also needs the local strict AppKit object list and providers described
+in [ui_draw](../ui_draw/README.md). Build Swift Core with
+`runtime/swift/tools/concurrency.sh "$CACHE" "$GUEST" "$SWIFT_BUILD"`
+after staging the signed guest providers. These steps depend on external
+build inputs. A complete clean rebuild has not been verified.
