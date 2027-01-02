@@ -107,12 +107,18 @@ class DisplayTests(unittest.TestCase):
     def test_binding(self):
         old = [("_objc_msgSend", -2, False)]
         meta = "_OBJC_METACLASS_$_CGWindow"
-        good = old + [(meta, 2, False)]
+        added = [(meta, 2, False), ("_CGBitmapContextCreateWithData", 2, False)]
+        good = old + added
         check_bindings(old, good, [UI, CG])
-        for wrong in (old, good[1:], good + old, old + [(meta, -2, False)],
-                      old + [(meta, 1, False)], old + [(meta, 2, True)]):
+        for wrong in (old, good[1:], good + old):
             with self.assertRaises(ValueError):
                 check_bindings(old, wrong, [UI, CG])
+        for entry in added:
+            rest = [item for item in good if item != entry]
+            for wrong in (rest, rest + [(entry[0], -2, False)], rest + [(entry[0], 1, False)],
+                          rest + [(entry[0], 2, True)]):
+                with self.assertRaises(ValueError):
+                    check_bindings(old, wrong, [UI, CG])
 
 
 if __name__ == "__main__":

@@ -54,8 +54,9 @@ retains the [non-GL edits](nongl.md) and adds the same nil check.
 The script also changes the singleton allocation in a scratch NSDisplay.m,
 preserving the denied-connection check, lock and subclass initialization.
 It relinks the diagnostic with the hidden backend and C05 sender and checks
-the export set, dependencies, local methods and every import. The only
-additional binding is CGWindow's metaclass from CoreGraphics. Keep this
+the export set, dependencies, local methods and every import. CoreGraphics supplies
+two additional bindings, CGWindow's metaclass and CGBitmapContextCreateWithData.
+Keep this
 dynamic-lookup diagnostic out of the guest. Use the replacement objects
 from the new AppKit.inputs in a separate strict provider replay.
 
@@ -74,6 +75,12 @@ and 49 means the scale or backing conversion was wrong. The host checks
 alone cannot verify these values.
 
 TirolWindow accepts one integral frame up to 800 by 600 at scale one.
+At four bytes per pixel it passes an explicitly zeroed buffer to
+CGBitmapContextCreateWithData. This avoids the pinned O2Surface anonymous
+mapping path for owned surfaces of 64 KiB or more. The pinned O2BitmapContext
+calls the release callback on surface failure or final context release,
+including when a graphics context outlives the window.
+
 It stores title and focus state locally. The first visible flush sends
 premultiplied BGRA as XRGB over black. presentationStatus returns -1 before
 submission, zero on acknowledgement or a sender error. Inspect the screen

@@ -6,6 +6,7 @@
 #import <CoreGraphics/CGWindowPrivate.h>
 #import <CoreGraphics/CGBitmapContext.h>
 #include "../../../runtime/start/fixtures/xrgb.h"
+#include <stdlib.h>
 
 @interface TirolWindow : CGWindow {
     NSWindow *_owner;
@@ -22,6 +23,12 @@
 - (id)initWithDelegate:(NSWindow *)owner;
 @end
 
+// The bitmap can outlive its window if another owner retains the context.
+// The pinned Onyx2D implementation also invokes this on surface failure.
+static void releasePixels(void *info, void *data) {
+    free(info);
+}
+
 @implementation TirolWindow
 - (id)initWithDelegate:(NSWindow *)owner {
     if (!(self = [super init])) return nil;
@@ -34,8 +41,14 @@
     }
     CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
     if (space) {
-        _bitmap = CGBitmapContextCreate(NULL, size.width, size.height, 8, 0, space,
-            kCGBitmapByteOrder32Little | kCGImageAlphaPremultipliedFirst);
+        // The integral frame bounds above cap the allocation at 1,920,000 bytes.
+        size_t stride = (size_t)size.width * 4;
+        void *pixels = calloc((size_t)size.height, stride);
+        if (pixels) {
+            _bitmap = CGBitmapContextCreateWithData(pixels, size.width, size.height, 8,
+                stride, space, kCGBitmapByteOrder32Little | kCGImageAlphaPremultipliedFirst,
+                releasePixels, pixels);
+        }
         CGColorSpaceRelease(space);
     }
     if (!_bitmap) { [self release]; return nil; }
