@@ -1,0 +1,4 @@
+module TirolStringInterop {
+    header "StringInterop.h"
+    export *
+}
