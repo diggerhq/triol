@@ -199,6 +199,7 @@ def check_group(
     access=None,
     layer=None,
     items=None,
+    field=None,
 ):
     work = a.work
     work.mkdir()
@@ -240,6 +241,7 @@ def check_group(
         *([access / "AccessDemand.swift"] if access else []),
         *([layer / "LayerDemand.swift"] if layer else []),
         *([items / "ItemsDemand.swift"] if items else []),
+        *([field / "FieldDemand.swift"] if field else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -267,6 +269,8 @@ def check_group(
         group |= layout.read(layer / "imports.txt")
     if items:
         group |= layout.read(items / "imports.txt")
+    if field:
+        group |= layout.read(field / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -339,6 +343,12 @@ def check_group(
             "_$s7SwiftUI4ViewPAAE8modifieryAA15ModifiedContentVyxqd__Gqd__AA0C8ModifierRd__lF",
         }
         require("items support outside measured imports", support & (strong | weak), set())
+        names |= support
+        demand |= support
+    if field:
+        # Ghostty names TextField<Text> by mangled name; the consumer's stored field calls its accessor.
+        support = {"_$s7SwiftUI9TextFieldVMa"}
+        require("field support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
     layout.write_names(work / "exports", names)

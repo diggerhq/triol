@@ -13,13 +13,14 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
-items = HERE.parent / "ui_items" if "--items" in sys.argv else None
+field = HERE.parent / "ui_field" if "--field" in sys.argv else None
+items = HERE.parent / "ui_items" if field or "--items" in sys.argv else None
 layer = HERE.parent / "ui_layering" if items or "--layering" in sys.argv else None
 access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.argv else None
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in ("--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -108,6 +109,10 @@ if items:
     extra.append(items / "Items.swift")
 
 
+if field:
+    extra.append(field / "Field.swift")
+
+
 originals = {}
 
 
@@ -126,6 +131,21 @@ def render(work, sources):
     require("render copies", sorted(p.name for p in target.iterdir()),
             ["Accessibility.swift", "Effects.swift", "Image.swift"])
     subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", layer / "render.patch"], check=True)
+
+
+def inputs(work, sources):
+    """Give the keyboard session a focus identity for text field editing."""
+    target = work / "input"
+    target.mkdir()
+    for files in (sources, extra):
+        for i, path in enumerate(files):
+            if Path(path).name in ("Environment.swift", "Keyboard.swift"):
+                copy = target / Path(path).name
+                copy.write_bytes(Path(path).read_bytes())
+                files[i] = copy
+    require("input copies", sorted(p.name for p in target.iterdir()),
+            ["Environment.swift", "Keyboard.swift"])
+    subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", field / "input.patch"], check=True)
 
 
 def prepare(a, work, target):
@@ -150,6 +170,8 @@ def prepare(a, work, target):
         render(work, sources)
     if items:
         subprocess.run(["patch", "-F0", layout, items / "layout.patch"], check=True)
+    if field:
+        inputs(work, sources)
     return sources, pins
 
 
@@ -167,10 +189,15 @@ def clients(raster, obj, lib):
         result.append(("layering", ["-parse-as-library", layer / "Host.swift"]))
     if items:
         result.append(("items", ["-parse-as-library", items / "Host.swift"]))
+    if field:
+        result.append(("field", ["-parse-as-library", field / "Host.swift"]))
     return result
 
 
-if items:
+if field:
+    # Fixup counts come from the ARM64 link, which only the SDK replay runs.
+    coverage, fixups = (654, 112, 574, 4), None
+elif items:
     coverage, fixups = (654, 99, 561, 4), (366, {"rebase": 3131, "bind": 536})
 elif layer:
     coverage, fixups = (654, 86, 548, 4), (362, {"rebase": 3034, "bind": 532})
@@ -198,6 +225,7 @@ framework, group, *_ = button.check_group(
     access=access,
     layer=layer,
     items=items,
+    field=field,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
