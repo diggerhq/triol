@@ -9,27 +9,27 @@ import sys
 import tempfile
 
 
-def model(mapped):
-    # X01 places the first unscaled buffer at logical (32,24) on a 2x output.
+def model(mapped, hidpi):
+    # Logical origin (32,24) on a 2x output. Clip the larger window at the right edge.
     fb = bytearray(b"\x36\x2b\x1d\xff" * (800 * 600))
     if mapped:
-        for y in range(400):
-            for x in range(640):
+        for y in range(480 if hidpi else 400):
+            for x in range(800 - 64 if hidpi else 640):
                 off = 4 * ((48 + y) * 800 + 64 + x)
-                r, g = (x // 2) % 256, y // 2
+                r, g = (x % 256, y % 256) if hidpi else ((x // 2) % 256, y // 2)
                 fb[off:off+4] = bytes((r ^ g, g, r, 255))
     return fb
 
 
-def readback(mapped):
-    fb = model(mapped)
+def readback(mapped, hidpi):
+    fb = model(mapped, hidpi)
     h = 0xcbf29ce484222325
     for byte in fb:
         h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
     return f"C05 DISPLAY mapped={int(mapped)} hash={h:016x}"
 
 
-def scanout(dest, kernel, mapped):
+def scanout(dest, kernel, mapped, hidpi):
     """Keep the display alive after PSCI shutdown, then read it via QMP."""
     serial = dest / "ramfb.log"
     ppm = dest / "screen.ppm"
@@ -71,7 +71,7 @@ def scanout(dest, kernel, mapped):
     lines = serial.read_text()
     if "C05 RAMFB ready" not in lines or "C05 K EXIT status=37 via=libSystem" not in lines:
         raise RuntimeError(lines[-1000:])
-    pixels = model(mapped)
+    pixels = model(mapped, hidpi)
     expected = bytearray(800 * 600 * 3)
     for channel in range(3):
         expected[channel::3] = pixels[2-channel::4]
@@ -100,11 +100,13 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([out/"test-adapter"], check=True)
     subprocess.run(["sh", root/"harness/build.sh", out], check=True,
                    env=dict(os.environ, C05_DISPLAY="1"))
-    for mapped in (True, False):
-        want = readback(mapped)
-        probe = out/("display" if mapped else "uncommitted")
+    for mapped, hidpi in [(True, False), (False, False), (True, True), (False, True)]:
+        want = readback(mapped, hidpi)
+        probe = out/(("display" if mapped else "uncommitted") + ("-2x" if hidpi else ""))
         obj = probe.with_suffix(".o")
         flags = [] if mapped else ["-DSKIP_COMMIT"]
+        if hidpi:
+            flags.append("-DHIDPI")
         subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
                         "-fno-stack-protector", *flags, "-c", root/"fixtures/display.c",
                         "-o", obj], check=True)
@@ -126,4 +128,4 @@ with tempfile.TemporaryDirectory() as tmp:
             if seen != [want] or "C05 K EXIT status=37 via=libSystem" not in serial:
                 raise RuntimeError((label, want, serial[-1000:]))
             print("PASS signed Wayland", label, want)
-            scanout(dest, out/"kernel.elf", mapped)
+            scanout(dest, out/"kernel.elf", mapped, hidpi)

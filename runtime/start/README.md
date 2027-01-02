@@ -697,8 +697,9 @@ One EL0 client connects to a separate K06 descriptor table. The harness
 services the peer synchronously after network calls. It snapshots regular
 files received via SCM_RIGHTS with pread and releases the references.
 Finish writing before sending the descriptor. Later writes are invisible.
-A single file may use all 512 existing F01 blocks (256 KiB) in this
-profile. The 16 MiB allocation arena lasts one boot and never reclaims
+The display profile enables F01's display-pools feature. One file may
+use all 4096 blocks (2 MiB). The compositor still caps each snapshot at
+800 × 600 × 4 bytes. Other profiles keep the 512-block store. The 16 MiB allocation arena lasts one boot and never reclaims
 space. Use only short, trusted tests. X01 requests close after the first
 mapped frame. At exit the serial log gives the mapping flag and FNV-1a
 hash of the 800×600 BGRA output.
@@ -706,7 +707,10 @@ hash of the 800×600 BGRA output.
 `tools/display.py` runs in check.sh. Its signed ARM64 wire client uses
 the fixture libSystem and sends a 320×200 XRGB pattern in a 256800-byte
 unlinked file. Both layouts must match an independent full-frame model
-and receive buffer release, sync and close. Omitting the final commit
+and receive buffer release, sync and close. A second case uses an
+800×480 buffer at scale two for a 400×240 logical window. Its 1,537,920-byte
+file includes padding. The output clips the rightmost 64 pixels because the
+window starts at physical x=64. Omitting the final commit
 must leave the background unchanged. This exercises the Wayland protocol
 directly. Running a libwayland application is a separate check.
 
