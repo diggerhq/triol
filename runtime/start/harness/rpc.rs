@@ -130,6 +130,7 @@ pub unsafe extern "C" fn c05_rpc(
     let d = &m.data;
     enum Reply {
         Destroy(u32),
+        Member(u32, u32),
         Mapping(u64, u64),
         Release(u64, u64),
         Port(u32),
@@ -183,6 +184,9 @@ pub unsafe extern "C" fn c05_rpc(
             && m.desc[0].disp == COPY_SEND =>
         {
             anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
+        }
+        3226 | 3227 if !m.complex && m.len == 16 && d[..8] == NDR => {
+            Ok(Reply::Member(word(d, 8), word(d, 12)))
         }
         3205 if !m.complex && m.len == 12 && d[..8] == NDR => {
             let name = word(d, 8);
@@ -250,7 +254,7 @@ pub unsafe extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3205 | 3418 | 3801 | 3802 | 4800 | 4801 | 4811 | 3409 => {
+        200 | 206 | 1000 | 3205 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800 | 4801 | 4811 | 3409 => {
             Err(MIG_BAD_ARGUMENTS as u32)
         }
         _ => Err(MIG_BAD_ID as u32),
@@ -259,17 +263,24 @@ pub unsafe extern "C" fn c05_rpc(
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
         Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
-        Ok(Reply::Destroy(_) | Reply::Release(..)) | Err(_) => (36, 0),
+        Ok(Reply::Member(..) | Reply::Destroy(_) | Reply::Release(..)) | Err(_) => (36, 0),
     };
     if (args[3] as u32 as usize) < size + TRAILER_SIZE {
         return RCV_TOO_LARGE;
     }
+    let insert_member = m.id == 3226;
     buf.fill(0);
     buf[0..4].copy_from_slice(&(flags | ((PORT_SEND_ONCE as u32) << 8)).to_le_bytes());
     buf[4..8].copy_from_slice(&(size as u32).to_le_bytes());
     buf[12..16].copy_from_slice(&m.local.to_le_bytes());
     buf[20..24].copy_from_slice(&m.id.wrapping_add(REPLY_ID_DELTA).to_le_bytes());
     let (offset, bytes) = match result {
+        Ok(Reply::Member(name, set)) => {
+            let status = ports.ipc.change_member(task, name, set, insert_member);
+            buf[24..32].copy_from_slice(&NDR);
+            buf[32..36].copy_from_slice(&status.to_le_bytes());
+            (0, 0)
+        }
         Ok(Reply::Destroy(name)) => {
             // The C entry point checked 44 writable bytes before dispatch.
             // Destroy only after the receive capacity check above.

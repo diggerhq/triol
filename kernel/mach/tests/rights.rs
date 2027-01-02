@@ -251,6 +251,8 @@ fn failed_transfer_rolls_back_every_right() {
     let s = ipc.insert_send(a, p, b).unwrap();
     let r = ipc.alloc_receive(b).unwrap();
     let g1 = ipc.alloc_receive(b).unwrap();
+    let set = ipc.alloc_set(b).unwrap();
+    assert_eq!(ipc.change_member(b, g1, set, true), 0);
     let names = ipc.live_names(b);
     let ports = ipc.live_ports();
     // Header rights and the first descriptor copy in, then the second descriptor fails.
@@ -289,6 +291,7 @@ fn failed_transfer_rolls_back_every_right() {
         "moved send right restored"
     );
     assert_eq!(ipc.live_kmsgs(), 0);
+    assert_eq!(ipc.change_member(b, g1, set, false), KERN_SUCCESS);
     // Moving the same single right twice fails as a whole.
     let twice = [
         Desc {
@@ -553,5 +556,67 @@ fn destroying_send_and_once_names_leaves_receiver_alive() {
     assert_eq!(ipc.deallocate(b, s), KERN_INVALID_NAME);
     assert_eq!(ipc.queued(a, p), Some(0));
     assert_eq!(ipc.queued(b, reply), Some(0));
+    ok(&ipc);
+}
+
+#[test]
+fn set_memberships_follow_local_receive_rights() {
+    let (mut ipc, a, b) = two();
+    let p = ipc.alloc_receive(a).unwrap();
+    let x = ipc.alloc_set(a).unwrap();
+    let y = ipc.alloc_set(a).unwrap();
+    let q = ipc.insert_send(a, p, b).unwrap();
+    let z = ipc.alloc_set(b).unwrap();
+    assert_eq!(ipc.change_member(b, q, z, true), KERN_INVALID_RIGHT);
+    assert_eq!(ipc.change_member(a, p, p, true), KERN_INVALID_RIGHT);
+    assert_eq!(
+        ipc.change_member(a, p, PORT_NULL, false),
+        KERN_INVALID_RIGHT
+    );
+    assert_eq!(ipc.insert_send(a, x, b), None);
+    assert_eq!(ipc.change_member(a, p, x, false), KERN_NOT_IN_SET);
+    assert_eq!(ipc.change_member(a, p, x, true), 0);
+    assert_eq!(ipc.change_member(a, p, y, true), 0);
+    assert_eq!(ipc.change_member(a, p, x, true), KERN_ALREADY_IN_SET);
+    assert_eq!(ipc.change_member(a, p, x, false), 0);
+    assert_eq!(ipc.change_member(a, p, x, false), KERN_NOT_IN_SET);
+    assert_eq!(ipc.change_member(a, p, y, true), KERN_ALREADY_IN_SET);
+    ok(&ipc);
+    assert_eq!(ipc.mod_refs(a, y, RIGHT_PORT_SET, -1), 0);
+    let fresh = ipc.alloc_set(a).unwrap();
+    assert_ne!(fresh, y);
+    assert_eq!(ipc.change_member(a, p, y, true), KERN_INVALID_NAME);
+    assert_eq!(ipc.change_member(a, p, fresh, false), KERN_NOT_IN_SET);
+    assert_eq!(ipc.change_member(a, p, fresh, true), 0);
+    assert_eq!(ipc.destroy_name(a, p), 0);
+    ok(&ipc);
+    ipc.destroy_task(a);
+    ipc.destroy_task(b);
+    ok(&ipc);
+}
+
+#[test]
+fn moving_receive_removes_membership_even_when_send_name_survives() {
+    let (mut ipc, t, _) = two();
+    let p = ipc.alloc_receive(t).unwrap();
+    let dest = ipc.alloc_receive(t).unwrap();
+    let set = ipc.alloc_set(t).unwrap();
+    assert_eq!(ipc.insert_send(t, p, t), Some(p));
+    assert_eq!(ipc.change_member(t, p, set, true), 0);
+    send(
+        &mut ipc,
+        t,
+        (dest, MAKE_SEND),
+        (0, 0),
+        Some(&[Desc {
+            name: p,
+            disp: MOVE_RECEIVE,
+        }]),
+        b"move",
+    )
+    .unwrap();
+    ok(&ipc);
+    assert_eq!(recv(&mut ipc, t, dest).unwrap().desc[0].0, p);
+    assert_eq!(ipc.change_member(t, p, set, false), KERN_NOT_IN_SET);
     ok(&ipc);
 }

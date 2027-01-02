@@ -24,6 +24,8 @@ struct sweep_row { kern_return_t (*fn)(void); u32 id; const char *name; };
 /* MIG routines called directly (C names = Mach-O names minus one underscore, syms.ld). */
 void mig_put_reply_port(u32);
 u32 mig_get_reply_port(void);
+kern_return_t mach_port_insert_member(u32, u32, u32);
+kern_return_t mach_port_extract_member(u32, u32, u32);
 kern_return_t mach_port_destroy(u32, u32);
 kern_return_t task_info(u32, u32, void *, u32 *);
 kern_return_t host_info(u32, u32, void *, u32 *);
@@ -522,6 +524,21 @@ static void mig_exact(void) {
   serve(destroy_req, sizeof destroy_req, stale, sizeof stale);
   kr = mach_port_destroy(FAKE_TASK, 0x12345678);
   check("mig_destroy_stale_name", kr == 15 && kernel_clean(k0));
+
+  static const u8 add_req[] = {W(0x1513), W(40), W(FAKE_TASK), W(0), W(0),
+                               W(3226), NDR, W(0x103), W(0x203)};
+  static const u8 del_req[] = {W(0x1513), W(40), W(FAKE_TASK), W(0), W(0),
+                               W(3227), NDR, W(0x103), W(0x203)};
+  static const u8 added[] = {REPLY_HDR(36, 3326), W(0)};
+  static const u8 missing[] = {REPLY_HDR(36, 3327), W(12)};
+  k0 = kst();
+  serve(add_req, sizeof add_req, added, sizeof added);
+  kr = mach_port_insert_member(FAKE_TASK, 0x103, 0x203);
+  check("mig_insert_member", kr == 0 && kst().last_rcv_size == 44 && kernel_clean(k0));
+  k0 = kst();
+  serve(del_req, sizeof del_req, missing, sizeof missing);
+  kr = mach_port_extract_member(FAKE_TASK, 0x103, 0x203);
+  check("mig_extract_absent", kr == 12 && kernel_clean(k0));
 
   /* Per-thread reply port: a thread block gets its own, the main slot is untouched. */
   static u64 block[4] __attribute__((aligned(16)));

@@ -85,8 +85,11 @@ or returns `*_TIMED_OUT` after the deadline, or `MACH_RCV_PORT_DIED` when the po
   `MACH_SEND_INVALID_RIGHT`; XNU accepts and marks it circular.
 - On a body copy-in failure XNU may destroy already copied-in header rights; this model
   restores them. Not verified against XNU.
-- Not modelled: notifications (no-senders, send-once, dead-name, port-destroyed), port
-  sets, `MACH_RCV_LARGE`, out-of-line memory and port arrays, vouchers, priorities,
+- A set takes one local name. A receive right can belong to multiple sets.
+  Destroying a set removes its links before slot reuse. Moving a receive right
+  drops its memberships, and failed transfers roll them back.
+- Not modelled: notifications (no-senders, send-once, dead-name, port-destroyed), receiving
+  on sets, `MACH_RCV_LARGE`, out-of-line memory and port arrays, vouchers, priorities,
   message to kernel objects (task-port MIG, needs F05), `mach_msg2` (-47).
 - Fixed sizes: 8 tasks, 64 ports, 32 names per task, 32 messages in flight, 4 descriptors
   and 256 inline bytes per message.

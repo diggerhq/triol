@@ -69,6 +69,8 @@ struct Entry {
     gen: u8,
     port: u16,
     recv: bool,
+    set: bool,
+    sets: u32, // set slots in this task, only meaningful on a receive right
     send: u32,
     once: bool,
     dead: u32,
@@ -78,6 +80,8 @@ const ENTRY0: Entry = Entry {
     gen: 3,
     port: 0,
     recv: false,
+    set: false,
+    sets: 0,
     send: 0,
     once: false,
     dead: 0,
@@ -286,7 +290,7 @@ impl Ipc {
         self.spaces[t.0 as usize]
             .entries
             .iter()
-            .position(|e| e.used && !e.once && e.dead == 0 && e.port == port)
+            .position(|e| e.used && !e.set && !e.once && e.dead == 0 && e.port == port)
     }
 
     // ---------- ports ----------
@@ -322,6 +326,50 @@ impl Ipc {
         let i = self.new_entry(t, p)?;
         self.entry(t, i).recv = true;
         Some(self.name(t, i))
+    }
+
+    /// A set occupies a name slot, without a sendable port or message queue.
+    pub fn alloc_set(&mut self, t: TaskId) -> Option<u32> {
+        const {
+            assert!(MAX_NAMES <= u32::BITS as usize);
+        }
+        self.space(t)?;
+        let i = self.new_entry(t, 0)?;
+        self.entry(t, i).set = true;
+        Some(self.name(t, i))
+    }
+
+    /// Links belong to the receive right and never travel with a message.
+    pub fn change_member(&mut self, t: TaskId, name: u32, set: u32, insert: bool) -> u32 {
+        if matches!(name, PORT_NULL | PORT_DEAD) || matches!(set, PORT_NULL | PORT_DEAD) {
+            return KERN_INVALID_RIGHT;
+        }
+        let Some(i) = self.lookup(t, name) else {
+            return KERN_INVALID_NAME;
+        };
+        if !self.entry(t, i).recv {
+            return KERN_INVALID_RIGHT;
+        }
+        let Some(j) = self.lookup(t, set) else {
+            return KERN_INVALID_NAME;
+        };
+        if !self.entry(t, j).set {
+            return KERN_INVALID_RIGHT;
+        }
+        let bit = 1u32 << j;
+        let links = &mut self.entry(t, i).sets;
+        if insert {
+            if *links & bit != 0 {
+                return KERN_ALREADY_IN_SET;
+            }
+            *links |= bit;
+        } else {
+            if *links & bit == 0 {
+                return KERN_NOT_IN_SET;
+            }
+            *links &= !bit;
+        }
+        KERN_SUCCESS
     }
 
     /// `task_self_trap`: a send right to `t`'s own task port, merged into one name.
@@ -378,7 +426,7 @@ impl Ipc {
                 }
                 for i in 0..MAX_NAMES {
                     let e = self.spaces[t].entries[i];
-                    if !e.used || e.port != p || e.dead > 0 {
+                    if !e.used || e.set || e.port != p || e.dead > 0 {
                         continue;
                     }
                     let dead = if e.once { 1 } else { e.send };
@@ -473,6 +521,12 @@ impl Ipc {
         };
         let e = self.spaces[t.0 as usize].entries[i];
         self.free_entry(t, i);
+        if e.set {
+            for entry in &mut self.spaces[t.0 as usize].entries {
+                entry.sets &= !(1u32 << i);
+            }
+            return KERN_SUCCESS;
+        }
         if e.dead != 0 {
             return KERN_SUCCESS;
         }
@@ -538,6 +592,13 @@ impl Ipc {
         let e = self.spaces[t.0 as usize].entries[i];
         let d = i64::from(delta);
         match right {
+            RIGHT_PORT_SET if e.set => {
+                return match delta {
+                    0 => KERN_SUCCESS,
+                    -1 => self.destroy_name(t, name),
+                    _ => KERN_INVALID_VALUE,
+                }
+            }
             RIGHT_RECEIVE => {
                 if !e.recv {
                     return KERN_INVALID_RIGHT;
@@ -640,6 +701,7 @@ impl Ipc {
             MOVE_RECEIVE if e.recv && !matches!(slot, Slot::Dest) => {
                 let ent = self.entry(t, i);
                 ent.recv = false;
+                ent.sets = 0;
                 if ent.send == 0 {
                     self.free_entry(t, i);
                 }
@@ -973,15 +1035,27 @@ impl Ipc {
                 if !e.used {
                     continue;
                 }
-                let kinds =
-                    u32::from(e.recv || e.send > 0) + u32::from(e.once) + u32::from(e.dead > 0);
+                if e.sets != 0
+                    && (!e.recv
+                        || sp
+                            .entries
+                            .iter()
+                            .enumerate()
+                            .any(|(j, f)| e.sets & (1 << j) != 0 && !(f.used && f.set)))
+                {
+                    return Err("invalid port-set membership");
+                }
+                let kinds = u32::from(e.set)
+                    + u32::from(e.recv || e.send > 0)
+                    + u32::from(e.once)
+                    + u32::from(e.dead > 0);
                 if kinds != 1 {
                     return Err("entry mixes right kinds or is empty");
                 }
                 if e.send > UREFS_MAX || e.dead > UREFS_MAX {
                     return Err("urefs above UREFS_MAX");
                 }
-                if e.dead > 0 {
+                if e.dead > 0 || e.set {
                     continue;
                 }
                 let p = e.port as usize;
@@ -990,7 +1064,7 @@ impl Ipc {
                 }
                 if !e.once
                     && sp.entries.iter().enumerate().any(|(j, f)| {
-                        j != i && f.used && !f.once && f.dead == 0 && f.port == e.port
+                        j != i && f.used && !f.set && !f.once && f.dead == 0 && f.port == e.port
                     })
                 {
                     return Err("two send/receive names for one port in one space");
