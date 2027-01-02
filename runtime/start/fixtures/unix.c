@@ -52,6 +52,57 @@ static int check_errors(long fd) {
 static long events(long fd, struct event64 *in, struct event64 *out, word flags) {
   return submit(369, fd, in, out, flags);
 }
+static word trap(long selector, word a, word b, word c, word d, word e) {
+  register word x0 __asm__("x0") = a;
+  register word x1 __asm__("x1") = b;
+  register word x2 __asm__("x2") = c;
+  register word x3 __asm__("x3") = d;
+  register word x4 __asm__("x4") = e;
+  register word x5 __asm__("x5") = 0;
+  register word x6 __asm__("x6") = 0;
+  register long nr __asm__("x16") = selector;
+  __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
+                   "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
+  return x0;
+}
+
+static unsigned destroy_port(unsigned task, unsigned reply, unsigned name) {
+  unsigned req[11] = {0x1513, 36, task, reply, 0, 3205, 0, 1, name};
+  if (trap(-31, (word)req, 3, 36, 44, reply)) return ~0u;
+  return req[8];
+}
+static int check_ports(void) {
+  unsigned reply = trap(-26,0,0,0,0,0);
+  unsigned task = trap(-28,0,0,0,0,0), set = 0, port = 0;
+  const word guard = 0x123456789abcdef0ul;
+  struct { unsigned flags, limit; word reserved[2]; } options = {0x33,1,{0,0}};
+  if (trap(-16,task,3,(word)&set,0,0) || !set) return 83;
+  options.limit = ~0u;
+  for (int i=0; i<40; i++)
+    if (trap(-24,task,(word)&options,guard,(word)&port,0) != 18 || port) return 91;
+  options.limit = 1;
+  for (int i=0; i<40; i++) {
+    if (trap(-24,task,(word)&options,guard,(word)&port,0) || !port ||
+        trap(-22,task,port,set,0,0)) return 84;
+    if (destroy_port(task,reply,port) != 17 || !trap(-25,task,port,-1,guard ^ (1ul << 40),0) ||
+        trap(-22,task,port,set,0,0) != 11) return 85;
+    if (trap(-25,task,port,-1,guard,0) || trap(-22,task,port,set,0,0) != 15) return 86;
+    options.flags = 0x31;
+  }
+  if (trap(-24,task,1,guard,(word)&port,0) != 1 ||
+      trap(-24,task,(word)&options,guard,1,0) != 1) return 87;
+  word idle = 123;
+  for (int i=0; i<40; i++) {
+    unsigned timer = trap(-91,0,0,0,0,0);
+    if (!timer || trap(-22,task,timer,set,0,0) ||
+        trap(-23,task,timer,set,0,0)) return 88;
+    if (trap(-94,timer,(word)&idle,0,0,0) || idle ||
+        trap(-93,timer,1,0,0,0) != 46) return 89;
+    if ((i%2 ? destroy_port(task,reply,timer) : trap(-92,timer,0,0,0,0)) || !trap(-92,timer,0,0,0,0) ||
+        !trap(-92,set,0,0,0,0)) return 90;
+  }
+  return 0;
+}
 static int check_queue(void) {
   long kq = call(362, 0, 0, 0);
   if (kq != 4 || call(92, kq, 2, 1) || call(92, kq, 1, 0) != 1) return 61;
@@ -93,7 +144,9 @@ int main(void) {
   struct address name = {sizeof(name), 1, "/tmp/wayland-0"};
   long listener = call(97, 1, 1, 0);
   if (listener == -78) return 78;
-  int failure = check_queue();
+  int failure = check_ports();
+  if (failure) return failure;
+  failure = check_queue();
   if (failure) return failure;
   struct { unsigned version, flags; word serial, label; } cfg = {2, 0, 32, 48};
   if (call(368, 0x400, 1, sizeof(cfg)) != -14 ||

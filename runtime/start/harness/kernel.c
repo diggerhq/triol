@@ -518,6 +518,28 @@ static void serve(u64 kind, u64 *f) {
   }
   if (ec == 0x15 && (esr & 0xffff) == 0x80) {
     u64 nr = f[16];
+#ifdef C05_UNIX
+    if (thread_ready && (nr == (u64)-24 || nr == (u64)-25 ||
+                         (nr >= (u64)-95 && nr <= (u64)-91))) {
+      extern u32 c05_runloop(struct ports *, long, const u64 *, const u32 *, u32 *);
+      u32 opts[6] = {0}, name = 0;
+      if ((nr == (u64)-24 && (c05_copyin(f[1], (u8 *)opts, sizeof opts) ||
+                              !user_writable(f[3], sizeof name))) ||
+          (nr == (u64)-94 && f[1] && !user_writable(f[1], sizeof(u64)))) {
+        f[0] = 1; /* KERN_INVALID_ADDRESS */
+        return;
+      }
+      u32 status = c05_runloop(&C05_PORTS, (long)nr, f, opts, &name);
+      if (!status && nr == (u64)-24)
+        c05_copyout(f[3], (const u8 *)&name, sizeof name);
+      if (!status && nr == (u64)-94 && f[1]) {
+        const u64 idle = 0;
+        c05_copyout(f[1], (const u8 *)&idle, sizeof idle);
+      }
+      f[0] = status;
+      return;
+    }
+#endif
     if (thread_ready && nr == (u64)-31) {
       f[0] = task_rpc(f);
       return;
