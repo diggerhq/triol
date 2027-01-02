@@ -1,0 +1,10 @@
+unsigned 8a24fcf1120caa3191d1165916b7e79a0645fab47c8ed94d03f730eea7493b54 commands 0x19 0x19 0x19 0x19 0x80000034 0x80000033 0x2 0xb 0xe 0x32 0x80000028 0x26 0x29
+signed 6523d356bc8448f678e97ca661ca57e89d3caf61c6301c476ed99276904986c8 commands 0x19 0x19 0x19 0x19 0x80000034 0x80000033 0x2 0xb 0xe 0x32 0x80000028 0x26 0x29 0x1d
+v=0 signed=false slide=0x100000000 pages=3 maps=3 loaded pc=0x100004300
+v=0 signed=false slide=0x80000c000 pages=3 maps=3 loaded pc=0x800010300
+v=0 signed=true slide=0x100000000 pages=0 maps=0 UnsupportedCommand image=/bin/pair cmd=0x1d
+v=0 signed=true slide=0x80000c000 pages=0 maps=0 UnsupportedCommand image=/bin/pair cmd=0x1d
+mutant: map __TEXT before validation
+v=0 signed=true slide=0x100000000 pages=1 maps=1 UnsupportedCommand image=/bin/pair cmd=0x1d
+v=0 signed=true slide=0x80000c000 pages=1 maps=1 UnsupportedCommand image=/bin/pair cmd=0x1d
+PASS: early __TEXT mapping rejected at both slides

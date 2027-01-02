@@ -1,0 +1,17 @@
+[package]
+name = "codesig-probe"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "probe"
+path = "probe.rs"
+
+[dependencies]
+tirol-link-plan = { path = "../../../runtime/plan" }
+tirol-linker = { path = "../../../runtime/linker" }
+tirol-memory = { path = "../../../kernel/memory" }
+
+[workspace]
