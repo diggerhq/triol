@@ -94,6 +94,8 @@ def native(a, extra=(), clients=(), prepare=sources, library_flags=(), module_fl
         ("buttons", ["-parse-as-library", HERE / "Client.swift"]),
         ("layout", [layout.HERE / "Client.swift"]),
     ]:
+        # A prepare() scratch directory must not take a client's output path.
+        require(f"{client} output free", (work / client).exists(), False)
         subprocess.run(
             [*flags, "-lSwiftUI", *files, "-o", client], cwd=work, check=True
         )

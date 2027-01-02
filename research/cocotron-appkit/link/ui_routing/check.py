@@ -269,6 +269,20 @@ def private(work, sources, names, target):
     require("private copies", sorted(n for n in names if (target / n).exists()), sorted(names))
 
 
+def lifecycle_sources(work, sources, target):
+    """Lifecycle scopes follow structural identity (ui_lifecycle README)."""
+    # Not work / "lifecycle": on Linux that path is the lifecycle client's output.
+    scratch = work / "lifecycle-src"
+    scratch.mkdir()
+    private(work, sources, ["Structure.swift", "Items.swift"], scratch)
+    for name in ("structure", "items"):
+        subprocess.run(["patch", "-p1", "-F0", "-d", scratch, "-i", lifecycle / (name + ".patch")], check=True)
+    if target:
+        # The Linux routing build has no DrawingHost.swift.
+        subprocess.run(["patch", "-p1", "-F0", "-d", work, "-i", lifecycle / "drawinghost.patch"], check=True)
+    return scratch
+
+
 def prepare(a, work, target):
     sources, pins = image.prepare(a, work, target)
     if scroll:
@@ -299,15 +313,7 @@ def prepare(a, work, target):
         if group:
             subprocess.run(["patch", "-F0", layout, group / "layout.patch"], check=True)
     if lifecycle:
-        # Lifecycle scopes follow structural identity (ui_lifecycle README).
-        scratch = work / "lifecycle"
-        scratch.mkdir()
-        private(work, sources, ["Structure.swift", "Items.swift"], scratch)
-        for name in ("structure", "items"):
-            subprocess.run(["patch", "-p1", "-F0", "-d", scratch, "-i", lifecycle / (name + ".patch")], check=True)
-        if target:
-            # The Linux routing build has no DrawingHost.swift.
-            subprocess.run(["patch", "-p1", "-F0", "-d", work, "-i", lifecycle / "drawinghost.patch"], check=True)
+        lifecycle_sources(work, sources, target)
     if field:
         inputs(work, sources)
     if attributed:

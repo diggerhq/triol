@@ -128,7 +128,7 @@ repository root, so a source archive for it must include runtime/oslog.
 | `--hover` | [ui_hover](../ui_hover/README.md) | 5 | Hover.swift, layout.patch after transition's, host; the client demands the View witness table (WP) instead of the conformance (Mc), and both are exported |
 | `--values` | [ui_value_animation](../ui_value_animation/README.md) | 4 | ValueAnimation, Variadic and RuntimeLog sources; RuntimeLog.modulemap for SwiftUI and clients; two metadata accessors as support; Linux links runtime/oslog; Darwin takes `_os_log_create` from libSystem |
 | `--safe-area` | [ui_safe_area](../ui_safe_area/README.md) | 5 | SafeArea.swift, layout.patch after hover's, host; one accessor as support |
-| `--lifecycle` | [ui_lifecycle](../ui_lifecycle/README.md) | 6 | Lifecycle sources; private Structure.swift and Items.swift with its patches; drawinghost.patch for the target; support.txt; OpenCombine from the ui_observation output on Linux; Combine for the strict client |
+| `--lifecycle` | [ui_lifecycle](../ui_lifecycle/README.md) | 6 | Lifecycle sources; private Structure.swift and Items.swift patched in `lifecycle-src` (the Linux work directory's `lifecycle` is the client; tests/test_routing_outputs.py); drawinghost.patch for the target; support.txt; OpenCombine from the ui_observation output on Linux; Combine for the strict client |
 
 A combined Linux build of all six on this base passes all fifteen hosts: the
 mono host is built in-module, and the other fourteen are built as separate
