@@ -41,11 +41,22 @@ CPU frames, display and display input. It does not include other kernel
 changes. Four SHA-256 checked fonts plus sample/message take 4,194
 512-byte blocks. The default display pool has 4,096. This test doubles
 the pool in the private tree while retaining the 4,096-block per-file
-limit. An 800 × 600 XRGB buffer needs 3,750 of the 3,998 remaining
-blocks. This is a capacity calculation, not a live scanout test.
+limit. The signed fixture writes an 800 × 600 XRGB file using 3,750
+blocks, fills the remaining 248 blocks in another file and requires
+ENOSPC on the next byte. At capacity it checks all four fonts by
+length and FNV-1a through their absolute paths and compares every
+pixel in the open file. After closing the frame it requires EFBIG for
+a write at the per-file limit while space is available.
 
-The signed fixture checks length and FNV-1a readback through absolute
-paths on both slides before ordinary C05 startup checks. Exit codes
-81–84 identify the failed font in regular, bold, mono, mono bold order.
-The test covers initial file contents only. It neither enforces read-only
-files nor tests FreeType in the guest.
+With the 248 blocks still allocated, the standard xrgb.c presenter
+writes the pattern to a fresh unlinked VFS file. The peer copies its
+contents into a separate display allocation through peer.rs snapshot.
+The fixture rechecks the fonts after commit. The host checks the whole
+output fingerprint on both slides. For scale 2 the pattern starts at
+(64, 48) and clips at the screen edge. Each pixel inside has BGRA
+bytes (x XOR y, y, x, 255) using local coordinates modulo 256.
+The remaining pixels have BGRA bytes (54, 43, 29, 255).
+
+Exit codes 81–84 identify a failed font in regular, bold, mono,
+mono bold order. The test does not enforce read-only font files or
+exercise FreeType in the guest.

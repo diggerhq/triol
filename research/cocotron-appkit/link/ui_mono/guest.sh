@@ -13,6 +13,7 @@ sh guest/build.sh "$out"
 sh fixtures/build.sh "$out"
 clang --target=arm64-apple-macos14 -ffreestanding -fno-builtin -fno-stack-protector -O2 \
     -I fixtures -c "$here/font_probe.c" -o "$out/font_probe.o"
+clang --target=arm64-apple-macos14 -ffreestanding -fno-builtin -fno-stack-protector -O2 -c fixtures/xrgb.c -o "$out/xrgb.o"
 python3 -IB - "$out" "$host" <<'PY'
 from pathlib import Path
 import runpy
@@ -30,7 +31,7 @@ subprocess.run(ld + ["-fixup_chains", "-dylib", "-install_name", run["LIBSYS"], 
 subprocess.run(classic + ["-dylib", "-install_name", run["FIX"], *version,
                           "-o", fix, out / "fix.o", system], check=True)
 subprocess.run(classic + ["-pagezero_size", "0x4000", "-o", main, out / "prog_s.o",
-                          out / "font_probe.o", system, fix], check=True)
+                          out / "font_probe.o", out / "xrgb.o", system, fix], check=True)
 files = {p.name: str(p) for p in (system, fix, main, out / "dyld")}
 files["tstart"] = sys.argv[2]
 for label, slides in run["SLIDES"].items():
@@ -40,7 +41,9 @@ for label, slides in run["SLIDES"].items():
         raise RuntimeError((info, err))
     serial = run["qemu"](dest, str(out / "kernel.elf"), 45, cpu_frames=True)
     (dest / "serial.log").write_text(serial)
-    if "C05 K EXIT status=37 via=libSystem" not in serial:
+    # Scale 2, clipped at the output edge from (64,48), BGRA framebuffer.
+    if ("C05 DISPLAY mapped=1 hash=4b2ffcd7debef865" not in serial or
+            "C05 K EXIT status=37 via=libSystem" not in serial or "el1_traps=0 done" not in serial):
         raise RuntimeError(serial[-500:])
-    print("PASS", label, "four font lengths and fingerprints")
+    print("PASS", label, "four fonts, XRGB readback, 248 spare blocks, ENOSPC, EFBIG and scanout")
 PY
