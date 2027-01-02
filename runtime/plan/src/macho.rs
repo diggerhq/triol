@@ -207,6 +207,15 @@ pub struct Image<'a> {
 }
 
 impl<'a> Image<'a> {
+    // A command selects a parsing budget only. C03 checks the signature
+    // and repeats the plan before mapping.
+    pub(crate) fn large_dylib(&self, aliases: bool, large_store: bool) -> bool {
+        aliases
+            && large_store
+            && self.kind == Kind::Dylib
+            && self.ignored.contains(&LC_CODE_SIGNATURE)
+    }
+
     /// Address of the Mach header (the segment mapping file offset 0), unslid.
     pub fn base(&self) -> u64 {
         self.segments

@@ -195,3 +195,37 @@ Tests can override both paths with the fontFiles SPI. Platform views and
 full private layout compatibility remain unverified. No artwork or font
 files are committed.
 Original Apache-2.0 code from public API shapes and measured local behavior.
+
+## Typed label runtime
+
+Append `--typed` to the presentation/replay.py invocation above and use
+a fresh output directory. This builds a standalone SwiftUI dylib from
+runtime/Label.swift, ui_localized/Key.swift, GlyphLine.swift and the
+FreeType and presentation objects. No diagnostic SwiftUI module or
+framework is an input. The only previous render inputs are the two
+independent host pixel references.
+
+The earlier renderer relies on a private view graph, reflection over
+tuple children and font files in /sample. The typed runtime instead
+composes two BitmapContent values directly, centers them vertically
+with four points of spacing and accepts a font path on the hosting view.
+The display client supplies the seeded regular font. Missing fonts and
+unknown symbol names must fail. NSBundle resolves the title, AppKit
+provides the icon and FreeType paints the glyphs. The pinned AppKit
+returns a rounded outline for the name plus. The checks verify that
+bitmap unchanged. They do not establish fidelity to a system plus glyph.
+
+The unchanged hosting/Client.swift compiled against this module and
+bound exactly the eight names in hosting/imports.txt. It exited zero on
+both signed layouts, exercising initialization, replacement and
+invalidation. The separate display client subclasses NSHostingView to
+paint the white background and count callbacks. Its super.draw renders
+the current root. Both title orders on both slides matched the full QMP
+frames 6cf0f0bcdf97d255 (Add) and 75db6fb8d2cd74a5 (I). All four stale
+controls kept the first submission while still observing the second draw.
+The display driver uses success exit 37. Each launch used 8,172 pages.
+
+This is a source-level runtime for freshly compiled typed clients. Its
+BitmapContent constraint and metadata are specific to this module. Do
+not use it with clients compiled for the View graph. It is neither a
+general SwiftUI replacement nor a Ghostty launch result.

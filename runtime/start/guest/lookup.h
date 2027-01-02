@@ -27,7 +27,9 @@ struct image_list {
 };
 _Static_assert(__builtin_offsetof(struct image_list, platform) == 320, "platform offset");
 static struct image_info records[MAX_IMAGES];
-static struct image_list list;
+_Static_assert(sizeof(struct image_list) == 328, "TASK_DYLD_INFO size");
+extern struct image_list list __attribute__((visibility("hidden")));
+__asm__(".zerofill __DATA,__all_image_info,_list,328,3");
 
 static const struct image_list *all_images(void) { return &list; }
 
@@ -46,6 +48,13 @@ static struct {
   u64 length;
   const char *path;
 } image_files[MAX_IMAGES];
+
+// Enumerate only the validated program closure, in handoff order.
+static u32 image_count(void) { return bound_count; }
+
+static const char *image_name(u32 index) {
+  return index < bound_count ? image_files[index].path : 0;
+}
 
 // Every program image stays loaded. C05 never grants write access to
 // originally read-only pages. Consult the immutable TST0 load commands,
@@ -252,6 +261,10 @@ static int lookup(const char *name, void **result) {
     return 0;
   if (matches(name, "__dyld_get_all_image_infos"))
     *result = (void *)all_images;
+  else if (matches(name, "__dyld_image_count"))
+    *result = (void *)image_count;
+  else if (matches(name, "__dyld_get_image_name"))
+    *result = (void *)image_name;
   else if (matches(name, "__dyld_darling_fork_prepare"))
     *result = (void *)fork_prepare;
   else if (matches(name, "__dyld_fork_child"))

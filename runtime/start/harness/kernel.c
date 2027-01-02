@@ -28,7 +28,11 @@ typedef unsigned char u8;
 #define MAX_PAGES 1536u
 #define LARGE_DESC_PA 0x47fc0000ul
 #define LARGE_PAGES 8192u
-_Static_assert((16 + 3 * LARGE_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
+/* Standalone only. No child catalog occupies 0x50000000 in this mode. */
+#define EXTENDED_PAGES 9216u
+_Static_assert(0x48000000ul + EXTENDED_PAGES * 16384ul <= 0x60000000ul,
+               "extended frames must fit in identity-mapped RAM");
+_Static_assert((16 + 3 * EXTENDED_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
                "large launch descriptor must fit before guest frames");
 _Static_assert(0x48000000ul + LARGE_PAGES * 16384ul <= 0x50000000ul,
                "large frames must fit before the catalog");
@@ -55,6 +59,8 @@ static u32 ntab;
 static u64 el0_traps, el1_traps, writes;
 static u64 exit_lo, exit_hi, pid;
 static u32 signing_status;
+static u64 dyld_info;
+u64 c05_dyld_info(void) { return dyld_info; }
 
 static void putc_(char c) {
   volatile u32 *dr = (volatile u32 *)UART;
@@ -223,21 +229,23 @@ static u64 *arena_entries;
 static u64 exec_pt[2][EXEC_PAGES] __attribute__((aligned(16384)));
 static u8 resident[2][ENT];
 #define ACTIVE_POOL (replaced == 2 ? (u8 *)0x4e000000ul : (u8 *)0x4c000000ul)
+#define SPARSE_PAGES EXEC_PAGES
 #define SPARSE (replaced != 0)
 #define ACTIVE_USED resident[replaced-1]
 #else
 /* Large launches use the same demand paging as exec, backed by the
  * ordinary initial pool. No child checkpoint exists in this profile. */
-static u64 large_pt[EXEC_PAGES] __attribute__((aligned(16384)));
+#define SPARSE_PAGES (16u * ENT)
+static u64 large_pt[SPARSE_PAGES] __attribute__((aligned(16384)));
 static u8 large_used[ENT];
 #define SPARSE (arena_entries == large_pt)
 #define ACTIVE_USED large_used
 #define ACTIVE_POOL pool
 #endif
-#define ARENA_COUNT (SPARSE ? EXEC_PAGES : ENT)
+#define ARENA_COUNT (SPARSE ? SPARSE_PAGES : ENT)
 
 static u64 *reservation(u64 va) {
-  if (!SPARSE || va - VM_BASE >= EXEC_PAGES * 16384ul) return 0;
+  if (!SPARSE || va - VM_BASE >= SPARSE_PAGES * 16384ul) return 0;
   u64 *p = arena_entries + ((va - VM_BASE) >> 14);
   return *p & ORIGINAL_RW ? p : 0;
 }
@@ -315,6 +323,30 @@ static u64 ticks_now(void) {
   return SYSREG_R(CNTVCT_EL0);
 }
 
+/* Mach -38 takes three 32-bit arguments. Use the same port lookup and
+ * atomic permit consumption as -36. Only an empty semaphore needs a timer. */
+static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
+  const u32 unsupported = 46, timed_out = 49;
+  if (nsec >= 1000000000u) return 18; /* KERN_INVALID_VALUE */
+  u32 unused = 0;
+  u32 status = c05_self_trap(&C05_PORTS, -36, port, 0, 0, 0, &unused);
+  if (status != unsupported) return status;
+  if (!sec && !nsec) return timed_out;
+#ifdef C05_WORKER
+  /* A peer could signal. Never spin with that peer unable to run. */
+  extern u32 c05_has_peer(const struct files *);
+  if (c05_has_peer(&C05_FILES)) return unsupported;
+#endif
+  /* Bound synchronous EL1 work as in runloop.rs. With a 32-bit frequency
+   * the product fits in u64. Round up so a partial tick never expires early. */
+  if (sec > 1 || (sec && nsec)) return unsupported;
+  if (!hz || hz > 0xfffffffful) return 5; /* KERN_FAILURE */
+  const u64 duration = sec ? hz : (hz * nsec + 999999999ul) / 1000000000ul;
+  const u64 start = ticks_now();
+  while (ticks_now() - start < duration) __asm__ volatile("yield");
+  return timed_out;
+}
+
 static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {
   const u64 now = ticks_now();
   if (!hz || hz > 0xfffffffful || now < wall_ticks) return 5;
@@ -388,6 +420,40 @@ static u64 *user_leaf(u64 va) {
   return (*p & 3) == PAGE ? p : 0;
 }
 
+/* Replace a private launch page with zero-filled anonymous memory in place.
+ * EL0 is stopped. Never change permissions, touch the arena or replace a
+ * permanent mapping. Launch pages outside the arena cannot be deallocated. */
+#define PERMANENT (1ul << 56)
+u32 c05_replace_page(u64 va, u64 reply) {
+  if (va >= (1ul << 47) || (va & 0x3fff)) return 4;
+  if (va - VM_BASE < ARENA_COUNT * 16384ul) return 46;
+  if (reply < va + 16384 && reply + 52 > va) return 4;
+  u64 *p = user_leaf(va);
+  if (!p) return 1;
+  if ((*p & (PERMANENT | ORIGINAL_RW | UXN | AP_RO)) != (ORIGINAL_RW | UXN | AP_RW))
+    return 2;
+  for (u64 i = 0; i < 16384; ++i) ((volatile u8 *)va)[i] = 0;
+  *p |= PERMANENT;
+  return 0;
+}
+
+/* Restrict one private launch page. A maximum is an upper bound,
+ * so never make a currently inaccessible page readable. */
+#define MAX_READ (1ul << 57)
+u32 c05_max_read(u64 va, u64 reply) {
+  if (va >= (1ul << 47) || (va & 0x3fff)) return 4;
+  if (va - VM_BASE < ARENA_COUNT * 16384ul) return 46;
+  if (reply < va + 16384 && reply + 44 > va) return 4;
+  u64 *p = user_leaf(va);
+  if (!p) return 1;
+  u64 required = ORIGINAL_RW | UXN;
+  if ((*p & required) != required) return 2;
+  *p |= MAX_READ;
+  if ((*p & AP_RO) == AP_RW) *p |= AP_RO;
+  __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  return 0;
+}
+
 /* Only change access bits on originally writable, non-executable pages.
  * EL1-only leaves retain ownership when EL0 requests PROT_NONE. */
 static u32 protect_user(u64 addr, u64 len, u32 prot) {
@@ -401,6 +467,7 @@ static u32 protect_user(u64 addr, u64 len, u32 prot) {
   for (u64 va = addr; va < addr + len; va += 0x4000) {
     u64 *p = user_leaf(va);
     if (!p) return 12; /* ENOMEM */
+    if ((prot & 2) && (*p & MAX_READ)) return 13;
     if ((*p & (ORIGINAL_RW | UXN)) != (ORIGINAL_RW | UXN)) return 13;
   }
   u64 access = prot & 2 ? AP_RW : prot & 1 ? AP_RO : AP_EL1RW;
@@ -445,9 +512,11 @@ static u32 anonymous_memory(u64 *f, int release) {
     f[0] = 0;
     return 0;
   }
-  /* RW, MAP_PRIVATE | MAP_ANON, optional MAP_UNIX03. */
+  /* As in F02, anonymous fd carries an optional top-byte VM tag.
+   * It identifies no file and does not change page permissions. */
+  u32 fd = (u32)f[4];
   if (f[0] || (u32)f[2] != 3 || ((u32)f[3] & ~0x40000u) != 0x1002 ||
-      (u32)f[4] != ~0u || f[5]) return 45;
+      (fd != ~0u && (fd & 0x00ffffffu)) || f[5]) return 45;
   if (length > capacity) return 12;
   u64 pages = (length + 0x3fff) >> 14;
   u64 free_pages = 0;
@@ -475,7 +544,10 @@ static u32 task_rpc(const u64 *f) {
   if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
   volatile u8 *user = (volatile u8 *)addr;
   for (u32 i = 0; i < send; ++i) msg[i] = user[i];
-  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, recv >= 56 && user_writable(addr, 56));
+  /* Check the complete reply before borrowing the arena for dispatch. */
+  u32 writable = recv >= 56 && user_writable(addr, 56) ? 56 :
+                 recv >= 52 && user_writable(addr, 52) ? 52 : 0;
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, writable);
   if (status) return status;
   u64 capacity = ARENA_COUNT * 16384ul;
   if (out[4] > sizeof names / sizeof names[0] || (out[4] && (out[1] != 0x4000 || out[3])) ||
@@ -512,8 +584,9 @@ static void fini(const char *what) {
 
 #ifdef C05_SINGLE_CHILD
 #include "child.h"
+#endif
 
-extern u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
+extern __attribute__((weak)) u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
 static u32 sysctl_call(const u64 *f) {
   int mib[12] = {0};
   u32 count = (u32)f[1];
@@ -529,7 +602,6 @@ static u32 sysctl_call(const u64 *f) {
   }
   return c05_sysctl(mib, f, len, SYSREG_R(CTR_EL0), hz);
 }
-#endif
 
 static void serve(u64 kind, u64 *f) {
   u64 esr = SYSREG_R(ESR_EL1), ec = esr >> 26, elr = f[31], spsr = f[32];
@@ -599,6 +671,10 @@ static void serve(u64 kind, u64 *f) {
       f[0] = task_rpc(f);
       return;
     }
+    if (thread_ready && nr == (u64)-38) {
+      f[0] = semaphore_timedwait((u32)f[0], (u32)f[1], (u32)f[2]);
+      return;
+    }
     if (thread_ready && (nr == (u64)-16 || nr == (u64)-21 || nr == (u64)-22 || nr == (u64)-23 ||
                          nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
                          nr == (u64)-29 || nr == (u64)-18 || nr == (u64)-33 || nr == (u64)-36)) {
@@ -615,12 +691,12 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
-#ifdef C05_SINGLE_CHILD
-    if (thread_ready && nr == 202) {
+    if (thread_ready && c05_sysctl && nr == 202) {
       f[0] = sysctl_call(f);
       if (f[0]) f[32] |= 1ul << 29;
       return;
     }
+#ifdef C05_SINGLE_CHILD
     if (thread_ready && child_call(nr, f)) return;
 #endif
     if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {
@@ -792,7 +868,17 @@ int c05_release_stack(u64 addr, u64 size) {
   u64 args[2] = {addr, size};
   return arena_entries ? anonymous_memory(args, 1) : 22;
 }
-extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *);
+u64 c05_workq_stack(u64 size, u64 guard) {
+  u64 args[6] = {0, size, 3, 0x1002, ~0u, 0};
+  if (!arena_entries || anonymous_memory(args, 0)) return 0;
+  /* K01 includes sub-page alignment padding below the usable stack. */
+  if (protect_user(args[0], guard & ~0x3ffful, 0)) {
+    c05_release_stack(args[0], size);
+    return 0;
+  }
+  return args[0];
+}
+extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *, u32);
 #endif
 
 void trap(u64 kind, u64 *f) {
@@ -800,13 +886,15 @@ void trap(u64 kind, u64 *f) {
 #ifdef C05_WORKER
   u64 esr = SYSREG_R(ESR_EL1);
   if (thread_ready && kind == 8 && !(f[32] & 15) && (esr >> 26) == 0x15 && (esr & 0xffff) == 0x80) {
-    if (f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
-        f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90)
+    u32 dispatch = f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
+        f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90 ||
+        f[16] == 367 || (f[16] == 368 && (f[0] == 0x20 || f[0] == 4));
+    if (dispatch)
       el0_traps++;
     else
       serve(kind, f);
     u64 tls[] = { SYSREG_R(TPIDRRO_EL0), SYSREG_R(TPIDR_EL0) };
-    c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls);
+    c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls, dispatch);
     SYSREG_W(TPIDRRO_EL0, tls[0]);
     SYSREG_W(TPIDR_EL0, tls[1]);
     __asm__ volatile("isb" ::: "memory");
@@ -826,10 +914,11 @@ void kmain(void) {
 #ifdef C05_SINGLE_CHILD
     die("large launch overlaps child memory");
 #else
-    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul ||
-        large[13] != LARGE_PAGES * 16384ul) die("bad large launch");
+    if (large[13] == EXTENDED_PAGES * 16384ul) limit = EXTENDED_PAGES;
+    else if (large[13] == LARGE_PAGES * 16384ul) limit = LARGE_PAGES;
+    else die("bad large launch");
+    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul) die("bad large launch");
     d = large;
-    limit = LARGE_PAGES;
 #endif
   }
   if (d[0] != DESC_MAGIC) die("bad launch descriptor");
@@ -845,7 +934,7 @@ void kmain(void) {
 #ifndef C05_SINGLE_CHILD
   if (d == large) {
     u64 *l2 = next_table(l1, VM_BASE >> 36);
-    for (u32 i = 0; i < EXEC_PAGES / ENT; ++i) {
+    for (u32 i = 0; i < SPARSE_PAGES / ENT; ++i) {
       u32 slot = ((VM_BASE >> 25) & (ENT - 1)) + i;
       if (l2[slot] & VALID) die("VM arena overlap");
       l2[slot] = (u64)(large_pt + i * ENT) | TABLE;
@@ -872,6 +961,17 @@ void kmain(void) {
   __asm__ volatile("isb");
   if (flags & 4) {
     install_initial_thread(d[14]);
+#ifndef C05_SINGLE_CHILD
+    /* Snapshot only standalone launch metadata. Never reuse it after exec. */
+    if (x0 < (1ul << 47) && !(x0 & 0x3fff) && user_readable(x0, 16384)) {
+      const volatile u32 *header = (const volatile u32 *)x0;
+      if (header[0] == 0x30485354 && header[2] >= 128 && header[2] <= 16384 - 8 &&
+          (header[3] & 4)) {
+        u64 info = *(const volatile u64 *)(x0 + 16384 - 8);
+        if (info && !(info & 7) && user_writable(info, 328)) dyld_info = info;
+      }
+    }
+#endif
     if (d[15] > 0xfffffffful) die("invalid signing status");
     signing_status = (u32)d[15];
     hz = SYSREG_R(CNTFRQ_EL0);
