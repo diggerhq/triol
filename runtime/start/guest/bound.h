@@ -2,13 +2,25 @@
  * can borrow an already mapped dylib without running its initializers again. */
 static u32 opens[MAX_IMAGES];
 
+// C05 has one startup thread. Keep only static messages, never pointers
+// into caller-owned paths, symbol names or transient stack storage.
+static const char *pending_error;
+
+static const char *take_bound_error(void) {
+  const char *message = pending_error;
+  pending_error = 0;
+  return message;
+}
+
 static void *open_bound(const char *path, int mode, void *caller) {
   (void)caller;
+  pending_error = "dlopen: image unavailable or invalid mode";
   // Darwin LAZY or NOW, optionally GLOBAL and/or NOLOAD. All binds are eager.
   if (!path || (mode & ~0x1b) || ((mode & 3) != 1 && (mode & 3) != 2))
     return 0;
   for (u32 i = 1; i < bound_count; ++i) {
     if (matches(path, image_files[i].path) && opens[i] != ~0u) {
+      pending_error = 0;
       ++opens[i];
       return &opens[i];
     }
@@ -24,7 +36,11 @@ static u32 handle_index(void *handle) {
 
 static int close_bound(void *handle) {
   u32 i = handle_index(handle);
-  if (!i) return -1;
+  if (!i) {
+    pending_error = "dlclose: invalid handle";
+    return -1;
+  }
+  pending_error = 0;
   --opens[i];
   return 0;
 }
@@ -40,8 +56,7 @@ static void *direct_export(u32 i, const u8 *trie, u64 size, const char *name) {
   return segment_path(address, 1, 0) == image_files[i].path ? address : 0;
 }
 
-static void *symbol_bound(void *handle, const char *name, void *caller) {
-  (void)caller;
+static void *find_bound_symbol(void *handle, const char *name) {
   u32 i = handle_index(handle);
   if (!i || !name || !*name) return 0;
   const u8 *file = image_files[i].data;
@@ -63,4 +78,11 @@ static void *symbol_bound(void *handle, const char *name, void *caller) {
     at += size;
   }
   return 0;
+}
+
+static void *symbol_bound(void *handle, const char *name, void *caller) {
+  (void)caller;
+  void *address = find_bound_symbol(handle, name);
+  pending_error = address ? 0 : "dlsym: symbol unavailable or invalid handle";
+  return address;
 }

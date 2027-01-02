@@ -1,4 +1,8 @@
+#if canImport(Darwin)
+import Darwin
+#else
 import Glibc
+#endif
 enum Platform {
     static let pageSize = Int(getpagesize())
     static func roundDownToMultipleOfPageSize(_ n: Int) -> Int { n - n % pageSize }

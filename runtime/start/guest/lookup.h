@@ -266,6 +266,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)open_bound;
   else if (matches(name, "__dyld_dlsym_internal"))
     *result = (void *)symbol_bound;
+  else if (matches(name, "__dyld_dlerror"))
+    *result = (void *)take_bound_error;
   else if (matches(name, "__dyld_dlclose"))
     *result = (void *)close_bound;
   else if (matches(name, "__dyld_dladdr"))
