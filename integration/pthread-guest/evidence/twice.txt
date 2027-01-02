@@ -1,0 +1,4 @@
+L06 BEGIN seeds=1
+L06 s=0 mutex=32 once=2 qos=user-initiated/-2
+L06 STAT s=0 k=17 calls=83 switches=24 blocks=11 mapped_pages=136 live_pages=0 bad_unmaps=0 ports=1 end=0 clean=true
+L06 END unclean=0

@@ -1,0 +1,101 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-l06-5-source",
+      "location": "repo",
+      "paths": [
+        "README.md",
+        "check.sh",
+        "launch.patch",
+        "probe.c",
+        "run.py"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "L06-5 worker via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenComputer L06-5 worker, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original probe and runner using in-tree C05. launch.patch adapts the Apache-2.0 L06 harness at af357169d3d8585817ec390da8c3783804ee28ca in a temporary copy. No SDK or guest binaries included."
+    },
+    {
+      "id": "tirol-l06-5-fixture",
+      "location": "repo",
+      "paths": [
+        "expected.txt"
+      ],
+      "kind": "fixture",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "L06-5 worker via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenComputer L06-5 worker, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Expected bytes from the L06 specification. Mac reference capture is pending.",
+      "sha256": {
+        "integration/pthread-guest/expected.txt": "sha256:ee3538a05e8aa7907859535c8dfd3a590b93dd2200afe0d10520e86bd9ee6305"
+      }
+    },
+    {
+      "id": "tirol-l06-5-data",
+      "location": "repo",
+      "paths": [
+        "evidence/good.txt",
+        "evidence/twice.txt"
+      ],
+      "kind": "data",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "L06-5 worker via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "integration/pthread-guest/check.sh and run.py at 9c42d504ac636341854bccb13844489b3c5bd861 with QEMU 11.1.2",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Guest serial output for seeds 0 through 99 (good) and seed 0 with the duplicated once callback (twice).",
+      "sha256": {
+        "integration/pthread-guest/evidence/good.txt": "sha256:41d824744f34ea5c9af13124b88383a344abb3b6dbb46fc7454334699ccf5646",
+        "integration/pthread-guest/evidence/twice.txt": "sha256:171a9a73344eabfe9a47700ebcf747c71b2dcb553189f94e1119506ac87952ab"
+      }
+    }
+  ]
+}
