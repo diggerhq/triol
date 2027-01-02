@@ -7,6 +7,7 @@ name = "c05-el1"
 version = "0.1.0"
 dependencies = [
  "tirol-commpage",
+ "tirol-compositor",
  "tirol-ext2",
  "tirol-fs-api",
  "tirol-mach",
@@ -32,6 +33,10 @@ dependencies = [
  "tirol-mmu",
  "tirol-vmapi",
 ]
+
+[[package]]
+name = "tirol-compositor"
+version = "0.1.0"
 
 [[package]]
 name = "tirol-ext2"

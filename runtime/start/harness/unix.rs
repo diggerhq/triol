@@ -52,7 +52,12 @@ impl Console for Guest {
     }
 }
 
+#[cfg(feature = "display")]
+#[path = "peer.rs"]
+mod peer;
 pub struct Local {
+    #[cfg(feature = "display")]
+    peer: Option<peer::Peer>,
     bsd: Option<LocalBsd>,
     proc: Proc,
 }
@@ -61,6 +66,8 @@ impl Local {
     pub const fn new() -> Self {
         Self {
             bsd: None,
+            #[cfg(feature = "display")]
+            peer: None,
             proc: Proc {
                 pid: 0,
                 fdt: Fdt::new(),
@@ -118,6 +125,18 @@ pub extern "C" fn c05_unix_init(files: &mut Files, pid: i32) -> u32 {
             return 1;
         }
     }
+    #[cfg(feature = "display")]
+    {
+        let mut backing = VfsFiles {
+            vfs: &mut files.fs,
+            kproc: files.proc.as_mut().unwrap(),
+            console: Guest,
+        };
+        let Ok(peer) = peer::Peer::new(local.bsd.as_mut().unwrap(), &mut backing) else {
+            return 1;
+        };
+        local.peer = Some(peer);
+    }
     0
 }
 
@@ -157,5 +176,30 @@ pub extern "C" fn c05_unix(files: &mut Files, nr: u64, args: &[u64; 6], result: 
         Ret::Block { .. } => -i64::from(EAGAIN),
         Ret::Unsupported(_) => -i64::from(ENOSYS),
     };
+    #[cfg(feature = "display")]
+    if let Some(peer) = &mut local.peer {
+        if peer.pump(bsd, &mut backing).is_err() {
+            Guest.write(2, b"C05 DISPLAY transport error\n");
+            local.peer = None;
+        }
+    }
     1
+}
+
+#[cfg(feature = "display")]
+#[no_mangle]
+pub extern "C" fn c05_readback(files: &Files) {
+    let Some(peer) = &files.unix.peer else { return };
+    let hash = peer
+        .display
+        .pixels()
+        .iter()
+        .fold(0xcbf29ce484222325u64, |h, &byte| {
+            (h ^ u64::from(byte)).wrapping_mul(0x100000001b3)
+        });
+    let line = alloc::format!(
+        "C05 DISPLAY mapped={} hash={hash:016x}\n",
+        u8::from(peer.display.mapped())
+    );
+    Guest.write(1, line.as_bytes());
 }

@@ -607,6 +607,10 @@ static void serve(u64 kind, u64 *f) {
         puts_("C05 K ext2 saved\n");
       }
 #endif
+#ifdef C05_DISPLAY
+      extern void c05_readback(struct files *);
+      if (thread_ready) c05_readback(&C05_FILES);
+#endif
       puts_("C05 K EXIT status=");
       putdec(f[0] & 0xff);
       puts_(" via=");
