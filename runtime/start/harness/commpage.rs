@@ -322,7 +322,7 @@ pub struct Files {
 #[no_mangle]
 pub static mut C05_FILES: Files = Files {
     #[cfg(feature = "child-kqueue")]
-    queues: child_queue::Queues::with_filters(1, 1, &[]),
+    queues: child_queue::new(),
     #[cfg(feature = "child-worker")]
     workers: child_worker::Local::EMPTY,
     #[cfg(feature = "unix")]

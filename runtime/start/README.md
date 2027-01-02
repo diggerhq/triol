@@ -1255,9 +1255,9 @@ then reuses each worker with its original offsets. Each enabled probe
 must exit 37 with zero EL1 traps on both slide sets. These are wire-level
 controls. They do not establish AppKit or LSDMachListener startup.
 
-### Child kqueue creation
+### Child kqueue and kevent_qos
 
-Add `C05_CHILD_KQUEUE=1` to the child build to route syscall 362 to
+Add `C05_CHILD_KQUEUE=1` to the child build to route syscalls 362 and 374 to
 K04. F01 assigns the lowest free descriptor and owns all aliases. The
 limit is eight distinct queues per process within the shared pool of
 64 open descriptions. The final close releases the queue, including
@@ -1269,5 +1269,22 @@ lines 1003–1007 for those interface rules.
 
 The T and U cases in `tools/child_worker.py` cover creation, aliases,
 exhaustion, close, reuse, fork, exec and exit on both slide sets. The
-disabled control expects ENOSYS. Child event registration and retrieval,
-including syscall 374, remain outside this change.
+disabled control expects ENOSYS for both calls.
+
+The child kevent_qos adapter resolves the caller's descriptor to its
+F01 open description before entering K04. It supports EVFILT_USER with
+64 registrations shared across the harness and up to 64 changes or
+results per call. Aliases see the same pending events. The signed probes
+exercise EV_ADD, NOTE_TRIGGER, EV_CLEAR, EV_ONESHOT, mixed changes,
+error-only output, descriptor reuse across tasks and a worker switch.
+Invalid or non-queue descriptors return EBADF. When both auxiliary
+pointers are present, the input capacity must be readable. USER consumes
+none of it. See XNU xnu-12377.121.6 `bsd/kern/kern_event.c` lines
+7355 and 7430–7468.
+
+Other filters, including MEMORYSTATUS and MACHPORT, report ENOTSUP in
+an EV_ERROR record when space is available, or as errno otherwise.
+Workq requests return ENOTSUP. A call that would block cancels its K04
+wait and returns EAGAIN. These signed controls cover immediate delivery
+and registration only. They do not establish listener startup or
+scheduler wakeups.
