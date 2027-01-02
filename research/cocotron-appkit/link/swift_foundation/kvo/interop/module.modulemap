@@ -1,0 +1,5 @@
+module TirolKVO {
+    header "Registration.h"
+    export *
+}
+module TirolKVOObjects { header "Objects.h" export * }
