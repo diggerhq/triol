@@ -7,6 +7,19 @@
 #import <CoreGraphics/CGBitmapContext.h>
 #include "../../../runtime/start/fixtures/xrgb.h"
 
+#ifdef TIROL_SERIAL_KEYS
+#import <AppKit/NSApplication.h>
+#import <AppKit/NSEvent.h>
+#import <Foundation/NSTimer.h>
+#import <Foundation/NSProcessInfo.h>
+#include <unistd.h>
+#include <string.h>
+
+@interface NSWindow (TirolPlatformFocus)
+- (void)platformWindowActivated:(CGWindow *)window displayIfNeeded:(BOOL)display;
+@end
+#endif
+
 @interface TirolWindow : CGWindow {
     NSWindow *_owner;
     CGContextRef _bitmap;
@@ -60,7 +73,16 @@
     if (other != 0) [self doesNotRecognizeSelector:_cmd];
     _visible = YES;
 }
+#ifdef TIROL_SERIAL_KEYS
+- (void)makeKey {
+    if (!_visible || !_owner || _key) return;
+    // AppKit calls back into makeKey while accepting platform focus.
+    _key = YES;
+    [_owner platformWindowActivated:self displayIfNeeded:NO];
+}
+#else
 - (void)makeKey { _key = YES; }
+#endif
 - (void)makeMain { _main = YES; }
 - (void)hideWindow { _visible = _key = _main = NO; }
 // This single-frame backend has no minimized state. Hiding orders the window out.
@@ -96,6 +118,39 @@
 enum { OutputScale = 2, ScreenWidth = 800 / OutputScale, ScreenHeight = 600 / OutputScale };
 
 @implementation TirolDisplay
+#ifdef TIROL_SERIAL_KEYS
+// Start polling only when AppKit enters its event wait. The display
+// singleton and this timer live for the lifetime of the one guest task.
+- (void)willWaitForEvents {
+    static NSTimer *inputTimer;
+    if (!inputTimer)
+        inputTimer = [NSTimer scheduledTimerWithTimeInterval:0.02 target:self
+            selector:@selector(tirolReadKey:) userInfo:nil repeats:YES];
+}
+- (void)tirolReadKey:(NSTimer *)timer {
+    NSWindow *window = [NSApp keyWindow];
+    if (!window || ![window isVisible]) return;
+    unsigned char byte;
+    if (read(0, &byte, 1) != 1) return;
+    static const char plain[] = "abcdefghijklmnopqrstuvwxyz \r\t\b\033";
+    static const unsigned char codes[] = {0,11,8,2,14,3,5,4,34,38,40,37,46,45,31,35,12,15,1,17,32,9,13,7,16,6,49,36,48,51,53};
+    _Static_assert(sizeof codes == sizeof plain - 1, "key map");
+    BOOL shift = byte >= 'A' && byte <= 'Z';
+    unsigned char lower = shift ? byte + ('a' - 'A') : byte;
+    const char *match = lower ? strchr(plain, lower) : NULL;
+    if (!match) return;
+    NSString *text = [NSString stringWithCharacters:(unichar[]){byte} length:1];
+    NSTimeInterval now = [[NSProcessInfo processInfo] systemUptime];
+    for (int i = 0; i < 2; ++i) {
+        NSEvent *event = [NSEvent keyEventWithType:i ? NSKeyUp : NSKeyDown
+            location:NSMakePoint(0,0) modifierFlags:shift ? NSShiftKeyMask : 0
+            timestamp:now windowNumber:[window windowNumber] context:nil
+            characters:text charactersIgnoringModifiers:text isARepeat:NO
+            keyCode:codes[match - plain]];
+        if (event) [NSApp postEvent:event atStart:NO];
+    }
+}
+#endif
 // Keep NSDisplay's screen cache and invalidation. Only replace enumeration
 // and the origin conversion that would otherwise consult CGMainDisplayID.
 - (NSArray<NSScreen *> *)_screensFromDisplays {

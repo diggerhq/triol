@@ -106,3 +106,27 @@ only compares bytes and cannot identify the process that produced them.
 The view fills a 320 by 200 point blue field with a red upper-left corner
 and a green lower-right corner. Unequal sizes expose flips, channel swaps
 and scaling errors. The test client has no direct compositor calls.
+
+## Serial keyboard dispatch probe
+
+Run `python3 -IB link/key_input.py "$scratch/src" "$scratch/keys"` with
+the same pinned sources. Replace only the backend object in the strict
+AppKit link with `keys/tirol_display.o`. Link `keys/key_input.o` as the
+client using the same providers as the window probe. The client enters
+the application loop without an argument. Use the native deadline
+CoreFoundation build and a C05 kernel built with both `C05_DISPLAY=1` and
+`C05_DISPLAY_INPUT=1`. Leave the default backend and client unchanged.
+
+Send the single byte `q` on QEMU serial input. On each layout require
+`key: run`, `key: down`, `key: up` in order and exit 37 from the same run.
+The window checks its identity, key code, character, order and repeat flag.
+Sending `x` must instead exit 42. Without input, bound the run externally
+and require no key traces after `key: run`. A timeout alone proves nothing.
+
+This single-window experiment polls one byte every 20 ms in the default
+run-loop mode. It translates ASCII letters, space, CR, tab, backspace
+and escape using the US virtual codes in frameworks/Carbon/guest/layout.py.
+Other bytes are discarded. Each supported byte supplies one press and
+release. This cannot model held keys, IME composition or keyboard focus
+across applications. The test checks window dispatch only. The display
+backend still publishes a single frame at shutdown.
