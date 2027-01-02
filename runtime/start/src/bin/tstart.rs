@@ -80,12 +80,14 @@ fn main() {
     let mut large_store = false;
     let mut extended = false;
     let mut verify_interpreter = false;
+    let mut wide_init = false;
     let mut cpu = false;
     let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
             "--cpu-frames" if !cpu => cpu = true,
+            "--wide-init" if !wide_init => wide_init = true,
             "--verify-interpreter" if !verify_interpreter => verify_interpreter = true,
             "--extended-frames" if !extended => extended = true,
             "--large-store" if !large_store => large_store = true,
@@ -134,6 +136,9 @@ fn main() {
     if large_store && !verify {
         die("requires --verify-signatures", "--large-store");
     }
+    if wide_init && !verify_interpreter {
+        die("requires --verify-interpreter", "--wide-init");
+    }
     if verify_interpreter && !cpu {
         die("requires --cpu-frames", "--verify-interpreter");
     }
@@ -155,7 +160,9 @@ fn main() {
         die("requires --aliases --verify-signatures --large-store, default RAM base, FP enabled, no mutations or extended frames", "--cpu-frames");
     }
     let mut store = if cpu {
-        if verify_interpreter {
+        if wide_init {
+            GuestStore::cpu_with_wide_init()
+        } else if verify_interpreter {
             GuestStore::cpu_with_signed_interpreter()
         } else {
             GuestStore::cpu()

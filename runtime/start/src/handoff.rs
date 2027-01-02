@@ -8,7 +8,7 @@
 //! | 4 | 2 | version, 0 |
 //! | 6 | 2 | header size, 128 |
 //! | 8 | 4 | total size (header + tables + paths, at most one page) |
-//! | 12 | 4 | flags: bit 0 = `exit_pc` valid; bit 1 = TLV table, bit 2 = lookup trailer, bit 3 = program globals (dyld.rs) |
+//! | 12 | 4 | flags: bit 0 = `exit_pc` valid; bit 1 = TLV table, bit 2 = lookup trailer, bit 3 = program globals (dyld.rs), bit 4 = wide event offsets |
 //! | 16 | 8 | page size |
 //! | 24 | 8 | main executable Mach header (slid) |
 //! | 32 | 8 | main entry pc (LC_MAIN, slid) |
@@ -32,6 +32,25 @@ pub const HEADER_SIZE: usize = 128;
 pub const FLAG_EXIT_PC: u32 = 1;
 const FLAG_TLV: u32 = 2;
 pub const MAX_INIT: usize = 64;
+const WIDE_MAX_INIT: usize = 320;
+const FLAG_WIDE: u32 = 16;
+
+// Keep TASK_DYLD_INFO in the final word, including after appending paths.
+pub(crate) fn fits(len: usize, page: u64, wide: bool) -> bool {
+    if wide {
+        page == 16384 && len <= 16384 - 8
+    } else {
+        len as u64 <= page
+    }
+}
+
+#[test]
+fn wide_page_reserves_last_word() {
+    assert!(fits(16376, 16384, true));
+    assert!(!fits(16377, 16384, true));
+    assert!(!fits(1024, 4096, true));
+    assert!(fits(16384, 16384, false));
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Handoff<'a> {
@@ -52,14 +71,19 @@ pub struct Handoff<'a> {
 impl Handoff<'_> {
     /// Encoded bytes, or `None` when the tables do not fit one page or exceed v0 bounds.
     pub fn encode(&self) -> Option<Vec<u8>> {
-        self.encode_with_tlv(&[])
+        self.encode_with_tlv(&[], false)
     }
 
-    pub(crate) fn encode_with_tlv(&self, calls: &[crate::tlv::Registration]) -> Option<Vec<u8>> {
+    pub(crate) fn encode_with_tlv(
+        &self,
+        calls: &[crate::tlv::Registration],
+        wide: bool,
+    ) -> Option<Vec<u8>> {
         if calls.len() > self.images.len() {
             return None;
         }
-        if self.inits.len() > MAX_INIT
+        let max_init = if wide { WIDE_MAX_INIT } else { MAX_INIT };
+        if self.inits.len() > max_init
             || self.images.is_empty()
             || self.images.len() > tirol_linker::LARGE_MAX_IMAGES
         {
@@ -91,11 +115,14 @@ impl Handoff<'_> {
         let ipo = o.len();
         o.extend_from_slice(self.interp_path.as_bytes());
         o.push(0);
-        if o.len() as u64 > self.page_size {
+        if !fits(o.len(), self.page_size, wide) {
             return None;
         }
         let total = o.len() as u32;
         let mut flags = if self.exit_pc != 0 { FLAG_EXIT_PC } else { 0 };
+        if wide {
+            flags |= FLAG_WIDE;
+        }
         if !calls.is_empty() {
             flags |= FLAG_TLV;
         }

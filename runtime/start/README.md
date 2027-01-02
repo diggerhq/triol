@@ -1049,3 +1049,49 @@ compares all 480,000 pixels from `screendump` with the wire client's
 expected RGB output, including the background-only control at both slides.
 This tests final scanout only. Interactive refresh, an AppKit backend and
 Ghostty startup remain separate work.
+
+### Signed CPU launches with more than 64 constructors
+
+The isolated SwiftShader link has 245 initializers. Adding that to the
+57 in the LLVM reader and Metal probe would require 302 entries if all
+images participate. This profile caps the total at 320 and retains the
+single read-only 16 KiB handoff page. The full launch must fit in 16,376
+bytes including paths, image records, TLV registrations and lookup events.
+The last eight bytes remain reserved for TASK_DYLD_INFO.
+
+Use `--wide-init` together with `--verify-interpreter --cpu-frames
+--large-store --aliases --verify-signatures` and pass the separately built
+`dyld-lookup-wide` as `/usr/lib/dyld`. The signed interpreter checks remain
+mandatory. Regenerate both launch files and remeasure the interpreter for
+any system inventory. No release identity is implied by the ad hoc signature.
+
+TSH0 flag bit 4 selects this format. The lookup event count and image
+index remain u8. Each event now occupies five bytes with the image index
+followed by two little-endian u16 constructor indices for the half-open
+range. The interpreter checks ranges, order and image uniqueness before
+running constructors. The wide interpreter requires bit 4. Older loaders
+reject that bit. Ordinary handoffs still use three-byte events and the
+64-entry limit on this branch.
+
+From runtime/start, set `guest` to the absolute runtime/start directory of
+the standalone 544 MiB QEMU harness at 9fa68f44. Use Clang and LLD 21.1.8,
+Rust with aarch64-unknown-none-softfloat, Python 3 and qemu-system-aarch64.
+
+```sh
+out=$(mktemp -d)
+cargo test --locked
+cargo build --release --locked
+sh guest/build.sh "$out" --signed-lookup
+sh guest/build.sh "$out" --signed-wide
+C05_CPU_FRAMES=1 sh "$guest/harness/build.sh" "$out"
+python3 -IB tools/wide_init.py "$guest/tools/run.py" "$out/kernel.elf" "$out"
+python3 -IB tools/signed_interpreter.py
+```
+
+The three-image synthetic fixture uses the ordered TLV and Objective-C
+notification checks from PR #898 on two slides. It traces every initializer
+and requires exit 37 and zero EL1 traps at 64, 65, 245, 255, 256, 302 and
+320 entries. The ordinary signed interpreter must refuse the wide flag at
+64 before the first call. Host controls reject 65 without the option, 321
+with it, and a changed provider page. This test exercises loader capacity
+only. It does not run SwiftShader, produce a Vulkan device or launch Ghostty.
