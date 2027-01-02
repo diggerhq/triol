@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.appkit import COLLECTION, KEYS, LAYOUT, UI, check_client
 from link.onyx import verify
-from link.layout import check_delta
+from link.layout import ALLOCATORS, check_delta
 from link.imageio import native_heif
 
 
@@ -56,13 +56,20 @@ class AppKit(unittest.TestCase):
             check_delta(before, after, set(), 2)
 
     def test_allocator_lookup(self):
-        before = [("__Znwm", -2, False)]
-        after = [("__Znwm", -3, False)]
-        check_delta(before, after, set(), 6, {"__Znwm"})
+        self.assertEqual(ALLOCATORS, {"__Znwm", "__ZdlPvm"})
+        names = ("__Znwm", "__ZdlPvm", "external")
+        before = [(name, -2, False) for name in names]
+        after = [("__Znwm", -3, False), ("__ZdlPvm", -3, False), ("external", 6, False)]
+        check_delta(before, after, set(), 6, ALLOCATORS)
         with self.assertRaises(ValueError):
             check_delta(before, after, set(), 6)
-        with self.assertRaises(ValueError):
-            check_delta(before, [("__Znwm", -3, True)], set(), 6, {"__Znwm"})
+        for index, name in enumerate(names):
+            wrong = 6 if index < 2 else -3
+            for ordinal, weak in [(wrong, False), (after[index][1], True)]:
+                bad = after.copy()
+                bad[index] = (name, ordinal, weak)
+                with self.subTest(binding=bad[index]), self.assertRaises(ValueError):
+                    check_delta(before, bad, set(), 6, ALLOCATORS)
 
     def test_client_names(self):
         direct = {f"direct{i}" for i in range(84)}
