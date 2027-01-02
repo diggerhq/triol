@@ -24,6 +24,7 @@ struct sweep_row { kern_return_t (*fn)(void); u32 id; const char *name; };
 /* MIG routines called directly (C names = Mach-O names minus one underscore, syms.ld). */
 void mig_put_reply_port(u32);
 u32 mig_get_reply_port(void);
+kern_return_t mach_port_destroy(u32, u32);
 kern_return_t task_info(u32, u32, void *, u32 *);
 kern_return_t host_info(u32, u32, void *, u32 *);
 kern_return_t _host_page_size(u32, u64 *);
@@ -508,6 +509,19 @@ static void mig_exact(void) {
   serve(va_req, sizeof va_req, va_ok, sizeof va_ok);
   kr = mach_vm_allocate(FAKE_TASK, &addr, 0x4000, 1);
   check("mig_mach_vm_allocate_64bit_packing", kr == 0 && addr == 0x100004000ul && kernel_clean(k0));
+
+  static const u8 destroy_req[] = {W(0x1513), W(36), W(FAKE_TASK), W(0), W(0),
+                                   W(3205), NDR, W(0x12345678)};
+  static const u8 destroyed[] = {REPLY_HDR(36, 3305), W(0)};
+  static const u8 stale[] = {REPLY_HDR(36, 3305), W(15)};
+  k0 = kst();
+  serve(destroy_req, sizeof destroy_req, destroyed, sizeof destroyed);
+  kr = mach_port_destroy(FAKE_TASK, 0x12345678);
+  check("mig_destroy_name", kr == 0 && kst().last_rcv_size == 44 && kernel_clean(k0));
+  k0 = kst();
+  serve(destroy_req, sizeof destroy_req, stale, sizeof stale);
+  kr = mach_port_destroy(FAKE_TASK, 0x12345678);
+  check("mig_destroy_stale_name", kr == 15 && kernel_clean(k0));
 
   /* Per-thread reply port: a thread block gets its own, the main slot is untouched. */
   static u64 block[4] __attribute__((aligned(16)));

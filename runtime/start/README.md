@@ -422,6 +422,12 @@ mapped RW/NX. Write implies read. EL1 checks the full page range before
 changing access bits and invalidating translations. PROT_NONE retains the
 frame and denies EL0 access. Neither text nor initially read-only pages
 can acquire write permission. There is no executable upgrade.
+The synchronous mach_port_destroy RPC (3205) removes all rights named
+by the caller in its own task. Receive destruction also drains queued messages
+and converts other tasks' send rights to dead names. The harness rejects
+destruction of the active reply port and checks space for the reply before
+changing any rights. Port sets and guarded ports remain unsupported.
+
 For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
 so the reply carries one null send-port descriptor. Other selectors return
 KERN_NOT_SUPPORTED. The task RPC probe
