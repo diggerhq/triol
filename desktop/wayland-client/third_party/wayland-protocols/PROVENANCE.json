@@ -1,0 +1,927 @@
+{
+ "import": {
+  "excluded": [
+   {
+    "deny": [],
+    "glob": ".editorconfig",
+    "path": ".editorconfig",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": ".gitlab-ci.yml",
+    "path": ".gitlab-ci.yml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": ".gitlab-ci/**",
+    "path": ".gitlab-ci/debian-install.sh",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": ".gitlab/**",
+    "path": ".gitlab/merge_request_templates/New protocol.md",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": ".mailmap",
+    "path": ".mailmap",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "GOVERNANCE.md",
+    "path": "GOVERNANCE.md",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "MEMBERS.md",
+    "path": "MEMBERS.md",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "README.md",
+    "path": "README.md",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "experimental/**",
+    "path": "experimental/xx-input-method/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "experimental/**",
+    "path": "experimental/xx-input-method/xx-input-method-v2.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "experimental/**",
+    "path": "experimental/xx-session-management/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "experimental/**",
+    "path": "experimental/xx-session-management/xx-session-management-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "**/meson.build",
+    "path": "include/wayland-protocols/meson.build",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "**/meson.build",
+    "path": "meson.build",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "meson_options.txt",
+    "path": "meson_options.txt",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/linux-dmabuf/**",
+    "path": "stable/linux-dmabuf/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/linux-dmabuf/**",
+    "path": "stable/linux-dmabuf/feedback.rst",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/linux-dmabuf/**",
+    "path": "stable/linux-dmabuf/linux-dmabuf-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/presentation-time/**",
+    "path": "stable/presentation-time/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/presentation-time/**",
+    "path": "stable/presentation-time/presentation-time.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/tablet/**",
+    "path": "stable/tablet/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/tablet/**",
+    "path": "stable/tablet/tablet-v2.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/viewporter/**",
+    "path": "stable/viewporter/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/viewporter/**",
+    "path": "stable/viewporter/viewporter.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "stable/xdg-shell/README",
+    "path": "stable/xdg-shell/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/alpha-modifier/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/alpha-modifier/alpha-modifier-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/color-management/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/color-management/color-management-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/color-representation/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/color-representation/color-representation-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/color-representation/notes.rst",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/commit-timing/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/commit-timing/commit-timing-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/content-type/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/content-type/content-type-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/cursor-shape/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/cursor-shape/cursor-shape-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/drm-lease/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/drm-lease/drm-lease-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-background-effect/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-background-effect/ext-background-effect-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-data-control/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-data-control/ext-data-control-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-foreign-toplevel-list/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-idle-notify/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-idle-notify/ext-idle-notify-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-image-capture-source/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-image-capture-source/ext-image-capture-source-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-image-copy-capture/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-session-lock/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-session-lock/ext-session-lock-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-transient-seat/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-transient-seat/ext-transient-seat-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-workspace/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/ext-workspace/ext-workspace-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/fifo/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/fifo/fifo-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/fractional-scale/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/fractional-scale/fractional-scale-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/linux-drm-syncobj/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/linux-drm-syncobj/linux-drm-syncobj-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/pointer-warp/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/pointer-warp/pointer-warp-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/security-context/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/security-context/engines.md",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/security-context/security-context-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/single-pixel-buffer/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/single-pixel-buffer/single-pixel-buffer-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/tearing-control/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/tearing-control/tearing-control-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-activation/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-activation/x11-interoperation.rst",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-activation/xdg-activation-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-dialog/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-dialog/xdg-dialog-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-system-bell/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-system-bell/xdg-system-bell-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-toplevel-drag/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-toplevel-drag/xdg-toplevel-drag-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-toplevel-icon/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-toplevel-icon/xdg-toplevel-icon-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-toplevel-tag/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xdg-toplevel-tag/xdg-toplevel-tag-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xwayland-shell/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "staging/**",
+    "path": "staging/xwayland-shell/xwayland-shell-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "tests/**",
+    "path": "tests/build-cxx.cc.in",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "tests/**",
+    "path": "tests/build-pedantic.c.in",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "**/meson.build",
+    "path": "tests/meson.build",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "tests/**",
+    "path": "tests/replace.py",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "tests/**",
+    "path": "tests/scan.sh",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/fullscreen-shell/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/fullscreen-shell/fullscreen-shell-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/idle-inhibit/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/idle-inhibit/idle-inhibit-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/input-method/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/input-method/input-method-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/input-timestamps/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/input-timestamps/input-timestamps-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/keyboard-shortcuts-inhibit/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/linux-dmabuf/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/linux-dmabuf/feedback.rst",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/linux-dmabuf/linux-dmabuf-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/linux-explicit-synchronization/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/linux-explicit-synchronization/linux-explicit-synchronization-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/pointer-constraints/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/pointer-constraints/pointer-constraints-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/pointer-gestures/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/pointer-gestures/pointer-gestures-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/primary-selection/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/primary-selection/primary-selection-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/relative-pointer/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/relative-pointer/relative-pointer-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/tablet/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/tablet/tablet-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/tablet/tablet-unstable-v2.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/text-input/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/text-input/text-input-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/text-input/text-input-unstable-v3.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-decoration/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-decoration/xdg-decoration-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-foreign/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-foreign/xdg-foreign-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-foreign/xdg-foreign-unstable-v2.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-output/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-output/xdg-output-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-shell/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-shell/xdg-shell-unstable-v5.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xdg-shell/xdg-shell-unstable-v6.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xwayland-keyboard-grab/README",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "unstable/**",
+    "path": "unstable/xwayland-keyboard-grab/xwayland-keyboard-grab-unstable-v1.xml",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "*.pc.in",
+    "path": "wayland-protocols-uninstalled.pc.in",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   },
+   {
+    "deny": [],
+    "glob": "*.pc.in",
+    "path": "wayland-protocols.pc.in",
+    "reason": "not used by X02 (only stable/xdg-shell is needed)"
+   }
+  ],
+  "license_text_missing": [],
+  "modifications": [],
+  "name": "wayland-protocols",
+  "revision": "0091197f5c1b1f2c131f1410e99f9c95d50646be",
+  "tool": "policy/imports/imports.py v0",
+  "tree_sha256": "84fe9992635c9523ec5c96dfdfda70a9237f8346dbc9a74640d330622837fe85",
+  "url": "https://gitlab.freedesktop.org/wayland/wayland-protocols.git"
+ },
+ "note": "I01 import of https://gitlab.freedesktop.org/wayland/wayland-protocols.git at 0091197f5c1b1f2c131f1410e99f9c95d50646be. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); X02 brief allows the MIT Wayland protocol per component",
+   "authors": [
+    "Wayland protocols contributors"
+   ],
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "generated": "no",
+   "id": "wayland-protocols-mit",
+   "kind": "source",
+   "lane": "external-oss",
+   "license": "MIT",
+   "license_evidence": "per-file SPDX scan, see SPDX.json",
+   "location": "repo",
+   "notices": [
+    "NOTICE",
+    "COPYING"
+   ],
+   "object_only": false,
+   "origin": "third-party",
+   "paths": [
+    "COPYING",
+    "stable/xdg-shell/xdg-shell.xml"
+   ],
+   "redistribution": "allowed-with-notices",
+   "sdk_access": "none",
+   "service_use": "source fetched from upstream by the I01 pipeline",
+   "sha256": {
+    "desktop/wayland-client/third_party/wayland-protocols/COPYING": "sha256:f1a2b233e8a9a71c40f4aa885be08a0842ac85bb8588703c1dd7e6e6502e3124",
+    "desktop/wayland-client/third_party/wayland-protocols/stable/xdg-shell/xdg-shell.xml": "sha256:9d9e27038ca722f159a361293f8c6cd270dab907ab52de5b8ecfbb8d6b9651c2"
+   },
+   "status": "approved",
+   "unknowns": [],
+   "upstream": {
+    "revision": "0091197f5c1b1f2c131f1410e99f9c95d50646be",
+    "url": "https://gitlab.freedesktop.org/wayland/wayland-protocols.git"
+   }
+  },
+  {
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); X02 brief allows the MIT Wayland protocol per component",
+   "authors": [
+    "Wayland protocols contributors"
+   ],
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "generated": "no",
+   "id": "wayland-protocols-notice",
+   "kind": "doc",
+   "lane": "external-oss",
+   "license": "MIT",
+   "license_evidence": "aggregated upstream notices",
+   "location": "repo",
+   "notices": [],
+   "object_only": false,
+   "origin": "third-party",
+   "paths": [
+    "NOTICE"
+   ],
+   "redistribution": "allowed-with-notices",
+   "sdk_access": "none",
+   "service_use": "source fetched from upstream by the I01 pipeline",
+   "status": "approved",
+   "unknowns": [],
+   "upstream": {
+    "revision": "0091197f5c1b1f2c131f1410e99f9c95d50646be",
+    "url": "https://gitlab.freedesktop.org/wayland/wayland-protocols.git"
+   }
+  },
+  {
+   "authors": [
+    "Tirol I01 import pipeline"
+   ],
+   "generated": "yes",
+   "generated_by": "policy/imports/imports.py v0",
+   "id": "wayland-protocols-import-report",
+   "kind": "data",
+   "lane": "original-support",
+   "license": "Apache-2.0",
+   "location": "repo",
+   "notices": [],
+   "object_only": false,
+   "origin": "original",
+   "paths": [
+    "SPDX.json"
+   ],
+   "redistribution": "owner-decision",
+   "sdk_access": "none",
+   "service_use": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "upstream": {}
+  }
+ ],
+ "v": 0
+}

@@ -1,0 +1,12 @@
+{"format": "tirol-window-expect", "v": 0, "script": "appkit-windows.json",
+ "note": "Hand-written facts from AppKit's documented window semantics (NSWindow levels, NSPanel hidesOnDeactivate / becomesKeyOnlyIfNeeded, sheets, NSApplication activation policy, fullscreen hiding the menu bar). Written independently of model/stacking.py; tools/check_stacking.py applies them to every capture.",
+ "checkpoints": {
+  "c1-panel-floats": {"front_to_back": ["panel", "doc2", "doc1"], "key": "doc2", "main": "doc2", "active": "A", "menubar_owner": "A", "menubar_visible": true},
+  "c2-sheet": {"front_to_back": ["panel", "sheet1", "doc1", "doc2"], "key": "sheet1", "main": "doc1", "sheet_of": {"sheet1": "doc1"}},
+  "c3-other-active": {"absent": ["panel"], "front": "other", "key": "other", "active": "B", "menubar_owner": "B"},
+  "c4-reactivated": {"front_to_back": ["panel", "sheet1", "doc1", "doc2", "other"], "key": "sheet1", "active": "A", "menubar_owner": "A"},
+  "c5-sheet-ended": {"absent": ["sheet1"], "front_to_back": ["panel", "doc1", "doc2", "other"], "key": "doc1"},
+  "c6-fullscreen": {"key": "doc2", "frame": {"doc2": [0, 0, 1280, 800]}, "menubar_visible": false, "front_to_back": ["panel", "doc2", "doc1", "other"]},
+  "c7-accessory": {"active": "C", "key": "hud", "menubar_owner": "A", "absent": ["panel"], "front": "hud", "frame": {"doc2": [160, 120, 640, 420]}},
+  "c8-prohibited": {"active": null, "key": null, "menubar_owner": "A"}
+ }}

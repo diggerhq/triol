@@ -1,0 +1,22 @@
+PASS build
+PASS import check third_party/wayland
+PASS import check third_party/wayland-protocols
+PASS minffi-call
+PASS model vs expect
+PASS positive stacking [upstream]
+PASS positive axdiff vs vectors/expected [upstream]
+PASS positive no T0 records [upstream]
+PASS positive stacking [darwin]
+PASS positive axdiff vs vectors/expected [darwin]
+PASS positive no T0 records [darwin]
+PASS negative control: ignore-levels rejected (10 findings)
+PASS negative control fails axdiff
+PASS unsupported -> T0 UNSUPPORTED 1 x02_set_collection_behavior
+PASS unsupported run state
+PASS mach-o: MACHO PASS (imports {'libwayland-client.0.dylib': 45, 'libtirol-window.dylib': 9, 'probe': 49}, 84 wl exports = upstream)
+PASS darwin arm64 stack layout: ABI PASS (3 stack-spilling signatures, 2 differ from AAPCS64)
+PASS negative control: 8-byte-slot mini-ffi rejected
+PASS stand-in constants: FACTS PASS (48 constants, 22 cross-checked with kernel/vfs)
+PASS negative control: Linux O_CLOEXEC in stand-in rejected
+logs: /tmp/x02-run
+X02 CHECK PASS

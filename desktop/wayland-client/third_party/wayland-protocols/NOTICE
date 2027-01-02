@@ -1,0 +1,17 @@
+wayland-protocols
+Upstream: https://gitlab.freedesktop.org/wayland/wayland-protocols.git
+Revision: 0091197f5c1b1f2c131f1410e99f9c95d50646be
+Imported into desktop/wayland-client/third_party/wayland-protocols by policy/imports/imports.py v0
+
+Licence MIT: 2 files; text: COPYING
+
+Copyright © 2008-2013 Kristian Høgsberg
+Copyright © 2010-2013 Intel Corporation
+Copyright © 2013      Rafael Antognolli
+Copyright © 2013      Jasper St. Pierre
+Copyright © 2014      Jonas Ådahl
+Copyright © 2014      Jason Ekstrand
+Copyright © 2014-2015 Collabora, Ltd.
+Copyright © 2015      Red Hat Inc.
+Copyright © 2015-2017 Samsung Electronics Co., Ltd
+Copyright © 2015-2017 Red Hat Inc.
