@@ -1,0 +1,18 @@
+{
+  "v": 0,
+  "ticket": "U07-3",
+  "base": {"ticket": "U07", "commit": "c1519f92cdba817e3f57b85d2af1e02aa5d55a3e"},
+  "format": "tests/expected.txt lines: FRAME <mode> <dir> <set> <view> x y w h | SIZE <mode> <dir> <set> <what> w h | BROKEN <mode> <dir> <set> <constraint> | MIRROR <mode> <set> ok | RESIZE <mode> <dir> <set> steps=50 incremental=full | STEP <mode> window <k> <W>x<H> <view> x y w h root <w> <h> | ROUND <scale> multiplier 1 <view> x y w h",
+  "reference": "tirol-hand-derived",
+  "mac_reference": "pending: no Mac capture",
+  "modes": ["weighted", "lex"],
+  "directions": ["ltr", "rtl"],
+  "sets": ["pin", "pin_flipped", "hugging", "compression", "priority", "multiplier", "autoresizing", "nested", "stack_fill", "stack_equally", "stack_fitting", "window", "unsatisfiable"],
+  "mirror_excluded": {"autoresizing": "C is pinned by its left edge (autoresizing translation), which RTL does not flip"},
+  "resize": {"from": [100, 100], "to": [1000, 1000], "steps": 50, "step_size": 18, "edit_priority": 510, "edit_priority_stack_fitting": 50, "check": "all variables equal a fresh solve with the edit as a plain constraint, tolerance 1e-6 relative"},
+  "rounding": {"scales": [1, 2], "rule": "floor(v * scale + 0.5) / scale on both edges in window coordinates"},
+  "mutants": {
+    "TL_MUTATE_SKIP_DUAL": "FAIL resize weighted ltr window: incremental != full re-solve at step 8",
+    "TL_MUTATE_RTL_LEADING_LEFT": "FAIL rtl weighted pin A: ltr x=20 w=100, rtl x=20 (want 280)"
+  }
+}
