@@ -59,6 +59,8 @@ static u32 ntab;
 static u64 el0_traps, el1_traps, writes;
 static u64 exit_lo, exit_hi, pid;
 static u32 signing_status;
+static u64 dyld_info;
+u64 c05_dyld_info(void) { return dyld_info; }
 
 static void putc_(char c) {
   volatile u32 *dr = (volatile u32 *)UART;
@@ -917,6 +919,17 @@ void kmain(void) {
   __asm__ volatile("isb");
   if (flags & 4) {
     install_initial_thread(d[14]);
+#ifndef C05_SINGLE_CHILD
+    /* Snapshot only standalone launch metadata. Never reuse it after exec. */
+    if (x0 < (1ul << 47) && !(x0 & 0x3fff) && user_readable(x0, 16384)) {
+      const volatile u32 *header = (const volatile u32 *)x0;
+      if (header[0] == 0x30485354 && header[2] >= 128 && header[2] <= 16384 - 8 &&
+          (header[3] & 4)) {
+        u64 info = *(const volatile u64 *)(x0 + 16384 - 8);
+        if (info && !(info & 7) && user_writable(info, 328)) dyld_info = info;
+      }
+    }
+#endif
     if (d[15] > 0xfffffffful) die("invalid signing status");
     signing_status = (u32)d[15];
     hz = SYSREG_R(CNTFRQ_EL0);

@@ -27,7 +27,9 @@ struct image_list {
 };
 _Static_assert(__builtin_offsetof(struct image_list, platform) == 320, "platform offset");
 static struct image_info records[MAX_IMAGES];
-static struct image_list list;
+_Static_assert(sizeof(struct image_list) == 328, "TASK_DYLD_INFO size");
+extern struct image_list list __attribute__((visibility("hidden")));
+__asm__(".zerofill __DATA,__all_image_info,_list,328,3");
 
 static const struct image_list *all_images(void) { return &list; }
 

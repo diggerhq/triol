@@ -145,6 +145,7 @@ pub unsafe extern "C" fn c05_rpc(
         Port(u32),
         Time(u32, u32),
         PriorityInfo,
+        DyldInfo(u64),
     }
     let result = match m.id {
         // Both vm_allocate and mach_vm_allocate use 64-bit address and size
@@ -235,6 +236,17 @@ pub unsafe extern "C" fn c05_rpc(
             }
             Ok(Reply::Destroy(name))
         }
+        3405 if !m.complex && m.len == 16 && d[..8] == NDR => {
+            unsafe extern "C" {
+                fn c05_dyld_info() -> u64;
+            }
+            // SAFETY: read-only snapshot of the current standalone launch.
+            match (word(d, 8), word(d, 12), unsafe { c05_dyld_info() }) {
+                (17, 5.., addr) if addr != 0 => Ok(Reply::DyldInfo(addr)),
+                (17, 0..=4, _) => Err(vm::KERN_INVALID_ARGUMENT),
+                _ => Err(vm::KERN_NOT_SUPPORTED),
+            }
+        }
         3409 if !m.complex && m.len == 12 && d[..8] == NDR => {
             // TASK_BOOTSTRAP_PORT is unset in this single-task harness.
             match word(d, 8) {
@@ -293,13 +305,14 @@ pub unsafe extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3205 | 3211 | 3218 | 3223 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800
-        | 4801 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        200 | 206 | 1000 | 3405 | 3205 | 3211 | 3218 | 3223 | 3226 | 3227 | 3418 | 3801 | 3802
+        | 4800 | 4801 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
         Ok(Reply::Space(_)) => (100, BITS_COMPLEX),
         Ok(Reply::Members(..)) => (56, BITS_COMPLEX),
+        Ok(Reply::DyldInfo(_)) => (60, 0),
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
         Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
@@ -373,6 +386,14 @@ pub unsafe extern "C" fn c05_rpc(
             }
             buf[24..32].copy_from_slice(&NDR);
             buf[32..36].copy_from_slice(&status.to_le_bytes());
+            (0, 0)
+        }
+        Ok(Reply::DyldInfo(addr)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..40].copy_from_slice(&5u32.to_le_bytes());
+            buf[40..48].copy_from_slice(&addr.to_le_bytes());
+            buf[48..56].copy_from_slice(&328u64.to_le_bytes());
+            buf[56..60].copy_from_slice(&1u32.to_le_bytes()); // TASK_DYLD_ALL_IMAGE_INFO_64
             (0, 0)
         }
         Ok(Reply::PriorityInfo) => {
