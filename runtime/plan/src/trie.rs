@@ -2,6 +2,7 @@
 
 use crate::read::*;
 use crate::{Malformed, Unsupported};
+use alloc::collections::BTreeSet;
 use alloc::string::String;
 use alloc::vec::Vec;
 
@@ -13,7 +14,9 @@ pub const FLAG_WEAK_DEFINITION: u64 = 0x4;
 pub const FLAG_REEXPORT: u64 = 0x8;
 pub const FLAG_STUB_AND_RESOLVER: u64 = 0x10;
 
-const MAX_NODES: usize = 1 << 14;
+// Large Swift libraries exceed the old 16K limit. Keep a fixed per-image
+// budget and logarithmic offset lookups even for a wide export trie.
+const MAX_NODES: usize = 1 << 16;
 const MAX_DEPTH: usize = 128;
 const MAX_NAME: usize = 1024;
 
@@ -51,7 +54,7 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
     if t.is_empty() {
         return Ok(out);
     }
-    let mut seen: Vec<usize> = Vec::new();
+    let mut seen = BTreeSet::new();
     // stack of (node offset, name prefix, depth)
     let mut stack: Vec<(usize, String, usize)> = alloc::vec![(0, String::new(), 0)];
     let bad = |what: &'static str, at: usize| {
@@ -61,13 +64,12 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
         })
     };
     while let Some((node, name, depth)) = stack.pop() {
-        if seen.contains(&node) {
+        if !seen.insert(node) {
             return Err(bad("export trie node reached twice", node));
         }
-        if seen.len() >= MAX_NODES {
+        if seen.len() > MAX_NODES {
             return Err(bad("export trie too large", node));
         }
-        seen.push(node);
         let mut p = node;
         let term = uleb(t, &mut p, "export trie")? as usize;
         let children_at = p
@@ -180,6 +182,48 @@ mod tests {
             bad[i] = v;
             assert!(walk(&bad, 0, true).is_err());
         }
+    }
+
+    // Breadth-first binary trie. Fixed spacing keeps child offsets independent
+    // of the length of the ULEB that encodes them.
+    fn binary_trie(nodes: usize) -> Vec<u8> {
+        let mut t = Vec::new();
+        for i in 0..nodes {
+            let first = 2 * i + 1;
+            let children = nodes.saturating_sub(first).min(2);
+            if children == 0 {
+                t.extend_from_slice(&[2, 0, 1, 0]);
+            } else {
+                t.extend_from_slice(&[0, children as u8]);
+                for j in 0..children {
+                    t.extend_from_slice(&[b'a' + j as u8, 0]);
+                    let mut offset = (first + j) * 16;
+                    while offset >= 128 {
+                        t.push((offset as u8 & 127) | 128);
+                        offset >>= 7;
+                    }
+                    t.push(offset as u8);
+                }
+            }
+            t.resize((i + 1) * 16, 0);
+        }
+        t
+    }
+
+    #[test]
+    fn large_export_trie_is_bounded() {
+        let nodes = 65_536;
+        let out = exports(&binary_trie(nodes), 0).unwrap();
+        assert_eq!(out.len(), nodes / 2);
+        assert_eq!(out[0].name, "aaaaaaaaaaaaaaaa");
+        assert_eq!(out.last().unwrap().name, "bbbbbbbbbbbbbbb");
+        assert!(matches!(
+            walk(&binary_trie(nodes + 1), 0, true),
+            Err(TrieError::Malformed(Malformed {
+                what: "export trie too large",
+                ..
+            }))
+        ));
     }
 
     #[test]
