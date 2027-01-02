@@ -1,0 +1,40 @@
+--- a/Structure.swift
++++ b/Structure.swift
+@@ -22,3 +22,3 @@
+     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
+-        single(view.value.box.value, inputs)
++        single(view.value.box.value, inputs.lifecycleScope(ObjectIdentifier(type(of: view.value.box.value))))
+     }
+@@ -26,3 +26,3 @@
+     public static func _makeViewList(view: _GraphValue<Self>, inputs: _ViewListInputs) -> _ViewListOutputs {
+-        list(view.value.box.value, inputs)
++        list(view.value.box.value, .init(inputs.view.lifecycleScope(ObjectIdentifier(type(of: view.value.box.value)))))
+     }
+@@ -71,2 +71,7 @@
+
++    private var branch: Bool {
++        if case .trueContent = storage { return true }
++        return false
++    }
++
+     private var active: any View {
+@@ -79,3 +84,3 @@
+     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
+-        single(view.value.active, inputs)
++        single(view.value.active, inputs.lifecycleScope(view.value.branch))
+     }
+@@ -83,3 +88,3 @@
+     public static func _makeViewList(view: _GraphValue<Self>, inputs: _ViewListInputs) -> _ViewListOutputs {
+-        list(view.value.active, inputs)
++        list(view.value.active, .init(inputs.view.lifecycleScope(view.value.branch)))
+     }
+@@ -108,3 +113,3 @@
+     public static func _makeView(view: _GraphValue<Self>, inputs: _ViewInputs) -> _ViewOutputs {
+-        _ViewOutputs(.group(view.value.children.map { single($0, inputs).node }))
++        _ViewOutputs(.group(view.value.children.enumerated().map { single($1, inputs.lifecycleScope($0)).node }))
+     }
+@@ -112,3 +117,3 @@
+     public static func _makeViewList(view: _GraphValue<Self>, inputs: _ViewListInputs) -> _ViewListOutputs {
+-        _ViewListOutputs(view.value.children.flatMap { list($0, inputs).items })
++        _ViewListOutputs(view.value.children.enumerated().flatMap { list($1, .init(inputs.view.lifecycleScope($0))).items })
+     }
