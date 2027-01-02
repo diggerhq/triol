@@ -43,7 +43,13 @@ static int receive(int sock, unsigned *event) {
   return 1;
 }
 
-// Convert a matching registry.global into registry.bind(v1), retaining the
+#ifdef HIDPI
+#define COMPOSITOR_VERSION 3
+#else
+#define COMPOSITOR_VERSION 1
+#endif
+
+// Convert a matching registry.global into registry.bind, retaining the
 // advertised name and padded interface string. Bind only after the roundtrip.
 static int bind_global(int sock, unsigned *event, const char *iface, unsigned len,
                        unsigned id) {
@@ -54,7 +60,9 @@ static int bind_global(int sock, unsigned *event, const char *iface, unsigned le
     if (((char *)&event[4])[i] != iface[i]) return 0;
   unsigned size = 24 + 4 * words;
   event[1] = HEADER(size, 0);
-  event[4 + words] = 1;
+  unsigned version = id == COMPOSITOR ? COMPOSITOR_VERSION : 1;
+  if (event[4 + words] < version) return 0;
+  event[4 + words] = version;
   event[5 + words] = id;
   return call(4, sock, (word)event, size) == size;
 }
@@ -100,14 +108,18 @@ int main(void) {
   if (!SEND(ack)) return 49;
 
   // Match the wl-hello pattern and its extra word of capacity per row.
-  enum { W = 320, H = 200 };
+#ifdef HIDPI
+  enum { W = 800, H = 480, SCALE = 2 };
+#else
+  enum { W = 320, H = 200, SCALE = 1 };
+#endif
   const char *path = "/tmp/pool";
   long fd = call(5, (word)path, 0xa02, 0600);
   if (fd < 0 || call(10, (word)path, 0, 0)) return 50;
   for (unsigned y = 0; y < H; ++y) {
     unsigned row[W];
     for (unsigned x = 0; x < W; ++x)
-      row[x] = ((x & 255) << 16) | (y << 8) | ((x ^ y) & 255);
+      row[x] = ((x & 255) << 16) | ((y & 255) << 8) | ((x ^ y) & 255);
     if (call(4, fd, (word)row, sizeof(row)) != sizeof(row)) return 50;
   }
   static const unsigned padding[H] = {0};
@@ -121,8 +133,11 @@ int main(void) {
   static const unsigned paint[] = {
     POOL, HEADER(32, 0), BUFFER, 0, W, H, W*4, 1, // XRGB8888
     POOL, HEADER(8, 1),
+#ifdef HIDPI
+    SURFACE, HEADER(12, 8), SCALE, // wl_surface.set_buffer_scale
+#endif
     SURFACE, HEADER(20, 1), BUFFER, 0, 0,
-    SURFACE, HEADER(24, 2), 0, 0, W, H,
+    SURFACE, HEADER(24, 2), 0, 0, W/SCALE, H/SCALE,
 #ifndef SKIP_COMMIT
     SURFACE, HEADER(8, 6),
 #endif

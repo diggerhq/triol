@@ -71,7 +71,11 @@ pub const MAXSYMLINKS: u32 = 32;
 pub const MAX_NODES: usize = 96;
 pub const MAX_DIRENTS: usize = 128;
 pub const BLOCK: usize = 512;
+#[cfg(not(feature = "display-pools"))]
 pub const MAX_BLOCKS: usize = 512;
+/// C05 display-only store for a full 800 x 600 XRGB buffer and metadata.
+#[cfg(feature = "display-pools")]
+pub const MAX_BLOCKS: usize = 4096;
 /// Blocks one file may index: files larger than FILE_BLOCKS * BLOCK bytes give EFBIG.
 #[cfg(not(feature = "large-files"))]
 pub const FILE_BLOCKS: usize = 64;
