@@ -106,3 +106,5 @@ See [CoreText font and shaping coverage](fonts.md) for the expanded host diagnos
 [Font engines](engines.md) checks HarfBuzz and FreeType bindings in the Onyx2D and CoreText diagnostics.
 
 [Fontconfig bindings for Onyx2D](fontconfig.md) extend the FreeType experiment.
+
+[Native image codec check](jpeg.md) checks the ARM64 JPEG, PNG, GIF and zlib bindings.
