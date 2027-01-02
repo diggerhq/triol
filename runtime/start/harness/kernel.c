@@ -639,7 +639,8 @@ static void serve(u64 kind, u64 *f) {
       f[0] = status;
       return;
     }
-    if (thread_ready && (nr == (u64)-24 || nr == (u64)-25 ||
+    if (thread_ready && (nr == (u64)-19 || nr == (u64)-24 || nr == (u64)-25 ||
+                         nr == (u64)-41 || nr == (u64)-42 ||
                          (nr >= (u64)-95 && nr <= (u64)-91))) {
       extern u32 c05_runloop(struct ports *, long, const u64 *, const u32 *, u32 *, u64 *);
       u32 opts[6] = {0}, name = 0;

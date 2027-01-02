@@ -734,3 +734,29 @@ fn space_table_is_local_and_preserves_generations() {
     assert_eq!(ipc.space_table(a, &mut table), Err(KERN_INVALID_NAME));
     ok(&ipc);
 }
+
+#[test]
+fn strict_guard_blocks_receive_transfer_until_matching_unguard() {
+    let (mut ipc, a, b) = two();
+    let p = ipc.alloc_receive(a).unwrap();
+    let alias = ipc.insert_send(a, p, b).unwrap();
+    let dest = ipc.alloc_receive(a).unwrap();
+    let desc = [Desc {
+        name: p,
+        disp: MOVE_RECEIVE,
+    }];
+    assert_eq!(ipc.guard(a, p, 0), KERN_SUCCESS);
+    assert_eq!(ipc.unguard(b, alias, 0), KERN_INVALID_RIGHT);
+    assert_eq!(ipc.destruct_guarded(a, p, 0, true), KERN_INVALID_RIGHT);
+    assert_eq!(ipc.destroy_name(a, p), KERN_INVALID_RIGHT);
+    assert_eq!(
+        send(&mut ipc, a, (dest, MAKE_SEND), (0, 0), Some(&desc), &[]),
+        Err(MsgErr::Ret(SEND_INVALID_RIGHT))
+    );
+    assert_eq!(ipc.queued(a, dest), Some(0));
+    ok(&ipc);
+    assert_eq!(ipc.unguard(a, p, 0), KERN_SUCCESS);
+    send(&mut ipc, a, (dest, MAKE_SEND), (0, 0), Some(&desc), &[]).unwrap();
+    assert_eq!(ipc.queued(a, dest), Some(1));
+    ok(&ipc);
+}

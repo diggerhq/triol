@@ -1,6 +1,6 @@
 //! Port lifetime for a single-task run loop. One-shot timers, no worker thread.
 use crate::Ports;
-use tirol_mach::abi::{KERN_INVALID_NAME, RIGHT_RECEIVE, RIGHT_SEND};
+use tirol_mach::abi::{KERN_INVALID_NAME, RIGHT_RECEIVE};
 use tirol_machvm::abi::*;
 
 // The caller supplies CNTFRQ_EL0 and an aligned kernel output pair.
@@ -11,12 +11,6 @@ pub extern "C" fn c05_timebase(hz: u64, ratio: &mut [u32; 2]) -> u32 {
     };
     *ratio = [scale.numer, scale.denom];
     KERN_SUCCESS
-}
-
-#[derive(Clone, Copy)]
-pub enum Kind {
-    Timer(Timer),
-    Guarded(u64),
 }
 
 #[derive(Clone, Copy, Default)]
@@ -45,7 +39,7 @@ impl Timer {
     }
 }
 
-pub type Names = [Option<(u32, Kind)>; tirol_mach::MAX_NAMES];
+pub type Names = [Option<(u32, Timer)>; tirol_mach::MAX_NAMES];
 
 impl Ports {
     pub fn destroy_local(&mut self, task: tirol_mach::TaskId, name: u32) -> u32 {
@@ -53,9 +47,6 @@ impl Ports {
             .runloop
             .iter_mut()
             .find(|s| matches!(s, Some((n, _)) if *n == name));
-        if matches!(slot, Some(Some((_, Kind::Guarded(_))))) {
-            return KERN_INVALID_RIGHT;
-        }
         let status = self.ipc.destroy_name(task, name);
         if status == KERN_SUCCESS {
             if let Some(s) = slot {
@@ -82,87 +73,91 @@ pub extern "C" fn c05_runloop(
     };
     let ipc = &mut ports.ipc;
     let first = args[0] as u32;
-    if matches!(nr, -24 | -25) && ipc.task_of_name(task, first) != Some(task) {
+    if matches!(nr, -19 | -24 | -25 | -41 | -42) && ipc.task_of_name(task, first) != Some(task) {
         return KERN_INVALID_ARGUMENT;
     }
-    if matches!(nr, -91 | -24) {
-        const LIMIT: u32 = 2;
-        const GUARDED_SEND: u32 = 0x01 | 0x10 | 0x20;
-        let timer = nr == -91;
-        if !timer && opts[0] & !LIMIT != GUARDED_SEND {
-            return KERN_NOT_SUPPORTED;
-        }
+    if nr == -91 {
         let Some(slot) = ports.runloop.iter_mut().find(|s| s.is_none()) else {
-            return if timer { 0 } else { KERN_NO_SPACE };
+            return 0;
         };
         let Some(name) = ipc.alloc_receive(task) else {
-            return if timer { 0 } else { KERN_NO_SPACE };
+            return 0;
         };
-        if timer {
-            *slot = Some((name, Kind::Timer(Timer::default())));
-            return name;
+        *slot = Some((name, Timer::default()));
+        return name;
+    }
+    if nr == -24 {
+        const LIMIT: u32 = 2;
+        const GUARDED_SEND: u32 = 0x01 | 0x10 | 0x20;
+        if opts[0] & !LIMIT != GUARDED_SEND {
+            return KERN_NOT_SUPPORTED;
         }
+        let Some(name) = ipc.alloc_receive(task) else {
+            return KERN_NO_SPACE;
+        };
         let mut status = ipc.make_send_local(task, name);
         if status == KERN_SUCCESS && opts[0] & LIMIT != 0 {
             status = ipc.set_queue_limit(task, name, opts[1]);
+        }
+        if status == KERN_SUCCESS {
+            status = ipc.guard(task, name, args[2]);
         }
         if status != KERN_SUCCESS {
             ipc.destroy_name(task, name);
             return status;
         }
-        *slot = Some((name, Kind::Guarded(args[2])));
         *result = name;
         return KERN_SUCCESS;
     }
 
-    let name = if nr == -25 { args[1] as u32 } else { first };
+    if matches!(nr, -19 | -25 | -41 | -42) {
+        let name = args[1] as u32;
+        // Timer receive rights have their own lifetime via mk_timer_destroy.
+        if ports.runloop.iter().flatten().any(|(n, _)| *n == name) {
+            return KERN_INVALID_RIGHT;
+        }
+        return match nr {
+            -41 if args[3] as u32 == 1 => ipc.guard(task, name, args[2]),
+            -42 => ipc.unguard(task, name, args[2]),
+            -19 if args[2] as u32 == RIGHT_RECEIVE && args[3] as i32 == -1 => {
+                ipc.mod_refs(task, name, RIGHT_RECEIVE, -1)
+            }
+            -25 if matches!(args[2] as i32, -1 | 0) => {
+                ipc.destruct_guarded(task, name, args[3], args[2] as i32 == -1)
+            }
+            _ => KERN_NOT_SUPPORTED,
+        };
+    }
     let Some(slot) = ports
         .runloop
         .iter_mut()
-        .find(|s| matches!(s, Some((n, _)) if *n == name))
+        .find(|s| matches!(s, Some((n, _)) if *n == first))
     else {
         return KERN_INVALID_NAME;
     };
-    if let Some((_, Kind::Timer(timer))) = slot {
-        match nr {
-            -93 => {
-                timer.advance(ticks());
-                timer.armed = Some(args[1]);
-                return KERN_SUCCESS;
-            }
-            -94 => {
-                timer.advance(ticks());
-                *cancelled = timer.armed.take().unwrap_or(0);
-                return KERN_SUCCESS;
-            }
-            -95 => return KERN_NOT_SUPPORTED,
-            _ => {}
-        }
-    }
-    let status = match (nr, *slot) {
-        (-25, Some((_, Kind::Guarded(guard)))) => {
-            if args[3] != guard {
-                return KERN_INVALID_ARGUMENT;
-            }
-            let delta = args[2] as i32;
-            if !matches!(delta, -1 | 0) {
-                return KERN_NOT_SUPPORTED;
-            }
-            if delta != 0 {
-                let r = ipc.mod_refs(task, name, RIGHT_SEND, delta);
-                if r != KERN_SUCCESS {
-                    return r;
-                }
-            }
-            ipc.mod_refs(task, name, RIGHT_RECEIVE, -1)
-        }
-        (-92, Some((_, Kind::Timer(_)))) => ipc.destroy_name(task, name),
-        _ => return KERN_INVALID_RIGHT,
+    let Some((_, timer)) = slot else {
+        return KERN_INVALID_NAME;
     };
-    if status == KERN_SUCCESS {
-        *slot = None;
+    match nr {
+        -92 => {
+            let status = ipc.destroy_name(task, first);
+            if status == KERN_SUCCESS {
+                *slot = None;
+            }
+            status
+        }
+        -93 => {
+            timer.advance(ticks());
+            timer.armed = Some(args[1]);
+            KERN_SUCCESS
+        }
+        -94 => {
+            timer.advance(ticks());
+            *cancelled = timer.armed.take().unwrap_or(0);
+            KERN_SUCCESS
+        }
+        _ => KERN_NOT_SUPPORTED,
     }
-    status
 }
 
 // Only timer notifications can wake this single-threaded profile.
@@ -210,10 +205,7 @@ pub extern "C" fn c05_receive(ports: &mut Ports, args: &[u64; 7], hz: u64) -> u3
         .runloop
         .iter_mut()
         .flatten()
-        .filter_map(|(port, kind)| {
-            let Kind::Timer(timer) = kind else {
-                return None;
-            };
+        .filter_map(|(port, timer)| {
             if !members.contains(port) {
                 return None;
             }
