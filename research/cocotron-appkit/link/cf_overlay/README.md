@@ -53,3 +53,28 @@ The measured tplan and tstart SHA-256 values were
 and `465dffdc076c3e402b94b0e90a62681f8520d31c2c15b0219c7c829ac8183d22`.
 Signature verification was enabled for tstart. The missing dependency
 prevents a complete launch. No diagnostic graph image entered a guest.
+
+## Darwin signal disposition
+
+Use the same inputs with a fresh DARWIN directory. The standalone
+client compares pointer bits twice with the SDK's C SIG_IGN, SIG_DFL
+and SIG_ERR. It never invokes the disposition or installs a handler.
+
+```sh
+python3 -IB link/cf_overlay/darwin.py "$CACHE" "$RUNTIME" "$SRC" "$SDK" \
+  "$LAYOUT" "$TSTART" "$KERNEL" "$DARWIN" "$THIN"
+python3 -IB link/cf_overlay/plan.py "$ROOT" "$TPLAN" "$TSTART" \
+  "$DARWIN/libswiftDarwin.dylib"
+```
+
+Ordinal 29 has one strong chained getter. The weak swift_Builtin_float
+force-load entry from llvm-nm has no chained site. The getter reads
+the pinned C macro through an inline function. The provider has one
+export and no dependencies. The independent client binds only that
+getter, and omission fails on it alone. Both signed boots passed at
+5,266 pages and exit 37. This covers the sentinel only.
+
+The optional fourth plan input adds a fourth case after the previous
+three. Both layouts have disjoint spans for 123 images at 117,267,552
+bytes. Both tools next reported /usr/lib/swift/libswiftDispatch.dylib,
+with 34 strong ordinal 30 chained imports in the executable.

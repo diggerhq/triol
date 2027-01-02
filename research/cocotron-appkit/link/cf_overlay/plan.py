@@ -38,12 +38,35 @@ def disjoint(spans):
 
 
 def main():
-    source, plan, start = map(Path, sys.argv[1:])
+    source, plan, start, *extra_images = map(Path, sys.argv[1:])
+    if len(extra_images) > 1:
+        raise ValueError("expected optional libswiftDarwin.dylib")
     paths = json.loads(source.read_text()) if source.is_file() else {}
     rows = json.loads(Path(__file__).with_name("closure.json").read_text())
+    darwin = "/usr/lib/swift/libswiftDarwin.dylib"
+    cases = [({UN, CF}, UN), ({CF}, CF), (set(), darwin)]
+    if extra_images:
+        rows.insert(
+            -1,
+            [
+                darwin,
+                "5d8f3e5a23a206e73b9da05dabb5bb1021496b7240c1dc8743e9d956817739e4",
+                "0x1bc000000",
+                "0x7bc008000",
+            ],
+        )
+        cases = [(omit | {darwin}, want) for omit, want in cases] + [
+            (set(), "/usr/lib/swift/libswiftDispatch.dylib")
+        ]
     files, sizes, ranges = {}, {}, [[], []]
     for key, sha, *slides in rows:
-        path = Path(paths[key]) if paths else source / key[1:]
+        path = (
+            extra_images[0]
+            if key == darwin
+            else Path(paths[key])
+            if paths
+            else source / key[1:]
+        )
         data = path.read_bytes()
         if key in files or hashlib.sha256(data).hexdigest() != sha:
             raise ValueError(key)
@@ -59,11 +82,7 @@ def main():
         disjoint(spans)
     print("disjoint", len(files), "images on both layouts")
     for i in (0, 1):
-        for omit, want in [
-            ({UN, CF}, UN),
-            ({CF}, CF),
-            (set(), "/usr/lib/swift/libswiftDarwin.dylib"),
-        ]:
+        for omit, want in cases:
             args = ["--aliases", "--main", MAIN]
             for key, _, *slides in rows:
                 if key not in omit and key != DYLD:
