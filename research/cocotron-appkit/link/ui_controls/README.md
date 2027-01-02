@@ -41,7 +41,7 @@ strict client binds the URL accessor strongly once, and that its own ordinal
 for it names the SwiftUI provider's install name.
 
 **Wiring:** `ui_routing/check.py --controls` implies `--field`. Coverage is
-`(654, 124, 586, 4)`. Fixups stay unpinned until the ARM64 SDK replay.
+`(654, 124, 586, 4)`. Fixups are pinned at 380 imports, 554 binds and 3,338 rebases from two fresh SDK replays of ff6b3f80.
 
 **Limits:**
 - The ring is still; there is no spin until timeline views land.
