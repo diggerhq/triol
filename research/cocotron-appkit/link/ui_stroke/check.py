@@ -64,9 +64,10 @@ def build(a):
     )
     abi.check(button, a, image, flags, run)
     native(a, extra)
+    print("PASS 10 new strong, 448 strong and 4 weak total, 206 strong remaining")
 
 
-def native(a, extra):
+def native(a, extra, prepare=prepare, additional=None):
     old_client = a.work / "FillClient.swift"
     old_client.write_bytes((shapes.HERE / "Client.swift").read_bytes())
     baseline = shapes.HERE / "Raster.swift"
@@ -124,6 +125,7 @@ def native(a, extra):
                     controls,
                 ],
             ),
+            *(additional(raster, obj, lib) if additional else []),
             ("geometry", ["-parse-as-library", shapes.geo.HERE / "Client.swift"]),
             (
                 "gestures",
@@ -132,8 +134,6 @@ def native(a, extra):
         ],
         prepare,
     )
-
-    print("PASS 10 new strong, 448 strong and 4 weak total, 206 strong remaining")
 
 
 if __name__ == "__main__":
