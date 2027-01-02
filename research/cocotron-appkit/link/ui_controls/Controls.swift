@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Leaf controls built on the button, shape and accessibility layers. Toggle and
 // Link activate through plain buttons; ProgressView paints a bar or a ring.
+import CoreGraphics
 import struct Foundation.URL
 
 public struct Toggle<Label: View>: View {
@@ -110,9 +111,17 @@ public struct ProgressView<Label: View, CurrentValueLabel: View>: View {
         case .bar(let fraction):
             // The bar fills the offered width; an unknown value leaves only the track.
             let track = Capsule().fill(Color.primary.opacity(0.1))
+            // Darwin's CGFloat needs an explicit conversion; on Linux the
+            // proxy's Foundation CGFloat is inferred, as in Layering.swift.
+            let filled = fraction ?? 0
             shape = AnyView(GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    TupleView((track, Capsule().fill(tint).frame(width: proxy.size.width * .init(fraction ?? 0))))
+                #if os(macOS)
+                let width = proxy.size.width * CGFloat(filled)
+                #else
+                let width = proxy.size.width * .init(filled)
+                #endif
+                return ZStack(alignment: .leading) {
+                    TupleView((track, Capsule().fill(tint).frame(width: width)))
                 }
             }.frame(height: 6))
         }
