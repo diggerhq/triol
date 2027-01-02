@@ -73,6 +73,10 @@ fail:
     }
     [super dealloc];
 }
+- (NSUInteger)planeCount { return plane_count(&PIXELS); }
+- (NSInteger)widthOfPlaneAtIndex:(NSUInteger)i { return plane_geometry(&PIXELS, i).width; }
+- (NSInteger)heightOfPlaneAtIndex:(NSUInteger)i { return plane_geometry(&PIXELS, i).height; }
+- (NSInteger)bytesPerElementOfPlaneAtIndex:(NSUInteger)i { return plane_geometry(&PIXELS, i).element; }
 - (NSInteger)bytesPerRowOfPlaneAtIndex:(NSUInteger)i { return plane_stride(&PIXELS, i); }
 - (void *)baseAddressOfPlaneAtIndex:(NSUInteger)i { return plane_base(&PIXELS, i); }
 - (int32_t)localUseCount { @synchronized(self) { return PIXELS.users; } }
