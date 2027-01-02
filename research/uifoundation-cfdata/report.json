@@ -1,0 +1,362 @@
+{
+  "R01": "1a59ab4af7cd21aefbe66152e05b0999eb908bb0",
+  "after": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'",
+  "banner_rejection": "APPLE_NON_OPEN_TERMS",
+  "before": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:30:10: fatal error: 'CoreFoundation/CFData.h' file not found",
+  "headers": "bc1cb6b041f59a748579cf1de7df75968786b777",
+  "libobjc2": {
+    "revision": "dd9128adfe983c31f9ebd8242717b4352d741fbf",
+    "url": "https://github.com/gnustep/libobjc2"
+  },
+  "pairs": [
+    {
+      "app": "textmate",
+      "build": "fail",
+      "classname": "NSGlyphInfo",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "maccy",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "alttab",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "amethyst",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "rectangle",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "hiddenbar",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "xcodes-app",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "stats",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "meetingbar",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "sequel-ace",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "lulu",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "textmate",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "markedit",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "codeedit",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "fsnotes",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "macvim",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "iina",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "netnewswire",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "vienna",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "ghostty",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "iterm2",
+      "build": "fail",
+      "classname": "NSMutableParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "hammerspoon",
+      "build": "fail",
+      "classname": "NSParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "sequel-ace",
+      "build": "fail",
+      "classname": "NSParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "textmate",
+      "build": "fail",
+      "classname": "NSParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "codeedit",
+      "build": "fail",
+      "classname": "NSParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "fsnotes",
+      "build": "fail",
+      "classname": "NSParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "netnewswire",
+      "build": "fail",
+      "classname": "NSParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "vienna",
+      "build": "fail",
+      "classname": "NSParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "iterm2",
+      "build": "fail",
+      "classname": "NSParagraphStyle",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "alttab",
+      "build": "fail",
+      "classname": "NSTextAttachment",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "meetingbar",
+      "build": "fail",
+      "classname": "NSTextAttachment",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "sequel-ace",
+      "build": "fail",
+      "classname": "NSTextAttachment",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "markedit",
+      "build": "fail",
+      "classname": "NSTextAttachment",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "codeedit",
+      "build": "fail",
+      "classname": "NSTextAttachment",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "fsnotes",
+      "build": "fail",
+      "classname": "NSTextAttachment",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "iterm2",
+      "build": "fail",
+      "classname": "NSTextAttachment",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "iterm2",
+      "build": "fail",
+      "classname": "NSTextBlock",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "textmate",
+      "build": "fail",
+      "classname": "NSTextTable",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "iterm2",
+      "build": "fail",
+      "classname": "NSTextTable",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "textmate",
+      "build": "fail",
+      "classname": "NSTextTableBlock",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    },
+    {
+      "app": "iterm2",
+      "build": "fail",
+      "classname": "NSTextTableBlock",
+      "first_error": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:62:51: error: call to undeclared function 'objc_getAssociatedObject'"
+    }
+  ],
+  "predecessor": "e73595df1543f4724c342e394703e82ce5b9c3b3",
+  "probe_sha256": "6747752c22b6cec5a929ed2bdc9dbd4e22134d6ff6acd4e10bfddcdfa950b257",
+  "removed": "foundation-import/include/Foundation/NSLegacyIvarAccess.h:30:10: fatal error: 'CoreFoundation/CFData.h' file not found",
+  "scan": {
+    "excluded": [],
+    "files": [
+      {
+        "commit": "26a599c5a1b90f351cfef4f20b59983305afdcc5",
+        "evidence": "directory: LICENSE",
+        "exception": "Swift Runtime Library Exception (see upstream LICENSE)",
+        "license": "Apache-2.0",
+        "modified": false,
+        "path": "CoreFoundation/CFAvailability.h",
+        "sha256": "ca90687428d1d04a21937d35629f68b891a0207ce7235921a04eb7b45d22b2e1"
+      },
+      {
+        "commit": "26a599c5a1b90f351cfef4f20b59983305afdcc5",
+        "evidence": "directory: LICENSE",
+        "exception": "Swift Runtime Library Exception (see upstream LICENSE)",
+        "license": "Apache-2.0",
+        "modified": false,
+        "path": "CoreFoundation/CFBase.h",
+        "sha256": "ceed56e86b8d47d3a0107d3b187fa5056c208757e16b9c2cf5ae24222a611f4d"
+      },
+      {
+        "commit": "26a599c5a1b90f351cfef4f20b59983305afdcc5",
+        "evidence": "directory: LICENSE",
+        "exception": "Swift Runtime Library Exception (see upstream LICENSE)",
+        "license": "Apache-2.0",
+        "modified": false,
+        "path": "CoreFoundation/CFData.h",
+        "sha256": "168cd4e1163b0922b2385c78e846fe9d9c208790b5b36cb6eff75b5a3e891faf"
+      },
+      {
+        "commit": "26a599c5a1b90f351cfef4f20b59983305afdcc5",
+        "evidence": "directory: LICENSE",
+        "exception": "Swift Runtime Library Exception (see upstream LICENSE)",
+        "license": "Apache-2.0",
+        "modified": false,
+        "path": "CoreFoundation/CFTargetConditionals.h",
+        "sha256": "99906e7f9d31b5b106c3f625225d8c060f320ffeff90c146ae0d26970dab0d10"
+      },
+      {
+        "commit": "26a599c5a1b90f351cfef4f20b59983305afdcc5",
+        "evidence": "licence-text",
+        "exception": "Swift Runtime Library Exception (see upstream LICENSE)",
+        "license": "Apache-2.0",
+        "modified": false,
+        "path": "LICENSE",
+        "sha256": "0ca84095d1de77cad1a866ebbad28f8db98a0826c6055d92b0608c5baa1643e2"
+      }
+    ],
+    "name": "swift-corelibs-foundation",
+    "revision": "26a599c5a1b90f351cfef4f20b59983305afdcc5",
+    "tool": "policy/imports/imports.py v0",
+    "tree_sha256": "4c0b35d3764c1d4de885f8fb6e56ed73b95ab0d0a0a7463b945a833d9a62af28",
+    "upstream": "https://github.com/swiftlang/swift-corelibs-foundation",
+    "v": 0
+  },
+  "sites": [
+    {
+      "exports": {
+        "R01": true,
+        "libobjc2": true,
+        "libobjc4": false
+      },
+      "line": 62,
+      "path": "foundation-import/include/Foundation/NSLegacyIvarAccess.h",
+      "symbol": "objc_getAssociatedObject"
+    },
+    {
+      "exports": {
+        "R01": true,
+        "libobjc2": true,
+        "libobjc4": false
+      },
+      "line": 65,
+      "path": "foundation-import/include/Foundation/NSLegacyIvarAccess.h",
+      "symbol": "objc_getAssociatedObject"
+    },
+    {
+      "exports": {
+        "R01": true,
+        "libobjc2": true,
+        "libobjc4": false
+      },
+      "line": 69,
+      "path": "foundation-import/include/Foundation/NSLegacyIvarAccess.h",
+      "symbol": "objc_setAssociatedObject"
+    },
+    {
+      "exports": {
+        "R01": true,
+        "libobjc2": true,
+        "libobjc4": false
+      },
+      "line": 80,
+      "path": "foundation-import/include/Foundation/NSLegacyIvarAccess.h",
+      "symbol": "objc_getAssociatedObject"
+    }
+  ],
+  "ui_sha256": "7196101247a3ba6335e7c5843a24f49d646be7d745f6c8f4a48b4d9280a74a4d",
+  "v": 0
+}
