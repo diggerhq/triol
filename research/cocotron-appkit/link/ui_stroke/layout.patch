@@ -1,0 +1,17 @@
+--- Layout.swift
++++ Layout.swift
+@@ -15,0 +16 @@
++    case region(any ShapeMask, hit: Bool)
+@@ -24,0 +26,2 @@
++    var clips: [Region] = []
++    var hitRegion: Region?
+@@ -132,0 +136,9 @@
++            case .region(let mask, let hit):
++                guard var part = measure(width, height) else { return nil }
++                for i in part.leaves.indices {
++                    let leaf = part.leaves[i]
++                    let region = Region(mask: mask, dx: leaf.x, dy: leaf.y, width: part.width, height: part.height)
++                    if hit { part.leaves[i].hitRegion = region }
++                    else { part.leaves[i].clips.append(region) }
++                }
++                return part

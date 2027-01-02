@@ -18,7 +18,6 @@ sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 from link.appkit import exports
 from link.check import digest, probe
 from link.strict import CF, OBJC, SYSTEM
-
 from pixels import fnv, model, scanout
 
 require = probe.require_equal
@@ -103,7 +102,7 @@ def appkit(a, repeat, baseline):
     return out
 
 
-def clients(a, providers, stock):
+def clients(a, providers, stock, *, sources=None, flags_extra=(), link_extra=()):
     tools = a.cache / "tc/usr/bin"
     res = a.runtime / "res"
     sdk = (
@@ -147,7 +146,8 @@ def clients(a, providers, stock):
             "-module-name",
             "ViewProbe",
             "-emit-object",
-            HERE / "Probe.swift",
+            *flags_extra,
+            *(sources or [HERE / "Probe.swift"]),
             "-o",
             obj,
         ],
@@ -200,6 +200,7 @@ def clients(a, providers, stock):
                 main,
                 obj,
                 stock,
+                *link_extra,
                 *[providers[p] for p in (CORE, OBJC, SYSTEM, CF)],
                 "-o",
                 a.work / name,
@@ -217,6 +218,12 @@ def run(a):
     colors = [model(False), model(True)]
     hashes = [fnv(raw) for raw in colors]
     require("reference frames", hashes, ["c6def2b7824fd20d", "346e7d008cb552cd"])
+
+    replay(a, pins, paths, stock, repeat, colors)
+
+
+def replay(a, pins, paths, stock, repeat, colors, modes=("repeat", "stale", "stock")):
+    hashes = [fnv(raw) for raw in colors]
 
     def boot(case):
         mode, slide, alt = case
@@ -305,12 +312,7 @@ def run(a):
             ),
         }
 
-    cases = [
-        (m, s, i)
-        for m in ("repeat", "stale", "stock")
-        for s in ("s1", "s2")
-        for i in range(2)
-    ]
+    cases = [(m, s, i) for m in modes for s in ("s1", "s2") for i in range(2)]
     with ThreadPoolExecutor(a.jobs) as pool:
         results = dict(pool.map(boot, cases))
     files = [

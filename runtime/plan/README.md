@@ -156,9 +156,9 @@ verification belongs to C03.
 A12 accepts up to 128 load commands and 64 dependency commands per image,
 and normally up to 80 distinct images including the executable. Only
 aliases planning with a store opting in via `Store::large_store` allows
-128 images. Strict planning retains 80 even for such stores. Repeated paths still
+160 images. Strict planning retains 80 even for such stores. Repeated paths still
 use one image. The signed text client with Foundation and CFNetwork needs 72
-images before adding the interpreter. Reachability uses 128-bit rows. C03 and C05 have separate
+images before adding the interpreter. Reachability uses three 64-bit words per row. C03 and C05 have separate
 mapping and store limits. Re-export resolution remains unsupported.
 
 A single 24-byte `LC_ENCRYPTION_INFO_64` with zero padding and an in-file
@@ -227,7 +227,7 @@ clients. Only initializer precedence reverses. The executable runs its
 initializers last. This is a bounded policy, without a native parity claim.
 
 The planner checks reachability on both the ordinary load graph and the
-initializer precedence graph (at most 128 nodes). It can schedule a cyclic
+initializer precedence graph (at most 160 nodes). It can schedule a cyclic
 group only when ordinary loads alone connect every member in both directions,
 no member has an initializer, and there are no self edges or internal
 re-exports. External prerequisites still run once. A back edge on one branch

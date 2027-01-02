@@ -11,7 +11,7 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from link.appkit import exports
-from link.cf_overlay.boot import replay
+from link.cf_overlay.boot import boot_logs, replay
 from link.strict import OBJC, SYSTEM
 from link.ui_draw import check as draw
 
@@ -21,7 +21,7 @@ timing = parser.add_mutually_exclusive_group()
 timing.add_argument(
     "--packed-control",
     action="store_true",
-    help="Require a 5ms timeout using the unchanged public veneer",
+    help="Require early return (22) on both layouts with the original veneer",
 )
 timing.add_argument(
     "--timed",
@@ -32,6 +32,8 @@ parser.add_argument(
     "--future", action="store_true", help="Require real future callback delivery"
 )
 args = parser.parse_args()
+if args.packed_control and args.future:
+    parser.error("the packed baseline stops before future callback delivery")
 cache, runtime, src, sdk, layout, tstart, kernel, out, thin, mod, combine = (
     p.resolve() for p in args.paths
 )
@@ -271,4 +273,18 @@ print(
     "PASS 34 strong imports, strict consumer, native calls and omission",
     draw.digest(provider),
 )
-replay(tstart, kernel, out, main, client, pins, files)
+if args.packed_control:
+    for serial in boot_logs(tstart, kernel, out, main, client, pins, files):
+        require(
+            "baseline reached timed wait", "swift passed" in serial.splitlines(), True
+        )
+        require("baseline returned early", "C05 K EXIT status=22 " in serial, True)
+        require("baseline timeout", "timeout passed" in serial.splitlines(), False)
+else:
+    for serial in replay(tstart, kernel, out, main, client, pins, files):
+        lines = serial.splitlines()
+        require("Swift queue", "swift passed" in lines, True)
+        if args.timed:
+            require("timeout", "timeout passed" in lines, True)
+        if args.future:
+            require("future callback", "timer passed" in lines, True)

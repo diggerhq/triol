@@ -1,0 +1,18 @@
+--- Raster.swift
++++ Raster.swift
+@@ -8 +8 @@
+-private func render(_ result: LayoutResult) -> [UInt8]? {
++func render(_ result: LayoutResult) -> [UInt8]? {
+@@ -19,2 +19,5 @@
+-                        let u = Double(x) + (Double(i) + 0.5) / 4 - leaf.x
+-                        let v = Double(y) + (Double(j) + 0.5) / 4 - leaf.y
++                        let sx = Double(x) + (Double(i) + 0.5) / 4 - leaf.x
++                        let sy = Double(y) + (Double(j) + 0.5) / 4 - leaf.y
++                        guard leaf.visible(localX: sx, localY: sy) else { continue }
++                        let u = paint.fillStyle.isAntialiased ? sx : Double(x) + 0.5 - leaf.x
++                        let v = paint.fillStyle.isAntialiased ? sy : Double(y) + 0.5 - leaf.y
+@@ -40 +43 @@
+-private func pixel(_ bytes: [UInt8], _ x: Int, _ y: Int) -> [UInt8] {
++func pixel(_ bytes: [UInt8], _ x: Int, _ y: Int) -> [UInt8] {
+@@ -47,0 +51 @@
++        checkPixels()

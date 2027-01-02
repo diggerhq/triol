@@ -33,24 +33,30 @@ delivery, repeating timers, private layouts or every scheduling option.
 
 ## Public timed wait
 
-Build link/l04.sh at #754 (1ff93dde) from the repository root into L04 as documented in
-[the SDK recipe](../README.md). From the root of a separate 2de99d8d
-checkout build the kernel with no live worker peers.
+Build link/l04.sh at #754 (4546ad4a) into L04 using the
+[SDK recipe](../README.md). Use a separate checkout of #757 at
+61abd3902e9b05b4e985e62bf9346d6dd18dc966 and an absolute BUILD path.
+From that checkout's runtime/start directory use the default wrapped
+Clang and LLVM 21.1.8 with Rust 1.90.0.
 
 ```sh
+unset RUSTFLAGS
 mkdir "$BUILD"
 C05_WORKER=1 C05_DISPLAY=1 C05_DISPLAY_INPUT=1 C05_SAMPLE_FILES=1 \
-  sh runtime/start/harness/build.sh "$BUILD"
+  C05_REPEAT=0 sh harness/build.sh "$BUILD"
 KERNEL="$BUILD/kernel.elf"
 ```
 
-Back in research/cocotron-appkit run the positive and negative controls
-separately. The checker requires exit 37 even for known failures.
+The reference ELF digest was
+0da9c7289bf5b0f409ca143e5685d69b9bb814b885862c4774e40ebf44972838
+with the source at /tmp/kq38. Rust archive hashes can vary with checkout
+location. Back in research/cocotron-appkit run these four cases.
 
 ```sh
 queues "$OUT/timed" --timed "$L04/obj/timed.dylib"
 queues "$OUT/packed" --packed-control
-queues "$OUT/future" --timed "$L04/obj/timed.dylib" --future
+queues "$OUT/future" --future
+queues "$OUT/combined" --timed "$L04/obj/timed.dylib" --future
 ```
 
 At libdispatch +0x2b4a0, `bfi x1,x8,#32,#32` puts nanoseconds in
@@ -63,11 +69,20 @@ preserved. Both layouts returned early (22) with the original wrapper and
 passed the 5 ms timeout (37) with the split. Both used the identical client
 e08314853625ca6244af9fedf17146efec973c971984adfde75baa302822ef34.
 
-Future delivery remains blocked. Both layouts passed the timed wait then
-exited 23 without the 10 ms callback within 200 ms. A separate trace on
-the #723 drawing kernel showed workq_kernreturn(0x400, ptr, 24, 0)
-succeed, then workq_open and workq_kernreturn(0x20, 0, 1, 0x2000000)
-return ENOSYS. No callback is synthesized.
+The packed control alone requires exit 22 on both slides after the Swift
+queue checks. It cannot be combined with --future. All positive cases
+require exit 37 on both slides and the corresponding serial markers.
+The future-only client matched the preserved binary
+b96cba515a7703d1932d2b039f114b40467f066cc99d226f52ec9d1bbcdc4698.
+Both future-only and combined runs printed `timer passed` and exited 37.
+The probe schedules dispatch_after for 10 ms, drains the main queue in
+a loop with a 200 ms deadline, and rejects absent or early callbacks.
+This exercises a single delayed callback with explicit queue draining.
+
+For a negative check, the same future-only client on #752 (98248db8)
+exited 23 on both slides. The positive checker rejected that run.
+On #755 (db9e2380) the worker reached kevent_qos but returned EAGAIN
+on a blocking poll and trapped in libdispatch at +0xcf3c.
 
 ## Host preflight
 
