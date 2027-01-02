@@ -313,10 +313,10 @@ receive with an audit trailer (0x03000102). The F04 limits are four
 port descriptors and 256 inline bytes. Descriptor dispositions are
 MAKE_SEND and COPY_SEND. EL1 stamps each message from the same snapshot
 as task_info flavor 15. No message includes a borrowed task pointer.
-There is no scheduler wait, MACH_RCV_LARGE or service registry.
+There is no scheduler wait or MACH_RCV_LARGE.
 The combined synchronous task RPC still accepts only options
 3 and sends up to 112 bytes. A bootstrap_look_up2 request using options
-0x03000003 and 188 bytes cannot pass that path.
+0x03000003 and 188 bytes takes a separate opt-in path described below.
 
 Run `bash runtime/start/check.sh`. Signed mode S reuses normal pipe
 scheduling. A fork/exec writer inherits the parent's bootstrap send
@@ -364,6 +364,35 @@ MACH_RCV_LARGE poll (0x03000106). This test supplies none of those.
 
 Original code. Trap ABI facts from runtime/libsystem_kernel/facts/
 xnu-l04.json and Darling XNU 45136fd1 bsd/vm/vm_unix.c (APSL 2.0).
+
+### One declared bootstrap service
+
+Set `C05_BOOTSTRAP_SERVICE=com.apple.coreservices.launchservicesd.mach`
+when invoking `harness/build.sh` to enable single-child mode and a local
+EL1 registry. The initial kernel service space owns the bootstrap receive
+right and declares the service before EL0 starts. This lets clients queue
+messages before check-in, including clients that cache the first lookup.
+Only the image in trusted exec catalog slot 1 can claim the endpoint.
+The launcher must put the intended listener there.
+
+The F05 server processes simple vproc requests sent to the actual F04
+bootstrap right. Check-in (402, 168 bytes, options 3) moves the receive
+right. Lookup (404, 188 bytes, options 0x03000003) copies a send right
+and returns a kernel audit trailer. The local root supports flags 0 and
+strict privileged lookup (0x88). UUID bytes are unspecified without an
+instance selection. Calls require an empty reply port and space for a
+success reply. Listener death removes the declaration without respawn.
+
+Run `bash runtime/start/check.sh`. Signed B/L clients on both layouts
+check the disabled profile, lookup before and after check-in, wrong
+destination, unauthorized and duplicate claims, unknown names, short
+buffers, queued delivery, stale sends and cleanup. They exercise the wire
+ABI directly. Running LSDMachListener itself still needs dispatch and XPC,
+audited large receives, nonzero send timeouts and death notifications.
+
+Interface facts from Darling 2e20fd3d src/launchd/src/job{,_types}.defs
+and liblaunch/libbootstrap.c, plus the F05 codec. No generated MIG code
+is linked into the guest.
 
 ### Child exec in the QEMU harness
 
@@ -629,7 +658,7 @@ Object identifiers and internal links are zero. The second descriptor is
 empty because this table has no overflow tree. The guest checks a short
 receive, snapshot independence and release via vm_deallocate.
 
-For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
+By default, task_get_special_port (3409) finds bootstrap port (4) unset,
 so the reply carries one null send-port descriptor. Other selectors return
 KERN_NOT_SUPPORTED. The task RPC probe
 checks invalid rights, malformed input, short output, exhaustion, isolation,

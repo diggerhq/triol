@@ -76,7 +76,8 @@ or returns `*_TIMED_OUT` after the deadline, or `MACH_RCV_PORT_DIED` when the po
   `mach_msg_trailer_t` (type 0, size 8).
   The additive kernel API `send_audited` saves eight sender words at
   enqueue. `receive_audited` requests a 52-byte format-0 trailer with
-  per-port sequence, effective UID/GID and that snapshot. Unstamped
+  per-port sequence, effective UID/GID and that snapshot. The all-zero
+  kernel audit token carries security token {0, 1} (message.h:722–725). Unstamped
   messages remain queued on audited receive. Failed copyout preserves
   the sequence and rights. Run `sh kernel/mach/check.sh` for the slot
   reuse, missing identity and short-buffer controls. Layout facts from
