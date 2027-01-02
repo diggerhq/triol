@@ -622,6 +622,46 @@ static void mig_exact(void) {
 void *voucher_mach_msg_adopt(void *msg);
 void voucher_mach_msg_revert(void *state);
 
+int __libkernel_voucher_init(const void *table);
+int voucher_mach_msg_set(void *msg);
+
+static void *voucher_seen, *restored;
+static int test_set(void *msg) { voucher_seen = msg; return 1; }
+static void wrong_slot(void *msg) { say("FAIL ", "voucher_clear_called", ""); }
+static void *test_adopt(void *msg) {
+  voucher_seen = msg;
+  return (void *)0x123456789ul;
+}
+static void test_revert(void *state) { restored = state; }
+
+static void voucher_callbacks(void) {
+  static const struct {
+    u64 version;
+    int (*set)(void *);
+    void (*clear)(void *);
+    void *(*adopt)(void *);
+    void (*revert)(void *);
+  } ops = {1, test_set, wrong_slot, test_adopt, test_revert},
+    old = {0, test_set, wrong_slot, test_adopt, test_revert}, empty = {1, 0, 0, 0, 0};
+  u32 msg[6] = {0, 24};
+  for (unsigned i = 0; i < 2; ++i) {
+    check("voucher_inactive", !__libkernel_voucher_init(i ? &empty : &old) &&
+          !voucher_mach_msg_set(msg) && (u64)voucher_mach_msg_adopt(msg) == ~0ul);
+    voucher_mach_msg_revert((void *)~0ul);
+    check("voucher_no_callback", !voucher_seen && !restored);
+  }
+  check("voucher_set", !__libkernel_voucher_init(&ops) &&
+        voucher_mach_msg_set(msg) == 1 && voucher_seen == msg);
+  voucher_seen = 0;
+  msg[0] = 0x110000;
+  msg[4] = 0x203;
+  void *token = voucher_mach_msg_adopt(msg);
+  check("voucher_adopt", voucher_seen == msg && (u64)token == 0x123456789ul);
+  voucher_mach_msg_revert(token);
+  check("voucher_revert", restored == token);
+  check("voucher_reset", !__libkernel_voucher_init(0) && !voucher_mach_msg_set(msg));
+}
+
 static void voucher_vector(void) {
   u32 msg[6] = {0x80001200, 24, 0, 0x103, 0, 54};
   voucher_mach_msg_revert((void *)~0ul);
@@ -655,6 +695,7 @@ void el0_changed_state(void) {
 
 void el0_main(void) {
   voucher_vector();
+  voucher_callbacks();
   errno_vector();
   errno_tsd_vector();
   bsd_sweep();

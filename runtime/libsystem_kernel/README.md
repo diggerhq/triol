@@ -28,7 +28,7 @@ library's sha256.
 | MIG routines | 165 of 209 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-799 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+801 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
 table slots, 61 user trap prototypes, 209 MIG routines and 31 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
@@ -53,11 +53,18 @@ L04-1). `TPIDRRO_EL0` points at the thread's TSD, an array of 64-bit words. Slot
 still NULL (a launch TSD seeded before libpthread runs), errno is a static word in this image.
 
 **Message vouchers.** CoreFoundation’s run loop reverts the previous state
-and adopts the next received message. F04 supplies no live voucher rights.
+and adopts the next received message. The version 1 table registered by
+`__libkernel_voucher_init` supplies set, adopt and revert callbacks at LP64
+offsets 8, 24 and 32. Registration publishes a process-lifetime table.
+For builds combining these sources with the earlier L04-2 public wrappers,
+omit the older registration and set definitions in f8240ddc
+`src/public.h` lines 170–180. The shared implementation owns both symbols.
+
+Without a registered handler, F04 supplies no live voucher rights.
 With zero voucher disposition, `voucher_mach_msg_adopt` preserves the legacy
 word at byte 16. For a null MOVE_SEND or COPY_SEND it removes the disposition
 and raised-importance flag. Both cases return the LP64 all-ones unchanged
-state, the only state accepted by `voucher_mach_msg_revert`. Live rights,
+state, the only state accepted by the fallback `voucher_mach_msg_revert`. Live rights,
 invalid dispositions and other restore tokens stop at `brk #0x4c06`.
 The guest runs these three refusals separately on both slides. This does
 not implement voucher objects or extend the kernel receive options.

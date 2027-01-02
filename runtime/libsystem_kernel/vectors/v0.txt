@@ -4,6 +4,14 @@ L04 T PASS voucher_unchanged
 L04 T PASS voucher_unchanged
 L04 T PASS voucher_unchanged
 L04 T PASS voucher_unchanged
+L04 T PASS voucher_inactive
+L04 T PASS voucher_no_callback
+L04 T PASS voucher_inactive
+L04 T PASS voucher_no_callback
+L04 T PASS voucher_set
+L04 T PASS voucher_adopt
+L04 T PASS voucher_revert
+L04 T PASS voucher_reset
 L04 T PASS errno_main_is_library_static
 L04 T PASS errno_vector_write
 L04 T PASS errno_vector_write$NOCANCEL
