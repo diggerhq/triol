@@ -457,7 +457,7 @@ static int sparse(u32 task, u32 reply, char mode) {
     p[0] = 42;
     p[0x7ffffff] = 43;
     // The low allocation fragments the first 128 MiB. Keep the aligned
-    // middle reservation alive while mapping the final 128 MiB twice.
+    // Mach reservation alive alongside a tagged 128 MiB mapping.
     u64 length = 0x8000000;
     u64 addr = trap(197, 0, length, 3, 0x41002, i ? 0x81000000 : 0x35000000);
     if (addr != ARENA + 2 * length) return 217;
@@ -465,7 +465,22 @@ static int sparse(u32 task, u32 reply, char mode) {
     if (tagged[0] || tagged[length - 1]) return 218;
     tagged[0] = 7;
     tagged[length - 1] = 8;
-    if (trap(197, 0, length, 3, 0x41002, 0x35000000) != 12 ||
+    // Three 32 MiB spans fit below the aligned mapping. The remaining
+    // four must fit above both live mappings, through the final byte.
+    const u64 chunk = 0x2000000;
+    for (u64 j = 0; j < 7; ++j) {
+      u64 start = trap(197, 0, chunk, 3, 0x41002, 0x35000000);
+      u64 expected = j < 3 ? ARENA + 0x4000 + j * chunk : addr + length + (j - 3) * chunk;
+      if (start != expected) return 238;
+      volatile unsigned char *q = (void *)start;
+      if (q[0] || q[chunk - 1]) return 239;
+      q[0] = 11;
+      q[chunk - 1] = 12;
+    }
+    if (trap(197, 0, chunk, 3, 0x41002, 0x35000000) != 12 ||
+        *(volatile unsigned char *)(ARENA + 4 * length - 1) != 12 ||
+        trap(73, ARENA + 0x4000, 3 * chunk, 0, 0, 0) ||
+        trap(73, addr + length, length, 0, 0, 0) ||
         tagged[0] != 7 || tagged[length - 1] != 8 ||
         trap(73, addr, length, 0, 0, 0) || p[0x7ffffff] != 43) return 219;
     if (p[0] != 42 || !release(task, reply, 4801, (u64)p, 0x8000000, 0)) return 207;

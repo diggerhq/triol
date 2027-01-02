@@ -404,8 +404,8 @@ start must satisfy the next power of two at least as large as mask + 1,
 with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
 from a private 32 MiB pool. A normal launch has a 32 MiB virtual
 window starting at 0x120000000. Exec images retain a 256 MiB window.
-A verified standalone launch using the large descriptor reserves 384 MiB
-at that address, ending at 0x138000000. The launcher excludes image
+A verified standalone launch using the large descriptor reserves 512 MiB
+at that address, ending at 0x140000000. The launcher excludes image
 mappings and stack guards from the window. Rebuild tstart and the kernel
 together for this larger reservation. A small launch packed with `--large-store`
 still uses the normal descriptor and window when its frames fit.
