@@ -18,7 +18,7 @@ out.mkdir()
 profile = measure.load("profile.json")
 private = src / "darling/src/frameworks/ApplicationServices/HIServices/src"
 flags = ["-DDARLING", "-I", str(private)] + measure.header_map(str(src), str(out), profile)
-for name in ("RemoteElement.m", "RemoteAX.c", "codec_test.c"):
+for name in ("RemoteElement.m", "registration_test.m", "RemoteAX.c", "codec_test.c"):
     if name.endswith(".c"):
         profile["appkit"]["prefix"] = []
     obj = out / (name + ".o")

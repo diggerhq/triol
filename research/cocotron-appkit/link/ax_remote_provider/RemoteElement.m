@@ -3,6 +3,7 @@
 #import <AppKit/NSAccessibilityRemoteUIElement.h>
 #import "NSAccessibilityServer.h"
 #import "RemoteAX.h"
+#import "Registration.h"
 
 @interface NSAccessibilityRemoteUIElement () {
     AXUIElementRef _remote;
@@ -11,10 +12,6 @@
 }
 @end
 
-// WebViewImpl can share a process between views. Associate each registration
-// lifetime with a distinct object so a PID registered again cannot revive it.
-static NSCountedSet *registrations;
-static NSMutableDictionary *lifetimes;
 static BOOL remoteApp;
 
 @implementation NSAccessibilityRemoteUIElement
@@ -28,24 +25,11 @@ static BOOL remoteApp;
 }
 
 + (void)registerRemoteUIProcessIdentifier:(pid_t)pid {
-    if (pid <= 0) return;
-    @synchronized ([NSAccessibilityRemoteUIElement class]) {
-        if (!registrations) registrations = [NSCountedSet new];
-        if (!lifetimes) lifetimes = [NSMutableDictionary new];
-        NSNumber *key = [NSNumber numberWithInt:pid];
-        if (![registrations countForObject:key])
-            [lifetimes setObject:[[[NSObject alloc] init] autorelease] forKey:key];
-        [registrations addObject:key];
-    }
+    @synchronized ([NSAccessibilityRemoteUIElement class]) { registerProcess(pid); }
 }
 
 + (void)unregisterRemoteUIProcessIdentifier:(pid_t)pid {
-    @synchronized ([NSAccessibilityRemoteUIElement class]) {
-        NSNumber *key = [NSNumber numberWithInt:pid];
-        if (![registrations countForObject:key]) return;
-        [registrations removeObject:key];
-        if (![registrations countForObject:key]) [lifetimes removeObjectForKey:key];
-    }
+    @synchronized ([NSAccessibilityRemoteUIElement class]) { unregisterProcess(pid); }
 }
 
 + (NSData *)remoteTokenForLocalUIElement:(id)element {
@@ -66,7 +50,7 @@ static BOOL remoteApp;
         return nil;
     }
     @synchronized ([NSAccessibilityRemoteUIElement class]) {
-        _registration = [[lifetimes objectForKey:[NSNumber numberWithInt:_owner]] retain];
+        _registration = importLifetime(_owner);
     }
     return self;
 }
@@ -77,9 +61,7 @@ static BOOL remoteApp;
 // without registration. Neither path may bypass the transport identity check.
 - (BOOL)registrationValid {
     @synchronized ([NSAccessibilityRemoteUIElement class]) {
-        id current = [lifetimes objectForKey:[NSNumber numberWithInt:_owner]];
-        if (!_registration) _registration = [current retain];
-        return _registration == current;
+        return lifetimeValid(_owner, _registration);
     }
 }
 
@@ -98,7 +80,9 @@ static BOOL remoteApp;
 }
 
 - (void)dealloc {
-    [_registration release];
+    @synchronized ([NSAccessibilityRemoteUIElement class]) {
+        releaseLifetime(_owner, _registration);
+    }
     if (_remote) CFRelease(_remote);
     [super dealloc];
 }
