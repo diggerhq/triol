@@ -1,0 +1,3 @@
+host rows=10000 pages=2000 edit=3210 id=6789 OK
+data mismatch row=0 expected=9999 actual=9998
+host unsupported u05_edit
