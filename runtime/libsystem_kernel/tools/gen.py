@@ -224,13 +224,26 @@ def mig_plan(f, r):
     if r["kind"] != "routine":
         raise Unsupported(r["kind"])
     args = []
+    space = r["name"] == "mach_port_space_info"
+    if space and [(a["dir"], a["name"], a["type"]) for a in r["args"]] != [
+            ("in", "space", "ipc_space_read_t"), ("out", "space_info", "ipc_info_space_t"),
+            ("out", "table_info", "ipc_info_name_array_t"),
+            ("out", "tree_info", "ipc_info_tree_name_array_t")]:
+        raise Unsupported("IPC space result shape")
     for a in r["args"]:
         if a["dir"] not in ("in", "out", "inout"):
             raise Unsupported("dir " + a["dir"])
         flags = set(a["flags"]) - {"CountInOut"}
         if flags:
             raise Unsupported("flag " + ",".join(sorted(flags)))
-        if r["name"] == "mach_port_get_set_status" and a["type"] == "mach_port_name_array_t":
+        if space and a["name"] in ("table_info", "tree_info"):
+            elem, width = ("ipc_info_name_t", 28) if a["name"] == "table_info" else ("ipc_info_tree_name_t", 36)
+            if (types[a["type"]] != {"kind": "array", "max": None, "var": True,
+                                     "of": {"kind": "name", "name": elem}}
+                    or resolve(types, consts, elem) != {"k": "fixed", "size": width}):
+                raise Unsupported("IPC space array shape")
+            ty = {"k": "names"}
+        elif r["name"] == "mach_port_get_set_status" and a["type"] == "mach_port_name_array_t":
             # A single out-of-line name array with an inline count (LP64).
             if (a["dir"] != "out" or a["name"] != "members" or len(r["args"]) != 3
                     or types[a["type"]] != {"kind": "array", "max": None, "var": True,
@@ -270,6 +283,10 @@ def mig_plan(f, r):
             req_max += 4
         if x["dir"] in ("out", "inout"):
             rep_max += size
+    if space:
+        if args[1]["ty"] != {"k": "fixed", "size": 24}:
+            raise Unsupported("IPC space header shape")
+        req_max, rep_max = 24, 100  # header only, two descriptors + NDR + six words + counts
     if max(req_max, rep_max) + 68 > MAX_MSG:
         raise Unsupported("message larger than %d bytes" % MAX_MSG)
     return {"args": args, "req_ports": req_ports, "rep_ports": rep_ports,
@@ -331,8 +348,9 @@ def gen_routine(name, mid, plan, consts, mutant):
             o += 12
     # NDR record: mig_vers, if_vers, reserved1, mig_encoding, int_rep, char_rep, float_rep,
     # reserved2 (one byte each); only int_rep is non-zero.
-    w("  p32(m, %d, 0); p32(m, %d, %d); /* NDR record */" % (o, o + 4, C("NDR_INT_LITTLE_ENDIAN")))
-    w("  o = %d;" % (o + 8))
+    if name != "mach_port_space_info":
+        w("  p32(m, %d, 0); p32(m, %d, %d); /* NDR record */" % (o, o + 4, C("NDR_INT_LITTLE_ENDIAN")))
+    w("  o = %d;" % (o if name == "mach_port_space_info" else o + 8))
     for x in args[1:]:
         t, n = x["ty"], "a_" + x["name"]
         if x["dir"] == "out":
@@ -364,6 +382,21 @@ def gen_routine(name, mid, plan, consts, mutant):
             mid + 100, C("MACH_NOTIFY_SEND_ONCE"), C("MIG_SERVER_DIED"), C("MIG_REPLY_MISMATCH")))
     w("  bits = g32(m, 0); size = g32(m, 4);")
     TE = C("MIG_TYPE_ERROR")
+    if name == "mach_port_space_info":
+        w("  if (!(bits & 0x%xu)) return (size == 36 && g32(m, 32)) ? (kern_return_t)g32(m, 32) : %d;" %
+          (C("MACH_MSGH_BITS_COMPLEX"), TE))
+        w("  if (size != 100 || g32(m, 24) != 2 || g32(m, 60) || g32(m, 64) != %d) return %d;" %
+          (C("NDR_INT_LITTLE_ENDIAN"), TE))
+        for offset, width, count in [(28, 28, 92), (44, 36, 96)]:
+            w("  { u64 addr = g64(m, %d); n = g32(m, %d);" % (offset, count))
+            w("    if (m[%d] != %d || (u64)n * %d != g32(m, %d) || (!addr != !n) || (addr & 3) ||" %
+              (offset + 11, C("MACH_MSG_OOL_DESCRIPTOR"), width, offset + 12))
+            w("        addr >= (1ul << 47) || (u64)n * %d > (1ul << 47) - addr) return %d; }" % (width, TE))
+        w("  for (n = 0; n < 24; ++n) ((u8 *)a_space_info)[n] = m[68+n];")
+        w("  *a_table_info = (u32 *)g64(m, 28); *a_table_infoCnt = g32(m, 92);")
+        w("  *a_tree_info = (u32 *)g64(m, 44); *a_tree_infoCnt = g32(m, 96); return 0;")
+        w("}")
+        return "\n".join(L)
     if args[-1]["ty"]["k"] == "names":
         w("  if (!(bits & 0x%xu)) return (size == 36 && g32(m, 32)) ? (kern_return_t)g32(m, 32) : %d;" %
           (C("MACH_MSGH_BITS_COMPLEX"), TE))

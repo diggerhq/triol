@@ -362,6 +362,32 @@ impl Ipc {
         KERN_SUCCESS
     }
 
+    /// LP64 ipc_info_name_t rows indexed by the high bits of a local name.
+    /// Slot zero is reserved. No object addresses or internal links leave IPC.
+    pub fn space_table(
+        &self,
+        t: TaskId,
+        words: &mut [u32; (MAX_NAMES + 1) * 7],
+    ) -> Result<(), u32> {
+        let space = self.space(t).ok_or(KERN_INVALID_NAME)?;
+        words.fill(0);
+        for (i, e) in space.entries.iter().enumerate() {
+            if !e.used {
+                continue;
+            }
+            let row = &mut words[(i + 1) * 7..];
+            row[0] = self.name(t, i);
+            let rights = u32::from(e.send != 0)
+                | (u32::from(e.recv) << 1)
+                | (u32::from(e.once) << 2)
+                | (u32::from(e.set) << 3)
+                | (u32::from(e.dead != 0) << 4);
+            row[2] = rights << 16;
+            row[3] = e.send + e.dead + u32::from(e.once);
+        }
+        Ok(())
+    }
+
     /// Snapshot the current local receive names, including their generations.
     pub fn set_members(
         &self,

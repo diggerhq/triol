@@ -53,11 +53,18 @@ L04 T PASS mig_set_status
 L04 T PASS mig_set_status
 L04 T PASS mig_set_status
 L04 T PASS mig_set_status
+L04 T PASS mig_space_info
+L04 T PASS mig_space_info
+L04 T PASS mig_space_info
+L04 T PASS mig_space_info
+L04 T PASS mig_space_info
+L04 T PASS mig_space_info
+L04 T PASS mig_space_info
 L04 T PASS mig_set_queue_limit
 L04 T PASS mig_limit_count
 L04 T PASS mig_put_preserves_thread_reply
 L04 T PASS mig_reply_port_per_thread
-L04 T PASS mig_sweep routines=164
+L04 T PASS mig_sweep routines=165
 L04 K UNSUPPORTED 1 mig_403
 L04 K UNSUPPORTED 1 mig_400
 L04 K UNSUPPORTED 1 mig_415
@@ -110,5 +117,5 @@ L04 K START 2
 L04 K EXIT 2 0x125
 L04 K START 3
 L04 K BRK 3 0xc04 lib
-L04 K SVC 1355 MSG 196 NOTES 0
+L04 K SVC 1363 MSG 204 NOTES 0
 L04 K END

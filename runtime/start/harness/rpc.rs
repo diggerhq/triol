@@ -5,6 +5,11 @@ use tirol_mach::{abi::*, msg::parse_send, MsgErr};
 use tirol_machvm::abi as vm;
 use tirol_mig::wire::{MIG_BAD_ARGUMENTS, MIG_BAD_ID, NDR, REPLY_ID_DELTA};
 
+const SPACE_ROWS: usize = tirol_mach::MAX_NAMES + 1;
+const SPACE_WORDS: usize = SPACE_ROWS * 7;
+// The C caller reserves exactly 231 words in its kernel stack frame.
+const _: () = assert!(SPACE_WORDS == 231);
+
 fn word(data: &[u8], at: usize) -> u32 {
     u32::from_le_bytes(data[at..at + 4].try_into().unwrap())
 }
@@ -94,7 +99,7 @@ pub unsafe extern "C" fn c05_rpc(
     entries: *const u64,
     count: usize,
     out: &mut [u64; 5],
-    names: &mut [u32; 32],
+    names: &mut [u32; SPACE_WORDS],
     writable_port_reply: u32,
 ) -> u32 {
     // SAFETY: EL1 supplies the active arena while EL0 is stopped.
@@ -134,6 +139,7 @@ pub unsafe extern "C" fn c05_rpc(
         Member(u32, u32),
         Limit(u32, u32),
         Members(u64, usize),
+        Space(u64),
         Mapping(u64, u64),
         Release(u64, u64),
         Port(u32),
@@ -188,9 +194,17 @@ pub unsafe extern "C" fn c05_rpc(
         {
             anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
         }
+        3223 if !m.complex && m.len == 0 => ports.ipc.space_table(task, names).and_then(|()| {
+            free_range(0, (SPACE_WORDS * 4) as u64, 0, base, pages)
+                .map(|(offset, _)| Reply::Space(offset))
+        }),
         3211 if !m.complex && m.len == 12 && d[..8] == NDR => ports
             .ipc
-            .set_members(task, word(d, 8), names)
+            .set_members(
+                task,
+                word(d, 8),
+                (&mut names[..tirol_mach::MAX_NAMES]).try_into().unwrap(),
+            )
             .and_then(|n| {
                 if n == 0 {
                     return Ok(Reply::Members(0, 0));
@@ -279,11 +293,12 @@ pub unsafe extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3205 | 3211 | 3218 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800 | 4801
-        | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        200 | 206 | 1000 | 3205 | 3211 | 3218 | 3223 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800
+        | 4801 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
+        Ok(Reply::Space(_)) => (100, BITS_COMPLEX),
         Ok(Reply::Members(..)) => (56, BITS_COMPLEX),
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
@@ -301,6 +316,19 @@ pub unsafe extern "C" fn c05_rpc(
     buf[12..16].copy_from_slice(&m.local.to_le_bytes());
     buf[20..24].copy_from_slice(&m.id.wrapping_add(REPLY_ID_DELTA).to_le_bytes());
     let (offset, bytes) = match result {
+        Ok(Reply::Space(offset)) => {
+            // Two OOL descriptors. The fixed table has no overflow tree.
+            buf[24..28].copy_from_slice(&2u32.to_le_bytes());
+            buf[28..36].copy_from_slice(&(base + offset).to_le_bytes());
+            buf[36..40].copy_from_slice(&[1, 1, 0, 1]);
+            buf[40..44].copy_from_slice(&((SPACE_WORDS * 4) as u32).to_le_bytes());
+            buf[52..56].copy_from_slice(&[1, 1, 0, 1]);
+            buf[60..68].copy_from_slice(&NDR);
+            buf[68..72].copy_from_slice(&255u32.to_le_bytes());
+            buf[72..76].copy_from_slice(&(SPACE_ROWS as u32).to_le_bytes());
+            buf[92..96].copy_from_slice(&(SPACE_ROWS as u32).to_le_bytes());
+            (offset, 0x4000)
+        }
         Ok(Reply::Members(offset, n)) => {
             // LP64 out-of-line descriptor followed by NDR and the element count.
             let address = if n == 0 { 0 } else { base + offset };
@@ -390,7 +418,9 @@ pub unsafe extern "C" fn c05_rpc(
         bytes,
         offset,
         u64::from(matches!(result, Ok(Reply::Release(..)))),
-        if let Ok(Reply::Members(_, n)) = result {
+        if let Ok(Reply::Space(_)) = result {
+            SPACE_WORDS as u64
+        } else if let Ok(Reply::Members(_, n)) = result {
             n as u64
         } else {
             0
