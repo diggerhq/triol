@@ -171,8 +171,7 @@ def clients(raster, obj, lib):
 
 
 if items:
-    # Fixup counts come from the ARM64 link, which only the SDK replay runs.
-    coverage, fixups = (654, 99, 561, 4), None
+    coverage, fixups = (654, 99, 561, 4), (366, {"rebase": 3131, "bind": 536})
 elif layer:
     coverage, fixups = (654, 86, 548, 4), (362, {"rebase": 3034, "bind": 532})
 elif access:

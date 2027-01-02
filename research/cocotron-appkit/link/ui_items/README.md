@@ -23,9 +23,8 @@ accessors, the inlinable `IDView` and `_TraitWritingModifier` initializers,
 `_ViewTraitKey` descriptors. `zIndex` and `_trait` are emitted into the
 client and call the generic `View.modifier`. The first ARM64 replay showed
 that the strict client does not link without that export. The check now
-exports it and requires the consumer to bind it. The fixup counts are printed rather than
-pinned until the first ARM64 replay, and the check exits non-zero after all
-other checks pass until they are pinned.
+exports it and requires the consumer to bind it. The ARM64 replay pins 366 imports, 536 bind sites
+and 3,131 rebases.
 
 `layout.patch` changes the lined (horizontal and vertical) stacks:
 
