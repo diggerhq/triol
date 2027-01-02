@@ -788,7 +788,7 @@ a dedicated F04 receive right and its own integer, FP/SIMD and TLS state.
 The worker starts at the registered trampoline. Failed TSD writeback
 discards the worker, and termination releases the receive right and
 clears inactive FP and TLS state before slot reuse. Workqueue workers,
-joins, semaphore termination, contention waits and per-thread loader
+joins, semaphore termination, fair-share mutexes and per-thread loader
 errors are outside this experiment.
 
 Mach wait-until (-90) accepts an absolute virtual counter deadline no
@@ -798,8 +798,23 @@ deadlines at syscall boundaries. If neither thread can run, EL1 spins to
 the earliest deadline. This has no signal interruption or timer preemption.
 It does not implement Darling private syscall 60002.
 
+The same profile parks a single private condition waiter per address
+(psynch_cvwait, 305) with one outstanding ticket, a released or
+first-fit mutex and a positive relative timeout below one second. The timeout
+returns ETIMEDOUT with ECVCLEARED. A matching broadcast (303) instead
+returns the one-ticket update and cleared bit to the broadcaster and
+zero to the waiter. No wake is stored for a future waiter. Unmatched
+broadcasts, shared waits and indefinite waits return ENOSYS.
+One private first-fit mutex waiter (301) parks until the peer consumes
+the same ticket with a drop (302) or the mutex release in 305. User space
+retries its own acquire. An exiting peer interrupts the waiter. No
+preposted unlocks, priority inheritance or multi-waiter queues are modeled.
+The raw signed test checks both drop paths, peer exit, timeouts, wrong addresses and generations,
+invalid durations, and broadcast delivery. This is not a general psynch
+implementation.
+
 `tools/worker.py` uses the same signed fixture with the Unix and worker
-kernels. It expects 78 with creation disabled, then 37 after three worker
+kernels. It expects 78 with creation disabled, then 37 after 36 worker
 lifetimes on each slide. It checks missing registration, bad stack and
 TSD, capacity, start arguments, thread identity, thread ports and
 preservation of D20 and the two TLS registers. It also checks expired and

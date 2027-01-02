@@ -3,6 +3,7 @@
 use super::{Files, Guest};
 use crate::{runloop::ticks, Ports};
 use tirol_machvm::abi::KERN_INVALID_ARGUMENT;
+use tirol_pthread::abi::errno::{EINVAL, ENOSYS, ETIMEDOUT};
 use tirol_pthread::abi::sys::{BSDTHREAD_CREATE, BSDTHREAD_TERMINATE, THREAD_SELFID};
 use tirol_pthread::env::{Ports as ThreadPorts, Threads, Tid, Vm};
 use tirol_pthread::process::{Env, Outcome};
@@ -11,7 +12,145 @@ use tirol_traps::TrapFrame;
 
 const WAIT_UNTIL: u64 = (-90i64) as u64;
 
+const MUTEXWAIT: u64 = 301;
+const MUTEXDROP: u64 = 302;
+const CVBROAD: u64 = 303;
+const CVWAIT: u64 = 305;
+const PSHARED: u64 = 0x10;
+const NOTIFY: u32 = 0x1000;
+const FIRSTFIT: u32 = 0x80;
+const POLICY_MASK: u32 = 0x1c0;
+const MUTEX_OPTIONS: u32 = PSHARED as u32 | NOTIFY | POLICY_MASK;
+const INC: u32 = 0x100;
+const COUNT: u32 = 0xffff_ff00;
+
+fn frequency() -> u64 {
+    let hz: u64;
+    // SAFETY: EL1 reads the boot counter frequency, in ticks per second.
+    unsafe { core::arch::asm!("mrs {}, cntfrq_el0", out(reg) hz, options(nostack, nomem)) };
+    hz
+}
+
+fn result(frame: &mut TrapFrame, value: Result<u64, u64>) {
+    match value {
+        Ok(v) => {
+            frame.x[0] = v;
+            frame.spsr_el1 &= !tirol_traps::frame::SPSR_C;
+        }
+        Err(e) => {
+            frame.x[0] = e;
+            frame.spsr_el1 |= tirol_traps::frame::SPSR_C;
+        }
+    }
+}
+
+impl Pair {
+    // First-fit libpthread retries its user-space acquire after the wake.
+    // The ticket consumed by the unlock must be the one held by our peer.
+    fn drop_mutex(&mut self, address: u64, l: u32, u: u32, flags: u32) -> Result<u64, u64> {
+        let Some((tid, key, ticket)) = self.mutex else {
+            return Err(ENOSYS);
+        };
+        if flags & MUTEX_OPTIONS != (FIRSTFIT | NOTIFY)
+            || key != address
+            || l & COUNT != ticket
+            || u != ticket
+        {
+            return Err(ENOSYS);
+        }
+        self.mutex = None;
+        result(self.threads.frame_mut(tid), Ok(u64::from(ticket | 3)));
+        assert!(self.threads.unpark(tid));
+        Ok(0)
+    }
+
+    fn mutex_call(&mut self, frame: &TrapFrame) -> Result<u64, u64> {
+        let x = &frame.x;
+        let (address, l, u, flags) = (x[0], x[1] as u32, x[2] as u32, x[4] as u32);
+        if x[16] == MUTEXDROP {
+            return self.drop_mutex(address, l, u, flags);
+        }
+        if flags & MUTEX_OPTIONS != FIRSTFIT || self.mutex.is_some() || self.threads.live() != 2 {
+            return Err(ENOSYS);
+        }
+        let ticket = l & COUNT;
+        if address == 0
+            || address >= 1 << 47
+            || address & 3 != 0
+            || l & 2 == 0
+            || ticket.wrapping_sub(u) != INC
+        {
+            return Err(EINVAL);
+        }
+        self.mutex = Some((self.threads.current(), address, ticket));
+        self.threads.park_current();
+        // If the owner exits without dropping, interrupt rather than
+        // granting the lock or leaving a thread parked with no peer.
+        Err(tirol_pthread::abi::errno::EINTR)
+    }
+
+    // Only a private condition with one outstanding ticket. A contended
+    // mutex drop and parking the waiter share one scheduler transition.
+    fn condition(&mut self, frame: &TrapFrame) -> Result<u64, u64> {
+        let x = &frame.x;
+        let address = x[0];
+        let ticket = x[1] as u32 & COUNT;
+        let completed = (x[1] >> 32) as u32 & COUNT;
+        let slot = usize::from(self.threads.current() != self.main);
+        if x[16] == CVBROAD {
+            let peer = 1 - slot;
+            if x[3] != 0
+                || x[4] != 0
+                || ticket.wrapping_sub(completed) != INC
+                || x[2] as u32 != INC
+                || self.conditions[peer] != Some((address, ticket))
+            {
+                return Err(ENOSYS);
+            }
+            let (tid, deadline) = self.waits[peer].unwrap();
+            if ticks() >= deadline {
+                return Err(ENOSYS);
+            }
+            self.waits[peer] = None;
+            self.conditions[peer] = None;
+            result(self.threads.frame_mut(tid), Ok(0));
+            assert!(self.threads.unpark(tid));
+            // The broadcaster advances S once and marks the queue cleared.
+            return Ok(INC as u64 | 1);
+        }
+        if x[5] & PSHARED != 0 || (x[3] == 0 && (x[4] != 0 || x[5] & u64::from(NOTIFY) != 0)) {
+            return Err(ENOSYS);
+        }
+        if address == 0
+            || address >= 1 << 47
+            || address & 3 != 0
+            || ticket.wrapping_sub(completed) != INC
+        {
+            return Err(EINVAL);
+        }
+        let ns = x[7] & 0x3fff_ffff;
+        if ns >= 1_000_000_000 || (x[6] as i64) < 0 {
+            return Err(EINVAL);
+        }
+        if x[6] != 0 || ns == 0 || self.conditions[1 - slot].is_some_and(|c| c.0 == address) {
+            return Err(ENOSYS);
+        }
+        if x[3] != 0 {
+            self.drop_mutex(x[3], x[4] as u32, (x[4] >> 32) as u32, x[5] as u32)?;
+        }
+        let delta = (ns * frequency()).div_ceil(1_000_000_000);
+        self.waits[slot] = Some((self.threads.current(), ticks().saturating_add(delta)));
+        self.conditions[slot] = Some((address, ticket));
+        self.threads.park_current();
+        // Preload ETIMEDOUT | ECVCLEARED. A matching broadcast replaces
+        // this result before unparking, so only one participant updates S.
+        Err(ETIMEDOUT | 0x100)
+    }
+}
+
 pub struct Pair {
+    mutex: Option<(Tid, u64, u32)>,
+    conditions: [Option<(u64, u32)>; 2],
     waits: [Option<(Tid, u64)>; 2],
     threads: F03Threads<2>,
     main: Tid,
@@ -93,7 +232,14 @@ pub extern "C" fn c05_reschedule(
     let nr = raw[16];
     let dispatch = matches!(
         nr,
-        WAIT_UNTIL | BSDTHREAD_CREATE | BSDTHREAD_TERMINATE | THREAD_SELFID
+        MUTEXWAIT
+            | MUTEXDROP
+            | CVBROAD
+            | CVWAIT
+            | WAIT_UNTIL
+            | BSDTHREAD_CREATE
+            | BSDTHREAD_TERMINATE
+            | THREAD_SELFID
     );
     if !dispatch && local.pair.is_none() {
         return;
@@ -106,7 +252,9 @@ pub extern "C" fn c05_reschedule(
         let mut threads = F03Threads::new();
         let main = threads.adopt_main(frame);
         Pair {
+            mutex: None,
             waits: [None; 2],
+            conditions: [None; 2],
             threads,
             main,
             main_receive: receive,
@@ -115,6 +263,14 @@ pub extern "C" fn c05_reschedule(
             tls: 0,
         }
     });
+    let psynch = matches!(nr, MUTEXWAIT | MUTEXDROP | CVBROAD | CVWAIT);
+    if matches!(nr, MUTEXWAIT | MUTEXDROP) {
+        let outcome = pair.mutex_call(&frame);
+        result(&mut frame, outcome);
+    } else if psynch {
+        let outcome = pair.condition(&frame);
+        result(&mut frame, outcome);
+    }
     let threads = &mut pair.threads;
     let current = threads.current();
     threads.set_tpidrro(current, tls[0]);
@@ -122,9 +278,7 @@ pub extern "C" fn c05_reschedule(
     if nr == WAIT_UNTIL {
         let deadline = frame.x[0];
         let now = ticks();
-        let hz: u64;
-        // SAFETY: EL1 reads the boot counter frequency, in ticks per second.
-        unsafe { core::arch::asm!("mrs {}, cntfrq_el0", out(reg) hz, options(nostack, nomem)) };
+        let hz = frequency();
         frame.x[0] = 0;
         if deadline.saturating_sub(now) > hz {
             frame.x[0] = KERN_INVALID_ARGUMENT as u64;
@@ -132,7 +286,7 @@ pub extern "C" fn c05_reschedule(
             pair.waits[usize::from(current != pair.main)] = Some((current, deadline));
             threads.park_current();
         }
-    } else if dispatch {
+    } else if dispatch && !psynch {
         if nr == BSDTHREAD_CREATE && invalid_stack(raw[2], raw[3]) {
             frame.x[0] = 14;
             frame.spsr_el1 |= 1 << 29;
@@ -157,17 +311,22 @@ pub extern "C" fn c05_reschedule(
             }
         }
     }
-    if !exited {
+    if exited {
+        if let Some((tid, _, _)) = pair.mutex.take() {
+            assert!(threads.unpark(tid));
+        }
+    } else {
         *threads.frame_mut(current) = frame;
         threads.preempt();
     }
     let next = loop {
         let now = ticks();
-        for wait in &mut pair.waits {
+        for (slot, wait) in pair.waits.iter_mut().enumerate() {
             if let Some((tid, deadline)) = *wait {
                 if deadline <= now {
                     assert!(threads.unpark(tid));
                     *wait = None;
+                    pair.conditions[slot] = None;
                 }
             }
         }

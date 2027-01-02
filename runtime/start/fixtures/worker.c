@@ -2,17 +2,22 @@
 typedef unsigned long word;
 extern int getpid(void);
 
-static long call(long nr, word a, word b, word c, word d, word e, word f) {
+static long call8(long nr, word a, word b, word c, word d, word e, word f, word g, word h) {
   register long x0 __asm__("x0") = a;
   register word x1 __asm__("x1") = b;
   register word x2 __asm__("x2") = c;
   register word x3 __asm__("x3") = d;
   register word x4 __asm__("x4") = e;
   register word x5 __asm__("x5") = f;
+  register word x6 __asm__("x6") = g;
+  register word x7 __asm__("x7") = h;
   register long x16 __asm__("x16") = nr;
   __asm__ volatile("svc #0x80\n\ttbnz x16, #63, 1f\n\tcneg x0, x0, cs\n1:" : "+r"(x0), "+r"(x1)
-                   : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(x16) : "cc", "memory");
+                   : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(x6), "r"(x7), "r"(x16) : "cc", "memory");
   return x0;
+}
+static long call(long nr, word a, word b, word c, word d, word e, word f) {
+  return call8(nr, a, b, c, d, e, f, 0, 0);
 }
 static word tsd(void) {
   word addr;
@@ -29,6 +34,10 @@ static inline __attribute__((always_inline)) void mark(word value) {
 }
 static unsigned char memory[32768] __attribute__((aligned(16384)));
 static volatile word done, tid, initial_port;
+static word cond[8], other[8], mutex[8];
+static long timed_wait(word seq, word ns) {
+  return call8(305, (word)cond, seq, 0, 0, 0, 0, 0, ns);
+}
 static volatile word sleeping;
 static word now(void) {
   word ticks;
@@ -42,6 +51,13 @@ static void work(word arg) {
     if (call(-90,deadline,0,0,0,0,0) || now() < deadline)
       call(1,176,0,0,0,0,0);
   }
+  if (arg == 2 && timed_wait(0x100000100ul, 500000000) != 0)
+    call(1,181,0,0,0,0,0);
+  if (arg == 2 && call(301,(word)mutex,0x102,0,0,0x20a0,0) != 0x103)
+    call(1,184,0,0,0,0,0);
+  if (arg == 3 && call8(305,(word)cond,0x100,0,(word)mutex,0x10000000100ul,
+                        0x10a0,0,500000000) != 0)
+    call(1,185,0,0,0,0,0);
   done = arg;
 }
 
@@ -69,6 +85,15 @@ int main(void) {
   if (before == -78) return 78;
   if (before != -22) return 166;
   if (call(-90,0,0,0,0,0,0) || call(-90,~0ul,0,0,0,0,0) != 4) return 174;
+  unsigned ratio[2];
+  if (call(-89,(word)ratio,0,0,0,0,0) || !ratio[0] || !ratio[1]) return 183;
+  word begin = now();
+  if (timed_wait(0x100000100ul, 1000000) != -(60 + 256) ||
+      (now() - begin) * ratio[0] < 1000000ul * ratio[1]) return 178;
+  if (timed_wait(0x100000100ul, 0) != -78 ||
+      call8(305,(word)cond,0x100,0,0,0,0x10,0,1000) != -78) return 182;
+  if (timed_wait(0x100000100ul, 1000000000) != -22 ||
+      timed_wait(0x100000000ul, 1000000) != -22) return 179;
   word data[] = {52,160,0,224ul | (40ul << 32),24,0,392};
   if (call(366,(word)start,(word)start,16384,(word)data,52,160)) return 167;
   if (call(360,(word)work,0,self,0,0x90008ff,0) != -14) return 168;
@@ -77,7 +102,7 @@ int main(void) {
   word main_tid = call(372,0,0,0,0,0,0), base = tsd();
   initial_port = *(word *)(base + 24);
   mark(77);
-  for (word i = 1; i <= 3; i++) {
+  for (word i = 1; i <= 36; i++) {
     word previous = tid;
     if (call(360,(word)work,i,self,self,0x90008ff,0) != self) return 169;
     if (call(360,(word)work,i,self,self,0x90008ff,0) != -12) return 173;
@@ -87,6 +112,22 @@ int main(void) {
       if (call(-90,deadline,0,0,0,0,0) || now() < deadline || done != 1) return 177;
       sleeping = 0;
     }
+    if (i == 2) {
+      // Let the worker reach its condition wait, then try a different address.
+      for (int j = 0; j < 5; ++j) call(372,0,0,0,0,0,0);
+      if (done == i || call(303,(word)other,0x100,0x100,0,0,0) != -78 ||
+          call(303,(word)cond,0x200,0x100,0,0,0) != -78 ||
+          call(303,(word)cond,0x100,0x100,0,0,0) != 0x101) return 180;
+      if (call(302,(word)other,0x100,0x100,0,0x30a0,0) != -78 ||
+          call(302,(word)mutex,0x200,0x200,0,0x30a0,0) != -78 ||
+          call(302,(word)mutex,0x10000000100ul,0x100,0,0x30a0,0) != 0) return 186;
+    }
+    if (i == 3) {
+      if (call(301,(word)mutex,0x102,0,tid,0x20a0,0) != 0x103 ||
+          call(303,(word)cond,0x100,0x100,0,0,0) != 0x101) return 187;
+    }
+    // Worker exits without an unlock. No other thread can wake main.
+    if (i == 4 && call(301,(word)mutex,0x102,0,0,0x20a0,0) != -4) return 188;
     for (int j = 0; j < 12 && done != i; ++j)
       if (call(372,0,0,0,0,0,0) != main_tid) return 170;
     if (done != i || !tid || tid == previous || tid == main_tid ||
