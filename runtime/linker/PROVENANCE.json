@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer C03 worker thread", "Codex via OpenComputer C03-1, C03-2, C03-3, C03-3-1 and A12-1-1 worker threads", "Codex via OpenComputer C03 and C05 image capacity"],
+   "authors": ["Codex via OpenComputer for chained dylib RTTI", "Claude via OpenComputer C03 worker thread", "Codex via OpenComputer C03-1, C03-2, C03-3, C03-3-1 and A12-1-1 worker threads", "Codex via OpenComputer C03 and C05 image capacity"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer C03 worker thread) and Codex (C03-1, C03-2, C03-3, C03-3-1 and A12-1-1), 2027-01-01",
    "upstream": {},
@@ -24,7 +24,7 @@
    "unknowns": [
     "Mach-O load command, VM_PROT, dyld-info opcode, export-trie and A64 instruction encodings were written from the model's knowledge of the public formats and checked against LLVM 21.1.8 llvm-objdump output (Apache-2.0 WITH LLVM-exception, host tool, not vendored); no APSL source was opened in this thread, but no independence review of those interface facts exists yet (A11 open decision 2)"
    ],
-   "notes": "C03-3-1 uses public Mach-O layout facts, LLVM 19.1.7 inspection and the in-tree I02-eval probe.sh recipe at 69de3f65 for the empty caller. C03-3 uses public Mach-O layout facts and A12 constants, original synthetic signature data and a local unmodified L04 build via its in-tree build function. C03-2 uses PLAN.md, the public command inventory in fixtures/native/evidence/facts.json and A12 constants for original validation and synthetic tests. C03-1 uses PLAN.md UUID layout facts and existing A12 constants with original in-memory variants of the C03 fixtures. Rust loader subset over A12 plans (no external crates; depends on in-repo runtime/plan and kernel/memory), original Python fixture generator, checker, mutation script and test vector. The A64 interpreter in tests/common is a test double. Fixture Mach-O bytes are generated at test time under target/ and never committed; their sha256 values are pinned in vectors/v0.json."
+   "notes": "Original chained RTTI changes use the existing in-tree classic RTTI checks and LLVM dyld-info observations of a local ARM64 Metal build. C03-3-1 uses public Mach-O layout facts, LLVM 19.1.7 inspection and the in-tree I02-eval probe.sh recipe at 69de3f65 for the empty caller. C03-3 uses public Mach-O layout facts and A12 constants, original synthetic signature data and a local unmodified L04 build via its in-tree build function. C03-2 uses PLAN.md, the public command inventory in fixtures/native/evidence/facts.json and A12 constants for original validation and synthetic tests. C03-1 uses PLAN.md UUID layout facts and existing A12 constants with original in-memory variants of the C03 fixtures. Rust loader subset over A12 plans (no external crates; depends on in-repo runtime/plan and kernel/memory), original Python fixture generator, checker, mutation script and test vector. The A64 interpreter in tests/common is a test double. Fixture Mach-O bytes are generated at test time under target/ and never committed; their sha256 values are pinned in vectors/v0.json."
   }
  ]
 }

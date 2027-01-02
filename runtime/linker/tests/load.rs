@@ -1428,8 +1428,11 @@ fn marked_rtti_preserves_name_and_vtable_at_both_slides() {
             format!("/usr/lib/{name}")
         }
     });
-    let st = store(&cases["marked"]);
-    for delta in [0, 0x1234_4000] {
+    for (case, delta) in ["marked", "chained"]
+        .into_iter()
+        .flat_map(|case| [0, 0x1234_4000].map(|delta| (case, delta)))
+    {
+        let st = store(&cases[case]);
         let base = 0x2_0000_0000 + delta;
         let provider = 0x3_0000_0000 + 2 * delta;
         let req = Request {

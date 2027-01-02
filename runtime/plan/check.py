@@ -620,9 +620,13 @@ def reexport_cases():
     table = "__ZTVN10__cxxabiv117__class_type_infoE"
 
     def record(symbol=table, provider="/usr/lib/libc++abi.dylib", name=b"3Foo",
-               target=0x1080, slot=8, weak=False, addend=16, ordinal=1, bind=True):
-        obj = lib(rtti=name, deps=[(load, provider)], rebases_data=[(slot, tag | target)],
+               target=0x1080, slot=8, weak=False, addend=16, ordinal=1, bind=True,
+               chain=None, high=0x80, twolevel=True):
+        obj = lib(rtti=name, deps=[(load, provider)], chained=chain is not None, twolevel=twolevel,
+                  rebases_data=[(slot, tag | target)],
                   binds=[("got", 32, ordinal, symbol, weak, addend)] if bind else [])
+        if chain is not None:
+            obj = g["chained_type_name"](obj, slot, target, high, chain)
         return {"/bin/tplan": exe(), root: obj,
                 provider: lib(install=provider, exports={symbol: (0, 0x1000)})}
 
@@ -642,6 +646,20 @@ def reexport_cases():
               "invalid marked record " + str(change))
     check(run(record(ordinal=2), "--aliases")[0] != 0, "invalid typeinfo ordinal")
 
+    for stride in (0x200000000, 0x300000000):
+        code, p = run(record(chain=2), "--aliases", stride)
+        check(code == 0 and any(f["kind"] == "rebase" and int(f["addr"], 16) == stride + 0x4108
+              and int(f["value"], 16) == tag | (stride + 0x1080) for f in p["fixups"]),
+              "chained dylib RTTI slide " + str(p.get("reason", "")))
+    for mode in (None, "--weak"):
+        check(run(record(chain=2), mode)[1].get("reason") == "chained_high8", "chained RTTI opt-in")
+    check(run(record(chain=6), "--aliases")[1].get("reason") == "chained_high8",
+          "dylib does not inherit executable offset tags")
+    for change in [dict(provider=other), dict(symbol="_other"), dict(name=b"bad!"),
+                   dict(slot=16), dict(target=0x1000), dict(weak=True), dict(addend=8),
+                   dict(bind=False), dict(high=0x81), dict(twolevel=False)]:
+        check(run(record(chain=2, **change), "--aliases")[0] != 0,
+              "invalid chained RTTI " + str(change))
 
 
 def jq_case():

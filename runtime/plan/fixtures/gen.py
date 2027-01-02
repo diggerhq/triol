@@ -449,6 +449,18 @@ BASE_BINDS = [
 EXE_EXPORTS = {"__mh_execute_header": (0x0, 0x0), "_main": (0x0, 0x1000)}
 
 
+def chained_type_name(obj, slot, target, high=0x80, pointer_format=2):
+    """Mark the last rebase in a zero-based dylib as a C++ type name."""
+    obj = bytearray(obj)
+    header = obj.index(struct.pack("<IHH", 24, PAGE, DYLD_CHAINED_PTR_64_OFFSET), 2 * PAGE)
+    struct.pack_into("<H", obj, header + 6, pointer_format)
+    at = PAGE + 0x100 + slot
+    assert struct.unpack_from("<Q", obj, at)[0] == target
+    struct.pack_into("<Q", obj, at, target | high << 36)
+    obj = obj.replace(name16("__DATA"), name16("__DATA_CONST"))
+    return obj.replace(name16("__const_weak"), name16("__const"))
+
+
 def lib(**kw):
     a = dict(kind="lib", install=LIB, exports=LIB_EXPORTS, rebases_data=[(0, 0x1000)])
     a.update(kw)

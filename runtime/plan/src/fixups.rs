@@ -2,7 +2,7 @@
 //! (LC_DYLD_CHAINED_FIXUPS) into one list of raw fixups. Locations are checked here
 //! against the image's own segments; symbol resolution happens in `plan`.
 
-use crate::macho::{Blob, Image, VM_PROT_WRITE};
+use crate::macho::{Blob, Image, Kind, VM_PROT_WRITE};
 use crate::read::*;
 use crate::{Malformed, Unsupported};
 use alloc::vec::Vec;
@@ -538,9 +538,13 @@ fn chained<'a>(
                     if high != 0
                         && !(aliases
                             && high == 0x80
-                            && format == DYLD_CHAINED_PTR_64_OFFSET
-                            && img.kind == crate::macho::Kind::Executable
-                            && !img.is_flat())
+                            && !img.is_flat()
+                            // Dylib records still need the planner's RTTI checks.
+                            && matches!(
+                                (img.kind, format),
+                                (Kind::Executable, DYLD_CHAINED_PTR_64_OFFSET)
+                                    | (Kind::Dylib, DYLD_CHAINED_PTR_64)
+                            ))
                     {
                         return Err(FixupError::Unsupported(Unsupported::ChainedHigh8));
                     }

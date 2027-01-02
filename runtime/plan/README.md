@@ -340,8 +340,11 @@ libsystem_c, libmacho, libxpc and the 112-byte ordinary bind stream of
 ordinary stream. Weak streams and incomplete operands remain excluded. A resolved weak import is eligible for lazy-pointer pairing only
 with its actual provider. An unresolved weak import still fails the pair.
 
-In the aliases profile, a classic two-level dylib can rebase a non-unique
-C++ RTTI name with bit 63 set. The preceding word must bind a class,
+In the aliases profile, two-level dylibs with classic rebases or
+DYLD_CHAINED_PTR_64 rebases can mark a non-unique C++ RTTI name with
+bit 63. For chains, only high8 0x80 in format 2 is eligible here.
+The offset format remains limited to the executable data rules below.
+The preceding word must bind a class,
 single-inheritance or multiple-inheritance typeinfo vtable in
 /usr/lib/libc++abi.dylib with addend 16. The two words must lie together
 in __DATA_CONST,__const or __DATA,__const_weak. The low address must
@@ -420,7 +423,7 @@ rebases of two-level executables. The planner checks the complete writable
 slot and its read-only data target against unique file-backed sections.
 It admits two pairs from the pinned Ghostty 1.4.0 arm64 image, 83 references
 from __DATA_CONST,__const to __TEXT,__const and 11 from __DATA,__data to
-__TEXT,__cstring. It slides the low address and restores bit 63. Classic
+__TEXT,__cstring. It slides the low address and restores bit 63. All
 dylib type-name rebases still require their adjacent libc++abi vtable.
 
 The strict survey continues to report chained_high8. The loader test in
