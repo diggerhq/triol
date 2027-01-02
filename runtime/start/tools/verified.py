@@ -777,7 +777,9 @@ with tempfile.TemporaryDirectory() as tmp:
             if expected not in serial or "el1_traps=0" not in serial:
                 raise RuntimeError((label, mode, serial[-500:]))
             print("PASS sparse arena", label, mode)
-        for mode, expected in [("m", "C05 K EXIT status=37 via=libSystem"),
+        for mode, expected in [("f", "C05 K FAULT ec=0x24 iss=0x4f "),
+                               ("g", "C05 K FAULT ec=0x24 iss=0x4f "),
+                               ("m", "C05 K EXIT status=37 via=libSystem"),
                                ("b", "C05 K EXIT status=37 via=libSystem"),
                                ("p", "C05 K EXIT status=37 via=libSystem"),
                                ("x", "ec=0x20 iss=0xf elr=0x120000000 far=0x120000000"),

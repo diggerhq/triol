@@ -383,6 +383,16 @@ This path rejects a reply overlapping the target and checks reply space
 before changing memory. It grants no new permissions. Other fixed mappings
 remain unsupported.
 
+For an originally writable, non-executable launch page outside the VM
+arena, including a page made permanent above, vm_protect (3803) and mach_vm_protect
+(4802) accept a one-page aligned request with set_maximum true and
+VM_PROT_READ. EL1 lowers the current permission to at most read-only,
+preserves inaccessible pages and records the ceiling in software bit 57.
+Subsequent mprotect calls cannot restore write access, even after PROT_NONE.
+A short receive or a reply overlapping the page cannot change protection.
+The signed RPC fixture checks rejection, data preservation, neighboring
+writes and separate write faults on original and replaced pages.
+
 The verified harness allocates Mach reply ports through F04 (-26). Its
 synchronous -31 path checks the task send right, empty reply receive right,
 message shape and user buffer permissions. It handles anonymous

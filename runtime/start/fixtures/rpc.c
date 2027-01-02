@@ -507,6 +507,41 @@ static int permanent_map(u32 task, u32 reply) {
     }
     if (p[-1] != 9 || p[16384] != 11 || p[0] != (i < 8 ? 7 : 33)) return 216;
   }
+  for (int i = 0; i < 8; ++i) {
+    u64 va = (u64)p;
+    if (i == 0) va++;
+    if (i == 1) va = (u64)permanent_map & ~0x3ffful;
+    u32 id = i == 7 ? 4802 : 3803;
+    u32 msg[14] = {0x1513,56,task,reply,0,id,0,1,(u32)va,va>>32,0x4000,0,1,1};
+    if (i == 2) msg[10] *= 2;
+    if (i == 3) msg[13] = 3;
+    if (i == 4) msg[12] = 0;
+    u64 ret = trap(-31, (u64)msg, 3, 56, i == 5 ? 43 : 44, reply);
+    if (i == 5) {
+      if (ret != 0x10004004) return 230;
+    } else {
+      u32 code = i == 0 ? 4 : i == 1 ? 2 : i < 5 ? 46 : 0;
+      if (ret || msg[5] != id + 100 || msg[1] != 36 || msg[8] != code) return 231;
+    }
+    if (i < 6) p[0] = 33;
+  }
+  if (trap(74, (u64)p, 16384, 3, 0, 0) != 13 ||
+      trap(74, (u64)p, 16384, 0, 0, 0) ||
+      trap(74, (u64)p, 16384, 2, 0, 0) != 13 ||
+      trap(74, (u64)p, 16384, 1, 0, 0)) return 232;
+  p[-1] = 19;
+  p[16384] = 21;
+  if (p[-1] != 19 || p[16384] != 21 || p[0] != 33) return 233;
+  // Freeze the neighboring original data page without replacing or zeroing it.
+  u64 original = (u64)region;
+  u32 freeze[14] = {0x1513,56,task,reply,0,3803,0,1,(u32)original,original>>32,0x4000,0,1,1};
+  if (trap(-31, (u64)freeze, 3, 56, 44, reply) || freeze[5] != 3903 ||
+      freeze[1] != 36 || freeze[8]) return 235;
+  if (trap(74, original, 16384, 3, 0, 0) != 13 || p[-1] != 19) return 236;
+  u32 replace[25] = {0x80001513,100,task,reply,0,4811,1,0,0,19<<16,
+                     0,1,(u32)original,original>>32,0x4000,0,0x3fff,0,0x4080,0,0,0,3,3,1};
+  if (trap(-31, (u64)replace, 3, 100, 52, reply) || replace[8] != 2 || p[-1] != 19)
+    return 237;
   return 37;
 }
 
@@ -515,6 +550,12 @@ int main(int argc, char **argv) {
   u32 task = trap(-28, 0, 0, 0, 0, 0);
   u32 reply = trap(-26, 0, 0, 0, 0, 0);
   if (!reply || !task || reply == task) return 81;
+  if (argv[1][0] == 'f' || argv[1][0] == 'g') {
+    int status = permanent_map(task, reply);
+    if (status != 37) return status;
+    region[argv[1][0] == 'f' ? 16384 : 0] = 99; /* must fault */
+    return 234;
+  }
   if (argv[1][0] == 'm') return permanent_map(task, reply);
   if (argv[1][0] == 's' || argv[1][0] == 'w' || argv[1][0] == 'z')
     return sparse(task, reply, argv[1][0]);

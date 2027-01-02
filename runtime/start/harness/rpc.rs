@@ -142,6 +142,7 @@ pub unsafe extern "C" fn c05_rpc(
         Space(u64),
         Mapping(u64, u64),
         Permanent(u64),
+        Protect,
         Release(u64, u64),
         Port(u32),
         Time(u32, u32),
@@ -165,6 +166,24 @@ pub unsafe extern "C" fn c05_rpc(
                     .map(|(offset, len)| Reply::Mapping(offset, len))
             }
         }
+        3803 | 4802 if !m.complex && m.len == 32 && d[..8] == NDR => {
+            if wide(d, 16) != 0x4000 || word(d, 24) != 1 || word(d, 28) != 1 {
+                Err(vm::KERN_NOT_SUPPORTED)
+            } else if (args[3] as u32) < 36 + TRAILER_SIZE as u32 {
+                return RCV_TOO_LARGE;
+            } else {
+                extern "C" {
+                    fn c05_max_read(va: u64, reply: u64) -> u32;
+                }
+                // SAFETY: EL0 is stopped. C prechecked 44 writable reply bytes
+                // and excludes the borrowed arena and reply from the change.
+                match unsafe { c05_max_read(wide(d, 8), args[0]) } {
+                    0 => Ok(Reply::Protect),
+                    code => Err(code),
+                }
+            }
+        }
+        3803 | 4802 => Err(MIG_BAD_ARGUMENTS as u32),
         3802 | 4801 if !m.complex && m.len == 24 && d[..8] == NDR => {
             let addr = wide(d, 8);
             let size = wide(d, 16);
@@ -344,6 +363,7 @@ pub unsafe extern "C" fn c05_rpc(
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
         Ok(Reply::Time(..) | Reply::Mapping(..) | Reply::Permanent(_)) => (44, 0),
+        Ok(Reply::Protect) => (36, 0),
         Ok(Reply::Limit(..) | Reply::Member(..) | Reply::Destroy(_) | Reply::Release(..))
         | Err(_) => (36, 0),
     };
@@ -446,6 +466,10 @@ pub unsafe extern "C" fn c05_rpc(
             buf[24..28].copy_from_slice(&1u32.to_le_bytes());
             buf[38] = PORT_SEND;
             buf[40..48].copy_from_slice(&NDR);
+            (0, 0)
+        }
+        Ok(Reply::Protect) => {
+            buf[24..32].copy_from_slice(&NDR);
             (0, 0)
         }
         Ok(Reply::Release(offset, len)) => {

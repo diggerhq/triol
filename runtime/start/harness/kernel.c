@@ -437,6 +437,23 @@ u32 c05_replace_page(u64 va, u64 reply) {
   return 0;
 }
 
+/* Restrict one private launch page. A maximum is an upper bound,
+ * so never make a currently inaccessible page readable. */
+#define MAX_READ (1ul << 57)
+u32 c05_max_read(u64 va, u64 reply) {
+  if (va >= (1ul << 47) || (va & 0x3fff)) return 4;
+  if (va - VM_BASE < ARENA_COUNT * 16384ul) return 46;
+  if (reply < va + 16384 && reply + 44 > va) return 4;
+  u64 *p = user_leaf(va);
+  if (!p) return 1;
+  u64 required = ORIGINAL_RW | UXN;
+  if ((*p & required) != required) return 2;
+  *p |= MAX_READ;
+  if ((*p & AP_RO) == AP_RW) *p |= AP_RO;
+  __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  return 0;
+}
+
 /* Only change access bits on originally writable, non-executable pages.
  * EL1-only leaves retain ownership when EL0 requests PROT_NONE. */
 static u32 protect_user(u64 addr, u64 len, u32 prot) {
@@ -450,6 +467,7 @@ static u32 protect_user(u64 addr, u64 len, u32 prot) {
   for (u64 va = addr; va < addr + len; va += 0x4000) {
     u64 *p = user_leaf(va);
     if (!p) return 12; /* ENOMEM */
+    if ((prot & 2) && (*p & MAX_READ)) return 13;
     if ((*p & (ORIGINAL_RW | UXN)) != (ORIGINAL_RW | UXN)) return 13;
   }
   u64 access = prot & 2 ? AP_RW : prot & 1 ? AP_RO : AP_EL1RW;
