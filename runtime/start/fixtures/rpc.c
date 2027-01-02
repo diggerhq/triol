@@ -18,8 +18,11 @@ static u64 trap(long selector, u64 a, u64 b, u64 c, u64 d, u64 e) {
   register u64 x5 __asm__("x5") = 0;
   register u64 x6 __asm__("x6") = 0;
   register long nr __asm__("x16") = selector;
-  __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
+  u64 failed;
+  __asm__ volatile("svc #0x80\n\tcset %2, cs" : "+r"(x0), "+r"(x1), "=r"(failed) : "r"(x2), "r"(x3),
                    "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
+  if ((selector == 197 || selector == 73) && (x1 || failed != (x0 && x0 < ARENA)))
+    return ~0ul;
   return x0;
 }
 
@@ -395,6 +398,25 @@ static int sparse(u32 task, u32 reply, char mode) {
   u32 small[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 0x4000, 0, 1};
   if (trap(-31, (u64)small, 3, 52, 52, reply) || small[8] ||
       mapping_address(small) != ARENA) return 201;
+  // A private 320x200 BGRA surface shares the arena with Mach allocations.
+  const u64 bytes = 320 * 200 * 4;
+  if (trap(197, 0, 0, 3, 0x1002, -1) != 22 ||
+      trap(197, 0, bytes, 7, 0x1002, -1) != 45 ||
+      trap(197, 0, bytes, 3, 0x1001, -1) != 45 ||
+      trap(197, 0, bytes, 3, 0x1002, 3) != 45 ||
+      trap(197, 0, ~0ul, 3, 0x1002, -1) != 12) return 208;
+  for (int pass = 0; pass < 2; ++pass) {
+    u64 addr = trap(197, 0, bytes, 3, pass ? 0x41002 : 0x1002, -1);
+    if (addr != ARENA + 0x4000) return 209;
+    volatile unsigned char *buf = (void *)addr;
+    if (buf[0] || buf[bytes - 1]) return 210;
+    buf[0] = 31;
+    buf[bytes - 1] = 32;
+    if (trap(73, addr + 1, bytes, 0, 0, 0) != 22 ||
+        trap(73, addr, ~0ul, 0, 0, 0) != 22 ||
+        buf[0] != 31 || buf[bytes - 1] != 32 ||
+        trap(73, addr, bytes, 0, 0, 0)) return 211;
+  }
   for (int i = 0; i < 2; ++i) {
     u32 msg[25] = {0x80001513, 100, task, reply, 0, 4811, 1, 0, 0, 19 << 16,
                    0, 1, 0, 0, 0x8000000, 0, 0x7ffffff, 0, 0x07000001, 0, 0, 0, 3, 7, 1};

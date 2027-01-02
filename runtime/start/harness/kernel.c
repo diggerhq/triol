@@ -408,6 +408,57 @@ static u32 protect_user(u64 addr, u64 len, u32 prot) {
   return 0;
 }
 
+/* Callers check alignment, bounds and placement before changing any entry. */
+static void update_arena(u64 offset, u64 length, int release) {
+  for (u64 off = offset; off < offset + length; off += 0x4000) {
+    u64 *p = arena_entries + (off >> 14);
+    if (SPARSE) {
+      if (release && (*p & VALID))
+        ACTIVE_USED[((*p & OA_MASK) - (u64)ACTIVE_POOL) >> 14] = 0;
+      *p = release ? 0 : ORIGINAL_RW | AP_RW | UXN;
+      continue;
+    }
+    if (release) *p = 0;
+    else map_user(VM_BASE + off, (u64)&pool[off], 3);
+  }
+  __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  if (release && !SPARSE)
+    for (u64 off = offset; off < offset + length; ++off)
+      ((volatile u8 *)pool)[off] = 0;
+}
+
+/* L04 Darwin selectors 197 and 73. Share Mach VM's placement and page
+ * ownership, including sparse reservations without resident frames. */
+static u32 anonymous_memory(u64 *f, int release) {
+  u64 capacity = ARENA_COUNT * 16384ul;
+  u64 length = f[1];
+  if (!length) return 22;
+  if (release) {
+    u64 offset = f[0] - VM_BASE;
+    if ((offset & 0x3fff) || offset >= capacity || length > capacity - offset)
+      return 22;
+    update_arena(offset, (length + 0x3fff) & ~0x3ffful, 1);
+    f[0] = 0;
+    return 0;
+  }
+  /* RW, MAP_PRIVATE | MAP_ANON, optional MAP_UNIX03. */
+  if (f[0] || (u32)f[2] != 3 || ((u32)f[3] & ~0x40000u) != 0x1002 ||
+      (u32)f[4] != ~0u || f[5]) return 45;
+  if (length > capacity) return 12;
+  u64 pages = (length + 0x3fff) >> 14;
+  u64 free_pages = 0;
+  for (u64 i = 0; i < ARENA_COUNT; ++i) {
+    free_pages = arena_entries[i] ? 0 : free_pages + 1;
+    if (free_pages == pages) {
+      u64 offset = (i + 1 - pages) << 14;
+      update_arena(offset, pages << 14, 0);
+      f[0] = VM_BASE + offset;
+      return 0;
+    }
+  }
+  return 12;
+}
+
 static u32 task_rpc(const u64 *f) {
   u8 msg[112] = {0};
   u64 out[5] = {0};
@@ -428,23 +479,7 @@ static u32 task_rpc(const u64 *f) {
       out[1] > capacity - out[2] || ((out[1] | out[2]) & 0x3fff))
     die("invalid RPC result");
   if (!user_writable(addr, out[0])) return 0x10004008;
-  if (out[1]) {
-    for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000) {
-      u64 *p = arena_entries + (off >> 14);
-      if (SPARSE) {
-        if (out[3] && (*p & VALID))
-          ACTIVE_USED[((*p & OA_MASK) - (u64)ACTIVE_POOL) >> 14] = 0;
-        *p = out[3] ? 0 : ORIGINAL_RW | AP_RW | UXN;
-        continue;
-      }
-      if (out[3]) *p = 0;
-      else map_user(VM_BASE + off, (u64)&pool[off], 3);
-    }
-    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
-    if (out[3] && capacity == sizeof pool)
-      for (u64 off = out[2]; off < out[2] + out[1]; ++off)
-        ((volatile u8 *)pool)[off] = 0;
-  }
+  if (out[1]) update_arena(out[2], out[1], out[3]);
   if (out[4]) {
     /* One fresh page. Populate it before publishing the descriptor to EL0. */
     u64 dst = VM_BASE + out[2];
@@ -594,6 +629,15 @@ static void serve(u64 kind, u64 *f) {
       f[0] = time_of_day(f[0], f[1], f[2]);
       f[1] = 0;
       if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    if (thread_ready && arena_entries && (nr == 197 || nr == 73)) {
+      u32 err = anonymous_memory(f, nr == 73);
+      if (err) {
+        f[0] = err;
+        f[32] |= 1ul << 29;
+      }
+      f[1] = 0;
       return;
     }
     if (thread_ready && nr == 74) {
