@@ -15,6 +15,12 @@ python3 -IB link/test_coredata.py
 python3 -IB link/test_hitoolbox.py
 python3 -IB link/test_apple_events.py
 python3 -IB link/test_regions.py
+(
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    cc -std=c11 -Wall -Werror link/surface_test.c -o "$tmp/surface"
+    "$tmp/surface"
+)
 python3 -IB -c 'import sys; sys.path.insert(0, "."); from link.local_ref import test; test()'
 python3 -I tools/check.py verify
 [ "${1:-}" = "--full" ] || exit 0
