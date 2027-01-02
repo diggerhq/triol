@@ -509,7 +509,7 @@ fn workq() -> Prog {
         .i(Li(0, WQOPS_QUEUE_REQTHREADS as u64))
         .i(Li(1, 0))
         .i(Li(2, WQ_JOBS))
-        .i(Li(3, 0x15))
+        .i(Li(3, 0x08ff))
         .svc(sys::WORKQ_KERNRETURN)
         .i(Bcs("fail"));
     p.l("wait")

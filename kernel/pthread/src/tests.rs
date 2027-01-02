@@ -526,7 +526,7 @@ fn ulock_wake_thread_is_unsupported_on_f03_v0() {
 // ---- workqueue -----------------------------------------------------------------
 
 fn kr(k: &mut K, op: u32, n: u64) -> u64 {
-    k.ok(sys::WORKQ_KERNRETURN, &[op as u64, 0, n, 0x15])
+    k.ok(sys::WORKQ_KERNRETURN, &[op as u64, 0, n, 0x0400_08ff])
 }
 
 #[test]
@@ -583,6 +583,47 @@ fn workq_requires_register_and_open() {
 }
 
 #[test]
+fn workq_upcalls_select_the_requested_dispatch_root() {
+    let mut k = K::new();
+    k.register();
+    k.ok(sys::WORKQ_OPEN, &[]);
+    let request = WQOPS_QUEUE_REQTHREADS as u64;
+    // Compare complete x4 values, independently of kernel masks. The first
+    // request is the signed resolver trace. Subsequent ones reuse its slot.
+    for (priority, flags) in [
+        (0x0400_08ff, 0x244004),
+        (0x8000_08ff, 0x274004),
+        (0x0000_01ff, 0x264001),
+        (0x0000_02f0, 0x264002),
+        (0x0000_04ff, 0x264003),
+        (0x0000_10ff, 0x264005),
+        (0x8000_20ff, 0x274006),
+        (0x0200_0000, 0x264000),
+        (0x0000_08fa, 0x264004),
+    ] {
+        k.ok(sys::WORKQ_KERNRETURN, &[request, 0, 1, priority]);
+        let worker = k.t.last_spawned().unwrap();
+        assert_eq!(k.t.frame_mut(worker).x[4], flags, "priority {priority:#x}");
+        k.run(worker);
+        let (outcome, _) = k.call(
+            sys::WORKQ_KERNRETURN,
+            &[WQOPS_THREAD_RETURN as u64, 0, 0, 0],
+        );
+        assert_eq!(outcome, Outcome::Blocked);
+        k.run(k.main);
+    }
+    // No class, out-of-range class bits or a scheduling priority must
+    // not wake the parked worker on an unrelated queue.
+    for priority in [0, 0x15, 0x40ff, 0x0020_08ff, 0x2000_08ff] {
+        assert_eq!(
+            k.errno(sys::WORKQ_KERNRETURN, &[request, 0, 1, priority]),
+            EINVAL
+        );
+        assert_eq!((k.proc_.wq.idle(), k.proc_.wq.pending), (1, 0));
+    }
+}
+
+#[test]
 fn workq_pool_cap_reuse_and_park() {
     let mut k = K::new();
     k.register();
@@ -604,7 +645,7 @@ fn workq_pool_cap_reuse_and_park() {
         flags & (WQ_FLAG_THREAD_NEWSPI | WQ_FLAG_THREAD_TSD_BASE_SET | WQ_FLAG_THREAD_REUSE),
         WQ_FLAG_THREAD_NEWSPI | WQ_FLAG_THREAD_TSD_BASE_SET
     );
-    assert_eq!(flags & WQ_FLAG_THREAD_PRIO_MASK, 0x15);
+    assert_eq!(flags & WQ_FLAG_THREAD_PRIO_MASK, 4);
     assert_eq!(k.t.tpidrro(w), self_ + TSD_OFF);
     // The pthread_t and stack are mapped; the guard is not.
     k.m.borrow_mut().write_u64(self_ + 0x1000 - 8, 1).unwrap();

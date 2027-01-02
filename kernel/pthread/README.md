@@ -15,15 +15,28 @@ that runs multi-threaded programs through them.
 | `workq_open` | 367 | After register. |
 | `workq_kernreturn` | 368 | `QUEUE_NEWSPISUPP`, `QUEUE_REQTHREADS`, `THREAD_RETURN`, `SHOULD_NARROW` (never narrows), `SET_EVENT_MANAGER_PRIORITY` (recorded), `SETUP_DISPATCH` (v2). |
 
-**First thread-request policy.** Requests are counted, not queued by QoS (one
-vCPU runs one thread at a time; libdispatch orders the work in user space). A
-request goes to an idle workqueue thread first (unparked with
+**First thread-request policy.** The pool counts outstanding requests
+and keeps one priority for the batch. Mixed priorities queued concurrently
+behind a full pool are not supported reliably. C05 allows only one request
+and rejects requests while busy. A request goes to an idle workqueue thread first (unparked with
 `WQ_FLAG_THREAD_REUSE`), else to a new one while the pool is under its cap
 (default 4), else it waits until a thread calls `THREAD_RETURN`, which reuses
 that thread at once. With nothing pending a returning thread parks. New
 threads get a guard page plus a 512 KiB stack plus the `pthread_t` in one
 mapping; the upcall is libpthread's: `x0` self, `x1` port, `x2` stack bottom,
 `x3`/`x5` no kevents, `x4` flags (NEWSPI, PRIO_QOS, TSD_BASE_SET, REUSE).
+
+**Root selection.** Request x3 is a packed pthread priority. XNU
+45136fd1 bsd/pthread/{priority_private.h,pthread_workqueue.c,workqueue_syscalls.h}
+defines the class bits and the separate overcommit flag. The worker's x4
+needs the one-based index of the first valid class bit. Libpthread
+795d382b src/pthread.c:2337–2359 reconstructs a priority with relative
+priority zero. Libdispatch 23f70bf5 src/queue.c:6783–6790 and
+src/inline_internal.h:1987–2000 select the root by class and overcommit.
+For example, 0x040008ff gives x4 = 0x244004 on a fresh TSD worker and
+0x264004 on reuse. The old 0x2448ff yielded no valid QoS and drained
+Darling's manager root. Preserve that zero-class route for the explicit
+0x02000000 manager request only. No CPU scheduler policy is implied.
 
 **Unsupported**, reported as contract v0 says (ENOSYS, C=1, and
 `Outcome::Unsupported(what)` for the `T0 UNSUPPORTED <launch> <what>` line):
