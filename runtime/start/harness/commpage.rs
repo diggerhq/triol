@@ -11,6 +11,8 @@ use tirol_mach::{Ipc, TaskId};
 #[cfg(feature = "ext2")]
 mod disk;
 mod files;
+#[cfg(feature = "child-kqueue")]
+mod child_queue;
 #[cfg(any(feature = "unix", feature = "child-worker"))]
 mod pthread;
 #[cfg(feature = "child-worker")]
@@ -305,6 +307,8 @@ pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u
 // One private F01 table per QEMU boot. EL1 lends it exclusively to each
 // synchronous trap. No descriptor or backing node survives power-off.
 pub struct Files {
+    #[cfg(feature = "child-kqueue")]
+    queues: child_queue::Queues,
     #[cfg(feature = "child-worker")]
     workers: child_worker::Local,
     #[cfg(feature = "unix")]
@@ -317,6 +321,8 @@ pub struct Files {
 
 #[no_mangle]
 pub static mut C05_FILES: Files = Files {
+    #[cfg(feature = "child-kqueue")]
+    queues: child_queue::new(),
     #[cfg(feature = "child-worker")]
     workers: child_worker::Local::EMPTY,
     #[cfg(feature = "unix")]
@@ -439,6 +445,15 @@ mod child {
         1
     }
 
+    #[cfg(feature = "child-worker")]
+    fn reset_workers(files: &mut Files) {
+        #[cfg(feature = "child-kqueue")]
+        if let Some((_, call)) = files.workers.pair.as_mut().and_then(|p| p.event.take()) {
+            files.queues.cancel(call.pending.id);
+        }
+        files.workers = child_worker::Local::EMPTY;
+    }
+
     #[no_mangle]
     pub extern "C" fn c05_exchange(files: &mut Files, ports: &mut Ports, exiting: u32) {
         if exiting != 0 {
@@ -451,7 +466,7 @@ mod child {
             #[cfg(feature = "child-worker")]
             {
                 if exiting != 0 {
-                    files.workers = child_worker::Local::EMPTY;
+                    reset_workers(files);
                 }
                 ptr::swap(&mut files.workers, ptr::addr_of_mut!(PARKED_WORKERS));
                 files.workers.recheck_peer = u8::MAX;
@@ -491,7 +506,7 @@ mod child {
             previous.destroy(ports);
             #[cfg(feature = "child-worker")]
             {
-                files.workers = child_worker::Local::EMPTY;
+                reset_workers(files);
             }
             // The first trusted exec catalog entry owns this declaration.
             ports.service_job = catalog_id == 1;
@@ -507,7 +522,7 @@ mod child {
         fs.exit_proc(proc);
         #[cfg(feature = "child-worker")]
         {
-            files.workers = child_worker::Local::EMPTY;
+            reset_workers(files);
         }
         // SAFETY: A successful suspend precedes each resume. No other
         // threads can observe the transition or access the saved values.

@@ -324,6 +324,10 @@ long c05_serial_read(u64 dst) {
 }
 #endif
 
+#ifdef C05_CHILD_KQUEUE
+u32 c05_event_writable(u64 addr, u64 size) { return user_writable(addr, size); }
+#endif
+
 u32 c05_copyout(u64 dst, const u8 *src, u64 size) {
   if (!user_writable(dst, size)) return 14;
   for (u64 i = 0; i < size; i++) ((volatile u8 *)dst)[i] = src[i];
@@ -621,7 +625,7 @@ static u32 sysctl_call(const u64 *f) {
   return c05_sysctl(mib, f, len, SYSREG_R(CTR_EL0), hz);
 }
 
-static void serve(u64 kind, u64 *f) {
+static void serve_inner(u64 kind, u64 *f) {
   u64 esr = SYSREG_R(ESR_EL1), ec = esr >> 26, elr = f[31], spsr = f[32];
   if (kind != 8 || (spsr & 0xf) != 0) {
     el1_traps++;
@@ -786,6 +790,17 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
 #ifdef C05_SINGLE_CHILD
+#ifdef C05_CHILD_KQUEUE
+    if (thread_ready && (nr == 362 || nr == 374)) {
+      extern long c05_kqueue(struct files *);
+      extern long c05_kevent_qos(struct files *, struct ports *, const u64 *);
+      long result = nr == 362 ? c05_kqueue(&C05_FILES) : c05_kevent_qos(&C05_FILES, &C05_PORTS, f);
+      if (result == __LONG_MAX__) return; /* pending, retain all original arguments */
+      if (result < 0) f[32] |= 1ul << 29;
+      f[0] = result < 0 ? -result : result;
+      return;
+    }
+#endif
     if (thread_ready && child_call(nr, f)) return;
 #ifdef C05_CHILD_WORKER
     if (thread_ready && replaced && (nr == 366 || nr == 368)) {
@@ -1006,6 +1021,20 @@ int c05_child_main_stack(u64 addr, u64 size, u64 sp, int commit) {
 #endif
 extern u32 c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *, u32);
 #endif
+
+static void serve(u64 kind, u64 *f) {
+#ifdef C05_CHILD_KQUEUE
+  /* Capture before exit/exec can switch frames. F01 owns all aliases. */
+  u64 nr = f[16];
+#endif
+  serve_inner(kind, f);
+#ifdef C05_CHILD_KQUEUE
+  if (thread_ready && (nr == 1 || nr == 6 || nr == 399 || nr == 59 || nr == 90)) {
+    extern void c05_reap_kqueues(struct files *);
+    c05_reap_kqueues(&C05_FILES);
+  }
+#endif
+}
 
 void trap(u64 kind, u64 *f) {
   tirol_fpsimd_save(&task_fp);

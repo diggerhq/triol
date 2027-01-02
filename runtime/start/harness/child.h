@@ -233,6 +233,12 @@ static void yield_deferred(u64 *f, int signal_wait) {
     return;
   }
   if (signal_wait) die("signal wait without runnable task");
+#ifdef C05_CHILD_KQUEUE
+  if (f[16] == 374) {
+    extern void c05_cancel_event(struct files *);
+    c05_cancel_event(&C05_FILES);
+  }
+#endif
   f[0] = 35; // EAGAIN, with PC still after the original SVC
   f[32] |= 1ul << 29;
 }

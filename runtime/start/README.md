@@ -1319,3 +1319,66 @@ signals, handler frames, sigreturn and general kill are outside this
 profile. The P fixture checks mask inheritance and isolation, bad inputs,
 real workqueue Mach traffic before 361, WNOHANG after main retirement,
 a separate Mach timeout and peer exit, then SIGKILL and one reap.
+
+### Child kqueue and kevent_qos
+
+Add `C05_CHILD_KQUEUE=1` to the child build to route syscalls 362 and 374 to
+K04. F01 assigns the lowest free descriptor and owns all aliases. The
+limit is eight distinct queues per process within the shared pool of
+64 open descriptions. The final close releases the queue, including
+when dup2 replaces its last descriptor. The initial flags are read/write
+and close-on-exec. Process confinement excludes even aliases with
+FD_CLOEXEC cleared from fork and exec. See XNU xnu-12377.121.6
+`bsd/kern/kern_event.c` lines 3066–3070 and `bsd/kern/kern_descrip.c`
+lines 1003–1007 for those interface rules.
+
+The T and U cases in `tools/child_worker.py` cover creation, aliases,
+exhaustion, close, reuse, fork, exec and exit on both slide sets. The
+disabled control expects ENOSYS for both calls.
+
+The child kevent_qos adapter resolves the caller's descriptor to its
+F01 open description before entering K04. It supports EVFILT_USER and EVFILT_MACHPORT
+with 64 registrations shared across the harness and up to 64 changes or
+results per call. Aliases see the same pending events. The signed probes
+exercise EV_ADD, NOTE_TRIGGER, EV_CLEAR, EV_ONESHOT, mixed changes,
+error-only output, descriptor reuse across tasks and a worker switch.
+Invalid or non-queue descriptors return EBADF. When both auxiliary
+pointers are present, the capacity word must be readable and writable. USER consumes
+none of it. See XNU xnu-12377.121.6 `bsd/kern/kern_event.c` lines
+7355 and 7430–7468.
+
+For a descriptor queue with C05_CHILD_WORKER=1, one outstanding call
+per initialized exec scheduler can park using outcome 2. K04 resumes
+the original waiter with the saved queue key and auxiliary capacity.
+Local peer progress or a task switch can cause a readiness check. An
+empty check leaves the waiter pending. Changelists are never replayed.
+The cooperative scheduler returns EAGAIN if no process can run, the
+scheduler is absent or another retry already occupies the slot.
+Workq queues and MEMORYSTATUS remain unsupported.
+
+An ordinary Mach receive right can report readiness with zero fflags.
+The data field identifies the receiving port. Direct receive accepts
+LARGE, LARGE_IDENTITY and a format-0 AV trailer, with or without
+STRICT_REPLY (0x0700020e or 0x0700000e). This profile has no voucher
+rights, installed MAC labels or nonzero port contexts. It extends the
+real kernel audit trailer to 68 bytes with zero context, ALLOW and
+no sender label. Nonzero xflags, ext buffers, other receive options and
+send-only rights return ENOTSUP. Absent names return ENOENT. The usual
+EV_ERROR reporting applies when an output slot is available. Port sets,
+stack data and explicit receive buffers are outside this adapter.
+
+The signed # case in `tools/child_worker.py` registers a checked-in
+service and a notification-only port. A workqueue thread blocks with
+16 event slots and a 32 KiB auxiliary buffer while the detached thread
+sleeps in 410 and main exits via 361. A separate launcher sends an AX
+check-in, receives a reply through the transferred right, then sends a
+second message. Tests cover a non-repeatable deletion, sender PID and
+sequence, short and invalid buffers, exact capacity, rearming, and one
+ordinary receive after a readiness event. This is a guest wire test.
+The full launchservicesd listener requires separate SDK replay.
+
+Interface references are XNU xnu-12377.121.6
+`osfmk/ipc/ipc_pset.c` (filt_machportattach and filt_machportprocess),
+`osfmk/ipc/mach_msg.c` (mach_msg_receive_results),
+`osfmk/ipc/ipc_kmsg.c` (strict reply with a voucher) and
+`osfmk/mach/message.h` (arm64 trailer layout).

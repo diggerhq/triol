@@ -57,6 +57,27 @@ fn result(frame: &mut TrapFrame, value: Result<u64, u64>) {
 }
 
 impl Pair {
+    #[cfg(all(feature = "child-worker", feature = "child-kqueue"))]
+    pub(crate) fn defer_event(&mut self, call: crate::child_queue::Blocked) -> bool {
+        if self.retry.is_some() || self.event.is_some() {
+            return false;
+        }
+        let tid = self.threads.current();
+        self.event = Some((tid, call));
+        self.retry = Some(tid);
+        true
+    }
+
+    #[cfg(all(feature = "child-worker", feature = "child-kqueue"))]
+    pub(crate) fn take_event(&mut self) -> Option<crate::child_queue::Blocked> {
+        let (tid, p) = self.event?;
+        if tid != self.threads.current() {
+            return None;
+        }
+        self.event = None;
+        Some(p)
+    }
+
     #[cfg(feature = "worker")]
     pub(super) fn defer_queue(&mut self, pending: tirol_kevent_ext::calls::Pending) -> bool {
         let tid = self.threads.current();
@@ -235,6 +256,8 @@ pub struct Pair {
     pub(crate) signals: signals::Signals,
     #[cfg(feature = "child-worker")]
     retry: Option<Tid>,
+    #[cfg(all(feature = "child-worker", feature = "child-kqueue"))]
+    pub(crate) event: Option<(Tid, crate::child_queue::Blocked)>,
     queue: Option<(Tid, tirol_kevent_ext::calls::Pending)>,
     mutex: Option<(Tid, u64, u32)>,
     conditions: [Option<(u64, u32)>; SLOTS],
@@ -378,6 +401,8 @@ pub extern "C" fn c05_reschedule(
         Pair {
             #[cfg(feature = "child-worker")]
             retry: None,
+            #[cfg(all(feature = "child-worker", feature = "child-kqueue"))]
+            event: None,
             #[cfg(feature = "child-worker")]
             signals: signals::Signals::new(main),
             queue: None,
@@ -549,6 +574,7 @@ pub extern "C" fn c05_reschedule(
             assert!(threads.unpark(tid));
         }
     } else {
+        #[cfg(feature = "worker")]
         if pair.queue.is_some_and(|(tid, _)| tid == current) {
             threads.park_current();
         }
@@ -627,6 +653,7 @@ pub extern "C" fn c05_reschedule(
                 };
                 // If main is asleep and the worker is polling, check its
                 // timers as well, bounded by main's sleep deadline.
+                #[cfg(feature = "worker")]
                 if pair.queue.is_some() {
                     core::hint::spin_loop();
                     continue;

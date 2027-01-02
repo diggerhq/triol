@@ -51,7 +51,7 @@ static int retire_main(unsigned action) {
   *(volatile unsigned char *)retired_stack = 42;
   if (file_call(361, retired_stack, 0x3c000, retired_port, 0) != -78) return 130;
   u64 self = (u64)manager_stack + 0x87000;
-  if (action == 7) {
+  if (action >= 7) {
     unsigned set = 2 | (1u<<8) | (1u<<16), old = 0;
     if (file_call(329,3,1,0,0) != -14 || file_call(329,99,(u64)&set,0,0) != -22 ||
         file_call(329,3,(u64)&set,(u64)&old,0) || old ||
@@ -64,13 +64,20 @@ static int retire_main(unsigned action) {
       file_call(361, retired_stack, 0x40000, retired_port, 0) != -78 ||
       file_call(361, retired_stack, 0x3c000, manager_port, 0) != -22 ||
       *(volatile unsigned char *)retired_stack != 42) return 132;
-  if (action == 7) {
+  if (action >= 7) {
     for (int i = 0; i < 12 && signal_manager != 2; ++i) file_call(372,0,0,0,0);
     unsigned old = 0;
     if (signal_manager != 2 || file_call(329,0,0,(u64)&old,0) || old != 2) return 174;
     // Real workqueue callback, Mach message and bounded receive before 361.
-    int err = worker_round(1);
-    if (err) return err;
+    if (action == 8) {
+      queue_work = 1;
+      if (file_call(368,0x20,0,1,0x02000000)) return 201;
+      for (int i=0; i<80 && queue_work==1; ++i) file_call(372,0,0,0,0);
+      if (queue_work != 2) return 202;
+    } else {
+      int err = worker_round(1);
+      if (err) return err;
+    }
   } else if (action >= 5) {
     park_manager = action;
     file_call(372, 0, 0, 0, 0);
