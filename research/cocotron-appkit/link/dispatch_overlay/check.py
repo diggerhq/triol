@@ -111,7 +111,7 @@ if args.timed:
     require(
         "timed veneer",
         draw.digest(args.timed),
-        "ccd61cc3531d264b01be6cbbe48f8833172d2a6b9101ef4e5e52f9cc83cf406b",
+        "fc210f3f60d80db7c3dd763b96ab4b5413484496e7f1c807081e9e0e7f21e0ba",
     )
     files["/usr/lib/system/libsystem_kernel.dylib"] = str(args.timed.resolve())
 require(

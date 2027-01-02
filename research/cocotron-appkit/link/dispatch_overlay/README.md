@@ -33,7 +33,7 @@ delivery, repeating timers, private layouts or every scheduling option.
 
 ## Public timed wait
 
-Build link/l04.sh from the repository root into L04 as documented in
+Build link/l04.sh at #754 (1ff93dde) from the repository root into L04 as documented in
 [the SDK recipe](../README.md). From the root of a separate 2de99d8d
 checkout build the kernel with no live worker peers.
 
@@ -48,10 +48,9 @@ Back in research/cocotron-appkit run the positive and negative controls
 separately. The checker requires exit 37 even for known failures.
 
 ```sh
-bash link/dispatch_overlay/timed.sh "$L04" "$OUT/veneer"
-queues "$OUT/timed" --timed "$OUT/veneer/timed.dylib"
+queues "$OUT/timed" --timed "$L04/obj/timed.dylib"
 queues "$OUT/packed" --packed-control
-queues "$OUT/future" --timed "$OUT/veneer/timed.dylib" --future
+queues "$OUT/future" --timed "$L04/obj/timed.dylib" --future
 ```
 
 At libdispatch +0x2b4a0, `bfi x1,x8,#32,#32` puts nanoseconds in
@@ -59,7 +58,7 @@ the high half of the public mach_timespec_t argument. The original
 reply.dylib +0x2304 sets x16 to -38 and immediately executes svc.
 One trace had x0=0x507, x1=0x004b2d6e00000000 and x2=0xd. The raw
 trap expects seconds in w1 and nanoseconds in w2. The opt-in wrapper
-splits the argument and tail-calls the existing trap with all 962 exports
+splits the argument before the raw trap with all 962 exports
 preserved. Both layouts returned early (22) with the original wrapper and
 passed the 5 ms timeout (37) with the split. Both used the identical client
 e08314853625ca6244af9fedf17146efec973c971984adfde75baa302822ef34.
