@@ -8,6 +8,18 @@ from link.hitoolbox import check_delta, NAMES, PROCESS
 
 
 class Events(unittest.TestCase):
+    def test_menu_isolation(self):
+        from link.menu import NATIVE, check_menu
+        gl = [("_gl" + str(i), -2, False) for i in range(30)]
+        after = [("kept", 1, False), ("other", -2, False)]
+        before = gl + [(n, 1, False) for n in NATIVE] + [("_objc_msgSend", -2, False)] + after
+        check_menu(before, after)
+        for bad in [after + gl[:1], after[1:], after * 2, [("kept", 2, False), after[1]]]:
+            with self.assertRaises(ValueError):
+                check_menu(before, bad)
+        with self.assertRaises(ValueError):
+            check_menu(before[1:], after)
+
     def test_process_bindings(self):
         names = sorted(PROCESS)
         self.assertEqual(len(names), 5)
