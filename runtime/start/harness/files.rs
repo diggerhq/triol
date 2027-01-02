@@ -2,9 +2,21 @@
 use super::Files;
 use tirol_vfs::{consts::*, Errno, Error, Result, Slot};
 
-#[cfg(feature = "sample-files")]
+#[cfg(feature = "loopback-hosts")]
+#[path = "hosts.rs"]
+mod hosts;
+
+#[cfg(any(feature = "sample-files", feature = "loopback-hosts"))]
 #[no_mangle]
 pub extern "C" fn c05_seed(files: &mut Files) -> u32 {
+    #[cfg(feature = "loopback-hosts")]
+    {
+        let (fs, p) = files.task();
+        if hosts::seed(fs, p).is_err() {
+            return 1;
+        }
+    }
+    #[cfg(feature = "sample-files")]
     fn seed(files: &mut Files) -> Result<()> {
         let (fs, p) = files.task();
         fs.mkdir(p, AT_FDCWD, b"sample", 0o755)?;
@@ -15,7 +27,11 @@ pub extern "C" fn c05_seed(files: &mut Files) -> u32 {
         }
         fs.close(p, fd)
     }
-    seed(files).is_err() as u32
+    #[cfg(feature = "sample-files")]
+    if seed(files).is_err() {
+        return 1;
+    }
+    0
 }
 
 extern "C" {
