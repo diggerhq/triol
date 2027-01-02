@@ -1,0 +1,16 @@
+_UTTagClassFilenameExtension
+_UTTypeData
+_UTTypeDirectory
+_UTTypeFileURL
+_UTTypeFolder
+_UTTypeGIF
+_UTTypeHTML
+_UTTypeJPEG
+_UTTypePDF
+_UTTypePNG
+_UTTypePackage
+_UTTypeTIFF
+_UTTypeURL
+_UTTypeUTF8PlainText
+_UTTypeVCard
+_UTTypeWebArchive
