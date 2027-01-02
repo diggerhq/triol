@@ -1,0 +1,108 @@
+{
+ "v": 0,
+ "note": "EC01 additions under kernel/pci. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "ec01-pci-source",
+   "location": "repo",
+   "paths": [
+    "src/lib.rs",
+    "src/aml.rs",
+    "src/config.rs",
+    "src/crs.rs",
+    "src/enumerate.rs",
+    "src/error.rs",
+    "src/host.rs",
+    "src/model.rs",
+    "src/msix.rs",
+    "src/report.rs",
+    "src/tables.rs",
+    "src/tests.rs",
+    "src/guest/main.rs",
+    "check.py",
+    "src/gic.rs",
+    "src/irq.rs",
+    "src/guest/irq.rs",
+    "check.sh",
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket EC01"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the EC01 OpenComputer thread",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the PCI Local Bus 3.0, PCI-to-PCI Bridge 1.2 and PCI Express Base specifications (config header, BAR sizing, bridge windows, capability list, MSI-X), the PCI Firmware specification (MCFG), the ACPI 6.5 specification (RSDP/XSDT/FADT, AML grammar, resource descriptors, PNP0A08/PNP0A03) the Arm GICv3/v4 architecture specification IHI 0069H (ITS tables and commands, redistributor LPI tables, ICC system registers), the Arm IORT specification DEN 0049E, the NVMe Base 2.0 admin Identify, and QEMU's documented QMP query-pci, fw_cfg and virt board memory map. No code copied from Linux, EDK2, U-Boot or QEMU. The ram_size probe and the fault injection are part of the stand-in firmware step."
+  },
+  {
+   "id": "ec01-pci-copied",
+   "location": "repo",
+   "paths": [
+    "build.rs",
+    "link.ld",
+    "src/entry.S",
+    "src/guest/loader.rs"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket A01",
+    "Claude via OpenComputer thread for ticket AZ03"
+   ],
+   "generated": "yes",
+   "generated_by": "copied from kernel/acpi on branch worker/AZ03 in this repository (link.ld and build.rs from A01's kernel/boot), binary name and crate paths changed",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "As kernel/acpi",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "STUB copies: the table-loader firmware step goes when AZ02/AZ03 hand over the RSDP and memory map."
+  },
+  {
+   "id": "ec01-pci-data",
+   "location": "repo",
+   "paths": [
+    "vectors/**",
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "Claude via OpenComputer thread for ticket EC01",
+    "Claude via OpenComputer thread for ticket AZ03"
+   ],
+   "generated": "yes",
+   "generated_by": "vectors/qemu-virt-8.2-{dsdt,apic,iort}.aml: the DSDT, MADT and IORT bytes of AZ03's kernel/acpi/vectors/qemu-virt-8.2.acpidump.txt (QEMU 11.1.2 virt-8.2, GICv3, TCG); evidence/: kernel/pci/check.sh on QEMU 11.1.2, Rust 1.90.0",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced locally in the OpenComputer thread; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Table bytes QEMU generated, serial transcripts, QEMU's query-pci and info pci, grading results. Observation data, not code."
+  }
+ ]
+}

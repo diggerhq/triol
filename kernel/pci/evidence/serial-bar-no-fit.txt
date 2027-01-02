@@ -1,0 +1,5 @@
+TIROL PCI FIRMWARE dtb=erased ram=0x40000000-0x5fffffff mode=w
+TIROL PCI MCFG seg=0 ecam=0x4010000000 bus=0-255
+TIROL PCI HOST _SB_.PCI0 pcie=1 seg=0 uid=0 bus=0-255 mem32=0x10000000-0x10000fff mem64=0x8000000000-0xffffffffff io=0x3eff0000-0x3effffff io_bus=0x0-0xffff
+TIROL PCI FAIL BAR_NO_FIT 01:00.0 bar=0 size=0x4000 window=0x10000000-0x10000fff of=00:01.0
+T0 PANIC pci BAR_NO_FIT

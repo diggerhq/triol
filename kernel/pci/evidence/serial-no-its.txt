@@ -1,0 +1,28 @@
+TIROL PCI FIRMWARE dtb=erased ram=0x40000000-0x5fffffff mode=i
+TIROL PCI MCFG seg=0 ecam=0x4010000000 bus=0-255
+TIROL PCI HOST _SB_.PCI0 pcie=1 seg=0 uid=0 bus=0-255 mem32=0x10000000-0x3efeffff mem64=0x8000000000-0xffffffffff io=0x3eff0000-0x3effffff io_bus=0x0-0xffff
+TIROL PCI FN 00:00.0 1b36:0008 class=060000 rev=0 hdr=0 pcie_type=- pin=0
+TIROL PCI FN 00:01.0 1b36:000c class=060400 rev=0 hdr=1 pcie_type=4 pin=1
+TIROL PCI BAR 00:01.0 0 mem32 size=0x1000 addr=0x10200000
+TIROL PCI BRIDGE 00:01.0 bus=1-1 pref64=1 io=- mem=0x10000000-0x100fffff pref=-
+TIROL PCI MSIX 00:01.0 vectors=1 table=bar0+0x0 pba=bar0+0x800
+TIROL PCI FN 01:00.0 1b36:0010 class=010802 rev=2 hdr=0 pcie_type=0 pin=1
+TIROL PCI BAR 01:00.0 0 mem64 size=0x4000 addr=0x10000000
+TIROL PCI MSIX 01:00.0 vectors=9 table=bar0+0x2000 pba=bar0+0x3000
+TIROL PCI FN 00:02.0 1b36:000c class=060400 rev=0 hdr=1 pcie_type=4 pin=1
+TIROL PCI BAR 00:02.0 0 mem32 size=0x1000 addr=0x10201000
+TIROL PCI BRIDGE 00:02.0 bus=2-2 pref64=1 io=- mem=0x10100000-0x101fffff pref=0x8000000000-0x80000fffff
+TIROL PCI MSIX 00:02.0 vectors=1 table=bar0+0x0 pba=bar0+0x800
+TIROL PCI FN 02:00.0 1af4:1041 class=020000 rev=1 hdr=0 pcie_type=0 pin=1
+TIROL PCI BAR 02:00.0 1 mem32 size=0x1000 addr=0x10140000
+TIROL PCI BAR 02:00.0 4 mem64 pref size=0x4000 addr=0x8000000000
+TIROL PCI BAR 02:00.0 6 rom size=0x40000 addr=0x10100000
+TIROL PCI MSIX 02:00.0 vectors=3 table=bar1+0x0 pba=bar1+0x800
+TIROL PCI SUMMARY functions=5 buses=0-2
+TIROL PCI IRQ GIC gicd=0x8000000 gicr=0x80a0000 its=0 iort=1 mode=intx reason=NO_ITS
+TIROL PCI INTX 00:01.0 pin=A root_slot=1 root_pin=A gsi=36 link=L001
+TIROL PCI INTX 01:00.0 pin=A root_slot=1 root_pin=A gsi=36 link=L001
+TIROL PCI INTX 00:02.0 pin=A root_slot=2 root_pin=A gsi=37 link=L002
+TIROL PCI INTX 02:00.0 pin=A root_slot=2 root_pin=A gsi=37 link=L002
+TIROL PCI IRQ DELIVERED 01:00.0 intx pin=A intid=36 identify_vid=0x1b36
+T0 BOOT 14
