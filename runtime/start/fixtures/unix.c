@@ -144,6 +144,16 @@ int main(void) {
   struct address name = {sizeof(name), 1, "/tmp/wayland-0"};
   long listener = call(97, 1, 1, 0);
   if (listener == -78) return 78;
+  unsigned ratio[3] = {0,0,0xabcdef};
+  word hz, before, after;
+  __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+  if (trap(-89,(word)ratio,0,0,0,0) || !ratio[0] || !ratio[1] ||
+      ratio[0]*hz != ratio[1]*1000000000ul || ratio[2] != 0xabcdef ||
+      trap(-89,1,0,0,0,0) != 1) return 95;
+  __asm__ volatile("isb; mrs %0, cntvct_el0" : "=r"(before) :: "memory");
+  word now = trap(-3,0,0,0,0,0);
+  __asm__ volatile("isb; mrs %0, cntvct_el0" : "=r"(after) :: "memory");
+  if (now < before || now > after || trap(-3,0,0,0,0,0) < now) return 96;
   int failure = check_ports();
   if (failure) return failure;
   failure = check_queue();

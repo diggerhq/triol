@@ -3,6 +3,16 @@ use crate::Ports;
 use tirol_mach::abi::{KERN_INVALID_NAME, RIGHT_RECEIVE, RIGHT_SEND};
 use tirol_machvm::abi::*;
 
+// The caller supplies CNTFRQ_EL0 and an aligned kernel output pair.
+#[no_mangle]
+pub extern "C" fn c05_timebase(hz: u64, ratio: &mut [u32; 2]) -> u32 {
+    let Ok(scale) = tirol_commpage::time::timebase(hz) else {
+        return KERN_FAILURE;
+    };
+    *ratio = [scale.numer, scale.denom];
+    KERN_SUCCESS
+}
+
 #[derive(Clone, Copy)]
 pub enum Kind {
     IdleTimer,
