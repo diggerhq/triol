@@ -14,7 +14,7 @@ typedef unsigned char u8;
 #define H_MAGIC 0x30485354u /* "TSH0" */
 #define S_MAGIC 0x30545354u /* "TST0" */
 #define MAX_INIT 64u
-#define MAX_IMAGES 128u
+#define MAX_IMAGES 160u
 #define MAX_ARGS 256u
 #define MAX_ENV 256u
 #define MAX_APPLE 16u

@@ -165,6 +165,14 @@ pub extern "C" fn c05_unix_init(files: &mut Files, pid: i32) -> u32 {
     let Ok(net) = Net::new(Policy::disabled(), None, Clock) else {
         return 1;
     };
+    #[cfg(feature = "worker")]
+    {
+        let Ok(scale) = tirol_commpage::time::timebase(worker::frequency()) else {
+            return 1;
+        };
+        local.queues = queue::Queues::with_filters(scale.numer, scale.denom,
+            &[tirol_kevent_ext::abi::EVFILT_USER, tirol_kevent_ext::abi::EVFILT_TIMER]);
+    }
     local.bsd = Some(Bsd::new(net));
     local.proc.pid = pid;
     for fd in 0..3 {
@@ -238,7 +246,7 @@ pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: 
     }
     let args: &[u64; 6] = regs[..6].try_into().unwrap();
     if nr == tirol_pthread::abi::sys::BSDTHREAD_REGISTER {
-        // C05 has no workqueue or priority controls. Advertise no optional
+        // C05 has no priority controls. Advertise no optional
         // features. The worker profile routes creation separately.
         *result = files
             .unix

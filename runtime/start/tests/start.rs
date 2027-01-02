@@ -153,7 +153,7 @@ fn large_store_retains_aggregate_bound() {
     s.add("/app", Kind::Executable, vec![1; 21 << 20]).unwrap();
     // Fill the remaining library slots so each path and payload needs its
     // own padding allowance. The interpreter occupies the final slot.
-    for i in 0..127 {
+    for i in 0..159 {
         s.add(
             &format!("/image{i:03}"),
             Kind::Dylib,
@@ -161,8 +161,8 @@ fn large_store_retains_aggregate_bound() {
         )
         .unwrap();
     }
-    let used = (21 << 20) + 4 + 127 * ((1 << 19) + 1 + 9);
-    let rest = (128 << 20) - used - 16 - 129 * (32 + 14) - "/dyld".len();
+    let used = (21 << 20) + 4 + 159 * ((1 << 19) + 1 + 9);
+    let rest = (128 << 20) - used - 16 - 161 * (32 + 14) - "/dyld".len();
     assert!(matches!(
         s.add("/dyld", Kind::Interpreter, vec![0; rest + 1]),
         Err(StartError::Store {
@@ -170,7 +170,7 @@ fn large_store_retains_aggregate_bound() {
             ..
         })
     ));
-    assert_eq!(s.entries().len(), 128);
+    assert_eq!(s.entries().len(), 160);
     s.add("/dyld", Kind::Interpreter, vec![0; rest]).unwrap();
     assert!(s.blob().len() <= LARGE_STORE_BYTES);
 }
@@ -281,10 +281,10 @@ fn handoff_encoding_and_bounds() {
     }
     .encode()
     .is_none());
-    let table: Vec<_> = (0..129)
+    let table: Vec<_> = (0..161)
         .map(|i| (h.main_header + i * PAGE, i * PAGE))
         .collect();
-    for count in [32, 33, 39, 63, 64, 72, 80, 107, 128] {
+    for count in [32, 33, 39, 63, 64, 72, 80, 107, 128, 129, 160] {
         let bytes = Handoff {
             images: &table[..count],
             ..h.clone()
