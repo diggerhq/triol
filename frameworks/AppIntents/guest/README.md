@@ -88,3 +88,11 @@ with explicit result types. It omits image payloads, execution policies,
 automatic discovery and intent execution. Empty resolver defaults and the
 associated type constraints are compatibility assumptions. Matching names
 does not prove native witness layout or guest dispatch.
+
+For integration, append the path to the generated `Foundation.swiftmodule`
+as argument four to `entity-arm64.sh`. The compiler trace must identify that
+exact module. Supplying the Foundation dylib and SDK root as arguments five
+and six also requests a strict host link with the default foreground policy
+and projected value. This mode first verifies failure without Foundation,
+then checks that the linked image retains the entity matches and both
+existing getters. It never links the test resource.

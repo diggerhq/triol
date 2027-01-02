@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
-# L15 compile-only check. Leave undefined references visible for strict linking.
+# Without a Foundation module this only compiles the isolated object.
+if (( $# != 3 && $# != 4 && $# != 6 )); then
+    echo "usage: $0 CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
+    exit 2
+fi
 set -euo pipefail
 export LC_ALL=C
 cache=$(realpath "${1:?L15 cache}")
 runtime=$(realpath "${2:?Darwin concurrency output}")
 out=$(realpath -m "${3:?fresh output directory}")
+if (( $# >= 4 )); then
+    module=$(realpath -e "$4")
+    test -f "$module"
+fi
+if (( $# == 6 )); then
+    foundation=$(realpath -e "$5")
+    sdk=$(realpath -e "$6")
+fi
 mkdir "$out"
 cd "$(dirname "$0")"
 res=$runtime/res
@@ -17,8 +29,13 @@ compiler=("$cache/tc/usr/bin/swiftc" -frontend -target arm64-apple-macosx27.0
 compile() {
     LD_LIBRARY_PATH="$cache/hostlibs" "${compiler[@]}" "$@"
 }
-compile -module-name Foundation -emit-module FoundationInterface.swift -o "$out/Foundation.swiftmodule"
-compile -module-name AppIntents -I "$out" -emit-object Entity.swift -o "$out/Entity.o"
+if (( $# == 3 )); then
+    module=$out/Foundation.swiftmodule
+    compile -module-name Foundation -emit-module FoundationInterface.swift -o "$module"
+fi
+compile -module-name AppIntents -I "$(dirname "$module")" -emit-object Entity.swift \
+    -emit-loaded-module-trace-path "$out/loaded.json" -o "$out/Entity.o"
+python3 -I tests/module.py "$out/loaded.json" "$module"
 llvm-nm -gj --defined-only "$out/Entity.o" | sort -u >"$out/names"
 llvm-nm -ju "$out/Entity.o" | sort -u >"$out/undefined"
 for symbol in '23LocalizedStringResourceVMa' '23LocalizedStringResourceVMn' \
@@ -30,3 +47,30 @@ awk -F '\t' '$4 ~ /AppIntents.framework/ && $6 ~ /ghostty/ {print $5}' \
 comm -12 "$out/demand" "$out/names" >"$out/matches"
 grep -Fxq '_$s10AppIntents0A6EntityMp' "$out/matches"
 echo "dbb3eff83bbaf0710f2b2bf3ad159d4a74ad561e2d149b7e8b453a2dbb6cb956  $out/matches" | sha256sum -c -
+if (( $# == 6 )); then
+    sw=$runtime/install/lib/swift
+    compile -module-name AppIntents -parse-stdlib -emit-object Default.swift -o "$out/Default.o"
+    clang -target arm64-apple-macosx27.0 -c Projection.s -o "$out/Projection.o"
+    link_entity() {
+        ld64.lld -arch arm64 -platform_version macos 27 27 -syslibroot "$sdk" \
+            -Z -ignore_auto_link -dylib -fixup_chains -adhoc_codesign -undefined error \
+            -no_uuid -compatibility_version 1 -current_version 1 \
+            -install_name /System/Library/Frameworks/AppIntents.framework/Versions/A/AppIntents \
+            -o "$out/AppIntents" "$out/Default.o" "$out/Projection.o" "$out/Entity.o" \
+            "$sw/libswiftCore.dylib" "$sw/libswift_Concurrency.dylib" \
+            "$sdk/usr/lib/libobjc.A.dylib" "$sdk/usr/lib/libSystem.B.dylib" "$@"
+    }
+    if link_entity >"$out/omission.log" 2>&1; then
+        echo "unexpected link without Foundation" >&2
+        exit 1
+    fi
+    grep -Fq 'LocalizedStringResource' "$out/omission.log"
+    link_entity "$foundation"
+    llvm-nm -gjU "$out/AppIntents" | sort -u >"$out/public"
+    cp "$out/matches" "$out/expected"
+    printf '%s\n' '_$s10AppIntents0A6IntentPAAE04openA7WhenRunSbvgZ' \
+        '_$s10AppIntents15IntentParameterC14projectedValueACyxGvg' >>"$out/expected"
+    sort -u -o "$out/expected" "$out/expected"
+    comm -12 "$out/demand" "$out/public" >"$out/actual"
+    diff -u "$out/expected" "$out/actual"
+fi

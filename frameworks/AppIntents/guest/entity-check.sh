@@ -7,8 +7,15 @@ trap 'rm -rf "$d"' EXIT
 flags=(-parse-as-library -enable-library-evolution -swift-version 6)
 swiftc "${flags[@]}" -emit-module -module-name Foundation FoundationInterface.swift \
     -o "$d/Foundation.swiftmodule"
-swiftc "${flags[@]}" -module-name AppIntents -I "$d" -O -emit-module -emit-object \
-    Entity.swift -o "$d/Entity.o" -emit-module-path "$d/AppIntents.swiftmodule"
+swiftc -frontend "${flags[@]}" -module-name AppIntents -I "$d" -O -emit-module -emit-object \
+    -emit-loaded-module-trace-path "$d/loaded.json" Entity.swift -o "$d/Entity.o" -emit-module-path "$d/AppIntents.swiftmodule"
+python3 -I tests/module.py "$d/loaded.json" "$d/Foundation.swiftmodule"
+mkdir "$d/wrong"
+cp "$d/Foundation.swiftmodule" "$d/wrong/"
+if python3 -I tests/module.py "$d/loaded.json" "$d/wrong/Foundation.swiftmodule" 2>/dev/null; then
+    echo "accepted a different module path" >&2
+    exit 1
+fi
 # The interface supplies no code. Link an independently compiled, nonempty
 # resource only into the test client, exercising resilient layout across modules.
 swiftc "${flags[@]}" -module-name Foundation -emit-module -emit-object tests/Resource.swift \
