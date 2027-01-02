@@ -31,7 +31,7 @@
       "unknowns": [
         "No Darwin runtime or independent guest comparison."
       ],
-      "notes": "Original code and tests. Public WebKit interface facts and caller observations listed in README.md. No imported source or SDK."
+      "notes": "Original code and tests. Public WebKit interface facts and caller observations listed in README.md. No imported source or SDK. The source-only transform and tests consume hash-pinned Darling and darling-webkit sources locally. See README for revisions. No upstream excerpts or generated dylibs committed. Generated scratch files retain upstream licensing."
     }
   ]
 }
