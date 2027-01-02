@@ -24,3 +24,37 @@ Legacy WebView.m looks for WKRRemoteView, whose runner requires the real
 WebKit build (Runner/CMakeLists.txt). The external WebKit submodule at
 30ac25c3 is absent from these installed SDK inputs. Neither unavailable
 rendering nor proxy class names establish a working HTML view.
+
+## Release notes
+
+Run `python3 -IB calls.py SPARKLE` on the pinned thin image to decode direct
+selector stubs in the two initialization and release-note paths. These are
+static calls, including helpers and callbacks. They do not show which path
+ran. Check delegate implementations with `llvm-objdump --macho --objc-meta-data`.
+
+* SULegacyWebView initializes WebView at 0x25db8, sets preferences and
+  policy, frame-load and UI delegates, then addresses mainFrame for
+  loadHTMLString:baseURL: (0x28c8) and loadData:MIMEType:textEncodingName:baseURL:
+  (0x2984). It uses stopLoading: and setDrawsBackground:. Frame callbacks
+  check parentFrame. Navigation can use or ignore the request.
+* SUWKWebView installs user scripts and a controller, calls
+  initWithFrame:configuration: (0x2758c) and setNavigationDelegate:.
+  The script initializer helper at 0x5288 passes injection time 1 and
+  main-frame-only true. At 0x4a6c it requests compilation of the
+  sparkle-updater block rule. The callback dispatches to the main queue
+  and adds a returned rule at 0x51d8 or logs an error before continuing.
+  Loads use loadHTMLString:baseURL: (0x4ac8) and
+  loadData:MIMEType:characterEncodingName:baseURL: (0x4c94).
+  It checks support for _setDrawsBackground: and uses stopLoading.
+  Delegate methods handle finish, error and process termination. The
+  decision block receives allow or cancel at 0x502c. Neither path's
+  NSWorkspace openURL: branch was executed.
+
+First missing build input in this SDK checkout is the top-level
+`src/external/WebKit/CMakeLists.txt` at the Darling gitlink
+`30ac25c3dc8b3ddf0b06ae46f83d0097aa4becb1`. The upstream
+[build recipe](https://github.com/darlinghq/darling-webkit/blob/30ac25c3dc8b3ddf0b06ae46f83d0097aa4becb1/darling/CMakeLists.txt#L249-L266)
+requires JavaScriptCore, WebCore, WebKitLegacy, WebKit and the web,
+network and GPU processes. The signed standalone set lacks these.
+Rendered pixels, navigation and unsupported-operation behavior remain
+untested. No fallback view was supplied.
