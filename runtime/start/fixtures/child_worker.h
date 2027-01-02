@@ -1,6 +1,8 @@
 // Signed EL0 checks reused by both ends of the ordinary stream fixture.
 static volatile u64 runs, worker_tid, saved_port, saved_self;
 static unsigned inbox;
+static volatile unsigned queue_work;
+static int queue_listener(void);
 static volatile unsigned last_work;
 static u64 offsets[3] = {2, 40, 72};
 
@@ -18,6 +20,7 @@ static void worker_entry(u64 self, u64 port, u64 bottom, u64 events, u64 flags, 
       (runs && (tid != worker_tid || self != saved_self || port != saved_port)) ||
       setup((u64)offsets, 24))
     file_call(1, 101, 0, 0, 0);
+  if (queue_work) file_call(1,queue_listener(),0,0,0);
   unsigned message[] = {19, 24, inbox, 0, 0, 1234};
   if (transfer(message, 0x11, sizeof message, 0, 0)) file_call(1, 113, 0, 0, 0);
   saved_self = self;

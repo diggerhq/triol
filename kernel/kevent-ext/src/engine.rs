@@ -27,6 +27,36 @@ pub use tirol_events::events::{Files, Level, Outcome, Probe, WaitId};
 
 /// What the Mach layer (F04) knows about one receive right of this task.
 pub trait Ports {
+    /// Embeddings with per-call receive buffers can opt into additional
+    /// options. The default contract still requires an explicit buffer.
+    fn accepts_aux(&self, _change: &Kev) -> bool {
+        false
+    }
+
+    /// Receive into a registration buffer, or use a per-call buffer in
+    /// embeddings which accepted that form at registration time.
+    fn receive_event(&mut self, ev: &mut Kev, buf: u64, size: u64, options: u32) {
+        let r = self.receive(
+            ev.ident as u32,
+            buf,
+            size,
+            options & abi::MACH_RCV_LARGE != 0,
+        );
+        ev.fflags = r.kr;
+        ev.ext[0] = buf;
+        ev.ext[1] = r.size;
+    }
+
+    /// Data for a notification with no direct receive.
+    fn notification_data(&self, _name: u32, queued: usize) -> i64 {
+        queued as i64
+    }
+
+    /// Optional additional validation before installing a receive filter.
+    fn validate_change(&self, _change: &Kev) -> Result<(), i32> {
+        Ok(())
+    }
+
     /// Messages queued on `name`, or None when `name` is not a receive right
     /// of the task.
     fn queued(&self, name: u32) -> Option<usize>;
@@ -479,6 +509,30 @@ impl<const Q: usize, const K: usize, const W: usize> Engine<Q, K, W> {
         }
     }
 
+    /// Reconcile only one queue against its owner's receive namespace.
+    /// Two guest tasks may both own a receive name with the same value.
+    pub fn refresh_queue(&mut self, target: Target, ports: &dyn Ports, wake: &mut dyn FnMut(Wake)) {
+        let Some(q) = self.kq_of(target) else { return };
+        for i in self.by_birth() {
+            let Some(k) = self.knotes[i] else { continue };
+            if k.kq != q || k.filter != abi::EVFILT_MACHPORT || k.vanished {
+                continue;
+            }
+            match ports.queued(k.ident as u32) {
+                None if k.flags & abi::EV_VANISHED == 0 => self.knotes[i] = None,
+                None => {
+                    self.knotes[i].as_mut().unwrap().vanished = true;
+                    if k.enabled {
+                        self.activate(i, wake);
+                    }
+                }
+                Some(0) => self.knotes[i].as_mut().unwrap().queued = None,
+                Some(_) if k.enabled && k.queued.is_none() => self.activate(i, wake),
+                Some(_) => {}
+            }
+        }
+    }
+
     /// The receive right `name` died.
     pub fn port_gone(&mut self, name: u32, wake: &mut dyn FnMut(Wake)) {
         for i in self.by_birth() {
@@ -639,10 +693,12 @@ impl<const Q: usize, const K: usize, const W: usize> Engine<Q, K, W> {
                 file = p.file;
             }
             abi::EVFILT_MACHPORT => {
-                if c.fflags & !abi::MACH_RCV_ACCEPT != 0 {
+                ports.validate_change(c)?;
+                let aux = ports.accepts_aux(c);
+                if !aux && c.fflags & !abi::MACH_RCV_ACCEPT != 0 {
                     return Err(ENOTSUP);
                 }
-                if c.fflags & abi::MACH_RCV_MSG != 0 && c.ext[0] == 0 {
+                if !aux && c.fflags & abi::MACH_RCV_MSG != 0 && c.ext[0] == 0 {
                     self.note_unsupported(Unsupported::RcvStack);
                     return Err(ENOTSUP);
                 }
@@ -876,12 +932,9 @@ impl<const Q: usize, const K: usize, const W: usize> Engine<Q, K, W> {
                     return None;
                 }
                 if k.rcv & abi::MACH_RCV_MSG != 0 {
-                    let r = ports.receive(name, k.buf, k.size, k.rcv & abi::MACH_RCV_LARGE != 0);
-                    ev.fflags = r.kr;
-                    ev.ext[0] = k.buf;
-                    ev.ext[1] = r.size;
+                    ports.receive_event(&mut ev, k.buf, k.size, k.rcv);
                 } else {
-                    ev.data = q as i64;
+                    ev.data = ports.notification_data(name, q);
                 }
                 requeue(self, !clear);
             }

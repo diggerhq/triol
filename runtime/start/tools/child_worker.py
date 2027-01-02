@@ -24,11 +24,11 @@ with tempfile.TemporaryDirectory() as tmp:
                     "-o", client, obj, system], check=True)
     for mode, enabled, queues, expected in [
             ("S", "0", "0", 78), ("S", "1", "0", 37), ("P", "1", "0", 37), ("P", "1", "1", 37),
-            ("T", "1", "0", 78), ("T", "1", "1", 37)]:
+            ("T", "1", "0", 78), ("T", "1", "1", 37), ("#", "1", "1", 37)]:
         env = dict(os.environ, C05_SINGLE_CHILD="1", C05_CHILD_WORKER=enabled, C05_CHILD_KQUEUE=queues)
         env.pop("C05_BOOTSTRAP_SERVICE", None)
         env.pop("C05_BOOTSTRAP_SECOND_SERVICE", None)
-        if mode == "P":
+        if mode in ("P", "#"):
             env["C05_BOOTSTRAP_SERVICE"] = "com.apple.coreservices.launchservicesd.mach"
         subprocess.run(["sh", root / "harness/build.sh", out], check=True,
                        env=env)
