@@ -1,0 +1,13 @@
+[
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 EXIT 1 0",
+  "T0 START 2",
+  "T0 EXIT 2 0",
+  "T0 START 3",
+  "T0 FAULT 3 MISSING_DYLIB",
+  "T0 START 4",
+  "T0 FAULT 4 FIXUP_BOUNDS",
+  "T0 CLEAN 0 0",
+  "T0 END"
+]

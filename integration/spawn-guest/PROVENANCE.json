@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "note": "K11-4 spawn guest and diagnostic records.",
+  "records": [
+    {
+      "id": "tirol-k11-4-spawn-guest",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer K11-4 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex K11-4 worker, LLVM 21.1.8, QEMU 11.1.2 and qa.runner.t0, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original POSIX fixture, link declarations from its API names, assembly probe, scripts and tests. Darwin facts from kernel/spawn/src/attr.rs, kernel/process/src/sig.rs, kernel/bsd-proc/src/decode.rs and public interface knowledge. Build flags and probe expectations follow integration/dynamic. Logs from local test runs. No SDK, external code, Mac output or binaries included."
+    }
+  ]
+}
