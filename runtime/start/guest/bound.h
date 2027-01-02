@@ -1,26 +1,48 @@
-/* Original C05 fixed-closure library handles. The single launch thread
- * can borrow an already mapped dylib without running its initializers again. */
+/* Original C05 fixed-closure library handles. Threads borrow mapped
+ * dylibs without running their initializers again. */
 static u32 opens[MAX_IMAGES];
 
-// C05 has one startup thread. Keep only static messages, never pointers
-// into caller-owned paths, symbol names or transient stack storage.
-static const char *pending_error;
+// C05 runs the launch thread and at most one cooperative peer. Identify
+// main without a trap (plain startup has no worker syscalls). A detached
+// peer may reuse a predecessor's TSD address, but has a fresh F03 tid.
+static u64 launch_tsd, peer_tid;
+static const char *launch_error, *peer_error;
+
+static u64 current_tsd(void) {
+  u64 tsd;
+  __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(tsd));
+  return tsd;
+}
+
+static const char **error_slot(void) {
+  if (current_tsd() == launch_tsd) return &launch_error;
+  register u64 tid __asm__("x0");
+  register u64 nr __asm__("x16") = 372; // thread_selfid
+  __asm__ volatile("svc #0x80" : "=r"(tid) : "r"(nr) : "x1", "cc", "memory");
+  if (tid != peer_tid) {
+    peer_tid = tid;
+    peer_error = 0;
+  }
+  return &peer_error;
+}
 
 static const char *take_bound_error(void) {
-  const char *message = pending_error;
-  pending_error = 0;
+  const char **error = error_slot();
+  const char *message = *error;
+  *error = 0;
   return message;
 }
 
 static void *open_bound(const char *path, int mode, void *caller) {
+  const char **error = error_slot();
   (void)caller;
-  pending_error = "dlopen: image unavailable or invalid mode";
+  *error = "dlopen: image unavailable or invalid mode";
   // Darwin LAZY or NOW, optionally GLOBAL and/or NOLOAD. All binds are eager.
   if (!path || (mode & ~0x1b) || ((mode & 3) != 1 && (mode & 3) != 2))
     return 0;
   for (u32 i = 1; i < bound_count; ++i) {
     if (matches(path, image_files[i].path) && opens[i] != ~0u) {
-      pending_error = 0;
+      *error = 0;
       ++opens[i];
       return &opens[i];
     }
@@ -35,12 +57,13 @@ static u32 handle_index(void *handle) {
 }
 
 static int close_bound(void *handle) {
+  const char **error = error_slot();
   u32 i = handle_index(handle);
   if (!i) {
-    pending_error = "dlclose: invalid handle";
+    *error = "dlclose: invalid handle";
     return -1;
   }
-  pending_error = 0;
+  *error = 0;
   --opens[i];
   return 0;
 }
@@ -81,8 +104,9 @@ static void *find_bound_symbol(void *handle, const char *name) {
 }
 
 static void *symbol_bound(void *handle, const char *name, void *caller) {
+  const char **error = error_slot();
   (void)caller;
   void *address = find_bound_symbol(handle, name);
-  pending_error = address ? 0 : "dlsym: symbol unavailable or invalid handle";
+  *error = address ? 0 : "dlsym: symbol unavailable or invalid handle";
   return address;
 }
