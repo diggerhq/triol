@@ -1,12 +1,81 @@
 #include <assert.h>
 #include "surface.h"
 
+typedef struct pixels *IOSurfaceRef;
+typedef void (*callback)(IOSurfaceRef);
+typedef struct { unsigned version; callback writeback, forget, finish; } _IOSurfaceGPUCallbacks;
+#include "surface_sync.h"
+
+static unsigned calls;
+static void legacy(IOSurfaceRef p) { calls = calls * 10 + 1; }
+static void copy_back(IOSurfaceRef p) {
+    calls = calls * 10 + 2;
+    if (!p->pending) return;
+    assert(access_pixels(p, 1, 0, NULL));
+    *(unsigned char *)p->data = 45;
+    assert(access_pixels(p, 0, 0, NULL));
+}
+static void finish(IOSurfaceRef p) { calls = calls * 10 + 3; }
+static void forget(IOSurfaceRef p) { calls = calls * 10 + 4; }
+
+static void check_sync(void) {
+    struct listeners list = {0};
+    struct pixels p = {0};
+    assert(allocate_pixels(&p, 1, 1, 4, 0, 0, 0));
+    _IOSurfaceGPUCallbacks old = {1, legacy, NULL, NULL};
+    _IOSurfaceGPUCallbacks api = {2, copy_back, forget, finish};
+    subscribe(&list, NULL);
+    subscribe(&list, &(_IOSurfaceGPUCallbacks){.version=3});
+    assert(!list.count);
+    subscribe(&list, &old);
+    subscribe(&list, &api);
+    subscribe(&list, &api);
+    api.writeback = NULL;
+    assert(list.count == 2);
+    synchronize_copies(&list, &p, 1);
+    assert(calls == 13);
+    gpu_write(&p, 0);
+    assert(p.pending && !p.seed && !access_pixels(&p, 1, 3, NULL));
+    synchronize_copies(&list, &p, 0);
+    assert(calls == 1312 && !p.pending && p.seed == 1 && *(unsigned char *)p.data == 45);
+    assert(access_pixels(&p, 1, 0, NULL));
+    gpu_write(&p, 0);
+    assert(access_pixels(&p, 0, 0, NULL) && !p.pending && p.seed == 2);
+    gpu_write(&p, 1);
+    assert(!p.pending && p.seed == 3);
+    forget_copies(&list, &p);
+    assert(calls == 13124);
+
+    // Only the legacy observer remains. It declines to copy anything.
+    struct listeners observers = {0};
+    subscribe(&observers, &old);
+    gpu_write(&p, 0);
+    uint64_t observed = p.reported;
+    synchronize_copies(&observers, &p, 0);
+    assert(calls == 131241 && p.pending);
+    assert(complete_sync(&p, observed, 1, NULL) && !p.pending);
+    assert(access_pixels(&p, 0, 1, NULL));
+    assert(access_pixels(&p, 1, 3, NULL) && p.seed == 3);
+    assert(access_pixels(&p, 0, 1, NULL));
+
+    // A report during synchronization survives an ordinary read lock.
+    observed = p.reported;
+    gpu_write(&p, 0);
+    assert(complete_sync(&p, observed, 1, NULL) && p.pending);
+    assert(access_pixels(&p, 0, 1, NULL) && p.pending);
+    assert(!access_pixels(&p, 1, 3, NULL));
+    assert(complete_sync(&p, p.reported, 1, NULL) && !p.pending);
+    assert(access_pixels(&p, 0, 1, NULL));
+    free(p.data);
+}
+
 static void check_geometry(const struct pixels *p, size_t i, size_t w, size_t h, size_t e) {
     struct geometry g = plane_geometry(p, i);
     assert(g.width == w && g.height == h && g.element == e);
 }
 
 int main(void) {
+    check_sync();
     struct pixels p = {0};
     assert(!allocate_pixels(&p, 0, 1, 4, 0, 0, 0));
     assert(!allocate_pixels(&p, 1, 0, 4, 0, 0, 0));
@@ -23,7 +92,7 @@ int main(void) {
     uint32_t seed = 99, old = 99;
     assert(!access_pixels(&p, 0, 0, &seed) && seed == 99);
     assert(!access_pixels(&p, 1, 4, &seed));
-    assert(access_pixels(&p, 1, 0, &seed) && !seed);
+    assert(access_pixels(&p, 1, 0, &seed) && seed == 1);
     assert(!access_pixels(&p, 1, 3, NULL));
     assert(!purge_pixels(&p, 2, &old) && old == 99);
     assert(data[256] == 0);
