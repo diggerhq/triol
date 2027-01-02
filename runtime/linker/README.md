@@ -38,12 +38,15 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
   declared vmsize, and padding cannot authorize fixups, symbols or initializers. A zero-protection segment (`__PAGEZERO`) is reserved, not mapped. Images may
   not overlap each other or a reserved range.
 - The plan is checked against the bytes: segments are re-parsed and must equal bytes plus slide.
-- A12 caps decoding at 65,536 fixups per image. C03 normally applies that
+- A12 normally caps decoding at 65,536 fixups per image. C03 normally applies that
   limit to the whole plan as well. With signature enforcement and the aliases
-  profile together, C03 accepts up to 196,608 total fixups. The host text
-  probe needs 153,188 across 72 images. On a 64-bit host the larger bound
-  permits up to 1.5 MiB of slot addresses for duplicate checks and 4.5 MiB
-  of applied fixup triples. These figures exclude the plan and image bytes.
+  profile together, C03 accepts up to 196,608 total fixups by default.
+  A large store in that same verified profile permits 262,144 total.
+  On a 64-bit host this allows up to 2 MiB of slot addresses for duplicate
+  checks and 6 MiB of applied fixup triples. These figures exclude the
+  plan and image bytes. Only signed dylibs in that large profile may
+  exceed 65,536 decoded actions, up to 69,632. C03 checks their signatures
+  and repeats planning before mapping.
 - Every fixup must be 8-byte aligned and inside a writable mapped segment of its own image. A rebase
   must point inside its own image and a bind inside the image it came from. An unresolved bind is
   allowed only when weak, with value 0. Anything else fails with `fixup_escape` before any page is mapped.

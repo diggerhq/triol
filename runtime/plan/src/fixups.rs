@@ -8,6 +8,8 @@ use crate::{Malformed, Unsupported};
 use alloc::vec::Vec;
 
 pub const MAX_FIXUPS: usize = 1 << 16;
+/// Signed AppKit requires 67,287 actions. Keep one extra block of 4,096.
+pub const LARGE_DYLIB_FIXUPS: usize = MAX_FIXUPS + 4096;
 const PTR: u64 = 8;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -100,15 +102,21 @@ pub fn check_location(img: &Image<'_>, segment: u64, offset: u64) -> FR<Option<u
     })
 }
 
-fn push<'a>(out: &mut Vec<RawFixup<'a>>, f: RawFixup<'a>) -> FR<()> {
-    if out.len() >= MAX_FIXUPS {
+fn push<'a>(out: &mut Vec<RawFixup<'a>>, limit: usize, f: RawFixup<'a>) -> FR<()> {
+    if out.len() >= limit {
         return Err(FixupError::TooMany);
     }
     out.push(f);
     Ok(())
 }
 
-fn rebase_at<'a>(img: &Image<'a>, out: &mut Vec<RawFixup<'a>>, seg: u64, off: u64) -> FR<()> {
+fn rebase_at<'a>(
+    img: &Image<'a>,
+    out: &mut Vec<RawFixup<'a>>,
+    seg: u64,
+    off: u64,
+    limit: usize,
+) -> FR<()> {
     let file = check_location(img, seg, off)?.ok_or(FixupError::Bounds {
         segment: seg,
         offset: off,
@@ -117,6 +125,7 @@ fn rebase_at<'a>(img: &Image<'a>, out: &mut Vec<RawFixup<'a>>, seg: u64, off: u6
     let target = u64_at(img.bytes, file, "rebase pointer")?;
     push(
         out,
+        limit,
         RawFixup {
             segment: seg as usize,
             offset: off,
@@ -126,6 +135,15 @@ fn rebase_at<'a>(img: &Image<'a>, out: &mut Vec<RawFixup<'a>>, seg: u64, off: u6
 }
 
 pub fn decode_rebase<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) -> FR<()> {
+    rebase_stream(img, b, out, MAX_FIXUPS)
+}
+
+fn rebase_stream<'a>(
+    img: &Image<'a>,
+    b: Blob,
+    out: &mut Vec<RawFixup<'a>>,
+    limit: usize,
+) -> FR<()> {
     let s = blob(img, b);
     let mut p = 0usize;
     let (mut seg, mut off): (Option<u64>, u64) = (None, 0);
@@ -156,7 +174,7 @@ pub fn decode_rebase<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) 
             0x50 => {
                 let sg = need(seg)?;
                 for _ in 0..imm {
-                    rebase_at(img, out, sg, off)?;
+                    rebase_at(img, out, sg, off, limit)?;
                     off = off.wrapping_add(PTR);
                 }
             }
@@ -165,13 +183,13 @@ pub fn decode_rebase<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) 
                 let n = uleb(s, &mut p, w)?;
                 let skip = if op == 0x80 { uleb(s, &mut p, w)? } else { 0 };
                 for _ in 0..n {
-                    rebase_at(img, out, sg, off)?;
+                    rebase_at(img, out, sg, off, limit)?;
                     off = off.wrapping_add(PTR).wrapping_add(skip);
                 }
             }
             0x70 => {
                 let sg = need(seg)?;
-                rebase_at(img, out, sg, off)?;
+                rebase_at(img, out, sg, off, limit)?;
                 off = off.wrapping_add(PTR).wrapping_add(uleb(s, &mut p, w)?);
             }
             _ => {
@@ -191,12 +209,12 @@ pub fn decode_bind<'a>(
     lazy: bool,
     out: &mut Vec<RawFixup<'a>>,
 ) -> FR<()> {
-    bind_stream(img, b, lazy, false, false, out)
+    bind_stream(img, b, lazy, false, false, out, MAX_FIXUPS)
 }
 
 pub(crate) fn decode_weak<'a>(img: &Image<'a>, b: Blob) -> FR<Vec<RawFixup<'a>>> {
     let mut out = Vec::new();
-    bind_stream(img, b, false, true, false, &mut out)?;
+    bind_stream(img, b, false, true, false, &mut out, MAX_FIXUPS)?;
     Ok(out)
 }
 
@@ -207,6 +225,7 @@ fn bind_stream<'a>(
     coalescing: bool,
     sized: bool,
     out: &mut Vec<RawFixup<'a>>,
+    limit: usize,
 ) -> FR<()> {
     let s = blob(img, b);
     // In the opt-in profile, a zero-length ordinary stream has no records.
@@ -246,6 +265,7 @@ fn bind_stream<'a>(
             check_location(img, sg, off)?;
             push(
                 out,
+                limit,
                 RawFixup {
                     segment: sg as usize,
                     offset: off,
@@ -356,10 +376,16 @@ const PAGE_START_NONE: u16 = 0xffff;
 const PAGE_START_MULTI: u16 = 0x8000;
 
 pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) -> FR<()> {
-    chained(img, b, out, false)
+    chained(img, b, out, false, MAX_FIXUPS)
 }
 
-fn chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>, aliases: bool) -> FR<()> {
+fn chained<'a>(
+    img: &Image<'a>,
+    b: Blob,
+    out: &mut Vec<RawFixup<'a>>,
+    aliases: bool,
+    limit: usize,
+) -> FR<()> {
     let s = blob(img, b);
     let w = "chained fixups";
     let version = u32_at(s, 0, w)?;
@@ -516,6 +542,7 @@ fn chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>, aliases: b
                 };
                 push(
                     out,
+                    limit,
                     RawFixup {
                         segment: si as usize,
                         offset: off,
@@ -542,17 +569,32 @@ fn chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>, aliases: b
 
 /// All raw fixups of an image, in stream order (rebases, binds, lazy binds) or chain order.
 pub fn decode<'a>(img: &Image<'a>) -> FR<Vec<RawFixup<'a>>> {
-    decode_profile(img, false)
+    decode_profile(img, false, false)
 }
 
-pub(crate) fn decode_profile<'a>(img: &Image<'a>, aliases: bool) -> FR<Vec<RawFixup<'a>>> {
+pub(crate) fn decode_profile<'a>(
+    img: &Image<'a>,
+    aliases: bool,
+    large: bool,
+) -> FR<Vec<RawFixup<'a>>> {
+    // A signature command only selects a parsing budget. C03 verifies
+    // the actual signature and repeats planning before mapping.
+    let limit = if aliases
+        && large
+        && img.kind == crate::macho::Kind::Dylib
+        && img.ignored.contains(&crate::macho::LC_CODE_SIGNATURE)
+    {
+        LARGE_DYLIB_FIXUPS
+    } else {
+        MAX_FIXUPS
+    };
     let mut out = Vec::new();
     if let Some(d) = img.dyld_info {
-        decode_rebase(img, d.rebase, &mut out)?;
-        bind_stream(img, d.bind, false, false, aliases, &mut out)?;
-        decode_bind(img, d.lazy_bind, true, &mut out)?;
+        rebase_stream(img, d.rebase, &mut out, limit)?;
+        bind_stream(img, d.bind, false, false, aliases, &mut out, limit)?;
+        bind_stream(img, d.lazy_bind, true, false, false, &mut out, limit)?;
     } else if let Some(c) = img.chained {
-        chained(img, c, &mut out, aliases)?;
+        chained(img, c, &mut out, aliases, limit)?;
     }
     Ok(out)
 }

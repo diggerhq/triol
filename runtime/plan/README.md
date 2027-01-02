@@ -146,6 +146,13 @@ Hard failures are `malformed`, `missing_dylib`, `not_a_dylib`, `not_an_executabl
 
 ## Limits
 
+The ordinary decoder stops at 65,536 raw actions per image. Aliases planning
+with an opted-in large store accepts up to 69,632 in a dylib carrying
+`LC_CODE_SIGNATURE`. Classic rebases, binds and lazy binds share one counter.
+Chained fixups use the same limit. The separate weak overlay stream keeps
+its original bound. The command selects a parsing budget only. Signature
+verification belongs to C03.
+
 A12 accepts up to 128 load commands and 64 dependency commands per image,
 and normally up to 80 distinct images including the executable. Only
 aliases planning with a store opting in via `Store::large_store` allows
