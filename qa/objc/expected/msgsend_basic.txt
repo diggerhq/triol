@@ -1,0 +1,6 @@
+who: 1
+classWho: 10
+half x1000: 2500
+mix: 54321
+sum10: 385
+repeat: 1 1 1

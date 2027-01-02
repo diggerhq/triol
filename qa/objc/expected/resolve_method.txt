@@ -1,0 +1,4 @@
+dynamic: 77
+dynamic again: 77
+class dynamic: 88
+log: resolveInstance:dynamicThing resolveClass:dynamicClassThing

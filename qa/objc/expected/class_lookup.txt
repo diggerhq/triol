@@ -1,0 +1,15 @@
+getClass name: R5Obj
+lookUpClass same: 1
+getClass unknown: 1
+lookUpClass unknown: 1
+metaclass: 1 1 0
+metaclass name: R5Obj
+super: NSObject
+root super nil: 1
+root meta super is root: 1
+root meta isa self: 1
+meta super is super meta: 1
+sizes: 8 16 48
+nil names: nil nil
+object_getClass nil: 1
+NSObject via symbol: 1

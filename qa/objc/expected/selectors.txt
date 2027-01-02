@@ -1,0 +1,6 @@
+register == getUid: 1
+register == @selector: 1
+name: r5Selector:with:
+distinct: 1
+init name: init
+nil sel name: <null selector>

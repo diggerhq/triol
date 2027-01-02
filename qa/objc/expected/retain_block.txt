@@ -1,0 +1,5 @@
+copied off stack: 1
+heap call: 10
+heap retain same: 1
+global same: 1 9
+nil: 1

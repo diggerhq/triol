@@ -1,0 +1,10 @@
+tags: 1 2
+unsafe claim non-nil: 1
+deallocs after pop: 3
+same: 1
+rc back to: 1
+retainAutorelease same: 1
+rc in pool: 2
+rc after pool: 1
+deallocs end: 4
+nil: 1 1 1

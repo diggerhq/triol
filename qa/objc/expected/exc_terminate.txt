@@ -1,0 +1,2 @@
+before terminate
+T0 FAULT 1 ABORT

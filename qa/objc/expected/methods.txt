@@ -1,0 +1,17 @@
+name: setIvInt:
+types: v20@0:8i16
+args: 3
+copyArgumentType: @ : i out-of-range 1
+getArgumentType: i
+getArgumentType out-of-range empty: 1
+objAt types: @32@0:8q16d24 args 4
+ivInt types: i16@0:8
+class method: clsReq i16@0:8
+class method not instance: 1
+inherited is root's: 1
+imp agrees: 1
+missing: 1
+instance methods 8: baseThing count ivInt name objAt:with: req setIvInt: setName:
+list null-terminated: 1
+class methods 1: clsReq
+subclass own methods: 0 1

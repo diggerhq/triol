@@ -1,0 +1,4 @@
+try
+caught id: R5Obj tag 1
+finally
+after

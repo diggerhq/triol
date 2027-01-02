@@ -1,0 +1,5 @@
+before: R5Meta
+returns old: 1
+after: R5MetaSub 1
+class method: R5MetaSub
+set on nil: 1

@@ -1,0 +1,12 @@
+initWeak: 1
+loadWeak: 1
+loadWeakRetained: 1 rc 2
+copyWeak: 1
+moveWeak: 1 src nil 1
+storeWeak: 1
+now p: 1
+o dead: 1 weak nil 1
+loadWeakRetained dead: 1
+p dead: 2 weak nil 1
+initWeak nil: 1 1
+destroyWeak done

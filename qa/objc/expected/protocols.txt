@@ -1,0 +1,16 @@
+found: 1 1 same as @protocol: 1
+names: R5Proto R5BaseProto
+unknown: 1
+class conforms: 1 1
+subclass class_conforms: 0
+subclass -conformsToProtocol: 1
+protocol conforms: 1 0
+req: req i16@0:8
+opt: opt: v20@0:8i16
+opt as required: 1
+clsReq: clsReq i16@0:8
+inherited req: baseThing
+required instance list: 1 req
+optional class list: 0 1
+incorporated: 1 R5BaseProto
+class protocols: 1 R5Proto

@@ -1,0 +1,10 @@
+rc new: 1
+retain returns: 1
+rc retained: 2
+rc released: 1
+retain nil: 1
+rc 1001: 1001
+deallocs before: 0
+deallocs after: 1
+msg retain: 1 rc 2
+deallocs msg: 2
