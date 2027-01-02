@@ -1,0 +1,12 @@
+[
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 48656c6c6f2c20",
+  "T0 DATA 1 1 62617365",
+  "T0 DATA 1 1 210a4772656574696e673a20",
+  "T0 DATA 1 1 31",
+  "T0 DATA 1 1 0a",
+  "T0 EXIT 1 0",
+  "T0 CLEAN 0 0",
+  "T0 END"
+]

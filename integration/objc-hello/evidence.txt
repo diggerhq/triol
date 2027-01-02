@@ -1,0 +1,33 @@
+integration/objc-hello/check.sh --reproduce-stop
+Linux x86_64 | LLVM 21.1.8 | Rust 1.90.0 | QEMU 11.1.2 | virt-8.2 TCG
+c5dd2373c4d222124acb01724333e8f5bb5c58166499a037ae3045ee9cffbc08  hello.m
+4915fd8d0b1b0aba5709ef22c75dfd178885ba8d87f7ce7fbe3fa349e0dec96d  good
+b5188196042998ac7b99a433a8e334cdd37e072a374ebcc4d5012854b080e97b  wrong
+990c0481b11a9122c976f311f466995c5056e2faad3d147286e0df9eafcadeba  libobjc.A.dylib
+58d635159db3121405a014290e7aea94d9d396586e81f1669fbd5f56708b06d8  libSystem.B.dylib
+242a01f353e931adf301dbdb216d1980c57931b0961d5c144cbaa1fcd75768d9  dyld
+ld64.lld: error: undefined symbol: _objc_msgSend
+>>> referenced by /tmp/tmp.WP2oxU7z5B/good.o:(symbol _main+0x7c)
+>>> referenced by /tmp/tmp.WP2oxU7z5B/good.o:(symbol _main+0x54)
+>>> referenced by /tmp/tmp.WP2oxU7z5B/good.o:(symbol _main+0x44)
+>>> referenced 1 more times
+good-1.json challenge df1f6b5beabef12aed07d7331c5f90d9 ELF 8af08ea30404a044c4b65d9deafd0bbeea90868053c476e64f8581a74870d787
+got 'T0 FAULT 1 FLAT_LOOKUP_ORDINAL', want 'T0 DATA 1 1 48656c6c6f2c20'
+good-2.json challenge 066dec45fdfbaf0d9e192e3f127e211a ELF 8af08ea30404a044c4b65d9deafd0bbeea90868053c476e64f8581a74870d787
+got 'T0 FAULT 1 FLAT_LOOKUP_ORDINAL', want 'T0 DATA 1 1 48656c6c6f2c20'
+good-3.json challenge 72d0839d077b6bb81a99dc7eb637970c ELF 8af08ea30404a044c4b65d9deafd0bbeea90868053c476e64f8581a74870d787
+got 'T0 FAULT 1 FLAT_LOOKUP_ORDINAL', want 'T0 DATA 1 1 48656c6c6f2c20'
+wrong-1.json challenge bac38d744226d9c39c1d616bc995c070 ELF 7538f170ecc36c0a646a899a3ab17b4c0df2cffd9a9b9c57150ddba1642637c1
+got 'T0 FAULT 1 FLAT_LOOKUP_ORDINAL', want 'T0 DATA 1 1 48656c6c6f2c20'
+Comparator rejected base instead of Tirol: got 'T0 DATA 1 1 62617365', want 'T0 DATA 1 1 5469726f6c'
+BLOCKED: 4/4 boots refused before main by the link planner
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+TIROL DIAG BASELINE frames=0 tables=0
+TIROL DIAG REFUSED launch=1 status=unsupported pages=0 Load(Plan(PlanError { image: "/usr/lib/libobjc.A.dylib", kind: Unsupported(FlatLookup), detail: "_swift_release" }))
+T0 START 1
+T0 FAULT 1 FLAT_LOOKUP_ORDINAL
+T0 CLEAN 0 0
+T0 END

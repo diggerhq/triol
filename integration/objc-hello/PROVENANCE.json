@@ -1,0 +1,35 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-r01-1-hello",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer R01-1 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Native reference pending coordinator capture."
+      ],
+      "notes": "Original fixture, harness and local QEMU observations. Public Objective-C ABI declarations checked against LLVM and R01 exports. Build-time inputs remain with R01, C04 and C06. No SDK or binaries included."
+    }
+  ]
+}
