@@ -357,7 +357,14 @@ def check_group(
         demand |= support
     if controls:
         # The consumer stores each control, so it calls their metadata accessors.
-        support = {"_$s7SwiftUI6ToggleVMa", "_$s7SwiftUI4LinkVMa", "_$s7SwiftUI12ProgressViewVMa"}
+        # Link's URL parameter also needs URL metadata. Ghostty binds it strongly
+        # from Foundation (ordinal 4); the strict client finds it in the URL.o
+        # stand-in linked into SwiftUI, so SwiftUI must export it.
+        url = "_$s10Foundation3URLVMa"
+        require("Foundation ordinal 4", probe.macho.read(data)["dylibs"][3]["name"],
+                "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation")
+        require("Ghostty URL metadata", sorted((o, w) for n, o, w in probe.chained(data) if n == url), [(4, False)])
+        support = {"_$s7SwiftUI6ToggleVMa", "_$s7SwiftUI4LinkVMa", "_$s7SwiftUI12ProgressViewVMa", url}
         require("controls support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
