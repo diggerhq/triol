@@ -1,0 +1,75 @@
+--- a/Environment.swift	2027-01-02 17:39:35.617636532 +0000
++++ b/Environment.swift	2027-01-02 17:39:35.645387979 +0000
+@@ -119,6 +119,7 @@
+             nonmutating set { location.value = newValue }
+         }
+         public var projectedValue: Self { self }
++        var identity: ObjectIdentifier { ObjectIdentifier(location) }
+     }
+     private let location: Location
+     public init() where Value == Bool { location = Location(false) }
+--- a/Keyboard.swift	2027-01-02 17:39:35.617700069 +0000
++++ b/Keyboard.swift	2027-01-02 17:39:35.645609766 +0000
+@@ -23,6 +23,8 @@
+     fileprivate var controls: [(Scope, ButtonControl)] = []
+     private let tracking = KeyTracking()
+     private var pressedFocus: Focus?
++    // The focused field's editing session; it ends on submit or focus loss.
++    fileprivate var editing: (id: ObjectIdentifier, end: () -> Void)?
+ 
+     public init() {}
+ 
+@@ -48,6 +50,18 @@
+         scope.session?.scopes.append(scope)
+     }
+ 
++    static func editingScope(in environment: EnvironmentValues) -> EditingScope? {
++        let scope = environment[KeyboardKey.self]
++        guard let session = scope.session, let focus = scope.focus else { return nil }
++        return EditingScope(session: session, id: focus.binding.identity)
++    }
++
++    fileprivate func endEditing() {
++        let end = editing?.end
++        editing = nil
++        end?()
++    }
++
+     public func cancel() {
+         pressedFocus = nil
+         tracking.cancel()
+@@ -55,6 +69,7 @@
+ 
+     public func resignFocus() {
+         cancel()
++        endEditing()
+         for scope in scopes { scope.focus?.binding.wrappedValue = false }
+     }
+ 
+@@ -65,6 +80,7 @@
+         guard !tracking.isTracking else { return false }
+         let input = KeyboardShortcut(key, modifiers: modifiers)
+         let focused = current
++        if let editing, focused?.focus?.binding.identity != editing.id { endEditing() }
+         let scope = focused ?? scopes.first {
+             $0.focus == nil && (key == .escape ? $0.exit != nil : $0.move != nil)
+         }
+@@ -112,6 +128,18 @@
+     }
+ }
+ 
++struct EditingScope {
++    fileprivate weak var session: KeyboardSession?
++    fileprivate let id: ObjectIdentifier
++    var isEditing: Bool { session?.editing?.id == id }
++    func begin(_ end: @escaping () -> Void) {
++        session?.endEditing()
++        session?.editing = (id, end)
++    }
++    func refresh(_ end: @escaping () -> Void) { if isEditing { session?.editing?.end = end } }
++    func end() { if isEditing { session?.endEditing() } }
++}
++
+ private struct KeyboardView<Content: View>: View {
+     let content: Content
+     let apply: (inout Scope) -> Void
