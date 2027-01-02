@@ -64,6 +64,9 @@ Its constructor passes the received ProgramVars directly to the pinned
 Darling `_program_vars_init`. The test main checks cell and vector identity,
 the empty argument, environment, basename and terminator. Swift reports
 3, 2 and 3 after truncating and restoring argv while the CRT count stays 3.
+The replacement control changes the CRT vector after the cell checks and
+before Swift's first access. The three pointers and terminator are identical.
+The count must still be 3 for the separate identity check to return 77.
 
 | Input | Expected and observed exit |
 | --- | --- |
@@ -71,6 +74,7 @@ the empty argument, environment, basename and terminator. Swift reports
 | Redirected argv cell | 71 |
 | Missing terminator | 102 |
 | Shortened vector before first Swift access | 74 |
+| Different vector with the same three pointers and terminator | 77 |
 
 This isolates the handoff. It skips the Darwin loader, the libSystem
 initializer chain, L04 traps, real dispatch synchronization, Swift array

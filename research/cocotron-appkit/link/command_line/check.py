@@ -98,7 +98,8 @@ def run(work, crt, text_size):
                     "-o", "image.o"], cwd=work, check=True)
     for name, flags, status in [("normal", [], 0), ("wrong", ["-DWRONG_CELL"], 71),
                                 ("bad", ["-DUNTERMINATED"], 102),
-                                ("short", ["-DSHORT_VECTOR"], 74)]:
+                                ("short", ["-DSHORT_VECTOR"], 74),
+                                ("replaced", ["-DREPLACED_VECTOR"], 77)]:
         subprocess.run(["clang", "-target", "aarch64-linux-gnu", "-nostdlib", "-static",
                         "-fuse-ld=lld", "-ffreestanding", "-O2", "-D__DYNAMIC__=1",
                         "-D__unused=__attribute__((unused))", "-I.", *flags,

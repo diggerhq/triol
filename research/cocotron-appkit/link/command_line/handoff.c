@@ -48,7 +48,13 @@ int tstart_call_main(int argc, char **argv, char **envp, char **apple, u64 entry
 #ifdef SHORT_VECTOR
     argv[2] = 0;
 #endif
-    if (swift_argc() != 3 || swift_argv() != argv) return 74;
+#ifdef REPLACED_VECTOR
+    // Keep every entry identical while changing the vector's address.
+    static char *other[] = {path, empty, option, 0};
+    vector = other;
+#endif
+    if (swift_argc() != 3) return 74;
+    if (swift_argv() != argv) return 77;
     // Swift caches the vector, but recounts its entries on each argc access.
     argv[2] = 0;
     if (swift_argc() != 2 || swift_argv() != argv || count != 3) return 75;
