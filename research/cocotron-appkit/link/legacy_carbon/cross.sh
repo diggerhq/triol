@@ -35,7 +35,21 @@ if [ -n "${ZIGINC:-}" ]; then
     missing subset "$out/arm.o"
     diff -u "$out/deps" "$out/subset.missing"
 fi
+# Only the full link may resolve transitive libSystem reexports in the SDK.
 if [ "$#" -gt 0 ]; then
-    link -o "$out/probe" "$@"
+    sdk=${SDK:-}
+    if [ "$1" = -syslibroot ]; then
+        sdk=${2:?missing SDK root}
+        shift 2
+    fi
+    case "$sdk" in
+        /*) ;;
+        *) echo "set SDK or pass -syslibroot with an absolute path" >&2; exit 2 ;;
+    esac
+    if [ ! -d "$sdk" ] || [ "$#" -eq 0 ]; then
+        echo "expected an existing SDK directory and link inputs" >&2
+        exit 2
+    fi
+    link -o "$out/probe" -syslibroot "$sdk" "$@"
     llvm-objdump --macho --dylibs-used "$out/probe"
 fi

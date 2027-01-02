@@ -70,10 +70,14 @@ TextServices.c.o in HIToolbox. Replace DateTimeUtils.cpp.o and add or
 replace Debugging.cpp.o in CarbonCore. Use each input once. Preserve the
 existing install names and dependency order. Check the generated .imports
 files and reject any new unresolved dependencies. Then use the resulting
-images and the same strict libSystem.
+images and the same strict libSystem. Pass the SDK root before the three
+images so ld64.lld can resolve libSystem's reexports. An exported SDK
+variable also works. The explicit root takes precedence. Neither root is
+used by the isolated omission or excerpt checks.
 
 ```sh
-./cross.sh "$out" "$HIToolbox" "$CarbonCore" "$SDK/usr/lib/libSystem.B.dylib"
+./cross.sh "$out" -syslibroot "$SDK" "$HIToolbox" "$CarbonCore" \
+    "$SDK/usr/lib/libSystem.B.dylib"
 ```
 
 The last invocation also strictly links the probe. Its expected guest exit
