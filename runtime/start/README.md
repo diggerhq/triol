@@ -788,7 +788,7 @@ a dedicated F04 receive right and its own integer, FP/SIMD and TLS state.
 The worker starts at the registered trampoline. Failed TSD writeback
 discards the worker, and termination releases the receive right and
 clears inactive FP and TLS state before slot reuse. Workqueue workers,
-joins, semaphore termination, contention waits and per-thread loader
+joins, semaphore termination, mutex contention and per-thread loader
 errors are outside this experiment.
 
 Mach wait-until (-90) accepts an absolute virtual counter deadline no
@@ -797,6 +797,17 @@ requests return KERN_INVALID_ARGUMENT. F03 parks the caller and checks
 deadlines at syscall boundaries. If neither thread can run, EL1 spins to
 the earliest deadline. This has no signal interruption or timer preemption.
 It does not implement Darling private syscall 60002.
+
+The same profile parks a single private condition waiter per address
+(psynch_cvwait, 305) with one outstanding ticket, an already released
+mutex and a positive relative timeout below one second. The timeout
+returns ETIMEDOUT with ECVCLEARED. A matching broadcast (303) instead
+returns the one-ticket update and cleared bit to the broadcaster and
+zero to the waiter. No wake is stored for a future waiter. Unmatched
+broadcasts, shared waits, mutex handoff and indefinite waits return ENOSYS.
+The raw signed test checks timeouts, wrong addresses and generations,
+invalid durations, and broadcast delivery. This is not a general psynch
+implementation.
 
 `tools/worker.py` uses the same signed fixture with the Unix and worker
 kernels. It expects 78 with creation disabled, then 37 after three worker
