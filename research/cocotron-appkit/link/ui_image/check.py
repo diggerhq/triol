@@ -16,6 +16,19 @@ require = button.require
 
 def prepare(a, work, target):
     src, pins = stroke.prepare(a, work, target)
+    if target:
+        source = a.host / "Host.swift"
+        updated = work / "DrawingHost.swift"
+        code = source.read_text()
+        marker = "    open var rootView: Content {"
+        require("root setter", code.count(marker), 1)
+        updated.write_text(
+            code.replace(
+                "public import HostingKit",
+                "public import HostingKit\nimport Presentation",
+            ).replace(marker, (PRESENT / "draw.swift.inc").read_text() + "\n" + marker)
+        )
+        src[src.index(source)] = updated
     layout = work / "Layout.swift"
     require(
         "layout",
@@ -72,6 +85,35 @@ def compile_raster(headers, host, raster):
     )
 
 
+CG = "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics"
+FT = "/usr/lib/libfreetype.6.dylib"
+PRESENT = HERE / "presentation"
+
+
+def compile_present(headers, host, name="Present"):
+    subprocess.run(
+        [
+            "clang",
+            "-target",
+            "arm64-apple-macos27",
+            "-O2",
+            "-isysroot",
+            headers,
+            "-F"
+            + str(
+                headers / "System/Library/Frameworks/CoreServices.framework/Frameworks"
+            ),
+            "-fblocks",
+            "-DDARLING",
+            "-c",
+            PRESENT / (name + ".m"),
+            "-o",
+            host / (name + ".o"),
+        ],
+        check=True,
+    )
+
+
 def build(a):
     host = a.work.parent / (a.work.name + "-headers")
     host.mkdir()
@@ -95,21 +137,28 @@ def build(a):
     raster = stroke.raster_source()
     headers = button.prior.toolchain(a)[0]
     compile_raster(headers, host, raster)
+    compile_present(headers, host)
     image, *_ = button.check_group(
         a,
         HERE,
         extra,
         "0fdaefb9dc4f1846970865a939d54d51d68b3019146757dc111811ec05a01c4d",
         (654, 14, 462, 4),
-        (314, {"rebase": 2427, "bind": 427}),
+        (330, {"rebase": 2434, "bind": 443}),
         prepare,
-        flags_extra=["-Xcc", f"-fmodule-map-file={raster}/module.modulemap"],
-        linked_objects=[host / "raster.o"],
+        flags_extra=[
+            "-Xcc",
+            f"-fmodule-map-file={PRESENT}/module.modulemap",
+            "-Xcc",
+            f"-fmodule-map-file={raster}/module.modulemap",
+        ],
+        linked_objects=[host / "raster.o", host / "Present.o"],
         libraries=[
             (
-                "/usr/lib/libfreetype.6.dylib",
+                FT,
                 "50eb8c5878b0497f71e3b9a7e4210da292a57abc9904cecedbd4cd63098b0c1f",
-            )
+            ),
+            (CG, "48ddc4b443623091e2ddd6abe971d70d11b0d831f688ba1542f9b4948e94c033"),
         ],
     )
     providers(a, image)
@@ -118,8 +167,31 @@ def build(a):
 
 
 def providers(a, image):
+    setter = "_$s7SwiftUI13NSHostingViewC04rootD0xvsTj"
+    require(
+        "root setter demand",
+        setter in button.output("llvm-nm", "-uj", a.work / "Client.o")
+        and setter in button.prior.exports(image),
+        True,
+    )
+    full = a.work / "Full.o"
+    require(
+        "drawRect thunk",
+        "_$s7SwiftUI13NSHostingViewC4drawyySo6CGRectVFTo"
+        in button.output("llvm-nm", "-j", full),
+        True,
+    )
+    require(
+        "presentation demand",
+        "_TirolPresent" in button.output("llvm-nm", "-uj", full),
+        True,
+    )
     data = image.read_bytes()
     required = {
+        "_CGContextDrawImage": 12,
+        "_CGImageCreate": 12,
+        "_CGContextScaleCTM": 12,
+        "_CGContextTranslateCTM": 12,
         "_OBJC_CLASS_$_NSImage": 5,
         "_OBJC_CLASS_$_NSBitmapImageRep": 5,
         "_NSDeviceRGBColorSpace": 5,
@@ -153,7 +225,7 @@ def providers(a, image):
         paths[i] = a.runtime / "install/lib/swift" / paths[i].name
     paths[3] = a.numeric / paths[3].name
     paths[9] = a.combine
-    for ordinal, name in [(5, "AppKit"), (11, "FreeType")]:
+    for ordinal, name in [(5, "AppKit"), (11, "FreeType"), (12, "CoreGraphics")]:
         omit(a, ld, paths, ordinal, name, required)
 
 
@@ -168,6 +240,7 @@ def omit(a, ld, paths, ordinal, name, required):
             a.base / "Constants.o",
             a.work / "Full.o",
             a.color / "raster.o",
+            a.color / "Present.o",
             *paths,
             "-o",
             a.work / "omitted",

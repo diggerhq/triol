@@ -6,7 +6,15 @@ mkdir "$1"
 out=$(realpath "$1")
 mkdir "$out/tree" "$out/seeded"
 git -C "$(git rev-parse --show-toplevel)" archive a2f348f6b10fbed1b35995ed798875ef5345198f | tar -xC "$out/tree"
+root=$(git rev-parse --show-toplevel)
 cd "$out"
+if [[ ${C05_REPEAT:-0} == 1 ]]; then
+    repeat=5dc96bd4400a3420469e84abb3c1d5b78cf9b30d
+    git -C "$root" diff "$repeat^" "$repeat" -- desktop/compositor/src/scene.rs runtime/start/fixtures/xrgb.{c,h} runtime/start/harness/{display,unix}.rs | git -C tree apply -
+    h=tree/runtime/start/harness
+    sed -i '/^\[features\]$/a repeat-display = ["display"]' "$h/Cargo.toml"
+    sed -i '/^cargo build /i set -- "$@" --features repeat-display' "$h/build.sh"
+fi
 cd tree/runtime/start
 cp /usr/share/fonts/truetype/dejavu/DejaVuSans{,-Bold}.ttf fixtures/
 sha256sum -c <<CHECK
