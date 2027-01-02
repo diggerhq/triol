@@ -33,8 +33,18 @@ int main(void) {
   if (call(92, client, 2, 1) || call(92, client, 1, 0) != 1) return 43;
   if (call(104, listener, (word)&name, sizeof(name)) || call(106, listener, 1, 0) ||
       call(98, client, (word)&name, sizeof(name))) return 44;
+  struct pollfd { int fd; short events, revents; };
+  struct pollfd watch[] = {{listener, 1, 0}, {-1, 1, 7}, {31, 0, 0}};
+  if (call(230, (word)watch, 3, 0) != 2 || watch[0].revents != 1 ||
+      watch[1].revents || watch[2].revents != 32) return 52;
   long server = call(30, listener, 0, 0);
   if (server != 5) return 45;
+  watch[0] = (struct pollfd){server, 1, 7};
+  if (call(230, (word)watch, 1, 0) || watch[0].revents ||
+      call(230, 1, 1, 0) != -14 || call(230, 1, 33, 0) != -22 ||
+      call(230, (word)watch, 1, -1) != -35) return 53;
+  watch[0].events = 5;
+  if (call(230, (word)watch, 1, -1) != 1 || watch[0].revents != 4) return 54;
   const char *path = "/tmp/pool";
   long file = call(5, (word)path, 0xa02, 0600);
   if (file != 6 || call(10, (word)path, 0, 0) || call(5, (word)path, 0, 0) != -2) return 46;
@@ -45,6 +55,8 @@ int main(void) {
   struct control rights = {16, 0xffff, 1, (int)file};
   struct message msg = {0, 0, &iov, 1, &rights, sizeof(rights), 0};
   if (call(28, client, (word)&msg, 0) != 1 || call(6, file, 0, 0)) return 48;
+  watch[0].events = 1;
+  if (call(230, (word)watch, 1, -1) != 1 || watch[0].revents != 1) return 55;
   tag = 0;
   rights.fd = -1;
   if (call(27, server, (word)&msg, 0) != 1 || tag != 'p' || rights.fd != 6 ||
@@ -52,6 +64,7 @@ int main(void) {
   pixel = 0;
   if (call(3, rights.fd, (word)&pixel, 4) != 4 || pixel != 0x13579bdf) return 50;
   if (call(6, rights.fd, 0, 0) || call(6, client, 0, 0) ||
+      call(230, (word)watch, 1, 0) != 1 || watch[0].revents != 16 ||
       call(3, server, (word)&tag, 1) || call(6, server, 0, 0) ||
       call(6, listener, 0, 0) || call(6, listener, 0, 0) != -9) return 51;
   return 37;

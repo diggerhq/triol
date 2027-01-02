@@ -609,6 +609,14 @@ F01. SCM_RIGHTS duplicates a reference to the open file description so
 a queued descriptor survives unlink and sender close. EL1 has 8 MiB of
 stack for construction of the fixed socket tables.
 
+Darwin poll (230) uses the F07 event hub with K06 Unix stream readiness.
+Up to 32 pollfd entries can observe pending accepts, queued bytes, peer
+buffer capacity and half-closes without consuming data or rights. Negative
+descriptors are ignored, closed slots report POLLNVAL, and arrays containing
+open F01 files return EOPNOTSUPP. Zero-timeout scans may return zero.
+If no entry is ready and the timeout requests a wait, the single-task
+profile returns EAGAIN, including for an infinite timeout.
+
 Only AF_UNIX streams are enabled. K06 owns socket names separately
 from the filesystem. There is no prebound compositor or host socket.
 The single-task harness returns EAGAIN when K06 requests a wait and
