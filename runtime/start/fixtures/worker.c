@@ -81,7 +81,17 @@ static void start(word self, word port, void (*fn)(word), word arg, word stack, 
   call(1,164,0,0,0,0,0);
 }
 
-static volatile word runs, saved_self, saved_port;
+struct event_qos {
+  word ident;
+  short filter;
+  unsigned short flags;
+  unsigned qos;
+  word tag;
+  unsigned fflags, xflags;
+  word data, ext[4];
+};
+static volatile word runs, saved_self, saved_port, queue_fd, delivered;
+
 static void queue_start(word self, word port, word bottom, word events, word flags, word count) {
   word sp;
   __asm__ volatile("mov %0, sp" : "=r"(sp));
@@ -92,6 +102,26 @@ static void queue_start(word self, word port, word bottom, word events, word fla
   saved_self = self;
   saved_port = port;
   runs++;
+  if (runs == 4) {
+    struct event_qos out;
+    if (call8(374,queue_fd,0,0,(word)&out,1,0,0,0) != 1 ||
+        out.ident != 44 || out.tag != 71 || out.filter != -10) call(1,197,0,0,0,0,0);
+    delivered = 1;
+  }
+  if (runs == 5) {
+    word deadline = now() + 125000;
+    struct event_qos in = {.ident=45,.filter=-7,.flags=0x11,.tag=72,
+                           .fflags=0x108,.data=deadline}, out;
+    if (call8(374,queue_fd,(word)&in,1,(word)&out,1,0,0,0) != 1 ||
+        now() < deadline || out.ident != 45 || out.filter != -7 ||
+        out.tag != 72 || !out.data) call(1,198,0,0,0,0,0);
+    delivered = 2;
+  }
+  if (runs == 6) {
+    struct event_qos out;
+    if (call8(374,queue_fd,0,0,(word)&out,1,0,0,0) != -9) call(1,202,0,0,0,0,0);
+    delivered = 3;
+  }
   call(368,4,0,0,0,0,0);
   call(1,193,0,0,0,0,0);
 }
@@ -163,5 +193,14 @@ int main(void) {
     if (call(368,0x20,0,1,0x2000000,0,0) || runs != i || marker() != 77 ||
         tsd() != base || call(301,(word)mutex,0x102,0,0,0x20a0,0) != -78) return 195;
   if (call(-38,sem,0,1000000,0,0,0) != 49) return 196;
+  queue_fd = call(362,0,0,0,0,0,0);
+  if ((long)queue_fd < 0 || call(368,0x20,0,1,0x2000000,0,0) ||
+      runs != 4 || delivered || call(372,0,0,0,0,0,0) != main_tid || delivered) return 199;
+  struct event_qos trigger = {.ident=44,.filter=-10,.flags=0x11,.tag=71,.fflags=0x01000000};
+  if (call8(374,queue_fd,(word)&trigger,1,0,0,0,0,0) || delivered != 1) return 200;
+  if (call(368,0x20,0,1,0x2000000,0,0) || runs != 5 ||
+      call(-90,now()+1250000,0,0,0,0,0) || delivered != 2) return 201;
+  if (call(368,0x20,0,1,0x2000000,0,0) || runs != 6 || delivered != 2 ||
+      call(6,queue_fd,0,0,0,0,0) || delivered != 3) return 203;
   return 37;
 }

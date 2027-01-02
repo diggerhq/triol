@@ -764,7 +764,7 @@ the deadline. Longer waits, waits without a timer and ordinary queued
 traffic remain unsupported. This does not provide scheduler wakeups.
 
 Darwin kqueue (362) allocates in the same descriptor table as sockets
-and files. The single-task profile connects kevent64 (369) and
+and files. The default Unix profile connects kevent64 (369) and
 kevent_qos (374) to K04 for EVFILT_USER only, up to 64 registrations.
 Each call takes all eight saved argument registers. K04 retains the
 registrations until deletion or descriptor close. A wait that cannot
@@ -824,8 +824,16 @@ The same slot supports K01 workq_open (367) and workq_kernreturn
 workqueue entry gets a guarded anonymous stack. Return parks the worker
 until the next request reuses its stack and port. The idle worker retains
 the slot until process exit. Requests while busy fail with ENOMEM.
-There is no manager, kevent delivery or QoS scheduling. The signed fixture
-checks three upcalls, including reuse flags and thread-local state.
+There is no manager, workloop delivery or QoS scheduling.
+
+The worker profile enables K04 EVFILT_TIMER in addition to EVFILT_USER.
+Only the workqueue thread can park on a blocking descriptor-based
+kevent_qos. The harness saves one pending call and resumes it without
+reapplying the changes. Timer deadlines use the guest counter and Mach
+timebase. The scheduler checks events at syscall boundaries and during
+bounded sleeps when neither thread can run. A CPU-bound main thread can
+still delay the worker. The signed fixture checks reuse flags, thread-local
+state, a user trigger from main, an absolute Mach timer and EBADF on close.
 This alone does not establish delivery of future Dispatch callbacks.
 
 Mach wait-until (-90) accepts an absolute virtual counter deadline no

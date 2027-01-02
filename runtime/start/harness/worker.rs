@@ -24,7 +24,7 @@ const MUTEX_OPTIONS: u32 = PSHARED as u32 | NOTIFY | POLICY_MASK;
 const INC: u32 = 0x100;
 const COUNT: u32 = 0xffff_ff00;
 
-fn frequency() -> u64 {
+pub(super) fn frequency() -> u64 {
     let hz: u64;
     // SAFETY: EL1 reads the boot counter frequency, in ticks per second.
     unsafe { core::arch::asm!("mrs {}, cntfrq_el0", out(reg) hz, options(nostack, nomem)) };
@@ -45,6 +45,15 @@ fn result(frame: &mut TrapFrame, value: Result<u64, u64>) {
 }
 
 impl Pair {
+    pub(super) fn defer_queue(&mut self, pending: tirol_kevent_ext::calls::Pending) -> bool {
+        let tid = self.threads.current();
+        if tid == self.main || self.mutex.is_some() || self.queue.is_some() {
+            return false;
+        }
+        self.queue = Some((tid, pending));
+        true
+    }
+
     // First-fit libpthread retries its user-space acquire after the wake.
     // The ticket consumed by the unlock must be the one held by our peer.
     fn drop_mutex(&mut self, address: u64, l: u32, u: u32, flags: u32) -> Result<u64, u64> {
@@ -149,6 +158,7 @@ impl Pair {
 }
 
 pub struct Pair {
+    queue: Option<(Tid, tirol_kevent_ext::calls::Pending)>,
     mutex: Option<(Tid, u64, u32)>,
     conditions: [Option<(u64, u32)>; 2],
     waits: [Option<(Tid, u64)>; 2],
@@ -267,6 +277,7 @@ pub extern "C" fn c05_reschedule(
         let mut threads = F03Threads::new();
         let main = threads.adopt_main(frame);
         Pair {
+            queue: None,
             mutex: None,
             waits: [None; 2],
             conditions: [None; 2],
@@ -280,7 +291,7 @@ pub extern "C" fn c05_reschedule(
     });
     let psynch = matches!(nr, MUTEXWAIT | MUTEXDROP | CVBROAD | CVWAIT);
     if matches!(nr, MUTEXWAIT | MUTEXDROP) {
-        let outcome = if local.pthread.wq.idle() != 0 {
+        let outcome = if local.pthread.wq.idle() != 0 || pair.queue.is_some() {
             Err(ENOSYS)
         } else {
             pair.mutex_call(&frame)
@@ -353,10 +364,20 @@ pub extern "C" fn c05_reschedule(
             assert!(threads.unpark(tid));
         }
     } else {
+        if pair.queue.is_some_and(|(tid, _)| tid == current) {
+            threads.park_current();
+        }
         *threads.frame_mut(current) = frame;
-        threads.preempt();
     }
     let next = loop {
+        // Resume K04's original waiter, never apply the changelist twice.
+        if let Some((tid, pending)) = pair.queue {
+            if let Some(value) = super::queue::resume(&mut local.queues, pending) {
+                pair.queue = None;
+                result(threads.frame_mut(tid), value);
+                assert!(threads.unpark(tid));
+            }
+        }
         let now = ticks();
         for (slot, wait) in pair.waits.iter_mut().enumerate() {
             if let Some((tid, deadline)) = *wait {
@@ -367,12 +388,22 @@ pub extern "C" fn c05_reschedule(
                 }
             }
         }
+        // Queue newly runnable peers before yielding the current thread.
+        if !exited && !parked {
+            threads.preempt();
+        }
         match threads.schedule() {
             Next::Run(next) => break next,
             Next::Empty => unreachable!("main cannot terminate"),
             Next::AllBlocked => {
                 // No runnable peer. Spin only until the earliest bounded wait.
                 let first = pair.waits.iter().flatten().map(|w| w.1).min().unwrap();
+                // If main is asleep and the worker is polling, check its
+                // timers as well, bounded by main's sleep deadline.
+                if pair.queue.is_some() {
+                    core::hint::spin_loop();
+                    continue;
+                }
                 while ticks() < first {
                     core::hint::spin_loop();
                 }
