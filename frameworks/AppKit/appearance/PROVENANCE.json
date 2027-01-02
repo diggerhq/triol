@@ -1,0 +1,28 @@
+{
+ "v": 0,
+ "note": "U10 sidecar for frameworks/AppKit/appearance/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-u10-appearance",
+   "location": "repo",
+   "paths": ["*.m", "*.h", "*.py", "*.sh", "*.md", "*.json", "NOTICE", "tests/**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer U10 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket U10 (worker/U10), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "classes": ["model-generated"],
+   "unknowns": [],
+   "notes": "No imports. Class, selector, appearance, color-role, image and symbol names are public AppKit interface facts; the palette values, font names and metrics, and symbol glyph geometry are Tirol's own. DEFLATE and PNG decoding written from RFC 1950/1951 and the W3C PNG specification. PNG fixtures are generated at test time by tests/mkpng.py; none are committed. No Apple artwork, icons, fonts or SF Symbols glyphs."
+  }
+ ]
+}

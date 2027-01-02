@@ -1,0 +1,18 @@
+{
+  "v": 0,
+  "profile": "tirol-u10-roles-v0",
+  "note": "Role contracts graded on rendered pixels. Compared by role relationships, never by Apple pixel values. Provisional until a reference capture (A09) grades the same scene on a Mac.",
+  "background": "windowBackgroundColor",
+  "background_luminance": {"aqua": {"min": 0.6}, "darkAqua": {"max": 0.2}},
+  "contrast_min": {
+    "labelColor": 7.0,
+    "textColor": 7.0,
+    "secondaryLabelColor": 3.0,
+    "controlAccentColor": 3.0,
+    "linkColor": 3.0
+  },
+  "contrast_order": ["labelColor", "secondaryLabelColor", "tertiaryLabelColor", "quaternaryLabelColor"],
+  "contrast_range": {"separatorColor": [1.05, 2.5]},
+  "differ_between_appearances": ["windowBackgroundColor", "labelColor", "textBackgroundColor", "textColor"],
+  "template": {"tint_role": "labelColor", "contrast_min": 3.0, "tint_tolerance": 0.06, "min_ink_pixels": 16}
+}
