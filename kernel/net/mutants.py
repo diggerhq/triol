@@ -52,8 +52,10 @@ def main():
     tmp = tempfile.mkdtemp(prefix="k06-mutants-")
     root = os.path.join(tmp, "kernel", "net")
     target = os.path.join(tmp, "target")
-    # build/ holds the fetched F10 crate (path dependency); keep it.
-    shutil.copytree(HERE, root, ignore=shutil.ignore_patterns("target", "qemu", "evidence"))
+    shutil.copytree(os.path.join(HERE, "..", "..", "drivers", "network"),
+                    os.path.join(tmp, "drivers", "network"),
+                    ignore=shutil.ignore_patterns("target", "evidence"))
+    shutil.copytree(HERE, root, ignore=shutil.ignore_patterns("target", "build", "qemu", "evidence"))
     shutil.copytree(os.path.join(HERE, "..", "vfs"), os.path.join(tmp, "kernel", "vfs"),
                     ignore=shutil.ignore_patterns("target"))
     code, out = run_tests(root, target)

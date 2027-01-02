@@ -12,6 +12,8 @@ dependencies = [
  "tirol-mach",
  "tirol-machvm",
  "tirol-mig",
+ "tirol-net",
+ "tirol-network",
  "tirol-tty",
  "tirol-vfs",
  "tirol-virt-disk",
@@ -75,6 +77,18 @@ dependencies = [
  "tirol-boot",
  "tirol-memory",
 ]
+
+[[package]]
+name = "tirol-net"
+version = "0.1.0"
+dependencies = [
+ "tirol-network",
+ "tirol-vfs",
+]
+
+[[package]]
+name = "tirol-network"
+version = "0.1.0"
 
 [[package]]
 name = "tirol-tty"

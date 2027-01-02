@@ -631,7 +631,13 @@ impl<N: Nic, V: Env> Bsd<N, V> {
                 break;
             }
             let k = (len as usize).min(n - off);
-            wr(m, base, &self.buf[off..off + k])?;
+            if let Err(err) = wr(m, base, &self.buf[off..off + k]) {
+                // The receive already consumed these references from the queue.
+                for &obj in rights.as_slice() {
+                    self.release(files, obj);
+                }
+                return Err(err);
+            }
             off += k;
         }
         let mut ctl = CtlOut {
@@ -774,6 +780,24 @@ impl<N: Nic, V: Env> Bsd<N, V> {
             0
         };
         let (n, from, ctl) = self.recv(files, p, s, m, &iov[..k], flags, room, expired)?;
+        if let Err(err) = Self::copy_recv_metadata(m, a[1], &msg, from, &ctl) {
+            // No descriptor is committed until every output field is written.
+            for &fd in &ctl.fds[..ctl.n] {
+                let entry = p.fdt.take(fd).expect("just installed by recv");
+                self.release(files, entry.obj);
+            }
+            return Err(err);
+        }
+        Ok(n as u64)
+    }
+
+    fn copy_recv_metadata<M: UserMem>(
+        m: &mut M,
+        header: u64,
+        msg: &Msg,
+        from: Addr,
+        ctl: &CtlOut,
+    ) -> F<()> {
         // msg_name / msg_namelen.
         let namelen = if msg.name != 0 && msg.namelen > 0 {
             let mut b = [0u8; 128];
@@ -787,7 +811,7 @@ impl<N: Nic, V: Env> Bsd<N, V> {
         } else {
             0
         };
-        wr(m, a[1] + 8, &namelen.to_le_bytes())?;
+        wr(m, header + 8, &namelen.to_le_bytes())?;
         // Control.
         let clen = if ctl.n > 0 {
             let len = cmsg_len(4 * ctl.n);
@@ -803,9 +827,9 @@ impl<N: Nic, V: Env> Bsd<N, V> {
         } else {
             0
         };
-        wr(m, a[1] + 40, &(clen as u32).to_le_bytes())?;
-        wr(m, a[1] + 44, &ctl.flags.to_le_bytes())?;
-        Ok(n as u64)
+        wr(m, header + 40, &(clen as u32).to_le_bytes())?;
+        wr(m, header + 44, &ctl.flags.to_le_bytes())?;
+        Ok(())
     }
 
     fn fcntl<Fs: Files>(&mut self, files: &mut Fs, p: &mut Proc, a: [u64; 6]) -> F<u64> {

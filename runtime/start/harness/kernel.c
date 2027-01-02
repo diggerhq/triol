@@ -189,6 +189,10 @@ static void install_initial_thread(u64 tsd) {
   if (c05_mount(&C05_FILES)) die("ext2 mount failed");
   puts_("C05 K ext2 ready\n");
 #endif
+#ifdef C05_UNIX
+  extern u32 c05_unix_init(struct files *, int);
+  if (c05_unix_init(&C05_FILES, (int)pid)) die("unix init failed");
+#endif
   thread_ready = 1;
   SYSREG_W(TPIDRRO_EL0, tsd);
   __asm__ volatile("isb" ::: "memory");
@@ -317,6 +321,19 @@ static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {
   return 0;
 }
 
+#ifdef C05_UNIX
+u32 c05_copyin(u64 src, u8 *dst, u64 len) {
+  if (src >= (1ul << 47) || len > (1ul << 47) - src || !user_readable(src, len)) return 14;
+  for (u64 i = 0; i < len; ++i) dst[i] = ((volatile const u8 *)src)[i];
+  return 0;
+}
+
+void c05_console(const u8 *data, u64 len) {
+  for (u64 i = 0; i < len; ++i) putc_(data[i]);
+  writes++;
+}
+#endif
+
 static long file_call(u64 nr, const u64 *f) {
   u64 args[] = {nr, f[0], f[1], f[2], f[3], f[4]};
   u8 path[1024] = {0};
@@ -334,7 +351,11 @@ static long file_call(u64 nr, const u64 *f) {
     len = 24; /* Darwin attrlist */
     if (f[1] >= (1ul << 47) || !user_readable(f[1], len)) return -14;
     for (u64 i = 0; i < len; ++i) path[i] = ((volatile const u8 *)f[1])[i];
-  } else if (nr == 5 || nr == 398 || nr == 12 || nr == 33 || nr == 136 || nr == 338 || nr == 340 || nr == 470) {
+  } else if (
+#ifdef C05_UNIX
+             nr == 10 ||
+#endif
+             nr == 5 || nr == 398 || nr == 12 || nr == 33 || nr == 136 || nr == 338 || nr == 340 || nr == 470) {
     u64 addr = f[nr == 470];
     if (addr >= (1ul << 47)) return -14;
     for (; len < sizeof path; ++len) {
@@ -594,8 +615,22 @@ static void serve(u64 kind, u64 *f) {
       puthex(elr - 4);
       fini("done");
     }
+#ifdef C05_UNIX
+    if (thread_ready) {
+      extern int c05_unix(struct files *, u64, const u64 *, long *);
+      long value;
+      if (c05_unix(&C05_FILES, nr, f, &value)) {
+        if (value < 0) f[32] |= 1ul << 29;
+        f[0] = value < 0 ? -value : value;
+        return;
+      }
+    }
+#endif
     if (thread_ready && c05_file && &C05_FILES &&
         (nr == 3 || nr == 396 || nr == 5 || nr == 398 || nr == 13 ||
+#ifdef C05_UNIX
+         nr == 10 ||
+#endif
 #ifdef C05_SINGLE_CHILD
          nr == 12 || nr == 41 || nr == 42 || nr == 90 || nr == 92 || nr == 406 ||
          ((nr == 4 || nr == 397) && !c05_output(&C05_FILES, (int)f[0])) ||
