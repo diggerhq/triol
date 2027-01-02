@@ -1,0 +1,100 @@
+"""Measure classic icon bindings in the ARM64 AppKit diagnostic."""
+import argparse
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from link.appkit import BASE, exports
+from link.check import AK, UI, appkit_sources, digest, measure, object_name, output, probe
+from link.onyx import diagnostic, require, verify
+
+
+def run(a):
+    baseline = a.base/"AppKit"
+    require("AppKit baseline", digest(baseline), BASE)
+    pins = measure.load("pins.json")
+    for name, pin in dict(pins["repos"], darling=pins["darling"], objc4=pins["objc4"]).items():
+        require(name, output("git", "-C", a.src/name, "rev-parse", "HEAD"), [pin["rev"]])
+    a.work.mkdir()
+    profile = measure.load("profile.json")
+    flags = measure.header_map(str(a.src), str(a.work), profile)
+    dar = a.src/"darling"
+    libcxx = "src/external/libcxx"
+    require("libcxx", output("git", "-C", dar/libcxx, "rev-parse", "HEAD"),
+            output("git", "-C", dar, "rev-parse", "HEAD:" + libcxx))
+    root = dar/"src/frameworks"
+    profile["appkit"]["prefix"] = []
+    for rel in ("CoreServices/src/CarbonCore/MacMemory.cpp",
+                "CoreServices/src/CarbonCore/MacRecordHeap.c",
+                "CoreServices/src/LaunchServices/IconsCore.c",
+                "ApplicationServices/HIServices/src/IconRefs.c"):
+        path = root/rel
+        obj = a.work/(path.name + ".o")
+        args = ["-DDARLING", f"-ffile-prefix-map={a.src}=/tirol-src"]
+        if path.suffix == ".cpp":
+            args += ["-isystem", str(dar/"src/external/libcxx/include"), "-std=c++14"]
+        cmd = measure.command(str(a.src), str(a.work), profile, None, "clang",
+                              str(path), str(obj), args + flags)
+        subprocess.run(cmd, check=True)
+
+    paths, public = {}, {}
+    residual = {
+        "CarbonCore": "00a9a63697ff33433edc76ac5b917c97be764867cef6abee9ded56f144c18801",
+        "LaunchServices": "8ec10068ee294f76c3fc539dac9af5e664d080ffbd50964c54b16da6dd522dfb",
+        "HIServices": "080f095e40764ca167840b83977e2904b8b239cd5be28da26b5d7dc436ceb399",
+        "AppKit": "860db20441677d72a88807970dc29e6d8b84e676fa4859c8963fbc898781025c",
+    }
+
+    def provider(parent, name, version, names, sources, deps):
+        install = f"/System/Library/Frameworks/{parent}.framework/Versions/A/Frameworks/{name}.framework/Versions/A/{name}"
+        api = a.work/(name + ".api")
+        api.write_text("\n".join(sorted(names)) + "\n")
+        units = [a.work/(s + ".o") for s in sources]
+        args = ["-dead_strip", "-exported_symbols_list", api, *[paths[d] for d in deps]]
+        (a.work/(name + ".inputs")).write_text(shlex.join(map(str, units + args)) + "\n")
+        info, symbols, imports = diagnostic(a.work, install, units, args, ("1", version))
+        require(name, symbols, set(names))
+        paths[install] = a.work/name
+        public[install] = symbols
+        require(name + " residual", digest(a.work/(name + ".flat")), residual[name])
+        verify(info, imports, {n for n, _, _ in imports}, [(d, public[d], 1) for d in deps])
+        if deps:
+            require("icon family helpers", {n for n, o, _ in imports if o > 0},
+                    {"_NewHandle", "__LSIconRefCopyContent"})
+        return install
+
+    carbon = provider("CoreServices", "CarbonCore", "945",
+                      ["_GetHandleSize", "_DisposeHandle", "_NewHandle"],
+                      ["MacMemory.cpp", "MacRecordHeap.c"], [])
+    launch = provider("CoreServices", "LaunchServices", "1239.200.12",
+                      ["_ReleaseIconRef", "_GetIconRefFromIconFamilyPtr", "__LSIconRefCopyContent"],
+                      ["IconsCore.c"], [])
+    hi = provider("ApplicationServices", "HIServices", "628",
+                  ["_IconRefToIconFamily"], ["IconRefs.c"], [carbon, launch])
+    objects = [a.base/("constructor.o" if n == "AppKit/NSApplication.m" else object_name(n))
+               for n in appkit_sources()]
+    require("AppKit objects", len(objects), 414)
+    ui = a.base/"UIFoundation"
+    info, direct, binds = diagnostic(a.work, AK, objects, ["-reexport_library", ui, *paths.values()],
+                                     ("45", "1499.11"))
+    require("AppKit exports", direct, exports(baseline))
+    requests = {n for n, _, _ in probe.chained(baseline.read_bytes())}
+    workspace = a.base/object_name("AppKit/MacWorkspace.m")
+    calls = set(output("llvm-nm", "-ju", workspace))
+    expected = {"_GetHandleSize", "_DisposeHandle", "_ReleaseIconRef",
+                "_GetIconRefFromIconFamilyPtr", "_IconRefToIconFamily"}
+    require("MacWorkspace icon calls", calls & set.union(*public.values()), expected)
+    require("AppKit icon calls", requests & set.union(*public.values()), expected)
+    require("AppKit residual", digest(a.work/"AppKit.flat"), residual["AppKit"])
+    verify(info, binds, requests, [(UI, exports(ui), 40), (carbon, public[carbon], 2),
+                                  (launch, public[launch], 2), (hi, public[hi], 1)],
+           weak_flat={"__LSOpenFileOnHost"}, reexports={UI})
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("src", "base", "work"):
+        parser.add_argument(arg, type=lambda p: Path(p).resolve())
+    run(parser.parse_args())
