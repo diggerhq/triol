@@ -78,3 +78,32 @@ class to AppKit. This test provides no WebCore link credit.
 Original Apache-2.0 test. API and lifecycle references include the above
 pinned sources and Cocotron tests/appkit-accessibility-server.m. No
 external implementation or generated binary is included.
+
+## Populated SDK follow-up
+
+The SDK owner reported four remaining undefined symbols for the strict
+link of cc5b41c9. All four are ordinary HIServices controls. Compiling
+the following pinned Darling 2e20fd3d units for arm64-apple-macos14
+with the header flags in cross.sh and inspecting llvm-nm -gjU and -uj
+confirms the definitions and dependencies under
+src/frameworks/ApplicationServices/HIServices/src.
+
+* AXUIElement.c:66,88,116 defines AXUIElementGetTypeID,
+  AXUIElementCreateApplication and AXUIElementGetPid. They need
+  pthread_once and CoreFoundation runtime registration, allocation
+  and type checks. An application reference can carry a PID for a
+  nonexistent process. Reading it establishes no liveness.
+* AXRequests.c:44 defines AXUIElementCopyAttributeValue. Its request
+  wrapper calls AXTransport.c:721 axRequest and publishes the output
+  only on success. The remote branch needs LaunchServices port lookup
+  and PID version, AXCodec.c value encoding, Mach reply rights, a
+  bounded send/receive and authenticated sender trailers. The local
+  branch bypasses that transport. The two-process control matters.
+* Whole-object imports also include CoreGraphics window queries and
+  focus, AXValue, AXTextMarker and AXNotifications. AXTransport startup
+  needs task_info flavor 15, a receive right, CFRunLoop, pthreads and
+  _LSCheckInAccessibilityPort. LaunchServices LSAccessibility.c sends
+  a MAKE_SEND descriptor to lsd and returns a port and version on lookup.
+
+Resolving these imports would allow the ordinary control to link. The
+class binding supplies no evidence of a usable token or post-exit behavior.
