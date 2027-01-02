@@ -20,6 +20,23 @@ int main(void)
     CHECK(!AudioObjectGetPropertyData(1, &p, 0, 0, &size, data) && !data[0]);
     CHECK(AudioObjectGetPropertyData(data[0], &p, 0, 0, &size, data) == '!obj');
     CHECK(!AudioObjectHasProperty(0, &p));
+
+    // The default device is unknown. A write must not look successful.
+    const Address frames = { 'fsiz', 'glob', 0 };
+    const U32 requested = 256;
+    CHECK(AudioObjectSetPropertyData(data[0], &frames, 0, 0, sizeof(requested), &requested) == '!obj');
+    CHECK(AudioObjectSetPropertyData(1, &frames, 0, 0, sizeof(requested), &requested) == 'who?');
+    CHECK(AudioObjectSetPropertyData(1, 0, 0, 0, 4, data) == 'nope');
+    CHECK(AudioObjectSetPropertyData(1, &p, 1, data, 4, data) == 'nope');
+    CHECK(AudioObjectSetPropertyData(1, &p, 0, 0, 4, 0) == 'nope');
+    CHECK(AudioObjectSetPropertyData(1, &p, 0, 0, 3, data) == '!siz');
+    CHECK(AudioObjectSetPropertyData(1, &p, 0, 0, 8, data) == '!siz');
+    CHECK(AudioObjectSetPropertyData(1, &p, 0, 0, 4, data) == 'unop');
+    data[0] = 17;
+    CHECK(AudioObjectSetPropertyData(1, &p, 0, 0, 4, data) == 'unop');
+    CHECK(data[0] == 17 && data[1] == 51);
+    CHECK(!AudioObjectGetPropertyData(1, &p, 0, 0, &size, data) && !data[0]);
+    CHECK(data[1] == 51 && size == 4);
     CHECK(AudioObjectGetPropertyData(1, &p, 1, data, &size, data) == 'nope');
     CHECK(AudioObjectGetPropertyData(1, &p, 0, 0, &size, 0) == 'nope');
     CHECK(AudioObjectAddPropertyListenerBlock(1, &p, 0, 0) == 'nope');
@@ -29,7 +46,10 @@ int main(void)
     Listener token = (Listener)(void *)data;
     CHECK(AudioObjectAddPropertyListenerBlock(1, &p, 0, token) == 'unop');
     CHECK(AudioObjectRemovePropertyListenerBlock(1, &p, 0, token) == 'unop');
+    p.selector = 'prun';
+    CHECK(AudioObjectSetPropertyData(1, &p, 0, 0, 4, &requested) == 'unop');
     p.selector = 'dev#';
+    CHECK(AudioObjectSetPropertyData(1, &p, 0, 0, 0, 0) == 'unop');
     CHECK(!AudioObjectGetPropertyData(1, &p, 0, 0, &size, 0) && size == 0);
     p.element = 1;
     CHECK(!AudioObjectHasProperty(1, &p));

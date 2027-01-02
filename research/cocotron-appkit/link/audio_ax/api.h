@@ -8,6 +8,7 @@ _Static_assert(sizeof(Address) == 12 && sizeof(int) == 4, "Darwin property ABI")
 unsigned char AudioObjectHasProperty(U32, const Address *);
 int AudioObjectGetPropertyDataSize(U32, const Address *, U32, const void *, U32 *);
 int AudioObjectGetPropertyData(U32, const Address *, U32, const void *, U32 *, void *);
+int AudioObjectSetPropertyData(U32, const Address *, U32, const void *, U32, const void *);
 int AudioObjectAddPropertyListenerBlock(U32, const Address *, void *, Listener);
 int AudioObjectRemovePropertyListenerBlock(U32, const Address *, void *, Listener);
 

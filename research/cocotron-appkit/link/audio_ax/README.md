@@ -15,6 +15,13 @@ call sites motivate these checks.
   list. A follow-up query on ID zero fails. Listener operations refuse
   non-null tokens with unop without taking ownership. No playback,
   recording, block lifetime or notification delivery is tested.
+- platform/audio/mac/AudioSessionMac.mm reads the frame range before
+  writing a clamped UInt32 to `fsiz` (global, main). A range read on ID
+  zero fails before the write. Only a successful write would update the
+  cached size and notify observers. The probe exercises the setter directly.
+- platform/mediastream/mac/CoreAudioCaptureUnit.mm conditionally writes a
+  UInt32 for voice activity detection (input, main) and returns false on
+  error. This probe provides no capture device or voice detection.
 - accessibility/mac/AXObjectCacheMac.mm reads the untrusted client type
   and ignores the return from enabling the secondary thread. Keep that
   mode disabled in any integration. This probe reports not implemented
@@ -22,6 +29,18 @@ call sites motivate these checks.
   override follows the client values in PAL/pal/spi/mac/HIServicesSPI.h.
   No assistive client connects. The override setter and extra queries
   exercise the provider independently of release-build demand.
+
+## Property writes
+
+The six-argument AudioObjectSetPropertyData ABI in AudioHardware.h takes
+the input byte count by value and a const data pointer. The only object
+is the system (ID 1). Writes return `!obj` for other IDs, `nope` for a
+missing address and `who?` for unknown properties, scopes or elements.
+For recognized properties, qualifiers and missing required data return
+`nope`, and an incorrect byte count returns `!siz`. Well-formed writes
+return `unop` even for the current value or the empty device list. No
+payload is read or modified. The client checks the input and reads the
+default output again after attempting to change it.
 
 ## Reproduce
 
@@ -32,12 +51,18 @@ Python 3.12 and qemu-system-aarch64, choose an absent output path.
 python3 -IB check.py "$OUT"
 ```
 
-The strict omission link must miss the exact nine exports. The signed
+The strict omission link must miss the exact ten exports. The signed
 client, provider and C04 libSystem use the stock C05 fixture interpreter
-and signature verification. On 500aa2e3 both layouts entered with 36
+and signature verification. Both layouts entered with 36
 pages, wrote one success marker and exited 37. Logs stay in OUT.
 
-## Pending WebCore measurement
+## WebCore relink
+
+Replace the earlier audio/AX provider (42143dc4) with
+`$OUT/libc05fix.dylib` in each link that uses it. Keep all other inputs
+fixed. The only added export is `_AudioObjectSetPropertyData`. Linking
+the new client against the earlier provider object misses only that name.
+
 
 From the original build directory supply the expanded 42-name baseline
 clang++ command (including its output, all WebCore/PAL objects and prior
@@ -51,5 +76,5 @@ The checker records both strict failures and requires the removed names
 to equal the intersection with the provider. It rejects a different
 baseline count. Compare baseline.names with the archived names if
 available. A count alone cannot establish input identity. The full link
-was unavailable on this checkout. The nine probe imports are not a
+was unavailable on this checkout. The ten probe imports are not a
 measurement of the remaining WebCore set.
