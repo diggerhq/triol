@@ -549,7 +549,7 @@ Task semaphore_create (3418) supports eight simultaneous FIFO counting
 semaphores. Signal (-33) increments the count and wait (-36) consumes a
 permit. An empty untimed wait returns KERN_NOT_SUPPORTED. Mach trap -38
 takes a port, relative seconds and nanoseconds in w0, w1 and w2. It rejects
-nanoseconds >= 1 billion before consuming a permit. With no permit it
+nanoseconds >= 1 billion with KERN_INVALID_VALUE (18) before consuming a permit. With no permit it
 returns KERN_OPERATION_TIMED_OUT (49) immediately for a zero interval.
 For positive waits up to one second a lone thread polls the
 ARM virtual counter in EL1, rounding fractional ticks up. Longer blocking
