@@ -1,0 +1,122 @@
+{
+  "target": "arm64-apple-macos14.0",
+  "compiler": "clang version 19.1.7",
+  "sha256": "48b84991ace3ce5018103bda2c5566f6308cd468fff062027809ffe21b2652bf",
+  "excluded": {
+    "src/types_internal.h": "APPLE_NON_OPEN_TERMS",
+    "kern/kern_internal.h": "APPLE_NON_OPEN_TERMS"
+  },
+  "baseline": 8,
+  "compiled": 11,
+  "units": [
+    {
+      "unit": "src/resolver/resolver.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/resolver/resolver.c.o",
+      "sha256": "e92fd0886e913caa08e49c981b3dd8162a693a40bb32e5ba5faa9b89527b0c43"
+    },
+    {
+      "unit": "src/pthread.c",
+      "status": "fail",
+      "missing_header": "mach/mach_sync_ipc.h",
+      "include_next": false,
+      "error": "src/pthread.c:61:10: fatal error: 'mach/mach_sync_ipc.h' file not found"
+    },
+    {
+      "unit": "src/pthread_cancelable.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_cancelable.c.o",
+      "sha256": "bb54bf5b82b8bb76ba8d6cccfc1e92c1196e5d2356eea3c71cece63774c078a7"
+    },
+    {
+      "unit": "src/pthread_cond.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_cond.c.o",
+      "sha256": "f5d3110a40ad625296708a4ae91cc2c13f8291c9f54b467c4eabb994140127c5"
+    },
+    {
+      "unit": "src/pthread_mutex.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_mutex.c.o",
+      "sha256": "6b0ba57b19e46ce552a20449e062bab0e4008586ce68917b75887c6c09f51f75"
+    },
+    {
+      "unit": "src/qos.c",
+      "status": "fail",
+      "error": "include/pthread/spawn.h:64:34: error: unknown type name 'posix_spawnattr_t'"
+    },
+    {
+      "unit": "src/pthread_rwlock.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_rwlock.c.o",
+      "sha256": "80a76ca98584b6990b2800da7a0d9ea26ebc5a00dad4b06071ee5813978f4c20"
+    },
+    {
+      "unit": "src/pthread_cwd.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_cwd.c.o",
+      "sha256": "39124e9891c361d5496608fa3ad6c075ee907cbd878efafe65c1c851763e402f"
+    },
+    {
+      "unit": "src/pthread_tsd.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_tsd.c.o",
+      "sha256": "8141fc1dc69519882e9071f774a6a02ed747444b38419da49ed7bd3092ff9890"
+    },
+    {
+      "unit": "src/variants/pthread_cancelable_cancel.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/variants/pthread_cancelable_cancel.c.o",
+      "sha256": "ed2352dbcd097e1eaa56965c1e5b980741548f7ebed1367c93a85798180add82"
+    },
+    {
+      "unit": "src/pthread_atfork.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_atfork.c.o",
+      "sha256": "03e6863538946559cca0912c113ab1a2192e3f293fb5c93db4b860004c4bfdd9"
+    },
+    {
+      "unit": "src/pthread_dependency.c",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_dependency.c.o",
+      "sha256": "2d44353f9e51b9aed172956b0d26fd3b7d7d6fb7e38231423eb8b7c9c5ca48ef"
+    },
+    {
+      "unit": "src/pthread_asm.s",
+      "status": "ok",
+      "object": "sync-obj/libpthread/src/pthread_asm.s.o",
+      "sha256": "d037e0b14fb978b8a85855b8fecb1953e49818c6bff07ebb7bdd8a3738dfccdc"
+    }
+  ],
+  "l06": {
+    "struct l06_mutex": {
+      "sig": 0,
+      "lock": 8,
+      "type": 12,
+      "count": 16
+    },
+    "struct l06_mutexattr": {
+      "type": 8
+    },
+    "struct l06_cond": {
+      "sig": 0,
+      "seq": 8
+    },
+    "pthread_rwlock_t": {
+      "__sig": 0
+    }
+  },
+  "sizes": {
+    "pthread_t": 8192,
+    "pthread_attr_t": 64,
+    "pthread_mutex_t": 64,
+    "pthread_mutexattr_t": 16,
+    "pthread_cond_t": 48,
+    "pthread_condattr_t": 16,
+    "pthread_once_t": 16,
+    "pthread_rwlock_t": 200,
+    "pthread_cleanup_stack_offset": 8,
+    "tsd_offset": 224
+  },
+  "mutant": "./sync/shift.h:73:1: error: static assertion failed due to requirement '__builtin_offsetof(pthread_cond_t, c_seq) == 8': pthread_cond_t.c_seq"
+}
