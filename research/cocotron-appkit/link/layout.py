@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.appkit import COLLECTION, LAYOUT, build, diagnostic, digest, exports, probe, require
+from link.layout_order import compare
 from link.strict import CF, FD, OBJC, SYSTEM
 
 CXX = "/usr/lib/libc++.1.dylib"
@@ -78,6 +79,8 @@ def run(a):
         check_delta(before, imports, public, len(libraries), ALLOCATORS if install == LAYOUT else ())
         require("strict image and ordinals", (digest(image), dict(Counter(o for _, o, _ in imports))),
                 STRICT[install])
+        if a.upward and install == LAYOUT:
+            compare(a.src, a.work, cmd, public, imports)
         print(name, digest(image), len(public), "exports,", sum(o > 0 for _, o, _ in imports),
               "external bindings")
 
@@ -87,4 +90,8 @@ if __name__ == "__main__":
     for field in ("src", "work", "--sdk"):
         parser.add_argument(field, type=lambda p: Path(p).resolve())
     parser.add_argument("--jobs", type=int, default=4)
-    run(parser.parse_args())
+    parser.add_argument("--upward", action="store_true")
+    args = parser.parse_args()
+    if args.upward and not args.sdk:
+        parser.error("--upward requires --sdk")
+    run(args)
