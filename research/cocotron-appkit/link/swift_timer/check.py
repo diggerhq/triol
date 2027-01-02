@@ -62,7 +62,43 @@ def host(work, headers, sources):
     print("PASS missing invalidation detected")
 
 
-def diagnostic(work, headers, sources, expected, base, date):
+def shared_imports(work, headers, expected, notices, date, url, shared):
+    # Supply the two extra SDK declarations needed by #862 in scratch only.
+    objc = work / "diagnostic/objc"
+    objc.mkdir(parents=True)
+    root = (notices / "diagnostic/objc/NSObject.h").read_text()
+    (objc / "NSObject.h").write_text("typedef _Bool BOOL;\n" + root.replace(
+        "@end", "- (BOOL)isEqual:(id)other;\n@end"))
+    if not (shared / "TirolSharedURL.h").is_file():
+        raise ValueError("missing shared URL header")
+    for first, second in [("TirolTimerInterop", "TirolURLInterop"),
+                          ("TirolURLInterop", "TirolTimerInterop")]:
+        local = work / first
+        local.mkdir()
+        includes = ["-I", objc.parent, "-I", HERE / "interop", "-I", shared, "-I", url]
+        source = (f"@import {first};\n@import {second};\n"
+                  'NSString *make(void) { return [[NSString alloc] initWithBytes:"" length:0 encoding:4]; }\n')
+        run("clang", "-target", combine.TARGET, "-ffreestanding", "-x", "objective-c",
+            "-fsyntax-only", "-fblocks", "-fobjc-arc", "-fmodules",
+            f"-fmodules-cache-path={local}/clang", *includes, "-", input=source, text=True)
+        imports = local / "Imports.swift"
+        imports.write_text(f"import {first}\nimport {second}\n")
+        flags = ["swiftc", "-frontend", "-O", "-target", combine.TARGET, "-I", local,
+                 "-I", work, "-I", headers, "-I", date / "interop", "-I", notices / "interop",
+                 *includes, "-Xcc", "-ffreestanding", "-disable-implicit-string-processing-module-import",
+                 "-disable-availability-checking", "-enable-library-evolution", "-module-cache-path", local / "cache"]
+        provider = [*flags, "-parse-as-library", "-module-name", "Foundation", imports,
+                    HERE / "Timers.swift", notices / "Notifications.swift", date / "Date.swift"]
+        run(*provider, "-emit-module", "-o", local / "Foundation.swiftmodule")
+        run(*provider, "-emit-object", "-o", local / "Foundation.o")
+        run(*flags, "-module-name", "Consumer", HERE / "Client.swift", "-emit-object", "-o", local / "client.o")
+        public, _ = combine.symbols(local / "Foundation.o")
+        _, client = combine.symbols(local / "client.o")
+        probe.require_equal(first, sorted(expected - (public & client)), [])
+        print(f"PASS {first} first, six shared ARM64 providers and imports")
+
+
+def diagnostic(work, headers, sources, expected, base, date, shared):
     target = combine.TARGET
     root = combine.prepare(work, target)
     concurrency = work / "_Concurrency.swiftmodule"
@@ -77,6 +113,8 @@ def diagnostic(work, headers, sources, expected, base, date):
     run(*flags, "-parse-as-library", "-disable-availability-checking", "-disable-objc-interop",
         "-module-name", "Combine", *sources, "-emit-module", "-o", work / "Combine.swiftmodule")
     notices = base / "notifications"
+    if shared:
+        shared_imports(work, headers, expected, notices, date, *shared)
     for path in (notices / "diagnostic", notices / "interop", base / "locale",
                  date / "interop", HERE / "interop"):
         flags.extend(["-I", path])
@@ -114,6 +152,7 @@ if __name__ == "__main__":
     parser.add_argument("--image", type=Path)
     parser.add_argument("--base", type=Path, default=HERE.parent / "swift_foundation")
     parser.add_argument("--date", type=Path, default=HERE.parent / "swift_date")
+    parser.add_argument("--shared", nargs=2, type=Path, metavar=("URL_DIR", "SHARED_DIR"))
     args = parser.parse_args()
     expected = required(args.thin)
     if args.image:
@@ -127,4 +166,4 @@ if __name__ == "__main__":
             sources = combine.extract_sources(work)
             headers = work / "COpenCombineHelpers/include"
             host(work, headers, sources)
-            diagnostic(work, headers, sources, expected, args.base, args.date)
+            diagnostic(work, headers, sources, expected, args.base, args.date, args.shared)

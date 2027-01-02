@@ -8,6 +8,13 @@ already present, the only extra arguments are
 --source "$LINK/swift_timer/Timers.swift" --include "$LINK/swift_timer/interop"
 ```
 
+When combining #862 and #880, keep both `--include "$LINK/swift_url"`
+and `--include "$LINK/swift_string/shared"`. The shared header imports
+TirolURLInterop before the timer nullability region. That module owns
+the nullable NSString initializer. Without the shared include path the
+standalone timer declaration matches standalone #867. Use a fresh module
+cache for each profile.
+
 Keep the interop directory on downstream import paths. With a separate
 build, include #864 Date.swift and its interop directory and pass
 `--include "$MOD" --include "$MOD/COpenCombineHelpers/include" --library "$COMBINE"`
@@ -44,7 +51,14 @@ python3 -IB "$LINK/swift_timer/check.py" --thin "$THIN" \
     --base "$LINK/swift_foundation" --date "$LINK/swift_date"
 ```
 
-Point base at #867 (d526fca7) and date at #864 (aa98baf2).
+Point base at #867 (12781bd1) and date at #864 (aa98baf2).
+To also check both shared module import orders, append
+`--shared "$LINK/swift_url" "$LINK/swift_string/shared"` using #862
+(175385ff) and #880 (42713a99). The Clang probe calls the initializer
+that previously conflicted. Each order builds a separate ARM64 Swift
+Foundation module with timers, notifications and Date, then verifies
+all six imports in a separately compiled client. These checks use
+#862's Objective-C declarations, without linking the Swift URL overlay.
 The host client runs real Linux Foundation timers and U13 Combine, including
 a negative control disabling invalidation. The Darwin diagnostic uses the
 #867 scratch NSObject header and builds with and without Timers.swift.
