@@ -103,3 +103,24 @@ CarbonCore b0d5d3c4 itself has 81 flat imports. Among them are
 sys_handle_to_name, sys_name_to_handle, CloseResFile and ResError.
 This host diagnostic does not provide Darling's file handle backend.
 No path conversion or fork I/O was run. Keep all images out of the guest.
+
+## LaunchServices database queue
+
+Use the same pinned submodules as --files. This mode also compiles
+FMDatabase, FMDatabaseAdditions, FMDatabaseQueue and FMResultSet from
+Darling's FMDB checkout (06ccf5a9, MIT, see LICENSE) in scratch.
+The pool is outside this subset. No upstream code or images are stored here.
+
+```sh
+python3 -IB link/icons.py --fmdb "$scratch/src" "$scratch/work" "$scratch/db"
+```
+
+FMDB 374d6553 exposes only the queue class. It has 114 required flat
+imports including 58 SQLite symbols. Use FMDB.inputs for independent
+linking with SQLite, Foundation, objc and System. LaunchServices d45d0201
+keeps all nine CarbonCore bindings and now binds the queue at ordinal 2,
+leaving 208 flat imports. Dropping the FMDB input fails the residual
+check. AppKit 79dc7d93 stays byte-identical because it has no direct
+dependency on FMDB. This tests host linking only. It does not exercise
+the database, dispatch queue execution or file associations. Do not load
+any diagnostic image into the guest.

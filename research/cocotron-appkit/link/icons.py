@@ -44,7 +44,13 @@ FILE_API = ["_FSCloseFork", "_FSGetCatalogInfo", "_FSGetForkSize", "_FSGetResour
             "__Z13FSRefMakePathPK5FSRefRNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE"]
 
 
+FMDB = "/System/Library/PrivateFrameworks/FMDB.framework/Versions/A/FMDB"
+QUEUE = "_OBJC_CLASS_$_FMDatabaseQueue"
+
+
 def run(a):
+    if a.fmdb:
+        a.files = True
     files = ["FileManager.cpp", "Files.cpp"] if a.files else []
     if a.files:
         a.open = True
@@ -83,6 +89,8 @@ def run(a):
                "CoreServices/src/LaunchServices/IconsCore.c",
                "ApplicationServices/HIServices/src/IconRefs.c"]
     sources += ["CoreServices/src/CarbonCore/" + f for f in files]
+    db = ["FMDatabase.m", "FMDatabaseAdditions.m", "FMDatabaseQueue.m", "FMResultSet.m"] if a.fmdb else []
+    sources += ["../external/fmdb/src/fmdb/" + f for f in db]
     for rel in sources + ["CoreServices/src/LaunchServices/" + f for f in extras]:
         path = root/rel
         obj = a.work/(path.name + ".o")
@@ -123,8 +131,14 @@ def run(a):
             AppKit="9e0f6a1715e65120bee1d1a9c21cecd3dba99b1ff9ab1a3ea02c6d20f379279f",
         )
 
+    if a.fmdb:
+        residual.update(
+            FMDB="fbde867a84f98565f7d5e93c2b5e08ae79e905ad584dbfa8405bdc6059e863db",
+            LaunchServices="55d10463376ef922c4eeb95b21cddf788cbd84b9449b30ad2525940d31332ebe",
+        )
+
     def provider(parent, name, version, names, sources, deps):
-        install = f"/System/Library/Frameworks/{parent}.framework/Versions/A/Frameworks/{name}.framework/Versions/A/{name}"
+        install = FMDB if name == "FMDB" else f"/System/Library/Frameworks/{parent}.framework/Versions/A/Frameworks/{name}.framework/Versions/A/{name}"
         api = a.work/(name + ".api")
         api.write_text("\n".join(sorted(names)) + "\n")
         units = [a.work/(s + ".o") for s in sources]
@@ -141,10 +155,9 @@ def run(a):
             require("unused role handler stub", b"LSCopyAllRoleHandlersForContentType STUB"
                     in paths[install].read_bytes(), False)
         bound = {n for n, o, _ in imports if o > 0}
-        count = len(FILE_API) if name == "LaunchServices" else 1
-        verify(info, imports, {n for n, _, _ in imports}, [(d, public[d], count) for d in deps], weak_flat=weak)
+        verify(info, imports, {n for n, _, _ in imports}, [(d, public[d], deps[d]) for d in deps], weak_flat=weak)
         if name == "LaunchServices" and a.files:
-            require("file manager bindings", bound, set(FILE_API))
+            require("file manager bindings", bound, set(FILE_API) | ({QUEUE} if a.fmdb else set()))
         if name == "HIServices":
             require("icon family helpers", bound,
                     {"_NewHandle", "__LSIconRefCopyContent"})
@@ -152,17 +165,20 @@ def run(a):
 
     carbon = provider("CoreServices", "CarbonCore", "945",
                       ["_GetHandleSize", "_DisposeHandle", "_NewHandle"] + (FILE_API if a.files else []),
-                      ["MacMemory.cpp", "MacRecordHeap.c"] + files, [])
+                      ["MacMemory.cpp", "MacRecordHeap.c"] + files, {})
+    dependencies = {carbon: len(FILE_API)} if a.files else {}
+    if a.fmdb:
+        dependencies[provider(None, "FMDB", "1", [QUEUE], db, {})] = 1
     launch = provider("CoreServices", "LaunchServices", "1239.200.12",
                       ["_ReleaseIconRef", "_GetIconRefFromIconFamilyPtr", "__LSIconRefCopyContent"] + types,
-                      ["IconsCore.c"] + extras, [carbon] if a.files else [])
+                      ["IconsCore.c"] + extras, dependencies)
     hi = provider("ApplicationServices", "HIServices", "628",
-                  ["_IconRefToIconFamily"], ["IconRefs.c"], [carbon, launch])
+                  ["_IconRefToIconFamily"], ["IconRefs.c"], {carbon: 1, launch: 1})
     objects = [a.base/("constructor.o" if n == "AppKit/NSApplication.m" else object_name(n))
                for n in appkit_sources()]
     require("AppKit objects", len(objects), 414)
     ui = a.base/"UIFoundation"
-    info, direct, binds = diagnostic(a.work, AK, objects, ["-reexport_library", ui, *paths.values()],
+    info, direct, binds = diagnostic(a.work, AK, objects, ["-reexport_library", ui, paths[carbon], paths[launch], paths[hi]],
                                      ("45", "1499.11"))
     require("AppKit exports", direct, exports(baseline))
     requests = {n for n, _, _ in probe.chained(baseline.read_bytes())}
@@ -191,4 +207,5 @@ if __name__ == "__main__":
     parser.add_argument("--types", action="store_true")
     parser.add_argument("--open", action="store_true")
     parser.add_argument("--files", action="store_true")
+    parser.add_argument("--fmdb", action="store_true")
     run(parser.parse_args())
