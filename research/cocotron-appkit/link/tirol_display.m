@@ -129,6 +129,11 @@ enum { OutputScale = 2, ScreenWidth = 800 / OutputScale, ScreenHeight = 600 / Ou
 
 @implementation TirolDisplay
 #ifdef TIROL_SERIAL_KEYS
+#ifdef TIROL_SERIAL_BELL
+- (void)beep {
+    (void)write(STDERR_FILENO, "\a", 1);
+}
+#endif
 // Start polling only when AppKit enters its event wait. The display
 // singleton and this timer live for the lifetime of the one guest task.
 - (void)willWaitForEvents {

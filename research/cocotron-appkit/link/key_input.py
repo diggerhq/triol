@@ -8,7 +8,8 @@ from link.first_window import compile_probe, measure, output, require
 
 here = Path(__file__).resolve().parent
 repeat = sys.argv[1:2] == ["--two-submits"]
-src, work = (Path(x).resolve() for x in sys.argv[2 if repeat else 1:])
+bell = sys.argv[1:2] == ["--serial-bell"]
+src, work = (Path(x).resolve() for x in sys.argv[2 if repeat or bell else 1:])
 client = work / "key_input.o"
 compile_probe(src, work, here / "key_input.m", client)
 profile = measure.load("profile.json")
@@ -25,6 +26,8 @@ for enabled in (False, True):
                           "clang", str(here / "tirol_display.m"), str(obj), flags)
     if enabled:
         cmd.append("-DTIROL_SERIAL_KEYS")
+        if bell:
+            cmd.append("-DTIROL_SERIAL_BELL")
         if repeat:
             cmd.append("-DTIROL_TWO_SUBMITS")
     subprocess.run(cmd + ["-fvisibility=hidden"], check=True)
@@ -34,6 +37,8 @@ for enabled in (False, True):
         continue
     extra = {"_NSApp", "_read", "_strchr"} | {
         "_OBJC_CLASS_$_" + name for name in ("NSEvent", "NSProcessInfo", "NSString", "NSTimer")}
+    if bell:
+        extra.add("_write")
     require("serial backend imports", imports, baseline | extra)
     methods = set(output("llvm-nm", obj))
     for name in ("willWaitForEvents", "tirolReadKey:"):
