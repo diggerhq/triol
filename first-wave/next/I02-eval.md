@@ -23,3 +23,10 @@ In the PR and in your reply:
 - counts: built, loads, passes G3, traps UNSUPPORTED, not-run;
 - the first blocker you hit.
 A FAIL with honest counts is a valid result.
+
+## Evaluation record
+
+Claimed by `cs_62cp3v3qadh56hg9` on `worker/I02-eval` at base `1fbfc72b` (independent of #53).
+
+[Draft #340](https://github.com/diggerhq/triol/pull/340) · [Report](../../research/darling-userland/eval/REPORT.md).
+**FAIL** on load/G3 and guest evidence. With L04 substituted, the rebuilt libSystem's direct graph exceeded C05 at entry 33 before boot. 0 loads, 0 G3 passes, 0 T0 traps, 398 not-run. Negative control PASS. Build PASS. All 398 rows and the single recorded hdiutil failure reproduced.

@@ -1,0 +1,19 @@
+capacity {"v":0,"status":"fail","reason":"store","detail":"Store { path: \"/usr/lib/system/libcommonCrypto.dylib\", why: \"too many entries\" }"}
+normal-add {"v":0,"status":"unsupported","reason":"thread_local_variables","detail":"Load(Plan(PlanError { image: \"/bin/jq\", kind: Unsupported(ThreadLocalVariables), detail: \"\" }))"}
+{"v":0,"status":"unsupported","reason":"unsupported_command","detail":"Load(UnsupportedCommand { image: \"/usr/lib/system/libsystem_kernel.dylib\", cmd: 29 })"}
+c05/run_s1/serial.txt
+C05 K BOOT
+status_candidate=0x25
+C05 K EXIT status=37 via=libSystem pc=0x2000002bc el0_traps=6 el1_traps=0 done
+c05/run_s2/serial.txt
+C05 K BOOT
+status_candidate=0x25
+C05 K EXIT status=37 via=libSystem pc=0x9876042bc el0_traps=6 el1_traps=0 done
+l04/guest-48000000/serial.txt
+L04 K BOOT
+L04 K SVC 1330 MSG 180 NOTES 0
+L04 K END
+l04/guest-4c000000/serial.txt
+L04 K BOOT
+L04 K SVC 1330 MSG 180 NOTES 0
+L04 K END
