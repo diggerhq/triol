@@ -1,0 +1,7 @@
+child stdout: hello from the parent
+child status: 0 reason: 1
+exit child status: 37 reason: 1
+upperString: @"HELLO XPC"
+sum: 42
+makeWidget: <Widget name=@"gear" size=@(3)>
+words: [@"alpha", @"beta"]

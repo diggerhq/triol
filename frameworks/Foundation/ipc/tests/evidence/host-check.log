@@ -1,0 +1,36 @@
+== build (/usr/bin/cc)
+== groups
+secretFor reply: error 4101
+words with Secret reply: error 4101
+all: 103 checks, 0 failures
+pass
+== positive transcript
+pass
+== wire vectors
+ok   encode nil
+ok   encode string
+ok   encode number
+ok   encode double
+ok   encode sample
+ok   reject bad utf8 (overlong NUL) (reject)
+ok   reject nil inside array (reject)
+ok   reject scalar inside array (reject)
+ok   reject count beyond input (reject)
+ok   reject bool not 0 or 1 (reject)
+ok   reject unknown tag (reject)
+ok   reject empty class name (reject)
+ok   reject UTF-16 surrogate in UTF-8 (reject)
+ok   reject trailing byte (reject)
+ok   reject truncated int (reject)
+ok   reject 33 nested arrays (reject)
+pass
+== negative transcript
+pass
+== unsupported traps
+pass
+== negative control on mutant (must FAIL)
+FAIL frameworks/Foundation/ipc/tests/test_main.c:811: disallowed reply class refused: <Secret payload=<6b3379>>
+FAIL frameworks/Foundation/ipc/tests/test_main.c:813: drop logged: 
+FAIL frameworks/Foundation/ipc/tests/test_main.c:820: sync refused: <Secret payload=<6b3379>>
+pass (mutant caught)
+N08 check: PASS
