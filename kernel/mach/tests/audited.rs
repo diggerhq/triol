@@ -186,3 +186,27 @@ fn short_large_receive_preserves_send_once_and_reports_peer_death() {
     assert_eq!(ipc.port_type(server, once), Err(KERN_INVALID_NAME));
     ipc.audit().unwrap();
 }
+
+#[test]
+fn notification_once_is_moved_and_survives_failed_copyout() {
+    let mut ipc = Ipc::new();
+    let client = ipc.create_task().unwrap();
+    let kernel = ipc.create_task().unwrap();
+    let inbox = ipc.alloc_receive(client).unwrap();
+    assert_eq!(ipc.transfer_once(client, inbox, kernel, false), None);
+    let held = ipc.transfer_once(client, inbox, kernel, true).unwrap();
+    assert_eq!(ipc.port_type(kernel, held), Ok(1 << 18));
+    while ipc.alloc_receive(client).is_some() {}
+    assert_eq!(ipc.transfer_once(kernel, held, client, false), None);
+    assert_eq!(ipc.port_type(kernel, held), Ok(1 << 18));
+    let other = ipc.create_task().unwrap();
+    let returned = ipc.transfer_once(kernel, held, other, false).unwrap();
+    assert_eq!(ipc.port_type(kernel, held), Err(KERN_INVALID_NAME));
+    assert_eq!(ipc.port_type(other, returned), Ok(1 << 18));
+    ipc.destroy_task(client);
+    assert_eq!(ipc.port_type(other, returned), Ok(1 << 20));
+    ipc.destroy_task(other);
+    ipc.destroy_task(kernel);
+    ipc.audit().unwrap();
+    assert_eq!(ipc.live_ports(), 0);
+}

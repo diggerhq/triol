@@ -16,6 +16,8 @@ mod rpc;
 mod delivery;
 #[cfg(feature = "single-child")]
 mod registry;
+#[cfg(feature = "single-child")]
+mod notification;
 #[cfg(feature = "unix")]
 mod runloop;
 #[cfg(feature = "unix")]
@@ -101,6 +103,8 @@ pub struct Ports {
     #[cfg(feature = "single-child")]
     registry: Option<registry::Registry>,
     #[cfg(feature = "single-child")]
+    watches: notification::Watches,
+    #[cfg(feature = "single-child")]
     service_job: bool,
     #[cfg(feature = "single-child")]
     task_name: u32,
@@ -120,6 +124,8 @@ const EMPTY_PORTS: Ports = Ports {
     bootstrap: 0,
     #[cfg(feature = "single-child")]
     registry: None,
+    #[cfg(feature = "single-child")]
+    watches: notification::Watches::EMPTY,
     #[cfg(feature = "single-child")]
     service_job: false,
     #[cfg(feature = "single-child")]
@@ -204,7 +210,7 @@ pub extern "C" fn c05_self_trap(
         #[cfg(feature = "single-child")]
         -76 if ipc.task_of_name(task, x0) == Some(task) => match ipc.port_type(task, x1) {
             Ok(bits) => {
-                *allocated = bits;
+                *allocated = bits | ports.watches.flags(task, x1);
                 0
             }
             Err(error) => error,
@@ -346,13 +352,27 @@ mod child {
     static mut PARKED: Option<tirol_vfs::Proc> = None;
     static mut SAVED_PORTS: Local = Local::EMPTY;
 
-    pub(super) fn suspended_peers() -> [Option<delivery::Peer>; 2] {
+    static mut SECOND_PROC: Option<tirol_vfs::Proc> = None;
+    static mut SECOND_PORTS: Local = Local::EMPTY;
+
+    #[no_mangle]
+    pub extern "C" fn c05_rotate_parked() {
+        // SAFETY: Only the EL1 scheduler rotates parked contexts, with
+        // both corresponding register frames stopped and no live borrows.
+        unsafe {
+            ptr::swap(ptr::addr_of_mut!(PARKED), ptr::addr_of_mut!(SECOND_PROC));
+            ptr::swap(ptr::addr_of_mut!(SAVED_PORTS), ptr::addr_of_mut!(SECOND_PORTS));
+        }
+    }
+
+    pub(super) fn suspended_peers() -> [Option<delivery::Peer>; 3] {
         // SAFETY: Only called in an EL0 trap, never during a switch. The
         // single EL1 dispatcher copies these values without retaining aliases.
         unsafe {
             [
                 (*ptr::addr_of!(SNAPSHOT)).peer(),
                 (*ptr::addr_of!(SAVED_PORTS)).peer(),
+                (*ptr::addr_of!(SECOND_PORTS)).peer(),
             ]
         }
     }

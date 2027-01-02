@@ -52,6 +52,7 @@ impl Local {
     pub(super) fn destroy(&mut self, ports: &mut Ports) {
         let ipc = &mut ports.ipc;
         if let Some((owner, _, task)) = self.thread {
+            ports.watches.teardown(task);
             ipc.destroy_task(task);
             ipc.destroy_task(owner);
             if let Some(registry) = &mut ports.registry {

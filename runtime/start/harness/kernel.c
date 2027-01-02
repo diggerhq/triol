@@ -749,6 +749,14 @@ static void serve(u64 kind, u64 *f) {
     }
     int port_output = nr == (u64)-16;
 #ifdef C05_SINGLE_CHILD
+    if (thread_ready && nr == (u64)-77) {
+      extern u32 c05_request_notification(struct ports *, const u64 *, u32 *);
+      u32 previous = 0;
+      if (!user_writable(f[6], 4)) { f[0] = 1; return; }
+      u32 kr = c05_request_notification(&C05_PORTS, f, &previous);
+      f[0] = kr ? kr : c05_copyout(f[6], (const u8 *)&previous, 4);
+      return;
+    }
     port_output |= nr == (u64)-76;
     if (thread_ready && nr == (u64)-19) {
       u32 unused;
@@ -987,6 +995,10 @@ void trap(u64 kind, u64 *f) {
   } else
 #endif
     serve(kind, f);
+#ifdef C05_SINGLE_CHILD
+  extern void c05_flush_notifications(struct ports *);
+  if (thread_ready) c05_flush_notifications(&C05_PORTS);
+#endif
   tirol_fpsimd_restore(&task_fp);
 }
 
