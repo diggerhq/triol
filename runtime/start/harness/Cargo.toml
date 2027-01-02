@@ -11,6 +11,7 @@ crate-type = ["staticlib"]
 
 [dependencies]
 tirol-traps = { path = "../../../kernel/traps", optional = true }
+tirol-signals = { path = "../../../kernel/signals", optional = true }
 tirol-vfs-darwin = { path = "../../../kernel/vfs-darwin" }
 tirol-pthread = { path = "../../../kernel/pthread", optional = true }
 tirol-events = { path = "../../../kernel/events", optional = true }
@@ -38,7 +39,7 @@ codegen-units = 1
 [workspace]
 
 [features]
-child-worker = ["single-child", "dep:tirol-pthread", "dep:tirol-traps", "dep:tirol-kevent-ext"]
+child-worker = ["single-child", "dep:tirol-signals", "dep:tirol-pthread", "dep:tirol-traps", "dep:tirol-kevent-ext"]
 worker = ["unix", "dep:tirol-traps"]
 display-input = ["display"]
 display = ["dep:tirol-bootscreen", "unix", "dep:tirol-compositor", "tirol-vfs/display-pools"]

@@ -19,6 +19,7 @@ dependencies = [
  "tirol-net",
  "tirol-network",
  "tirol-pthread",
+ "tirol-signals",
  "tirol-traps",
  "tirol-tty",
  "tirol-vfs",
@@ -129,6 +130,10 @@ dependencies = [
  "tirol-threads",
  "tirol-traps",
 ]
+
+[[package]]
+name = "tirol-signals"
+version = "0.1.0"
 
 [[package]]
 name = "tirol-threads"

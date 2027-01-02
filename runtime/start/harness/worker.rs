@@ -226,7 +226,13 @@ impl Saved {
     };
 }
 
+#[cfg(feature = "child-worker")]
+#[path = "child_signals.rs"]
+mod signals;
+
 pub struct Pair {
+    #[cfg(feature = "child-worker")]
+    pub(crate) signals: signals::Signals,
     #[cfg(feature = "child-worker")]
     retry: Option<Tid>,
     queue: Option<(Tid, tirol_kevent_ext::calls::Pending)>,
@@ -372,6 +378,8 @@ pub extern "C" fn c05_reschedule(
         Pair {
             #[cfg(feature = "child-worker")]
             retry: None,
+            #[cfg(feature = "child-worker")]
+            signals: signals::Signals::new(main),
             queue: None,
             mutex: None,
             waits: [None; SLOTS],
@@ -399,7 +407,21 @@ pub extern "C" fn c05_reschedule(
     threads.set_tpidrro(current, tls[0]);
     let mut exited = false;
     let mut parked = false;
-    if nr == WAIT_UNTIL {
+    #[cfg(feature = "child-worker")]
+    let signal_call = dispatch && matches!(nr, 329 | 410);
+    #[cfg(feature = "worker")]
+    let signal_call = false;
+    if signal_call {
+        #[cfg(feature = "child-worker")]
+        if nr == 329 {
+            result(&mut frame, pair.signals.mask(current, raw));
+        } else if pair.detached == Some(current) {
+            pair.signals.suspend(current, raw[0] as u32);
+            threads.park_current();
+        } else {
+            result(&mut frame, Err(ENOSYS));
+        }
+    } else if nr == WAIT_UNTIL {
         let deadline = frame.x[0];
         let now = ticks();
         let hz = frequency();
@@ -469,6 +491,8 @@ pub extern "C" fn c05_reschedule(
                 if frame.spsr_el1 & tirol_traps::frame::SPSR_C != 0 {
                     rights.ports.ipc.destroy_name(owner, receive);
                 } else {
+                    #[cfg(feature = "child-worker")]
+                    pair.signals.create(tid, current);
                     pair.saved[slot(tid)] = Saved {
                         tid: Some(tid),
                         receive,
@@ -592,6 +616,13 @@ pub extern "C" fn c05_reschedule(
                         assert!(threads.unpark(tid));
                         continue;
                     }
+                    #[cfg(feature = "child-worker")]
+                    if let Some(tid) = pair.signals.waiter {
+                        // Transfer the stopped frame to C without making the
+                        // waiter runnable or replaying the mask installation.
+                        handoff = 3;
+                        break tid;
+                    }
                     unreachable!("every non-idle parked thread has a wait record");
                 };
                 // If main is asleep and the worker is polling, check its
@@ -618,6 +649,8 @@ pub extern "C" fn c05_reschedule(
             pair.saved[from].deadline = unsafe { c05_swap_receive(pair.saved[to].deadline) };
         }
         if exited {
+            #[cfg(feature = "child-worker")]
+            pair.signals.exit(current);
             ports.ipc.destroy_name(owner, pair.saved[from].receive);
             pair.saved[from] = Saved::EMPTY;
             if pair.detached == Some(current) {

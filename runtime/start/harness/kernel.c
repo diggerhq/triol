@@ -1022,6 +1022,9 @@ void trap(u64 kind, u64 *f) {
     u32 dispatch = f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
         f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90 ||
         f[16] == 367 || (f[16] == 368 && (f[0] == 0x20 || f[0] == 4));
+#ifdef C05_CHILD_WORKER
+    dispatch |= f[16] == 329 || f[16] == 410;
+#endif
     if (dispatch)
       el0_traps++;
     else
@@ -1054,7 +1057,7 @@ void trap(u64 kind, u64 *f) {
     SYSREG_W(TPIDR_EL0, tls[1]);
     __asm__ volatile("isb" ::: "memory");
 #ifdef C05_CHILD_WORKER
-    if (outcome == 2) yield_deferred(f);
+    if (outcome == 2 || outcome == 3) yield_deferred(f, outcome == 3);
 #endif
   } else
 #endif

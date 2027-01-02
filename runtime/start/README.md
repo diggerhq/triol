@@ -1293,3 +1293,29 @@ pipe before main exits. The parent must observe a live child via WNOHANG.
 One supplies input and the other blocks in wait4 without sending. Both
 check the manager resumes with the appropriate result, can still use
 the workqueue, and leaves one reaped status.
+
+### Detached child signal wait
+
+With C05_CHILD_WORKER=1, exec banks use K03 for per-thread masks.
+Selector 329 takes a mode and two optional pointers to 32-bit masks.
+Threads inherit their creator's mask. K03 removes SIGKILL and SIGSTOP.
+A bad output pointer reports EFAULT after the mask change, matching
+K03's checked-copy convention. Selector 410 accepts a scalar mask for
+the detached pthread. See XNU xnu-12377.121.6 `bsd/kern/kern_sig.c`
+lines 869–898 and 1151–1194.
+
+The scheduler holds the full F03 thread ID and its saved frame. If no
+local work remains, outcome 3 transfers the task to a stopped bank
+without rewinding the PC or returning to EL0. This wait has no deadline.
+Outcome 2 remains for retryable operations. A launcher with no other
+runnable sender gets EAGAIN for a blocking wait4 on this child. The
+signal waiter itself never gets EAGAIN or a synthetic EINTR. If there
+is no process to hand off to, the harness stops with a diagnostic.
+
+The only supported signal delivery here is SIGKILL from the launcher
+to its stopped child by positive PID. The kernel checks the K03 waiter,
+releases its bank resources and records a signal wait status. Caught
+signals, handler frames, sigreturn and general kill are outside this
+profile. The P fixture checks mask inheritance and isolation, bad inputs,
+real workqueue Mach traffic before 361, WNOHANG after main retirement,
+a separate Mach timeout and peer exit, then SIGKILL and one reap.

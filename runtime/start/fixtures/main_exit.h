@@ -51,13 +51,27 @@ static int retire_main(unsigned action) {
   *(volatile unsigned char *)retired_stack = 42;
   if (file_call(361, retired_stack, 0x3c000, retired_port, 0) != -78) return 130;
   u64 self = (u64)manager_stack + 0x87000;
+  if (action == 7) {
+    unsigned set = 2 | (1u<<8) | (1u<<16), old = 0;
+    if (file_call(329,3,1,0,0) != -14 || file_call(329,99,(u64)&set,0,0) != -22 ||
+        file_call(329,3,(u64)&set,(u64)&old,0) || old ||
+        file_call(329,0,0,(u64)&old,0) || old != 2) return 173;
+    signal_manager = 1;
+  }
   if (create_manager(self) != self) return 131;
   for (unsigned i = 0; i < 12 && !manager_runs; ++i) file_call(372, 0, 0, 0, 0);
   if (!manager_runs || file_call(361, retired_stack, 0x3c000, retired_port, 1) != -78 ||
       file_call(361, retired_stack, 0x40000, retired_port, 0) != -78 ||
       file_call(361, retired_stack, 0x3c000, manager_port, 0) != -22 ||
       *(volatile unsigned char *)retired_stack != 42) return 132;
-  if (action >= 5) {
+  if (action == 7) {
+    for (int i = 0; i < 12 && signal_manager != 2; ++i) file_call(372,0,0,0,0);
+    unsigned old = 0;
+    if (signal_manager != 2 || file_call(329,0,0,(u64)&old,0) || old != 2) return 174;
+    // Real workqueue callback, Mach message and bounded receive before 361.
+    int err = worker_round(1);
+    if (err) return err;
+  } else if (action >= 5) {
     park_manager = action;
     file_call(372, 0, 0, 0, 0);
     if (park_manager) return 155;
@@ -93,5 +107,22 @@ static int main_exit_probe(void) {
         file_call(3, 3, (u64)proof, 1, 0) || file_call(6, 3, 0, 0, 0) ||
         file_call(7, child, 0, 0, 0) != -10) return 137;
   }
+  long child = launch_stage("!");
+  if (child <= 0 || file_call(7,child,0,1,0)) return 175;
+  unsigned msg[32], status = 0;
+  unsigned port = mach(-26,0,0);
+  if (!port || file_call(-21,mach(-28,0,0),port,port,20)) return 176;
+  unsigned send[] = {19,24,port,0,0,2345};
+  if (transfer(send,0x11,sizeof send,0,0) ||
+      timed_transfer(msg,0x106,0,sizeof msg,port,10) || msg[5] != 2345 ||
+      timed_transfer(msg,0x106,0,sizeof msg,port,1) != 0x10004003 ||
+      file_call(7,child,0,1,0)) return 177;
+  // A second exec may run and exit while the waiter retains its bank.
+  long peer = launch_stage("p");
+  if (peer <= 0 || peer == child || file_call(7,peer,(u64)&status,0,0) != peer ||
+      status != 37*256 || file_call(7,child,0,1,0)) return 179;
+  if (file_call(37,child,15,0,0) != -78 || file_call(7,child,0,1,0)) return 180;
+  if (file_call(37,child,9,0,0) || file_call(7,child,(u64)&status,0,0) != child ||
+      status != 9 || file_call(7,child,0,0,0) != -10) return 178;
   return 37;
 }

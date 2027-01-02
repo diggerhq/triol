@@ -7,7 +7,7 @@ use tirol_pthread::process::Process;
 mod worker;
 
 pub struct Local {
-    pair: Option<worker::Pair>,
+    pub(crate) pair: Option<worker::Pair>,
     pthread: Process,
     pub(super) recheck_peer: u8,
 }
