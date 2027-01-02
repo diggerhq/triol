@@ -414,7 +414,12 @@ static int stream_probe(void) {
       long second = file_call(2, 0, 0, 0, 0);
       if (current_pid() != parent) {
         if (pass == 2) return 24; /* early exit without reading */
+#ifdef C05_PEER_PROBE
+        // Force the second argument block onto a different aligned SP.
+        const char *args[] = {"stream-reader-with-long-argv-zero", "Q", 0};
+#else
         const char *args[] = {"stream", "Q", 0};
+#endif
         if (file_call(90, reader, 0, 0, 0) || file_call(6, reader, 0, 0, 0) ||
             file_call(82, 0, first, 0, 0)) return 213;
         file_call(59, (u64)"/bin/c05prog", (u64)args, (u64)(args+2), 0);

@@ -18,7 +18,7 @@ typedef unsigned char u8;
 #define DESC_PA 0x47ff0000ul
 #define DESC_MAGIC 0x3048434e55414c54ul /* "TLAUNCH0" */
 #define ENT 2048u
-#ifdef C05_LARGE_CHILD
+#if defined(C05_LARGE_CHILD) || defined(C05_PEER_CHILD)
 #ifdef C05_EXT2
 #define NTAB 145u /* include the virtio-mmio leaf */
 #else

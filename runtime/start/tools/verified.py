@@ -271,6 +271,104 @@ def wide_store(out, lib, opts, lookup=False):
                 print("PASS rejected duplicate Objective-C image", count - 1, label)
 
 
+def peer_exec(out, inputs, opts, pack, old_kernel):
+    """Two live copies of one signed peer, plus the dual-service path."""
+    dual, pipe = out / "peer-dual", out / "peer-pipe"
+    for kernel, env in [(dual, [
+            "C05_BOOTSTRAP_SERVICE=com.apple.coreservices.launchservicesd.mach",
+            "C05_BOOTSTRAP_SECOND_SERVICE=com.apple.coreservices.launchservicesd"]),
+            (pipe, ["C05_SAMPLE_FILES=1"])]:
+        kernel.mkdir()
+        subprocess.run(["env", "C05_PEER_CHILD=1", *env, "sh",
+                        root / "harness/build.sh", kernel], check=True)
+
+    # Use the wide_store dependency grouping and a signed immutable section.
+    # Exercise table pressure as well as page count without a giant RW stack.
+    flags = opts + ["--large-store"]
+    leaves = []
+    for i in range(102):
+        name = f"/usr/lib/libpeer{i}.dylib"
+        path = out / Path(name).name
+        deps = [p for _, p in leaves[i-38:i]] if i in (38, 76) else []
+        subprocess.run(ld + ["-dylib", "-install_name", name, "-o", path,
+                             build / "libsystem.o", *deps], check=True)
+        leaves.append((name, str(path)))
+        flags += ["--slide", f"{name}={0x1000000000 + i * 0x4000000:#x}"]
+    obj, main, fill = out / "peer.o", out / "peer", out / "fill"
+    with fill.open("wb") as f:
+        f.truncate(3180 * 16384)
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+                    "-fno-stack-protector", "-DC05_PEER_PROBE",
+                    f"-DPEER_LOW_HANDOFF={run['SLIDES']['s1']['handoff']}ul",
+                    f"-DPEER_HIGH_HANDOFF={run['SLIDES']['s2']['handoff']}ul", "-c",
+                    root / "fixtures/commpage.c", "-o", obj], check=True)
+    launcher = out / "peer-launcher"
+    subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", launcher, obj,
+                         files["libSystem.B.dylib"]], check=True)
+    images = [(run["MAIN"], str(main)), (run["LIBSYS"], files["libSystem.B.dylib"]),
+              (run["FIX"], files["libc05fix.dylib"]), *leaves]
+    subprocess.run(ld + ["-pagezero_size", "0x4000", "-sectcreate", "__TEXT", "__payload",
+                         fill, "-o", main, obj, images[1][1], images[2][1],
+                         *[p for _, p in leaves[76:]]], check=True)
+    catalog = out / "peer-catalog"
+    for label, slides in run["SLIDES"].items():
+        parent = out / ("bootstrap-X" + label)
+
+        def check(kernel, status, launch=parent):
+            serial = run["qemu"](str(launch), str(kernel / "kernel.elf"), 30, catalog=catalog)
+            if (f"C05 K EXIT status={status} via=libSystem" not in serial
+                    or "el1_traps=0" not in serial):
+                raise RuntimeError((kernel, status, serial[-1000:]))
+
+        dest = out / ("peer-" + label)
+        rc, info, err = run["tstart"](str(dest), files, slides, images=images,
+            extra=flags + ["--stack-size", hex(37 * 16384)], args=[run["MAIN"], "S"])
+        if rc or info["pages"] != 6986:
+            raise RuntimeError((label, info.get("pages"), err))
+        pack(catalog, [dest], peer_child=True)
+        check(old_kernel, 60)
+        check(dual, 37)
+        stream = out / ("peer-stream-" + label)
+        rc, result, err = run["tstart"](str(stream), dict(files, c05prog=str(launcher)), slides,
+                                       extra=opts, args=[run["MAIN"], "S"])
+        if rc:
+            raise RuntimeError((result, err))
+        check(pipe, 37, stream)
+        print("PASS signed peer 105 images, 6986 pages, R/RX protection and private stream state", label)
+
+    # Size the private bank independently of total pages. The handoff needs
+    # its own copy in addition to every RW page, including the main TSD.
+    desc = (parent / "launch.bin").read_bytes()
+    current = struct.unpack(f"<{len(desc)//8}Q", desc)[18::3].count(3)
+    for private in (2048, 2049):
+        dest = out / f"peer-private-{private}"
+        stack = (16 + private - current - 1) * 16384
+        rc, info, err = run["tstart"](str(dest), inputs, dict(slides, stack_top=0x7ffff0000000),
+            extra=opts + ["--large-store", "--stack-size", hex(stack)], args=[run["MAIN"], "X"])
+        if rc:
+            raise RuntimeError((info, err))
+        try:
+            pack(catalog, [dest], peer_child=True)
+        except ValueError as error:
+            if private != 2049 or str(error) != "too many private child pages":
+                raise
+            continue
+        if private != 2048:
+            raise RuntimeError("private bank overflow accepted")
+        check(dual, 37)
+        # Change one additional immutable page to RW in the packed copy.
+        # Kernel accounting must refuse it before replacing the child.
+        data = (dest / "launch.bin").read_bytes()
+        words = struct.unpack(f"<{len(data)//8}Q", data)
+        slot = next(i for i in range(18, len(words), 3)
+                    if words[i] == 1 and words[i-2] != words[3])
+        with catalog.open("r+b") as f:
+            f.seek(0x4000 + 8 * slot)
+            f.write(struct.pack("<Q", 3))
+        check(dual, 60)
+    print("PASS private peer bank 2048, packer and kernel refused 2049")
+
+
 def large_exec(out, inputs, opts, pack, dual):
     # Match the listener footprint with a signed fixture and enlarged stack.
     # Keep the parent small, and move the high child stack below the TSD.
@@ -832,6 +930,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     raise RuntimeError(("missing commpage", serial[-500:]))
                 print("PASS absent commpage translation fault", label)
     large_exec(out, inputs, opts, pack, dual)
+    peer_exec(out, inputs, opts, pack, out / "large-listener")
     slides = dict(slides, handoff=0xfffffc000)
     reject("commpage-overlap", inputs, opts, "commpage nesting overlap")
     slides = dict(slides, handoff=0x7fffffe00000)

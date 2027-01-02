@@ -251,6 +251,21 @@ static int check_files(int seeded) {
 }
 
 int main(int argc, char **argv) {
+#ifdef C05_PEER_PROBE
+  // A shared RX or R launch page must never acquire write permission.
+  extern const unsigned _mh_execute_header[];
+  const unsigned *cmd = _mh_execute_header + 8;
+  unsigned seen = 0;
+  for (unsigned i = 0; i < _mh_execute_header[4]; ++i, cmd += cmd[1] / 4) {
+    if (cmd[0] != 0x19 || (cmd[15] != 1 && cmd[15] != 5)) continue;
+    // This signed fixture places __TEXT at 0x4000 after __PAGEZERO.
+    u64 va = (u64)_mh_execute_header + cmd[6] - 0x4000;
+    if (file_call(74, va, 16384, 3, 0) != -13) return 79;
+    seen |= 1u << cmd[15];
+  }
+  if (seen != ((1u << 1) | (1u << 5))) return 77;
+  if (private_word != 47) return 80;
+#endif
   volatile unsigned char *rw = (void *)0xfffffc000ul;
   volatile unsigned char *ro = (void *)0xfffff4000ul;
   if (*(volatile unsigned *)(rw + 0x100) != 0) return 81;
@@ -276,6 +291,17 @@ int main(int argc, char **argv) {
     if (file_call(writing ? 4 : 3, fd, (u64)block, 1, 0) != (writing ? -27 : 0) ||
         file_call(6, fd, 0, 0, 0)) return 191;
   }
+#ifdef C05_PEER_PROBE
+  if (argv[1][0] == 'W' || argv[1][0] == 'Q') {
+    // Observe the writer's own handoff again after the reader ran.
+    const volatile u64 *handoff = (const volatile u64 *)
+        ((u64)argv < (1ul << 40) ? PEER_LOW_HANDOFF : PEER_HIGH_HANDOFF);
+    u64 sp = (u64)argv - sizeof(u64);
+    if (handoff[9] != sp) return 75;
+    int rc = stream_stage(argv[1][0]);
+    return handoff[9] == sp ? rc : 76;
+  }
+#endif
   switch (argv[1][0]) {
     case 'D': {
       if (file_call(12, (u64)"/disk", 0, 0, 0)) return 180;
