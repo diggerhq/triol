@@ -221,6 +221,35 @@ def discovery(page, version, lines):
                 device=device, type=kind, timeline=bool(timeline))
 
 
+def queue_signal(page, version, lines):
+    def reply(start, length, expected):
+        end = start + length
+        need(struct.unpack_from("<5I", page, end) == (137, 0, 1, 0, version),
+             f"missing queue marker at {end}")
+        need(struct.unpack_from(f"<{len(expected)}I", page, start) == expected,
+             f"wrong queue reply at {start}")
+
+    reply(2944, 48, (7, 1, 0, 1, 1, 0))
+    flags, count = struct.unpack_from("<II", page, 2968)
+    need(flags & 1 and count, "no graphics queue")
+    reply(3024, 24, (11, 0, 1, 0, 102, 0))
+    reply(3072, 20, (155, 1, 0, 103, 0))
+    reply(3120, 24, (40, 0, 1, 0, 104, 0))
+    reply(3168, 24, (172, 0, 1, 0, 0, 0))
+    reply(3216, 8, (18, 0))
+    for slot in range(15):
+        start = 3360 + 48 * slot
+        reply(start, 24, (172, 0, 1, 0))
+        value, = struct.unpack_from("<Q", page, start + 16)
+        if value:
+            break
+    need(value == 7, "wrong timeline counter")
+    need("M1 GRAPHICS queue=0 timeline=0->7" in lines, "missing guest confirmation")
+    reply(3296, 4, (41,))
+    reply(3328, 4, (12,))
+    return dict(family=0, flags=flags, count=count, initial=0, final=value, reads=slot + 1)
+
+
 def check_case(case, r):
     s = serial(r)
     need(s and s[0] == "M1 BOOT", f"no boot line; stderr: {r['stderr'][-600:]}")
@@ -261,6 +290,9 @@ def check_case(case, r):
         need(f"M1 REPLY pa={base} version={version:#x}" in s, "guest and QMP disagree")
         info["instance_version"] = f"1.{(version >> 12) & 1023}.{version & 4095}"
         info["physical_device"] = discovery(r["reply"], version, s)
+        physical = info["physical_device"]
+        need(physical["api"] >= 0x402000 and physical["timeline"], "timeline feature unavailable")
+        info["queue"] = queue_signal(r["reply"], version, s)
         # Independent control. Keep the version and command traces intact but
         # remove the returned physical device handle from the QMP capture.
         mutant = bytearray(r["reply"])
