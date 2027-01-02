@@ -16,7 +16,7 @@ pub const FLAG_STUB_AND_RESOLVER: u64 = 0x10;
 
 // Large Swift libraries exceed the old 16K limit. Keep a fixed per-image
 // budget and logarithmic offset lookups even for a wide export trie.
-const MAX_NODES: usize = 1 << 16;
+const MAX_NODES: usize = 1 << 15;
 const MAX_DEPTH: usize = 128;
 const MAX_NAME: usize = 1024;
 
@@ -212,11 +212,11 @@ mod tests {
 
     #[test]
     fn large_export_trie_is_bounded() {
-        let nodes = 65_536;
+        let nodes = 32_768;
         let out = exports(&binary_trie(nodes), 0).unwrap();
         assert_eq!(out.len(), nodes / 2);
-        assert_eq!(out[0].name, "aaaaaaaaaaaaaaaa");
-        assert_eq!(out.last().unwrap().name, "bbbbbbbbbbbbbbb");
+        assert_eq!(out[0].name, "aaaaaaaaaaaaaaa");
+        assert_eq!(out.last().unwrap().name, "bbbbbbbbbbbbbb");
         assert!(matches!(
             walk(&binary_trie(nodes + 1), 0, true),
             Err(TrieError::Malformed(Malformed {
