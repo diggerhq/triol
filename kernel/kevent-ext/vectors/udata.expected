@@ -1,0 +1,14 @@
+kqueue 3
+kevent a = 0
+kevent b = 1
+  ev 1 user clear 0x0 0 0 0 0 0
+kevent c = 2
+  ev 1 user clear|udata_specific 0x0 0 100 0 0 0
+  ev 1 user clear 0x0 0 0 0 0 0
+kevent d = 2
+  ev 1 user error 0x0 2 300 0 0 0
+  ev 1 user error 0x0 0 100 0 0 0
+kevent e = 2
+  ev 1 user error 0x0 22 0 0 0 0
+  ev 1 user error 0x0 45 0 0 0 0
+check ok kqueues=1 knotes=2 waits=0

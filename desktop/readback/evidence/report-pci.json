@@ -1,0 +1,109 @@
+{
+ "v": 0,
+ "ticket": "X01-1",
+ "case": "pci",
+ "elf": "build/x011/aarch64-unknown-none-softfloat/release/tirol-readback-guest",
+ "checkpoints": [
+  {
+   "v": 0,
+   "checkpoint": "desktop",
+   "tolerance": {
+    "channel": 0,
+    "pixels": 0
+   },
+   "size": {
+    "got": [
+     320,
+     240
+    ],
+    "want": [
+     320,
+     240
+    ]
+   },
+   "mismatched": 0,
+   "by_element": {},
+   "first": null,
+   "verdict": "pass",
+   "capture": "pci-desktop.png"
+  },
+  {
+   "v": 0,
+   "checkpoint": "focus",
+   "tolerance": {
+    "channel": 0,
+    "pixels": 0
+   },
+   "size": {
+    "got": [
+     320,
+     240
+    ],
+    "want": [
+     320,
+     240
+    ]
+   },
+   "mismatched": 0,
+   "by_element": {},
+   "first": null,
+   "verdict": "pass",
+   "capture": "pci-focus.png"
+  },
+  {
+   "v": 0,
+   "checkpoint": "closed",
+   "tolerance": {
+    "channel": 0,
+    "pixels": 0
+   },
+   "size": {
+    "got": [
+     320,
+     240
+    ],
+    "want": [
+     320,
+     240
+    ]
+   },
+   "mismatched": 0,
+   "by_element": {},
+   "first": null,
+   "verdict": "pass",
+   "capture": "pci-closed.png"
+  }
+ ],
+ "elf_sha256": "ddb41df88f855da3e86705ba8f110be7267702669ea597372d6b3f360181a148",
+ "argv": [
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off,highmem=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "256M",
+  "-nodefaults",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-display",
+  "none",
+  "-serial",
+  "stdio",
+  "-monitor",
+  "none",
+  "-qmp",
+  "unix:/tmp/x011-pw70ykx_/qmp.sock,server=on,wait=off",
+  "-device",
+  "virtio-gpu-pci,xres=320,yres=240",
+  "-kernel",
+  "build/x011/aarch64-unknown-none-softfloat/release/tirol-readback-guest"
+ ],
+ "protocol": "ok",
+ "seconds": 0.08,
+ "verdict": "pass"
+}

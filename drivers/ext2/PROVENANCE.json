@@ -1,0 +1,31 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-ext2-probe",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-kernel",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer",
+        "Tirol F09 contributors (guest setup)"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "GitHub and GitHub Actions",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original Rust using ext2 public layout facts. Guest setup adapted from drivers/virtio/src/guest.rs. Reuses F09 entry.S, link.ld and BlockIo. QEMU and e2fsprogs used as host tools only. See README.md for references."
+    }
+  ]
+}

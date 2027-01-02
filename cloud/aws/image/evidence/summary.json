@@ -1,0 +1,22 @@
+{
+ "negative-no-gpt": {
+  "result": "pass",
+  "t0": "boot_failure boot_timeout"
+ },
+ "positive": {
+  "conventional_kib": 1011508,
+  "descriptors": 35,
+  "digest": "0x9b448faf307eae8c",
+  "ebs_attempts": 1,
+  "elapsed_s": 5.95,
+  "image_sha256": "03bcb1f8b9a38d6c0cdfdf08389f058eb283b5d4ce08752f31fa2047eba3c1d6",
+  "map_key": "0xfa1",
+  "oem": "BOCHS",
+  "ram_kib": 1048576,
+  "result": "pass",
+  "rsdp": "0x7cb43018",
+  "system_table": "0x7ffd0018",
+  "t0": "pass pass",
+  "xsdt": "0x7cb43f18"
+ }
+}

@@ -21,6 +21,9 @@ tirol-traps = { path = "../../traps" }
 break-fp = []
 break-tls = []
 break-gpr = []
+# A07-1 negative controls, inside A07's IRQ path.
+a07-break-irq-hook = ["tirol-traps/break-irq-hook"]
+a07-break-irq-frame = ["tirol-traps/break-irq-frame"]
 
 [profile.dev]
 panic = "abort"

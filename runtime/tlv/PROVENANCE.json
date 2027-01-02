@@ -26,7 +26,7 @@
     "The thunk's preserved-register set (all but x0, x16, x17, x30, flags) is observed from clang's arm64-apple-macos12 code generation (evidence/abi-probe.s), not from Apple documentation.",
     "The TSD keys (0x70-0x7f for images, 0x80 for the destructor list) and the TLVB blob are Tirol choices, not Darwin's."
    ],
-   "notes": "Rust planner (ttlv), freestanding C + arm64 assembly guest runtime, bare-metal QEMU test harness (test configuration only), Python check tools, golden transcript and original synthetic Mach-O fixtures built in tests/plan.rs. evidence/abi-probe.s is clang output from evidence/abi-probe.c. jq-1.8.2-macos-arm64 (MIT) is fetched at check time by research/targets/acquire.sh into build/ and never committed."
+   "notes": "Rust planner (ttlv), freestanding C + arm64 assembly guest runtime, bare-metal QEMU test harness (test configuration only; k01/ links kernel/traps, kernel/pthread and kernel/threads by path, and its GICv3/timer setup follows kernel/threads/qemu), Python check tools, golden transcript and original synthetic Mach-O fixtures built in tests/plan.rs. evidence/abi-probe.s is clang output from evidence/abi-probe.c. jq-1.8.2-macos-arm64 (MIT) is fetched at check time by research/targets/acquire.sh into build/ and never committed."
   }
  ]
 }

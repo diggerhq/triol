@@ -1,0 +1,26 @@
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 256M -display none -nodefaults -no-reboot -serial stdio -monitor none -global virtio-mmio.force-legacy=false -netdev hubport,id=client,hubid=0 -device virtio-net-device,netdev=client,mac=52:54:00:88:00:02 -netdev hubport,id=fixture,hubid=0 -device virtio-net-device,netdev=fixture,mac=52:54:00:88:00:01 -kernel target/neg/aarch64-unknown-none-softfloat/release/tirol-net-qemu
+K06Q BEGIN processes share one address space (MMU off); descriptor tables are separate
+K06U unix stream ping/pong ok
+K06Q CASE unix_stream PASS 200=Exit(0) 201=Exit(0)
+K06U fd passing: file and socket ok
+K06Q CASE unix_fdpass PASS 210=Exit(0) 211=Exit(0)
+K06U tcp v4 loopback 40000 bytes ok
+K06Q CASE tcp4_loopback PASS 220=Exit(0) 221=Exit(0)
+K06U tcp v6 loopback 40000 bytes ok
+K06Q CASE tcp6_loopback PASS 230=Exit(0) 231=Exit(0)
+K06U udp loopback ok
+K06Q CASE udp_loopback PASS 240=Exit(0) 241=Exit(0)
+K06U dns fixture.tirol.test = 10.0.88.1 via 10.0.88.1:53
+K06Q CASE dns_segment PASS 250=Exit(0)
+K06U route: RTM_GET 10.0.88.1 -> en0; iflist lo0 en0
+K06Q CASE route PASS 260=Exit(0)
+K06U FAIL survived the write: Err(32)
+K06Q CASE sigpipe FAIL 270=Exit(1)
+K06Q SIGNAL 280 13
+K06Q CASE nosigpipe FAIL 280=Signal(13)
+T0 UNSUPPORTED 290 connectx
+K06Q CASE unsupported_connectx PASS 290=Trap("connectx")
+T0 UNSUPPORTED 300 tcp_segment
+K06Q CASE unsupported_tcp_segment PASS 300=Trap("tcp_segment")
+K06Q FAIL
+# wall 1.1s

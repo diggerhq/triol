@@ -1,0 +1,37 @@
+# U12-1 host run, 2027-01-01T11:58:13Z, Linux x86_64, cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Python 3.12.3, upstream lzfse 1.0 (nixpkgs)
+# plain: frameworks/AppKit/asset-codecs/check.sh
+ce3161724a1160f3fb9fb6fbc703e9a2376f3f5c197b5c248eb592f1e49fe9f4  tests/vectors.json
+75b7ca82bc3ef6d8ce440bafa0b2b555532b2b9a2b14cabf1639dbc76f20d933  zip corpus inputs
+pixels GA8 vectors=2 mismatches=0
+pixels GA16 vectors=2 mismatches=0
+pixels RGBW vectors=3 mismatches=0
+zip cases=280 fails=0
+negative zip truncations=24447 rejected=24447 flips=195576 rejected=192915 undetected_different_output=0
+negative zip named=6 mismatches=0
+mutant_swap pixels GA8 vectors=2 mismatches=4
+mutant_swap pixels GA16 vectors=2 mismatches=4
+mutant_swap pixels RGBW vectors=3 mismatches=6
+roundtrip cases=137 fails=0 bytes=11193847 raw_lzvn_streams=18 blocks bvx2=107 bvxn=18 bvx-=52 other=0 corpus_fnv=e0d1acac41951f43
+negative named cases=12 mismatches=0
+negative lzfse truncations=30806 rejected=30806 flips=246448 rejected=65241 same_output=362 undetected_different_output=180845 errors: truncated=31672 bad_magic=1633 corrupt=52822 bad_distance=3685 output_overflow=383 size_mismatch=5852
+negative lzvn truncations=1588 rejected=1588 flips=12704 rejected=3871 same_output=90 undetected_different_output=8743 errors: truncated=1638 corrupt=1200 bad_distance=1579 output_overflow=1042
+U12-1 PASS
+# sanitized: CFLAGS='-fsanitize=address,undefined -fno-sanitize-recover=all -O1' frameworks/AppKit/asset-codecs/check.sh
+ce3161724a1160f3fb9fb6fbc703e9a2376f3f5c197b5c248eb592f1e49fe9f4  tests/vectors.json
+75b7ca82bc3ef6d8ce440bafa0b2b555532b2b9a2b14cabf1639dbc76f20d933  zip corpus inputs
+pixels GA8 vectors=2 mismatches=0
+pixels GA16 vectors=2 mismatches=0
+pixels RGBW vectors=3 mismatches=0
+zip cases=280 fails=0
+negative zip truncations=24447 rejected=24447 flips=195576 rejected=192915 undetected_different_output=0
+negative zip named=6 mismatches=0
+mutant_swap pixels GA8 vectors=2 mismatches=4
+mutant_swap pixels GA16 vectors=2 mismatches=4
+mutant_swap pixels RGBW vectors=3 mismatches=6
+roundtrip cases=137 fails=0 bytes=11193847 raw_lzvn_streams=18 blocks bvx2=107 bvxn=18 bvx-=52 other=0 corpus_fnv=e0d1acac41951f43
+negative named cases=12 mismatches=0
+negative lzfse truncations=30806 rejected=30806 flips=246448 rejected=65241 same_output=362 undetected_different_output=180845 errors: truncated=31672 bad_magic=1633 corrupt=52822 bad_distance=3685 output_overflow=383 size_mismatch=5852
+negative lzvn truncations=1588 rejected=1588 flips=12704 rejected=3871 same_output=90 undetected_different_output=8743 errors: truncated=1638 corrupt=1200 bad_distance=1579 output_overflow=1042
+U12-1 PASS
+# clang: CC=clang frameworks/AppKit/asset-codecs/check.sh (clang version 19.1.7), output identical to gcc
+U12-1 PASS

@@ -1,0 +1,41 @@
+{
+ "first_divergent_checkpoint": null,
+ "grade": {
+  "captures": [
+   {
+    "ax": "pass",
+    "ax_diffs": [],
+    "capture": "initial",
+    "failed_regions": [],
+    "pixels": "pass",
+    "summary": "PASS"
+   },
+   {
+    "ax": "pass",
+    "ax_diffs": [],
+    "capture": "filled",
+    "failed_regions": [],
+    "pixels": "pass",
+    "summary": "PASS"
+   },
+   {
+    "ax": "pass",
+    "ax_diffs": [],
+    "capture": "done",
+    "failed_regions": [],
+    "pixels": "pass",
+    "summary": "PASS"
+   }
+  ],
+  "problems": [],
+  "status": "pass",
+  "v": 0
+ },
+ "outcome_differs": [],
+ "skipped": [
+  null,
+  null
+ ],
+ "status": "pass",
+ "v": 0
+}

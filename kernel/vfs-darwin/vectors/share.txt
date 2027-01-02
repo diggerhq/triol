@@ -1,0 +1,26 @@
+# Host share over virtio-fs at /Volumes/host: case-insensitive, read-only (check_share.py).
+# The host fixture: Hello.txt (0644, quarantine xattr), Docs/ (0755) with Notes.md (0600),
+# and an NFC-named file caf\xc3\xa9 (0644).
+tag
+ls /Volumes/host
+stat /Volumes/host/Hello.txt
+cat /Volumes/HOST/hello.TXT
+same /Volumes/host/HELLO.txt /Volumes/host/Hello.txt
+stat /Volumes/host/docs
+ls /Volumes/host/DOCS
+cat /Volumes/host/docs/notes.MD
+same /Volumes/host/cafe\xcc\x81 /Volumes/host/caf\xc3\xa9
+cat /Volumes/host/CAFE\xcc\x81
+lsx /Volumes/host/hello.txt
+getx /Volumes/host/Hello.txt com.apple.quarantine
+getx /Volumes/host/Hello.txt com.apple.FinderInfo
+cat /Volumes/host/missing.txt
+cat /Volumes/host/Docs/Notes.md/x
+cat /Volumes/other/Hello.txt
+statfs /Volumes/host
+# The share is read-only: every write is refused.
+file /Volumes/host/new.txt
+mkdir /Volumes/host/NewDir
+setx /Volumes/host/Hello.txt com.apple.quarantine x
+# An equal name that exists already is EEXIST before the host is asked.
+file /Volumes/host/HELLO.TXT

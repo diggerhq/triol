@@ -230,7 +230,10 @@ fn privileged_aborts_panic() {
         classify(12, esr(ec::SVC32, 0)),
         Class::KernelPanic(PanicReason::Aarch32)
     );
-    for v in [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15] {
+    // Every async slot but EL0 AArch64 IRQ (9) panics; see el0_irq_* tests.
+    assert_eq!(classify(9, 0), Class::UserIrq);
+    assert_eq!(classify(9, esr(ec::SVC64, 0)), Class::UserIrq);
+    for v in [1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15] {
         assert_eq!(
             classify(v, 0),
             Class::KernelPanic(PanicReason::UnexpectedAsync),
@@ -347,6 +350,8 @@ fn outcome_encoding_is_exact() {
         Outcome::Unsupported(Unsupported::FpSimd),
         Outcome::Unsupported(Unsupported::Call(0x16)),
         Outcome::Unsupported(Unsupported::Ec(0x3f)),
+        Outcome::Unsupported(Unsupported::Irq(30)),
+        Outcome::Unsupported(Unsupported::Irq(1023)),
         Outcome::KernelPanic,
     ];
     for o in cases {
@@ -422,5 +427,208 @@ fn test_vector_json_agrees_with_code() {
     want.push(format!("\"x\": [{}]", xs.join(", ")));
     for w in want {
         assert!(text.contains(&w), "vector file lacks {w}");
+    }
+}
+
+// ---- EL0 IRQs (A07-1) ------------------------------------------------------
+
+const LOWER_IRQ: u64 = 9;
+const TIMER_PPI: u32 = 30;
+
+/// Interrupt controller double: a queue of INTIDs to acknowledge, and a log.
+struct Gic {
+    pending: Vec<u32>,
+    log: Vec<String>,
+}
+
+impl Gic {
+    fn with(intid: u32) -> Self {
+        Self {
+            pending: vec![intid],
+            log: vec![],
+        }
+    }
+}
+
+impl IrqController for Gic {
+    fn ack(&mut self) -> u32 {
+        let i = self.pending.pop().unwrap_or(1023);
+        self.log.push(format!("ack {i}"));
+        i
+    }
+    fn eoi(&mut self, intid: u32) {
+        self.log.push(format!("eoi {intid}"));
+    }
+}
+
+/// Scheduler double: on each tick, swap the frame for the other thread's.
+struct Sched {
+    other: TrapFrame,
+    ticks: Vec<u32>,
+    reply: Outcome,
+    spsr: Option<u64>,
+}
+
+impl Supervisor for Sched {
+    fn user_svc(&mut self, _: &mut TrapFrame, _: u16) -> Outcome {
+        unreachable!("no SVC in these tests")
+    }
+    fn user_irq(&mut self, frame: &mut TrapFrame, intid: u32) -> Outcome {
+        self.ticks.push(intid);
+        core::mem::swap(frame, &mut self.other);
+        if let Some(s) = self.spsr {
+            frame.spsr_el1 = s;
+        }
+        self.reply
+    }
+    fn kernel_panic(&mut self, _: &TrapContext, _: PanicReason) {}
+}
+
+fn other_thread() -> TrapFrame {
+    let mut f = TrapFrame::new_user(0x2000_0000, 0x3000_0000);
+    for (i, x) in f.x.iter_mut().enumerate() {
+        *x = 0xb0b0_0000 + i as u64;
+    }
+    f.spsr_el1 |= frame::SPSR_C;
+    f
+}
+
+fn sched() -> Sched {
+    Sched {
+        other: other_thread(),
+        ticks: vec![],
+        reply: Outcome::Resume,
+        spsr: None,
+    }
+}
+
+#[test]
+fn el0_timer_irq_calls_hook_and_keeps_its_frame() {
+    let mut s = sched();
+    let mut g = Gic::with(TIMER_PPI);
+    let mut c = ctx(LOWER_IRQ, 0);
+    let first = c.frame;
+    assert_eq!(handle_with(&mut c, &mut s, &mut g), Outcome::Resume);
+    assert_eq!(s.ticks, [TIMER_PPI]);
+    // The replacement is what erets; the interrupted frame went to the hook.
+    assert_eq!(c.frame, other_thread());
+    assert_eq!(s.other, first);
+    // Acknowledged before the hook, ended once after it.
+    assert_eq!(g.log, ["ack 30", "eoi 30"]);
+}
+
+#[test]
+fn el0_irq_routes_any_intid() {
+    let mut s = sched();
+    let mut g = Gic::with(33);
+    let mut c = ctx(LOWER_IRQ, 0);
+    assert_eq!(handle_with(&mut c, &mut s, &mut g), Outcome::Resume);
+    assert_eq!(s.ticks, [33]);
+    assert_eq!(g.log, ["ack 33", "eoi 33"]);
+}
+
+#[test]
+fn spurious_el0_irq_resumes_unchanged_without_hook_or_eoi() {
+    for special in 1020..=1023 {
+        let mut s = sched();
+        let mut g = Gic::with(special);
+        let mut c = ctx(LOWER_IRQ, 0);
+        let before = c.frame;
+        assert_eq!(handle_with(&mut c, &mut s, &mut g), Outcome::Resume);
+        assert!(s.ticks.is_empty());
+        assert_eq!(c.frame, before);
+        assert_eq!(g.log, [format!("ack {special}")]);
+    }
+}
+
+#[test]
+fn el0_irq_replacement_into_el1_or_masked_is_refused() {
+    for spsr in [0x5, 0x10, 1 << 7, 1 << 21] {
+        let mut s = Sched {
+            spsr: Some(spsr),
+            ..sched()
+        };
+        let mut g = Gic::with(TIMER_PPI);
+        let mut c = ctx(LOWER_IRQ, 0);
+        assert_eq!(
+            handle_with(&mut c, &mut s, &mut g),
+            Outcome::KernelPanic,
+            "spsr {spsr:#x}"
+        );
+        // Still ended: the panic path must not leave the GIC active.
+        assert_eq!(g.log, ["ack 30", "eoi 30"]);
+    }
+}
+
+#[test]
+fn el0_irq_hook_may_end_the_run() {
+    let mut s = Sched {
+        reply: Outcome::Exit(3),
+        ..sched()
+    };
+    let mut g = Gic::with(TIMER_PPI);
+    let mut c = ctx(LOWER_IRQ, 0);
+    assert_eq!(handle_with(&mut c, &mut s, &mut g), Outcome::Exit(3));
+    assert_eq!(g.log, ["ack 30", "eoi 30"]);
+}
+
+#[test]
+fn el0_irq_without_hook_or_controller_is_unsupported() {
+    // Supervisor without user_irq: default reports the INTID.
+    let mut d = Double::default();
+    let mut g = Gic::with(TIMER_PPI);
+    let mut c = ctx(LOWER_IRQ, 0);
+    assert_eq!(
+        handle_with(&mut c, &mut d, &mut g),
+        Outcome::Unsupported(Unsupported::Irq(30))
+    );
+    assert_eq!(g.log, ["ack 30", "eoi 30"]);
+    // No controller (plain `handle`): nothing can be acknowledged.
+    let mut s = sched();
+    let mut c = ctx(LOWER_IRQ, 0);
+    assert_eq!(
+        handle(&mut c, &mut s),
+        Outcome::Unsupported(Unsupported::Irq(1023))
+    );
+    assert!(s.ticks.is_empty());
+}
+
+#[test]
+fn irq_hook_wrapper_prefers_the_registered_hook() {
+    fn hook(f: &mut TrapFrame, intid: u32) -> Outcome {
+        f.x[0] = u64::from(intid) + 1;
+        Outcome::Resume
+    }
+    let mut d = Double::default();
+    let mut g = Gic::with(TIMER_PPI);
+    let mut c = ctx(LOWER_IRQ, 0);
+    let mut w = WithIrq {
+        sup: &mut d,
+        hook: Some(hook),
+    };
+    assert_eq!(handle_with(&mut c, &mut w, &mut g), Outcome::Resume);
+    assert_eq!(c.frame.x[0], 31);
+    // Without a hook the wrapped supervisor's answer stands.
+    let mut g = Gic::with(TIMER_PPI);
+    let mut c = ctx(LOWER_IRQ, 0);
+    let mut w = WithIrq {
+        sup: &mut d,
+        hook: None,
+    };
+    assert_eq!(
+        handle_with(&mut c, &mut w, &mut g),
+        Outcome::Unsupported(Unsupported::Irq(30))
+    );
+}
+
+#[test]
+fn kernel_irqs_still_panic_with_a_controller() {
+    for v in [1, 5] {
+        let mut s = sched();
+        let mut g = Gic::with(TIMER_PPI);
+        let mut c = ctx(v, 0);
+        assert_eq!(handle_with(&mut c, &mut s, &mut g), Outcome::KernelPanic);
+        assert!(s.ticks.is_empty());
+        assert!(g.log.is_empty(), "kernel IRQ must not be acknowledged");
     }
 }

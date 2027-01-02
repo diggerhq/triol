@@ -10,18 +10,10 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use tirol_link_plan::Request;
+pub use tirol_linker::LinkProfile;
 use tirol_linker::{LoadError, Mapped, Program};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 use tirol_traps::TrapFrame;
-
-/// Load commands C05 accepts on top of C03's measured list: LC_DYSYMTAB (0xb). ld64.lld
-/// emits it in every image; it only indexes LC_SYMTAB for symbolication and for the
-/// indirect symbol table of stubs, and A12 resolves every bind from the dyld info
-/// opcodes, so no loading step reads it. Filed for C03 to measure and adopt; until then
-/// C05 drops it from the plan's ignored list before calling `load`, and nothing else.
-/// LC_CODE_SIGNATURE (0x1d): K08 (kernel/codesign) parses and verifies the signature
-/// and checks page hashes on map; loading only needs the bytes to stay in __LINKEDIT.
-pub const C05_EXTRA_IGNORED: &[u32] = &[0xb, 0x1d];
 
 pub const EXIT_IMAGE: &str = "/usr/lib/libSystem.B.dylib";
 pub const EXIT_SYMBOL: &str = "_exit";
@@ -91,6 +83,69 @@ pub fn launch<const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Launched, StartError> {
+    launch_inner(
+        LinkProfile::Strict,
+        store,
+        req,
+        space,
+        frames,
+        mem,
+        hw,
+        None,
+    )
+    .map(|(task, _)| task)
+}
+/// Select a dependency profile. Signed images remain refused.
+pub fn launch_with_profile<const P: usize>(
+    profile: LinkProfile,
+    store: &GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Launched, StartError> {
+    launch_inner(profile, store, req, space, frames, mem, hw, None).map(|(task, _)| task)
+}
+pub use tirol_linker::{CsopsError, Identity, PageVerdict, Pending, Report, TaskSlot};
+/// K08 preflight for the aliases profile. Retain main task state for the caller.
+pub fn launch_verified_aliases<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: &mut Report,
+) -> Result<(Launched, Pending<'a>), StartError> {
+    *report = Report::default();
+    let (task, pending) = launch_inner(
+        LinkProfile::Aliases,
+        store,
+        req,
+        space,
+        frames,
+        mem,
+        hw,
+        Some(report),
+    )?;
+    Ok((
+        task,
+        pending.ok_or(StartError::Layout {
+            why: "missing enforcement state".to_string(),
+        })?,
+    ))
+}
+fn launch_inner<'a, const P: usize>(
+    profile: LinkProfile,
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: Option<&mut Report>,
+) -> Result<(Launched, Option<Pending<'a>>), StartError> {
     let page = space.granule().size();
     let mem_err = |op: &'static str| move |e| StartError::Memory { op, err: e };
     for (what, va) in [
@@ -108,23 +163,34 @@ pub fn launch<const P: usize>(
     }
 
     // 1. Plan; the interpreter is resolved before anything is mapped.
-    let mut plan = tirol_link_plan::plan(
-        store,
-        &Request {
-            main: req.main,
-            slides: req.slides,
-        },
-    )
-    .map_err(|e| StartError::Load(LoadError::Plan(e)))?;
+    let request = Request {
+        main: req.main,
+        slides: req.slides,
+    };
+    let verified_aliases = profile == LinkProfile::Aliases && report.is_some();
+    let (plan, resolved_exit) = if verified_aliases {
+        tirol_linker::plan_aliases_with_function(store, &request, EXIT_IMAGE, EXIT_SYMBOL)
+            .map_err(StartError::Load)?
+    } else {
+        (
+            profile
+                .plan(store, &request)
+                .map_err(|e| StartError::Load(LoadError::Plan(e)))?,
+            None,
+        )
+    };
     let ie = interp::resolve(plan.dylinker.as_deref(), store)?;
     let shape = interp::shape(ie)?;
-    for im in plan.images.iter_mut() {
-        im.ignored.retain(|c| !C05_EXTRA_IGNORED.contains(c));
-    }
-
     // 2. Program images, fixups applied (C03).
-    let program =
-        tirol_linker::load(&plan, store, space, frames, mem, hw).map_err(StartError::Load)?;
+    let (program, pending) = match report {
+        Some(out) => tirol_linker::load_c05_enforced_profile(
+            profile, &plan, store, space, frames, mem, hw, out,
+        )
+        .map(|(program, pending)| (program, Some(pending))),
+        None => tirol_linker::load_c05_profile(profile, &plan, store, space, frames, mem, hw)
+            .map(|program| (program, None)),
+    }
+    .map_err(StartError::Load)?;
 
     // 3. Interpreter, mapped on its own at its own slide.
     let mut interp_mapped = Vec::new();
@@ -167,7 +233,9 @@ pub fn launch<const P: usize>(
     let interp_entry = interp_base + shape.entry_off;
 
     // 4. Exit: `_exit` of libSystem when it is loaded, else the startup's raw exit.
-    let exit_pc = if program.images.iter().any(|l| l.path == EXIT_IMAGE) {
+    let exit_pc = if let Some(pc) = resolved_exit {
+        pc
+    } else if program.images.iter().any(|l| l.path == EXIT_IMAGE) {
         program
             .lookup(store, EXIT_IMAGE, EXIT_SYMBOL)
             .map_err(StartError::Load)?
@@ -214,10 +282,21 @@ pub fn launch<const P: usize>(
             Perm::RW,
         )
         .map_err(mem_err("stack map"))?;
-    let apple = alloc::vec![
+    let mut apple = alloc::vec![
         format!("executable_path={}", req.main),
         format!("tirol_store=0x{:x}", req.store_va),
     ];
+    if verified_aliases {
+        // pthread uses the guard-inclusive reservation to track the stack
+        // allocation, but reports only the usable bytes as its stack size.
+        apple.push(format!(
+            "main_stack={:#x},{:#x},{:#x},{:#x}",
+            req.stack_top,
+            req.stack_size,
+            guard.0,
+            req.stack_top - guard.0
+        ));
+    }
     let apple_ref: Vec<&str> = apple.iter().map(|s| s.as_str()).collect();
     let block = stack::build(req.stack_top, req.args, req.env, &apple_ref)?;
     if block.sp < stack_lo + page {
@@ -234,7 +313,7 @@ pub fn launch<const P: usize>(
     let main = &program.images[0];
     let inits: Vec<u64> = program.init_order.iter().map(|&(_, pc)| pc).collect();
     let images: Vec<(u64, u64)> = program.images.iter().map(|l| (l.base, l.slide)).collect();
-    let h = Handoff {
+    let mut h = Handoff {
         page_size: page,
         main_header: main.base,
         main_entry: program.entry_pc,
@@ -248,10 +327,39 @@ pub fn launch<const P: usize>(
         main_path: req.main,
         interp_path: &ie.path,
     }
-    .encode()
+    .encode_with_tlv(&crate::tlv::registrations(
+        &plan,
+        &program,
+        store,
+        verified_aliases.then_some(&request),
+    )?)
     .ok_or(StartError::Layout {
         why: "handoff does not fit one page".to_string(),
     })?;
+    if verified_aliases {
+        if let Some(lookup) =
+            crate::dyld::extend(&mut h, &plan, store, page, &request, |va, width| {
+                let mut bytes = [0; 8];
+                space.copy_in(mem, va, &mut bytes[..width]).ok()?;
+                Some(u64::from_le_bytes(bytes))
+            })?
+        {
+            let mut current = [0; 8];
+            space
+                .copy_in(mem, lookup.slot, &mut current)
+                .map_err(mem_err("libdyld lookup slot"))?;
+            if current != [0; 8] {
+                return Err(StartError::Layout {
+                    why: "occupied libdyld lookup slot".into(),
+                });
+            }
+            if let Some(cell) = lookup.header_cell {
+                space
+                    .kernel_write(mem, hw, cell, &main.base.to_le_bytes())
+                    .map_err(mem_err("libdyld program header"))?;
+            }
+        }
+    }
     space
         .map_zeroed(frames, mem, hw, req.handoff_va, page, Perm::R, Perm::R)
         .map_err(mem_err("handoff map"))?;
@@ -259,24 +367,27 @@ pub fn launch<const P: usize>(
         .kernel_write(mem, hw, req.handoff_va, &h)
         .map_err(mem_err("handoff copy"))?;
 
-    Ok(Launched {
-        program,
-        interp_path: ie.path.clone(),
-        interp_base,
-        interp_mapped,
-        exit_pc,
-        store: (req.store_va, blob.len() as u64),
-        handoff: (req.handoff_va, h.len() as u64),
-        stack: (stack_lo, req.stack_top),
-        guard,
-        apple,
-        entry: Entry {
-            pc: interp_entry,
-            sp: block.sp,
-            x0: req.handoff_va,
-            spsr: ENTRY_SPSR,
+    Ok((
+        Launched {
+            program,
+            interp_path: ie.path.clone(),
+            interp_base,
+            interp_mapped,
+            exit_pc,
+            store: (req.store_va, blob.len() as u64),
+            handoff: (req.handoff_va, h.len() as u64),
+            stack: (stack_lo, req.stack_top),
+            guard,
+            apple,
+            entry: Entry {
+                pc: interp_entry,
+                sp: block.sp,
+                x0: req.handoff_va,
+                spsr: ENTRY_SPSR,
+            },
         },
-    })
+        pending,
+    ))
 }
 
 /// Prepare a protected launch. Resolve the guard in the actual slid libSystem,
@@ -291,7 +402,48 @@ pub fn launch_protected<const P: usize>(
     hw: &mut impl HwSink,
     initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
 ) -> Result<Launched, StartError> {
-    let task = launch(store, req, space, frames, mem, hw)?;
+    protected_inner(store, req, space, frames, mem, hw, initialize, None).map(|(task, _)| task)
+}
+pub fn launch_protected_enforced<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
+    report: &mut Report,
+) -> Result<(Launched, Pending<'a>), StartError> {
+    *report = Report::default();
+    let (task, pending) =
+        protected_inner(store, req, space, frames, mem, hw, initialize, Some(report))?;
+    Ok((
+        task,
+        pending.ok_or(StartError::Layout {
+            why: "missing enforcement state".to_string(),
+        })?,
+    ))
+}
+fn protected_inner<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
+    report: Option<&mut Report>,
+) -> Result<(Launched, Option<Pending<'a>>), StartError> {
+    let (task, pending) = launch_inner(
+        LinkProfile::Strict,
+        store,
+        req,
+        space,
+        frames,
+        mem,
+        hw,
+        report,
+    )?;
     let va = task
         .program
         .lookup(store, EXIT_IMAGE, "___stack_chk_guard")
@@ -333,5 +485,5 @@ pub fn launch_protected<const P: usize>(
     if bytes != guard.to_le_bytes() {
         return Err(invalid());
     }
-    Ok(task)
+    Ok((task, pending))
 }

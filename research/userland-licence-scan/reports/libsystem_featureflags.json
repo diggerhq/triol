@@ -1,0 +1,47 @@
+{
+"compiled": [
+"feature.c"
+],
+"compiled_counts": {
+"GPL-3.0-or-later": 1
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_featureflags.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"feature.c": [
+"GPL-3.0-or-later",
+"licence-text"
+]
+},
+"fork": "libsystem_featureflags",
+"governing": {
+"LICENSE": "GPL-3.0-only"
+},
+"kind": "darling-tree",
+"path": "src/libsystem_featureflags",
+"revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"AGPL-3.0-or-later": 1,
+"GPL-3.0-or-later": 1
+},
+"stock_differences": {
+"CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"GPL-3.0-only": 1,
+"GPL-3.0-or-later": 1
+},
+"tree_sha256": "6b1529c4350b1b5433ff54df8504105192dbdefa55b1c449d6a80f1b20f0b132",
+"url": "https://github.com/darlinghq/darling",
+"v": 0
+}

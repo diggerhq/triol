@@ -1,0 +1,7 @@
+NETVSC start az07
+NETVSC probe no-hyperv
+T0 UNSUPPORTED netvsc hyperv_absent
+NETVSC rndis bad=bad_data_bounds
+NETVSC rndis good=Ok(Packet { off: 2092, len: 60 })
+NETVSC rndis-drop-then-receive pass
+NETVSC end

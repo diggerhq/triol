@@ -1,0 +1,62 @@
+# U04-2 UAX #14 pair vectors. Original cases, one or more per rule, written
+# from the rule text of UAX #14 (Unicode 15.0 numbering), not copied from
+# LineBreakTest.txt. Format: name, then scalars (hex) separated by the
+# action before the next scalar: x no break, / break allowed, ! mandatory.
+# The final / is the break at end of text (LB3). LB2 (no break at start)
+# is implicit.
+LB4-bk              0061 x 2028 ! 0062 /
+LB5-crlf            0061 x 000D x 000A ! 0062 /
+LB5-lone-cr         0061 x 000D ! 0062 /
+LB5-nl              0061 x 0085 ! 0062 /
+LB6-lf-at-end       0020 x 000A /
+LB7-sp              0061 x 0020 / 0062 /
+LB7-zw              0061 x 200B / 0062 /
+LB8-zw-sp           200B x 0020 x 0020 / 0061 /
+LB8-before-LB13     200B / 0029 /
+LB8a-zwj            4E00 x 200D x 4E00 /
+LB9-cm-keeps-op     0028 x 0301 x 4E00 /
+LB9-zwj-emoji       1F466 x 200D x 1F466 /
+LB10-cm-after-sp    0061 x 0020 / 0301 x 0062 /
+LB11-wj             4E00 x 2060 x 4E00 /
+LB12-gl-id          4E00 x 00A0 x 4E00 /
+LB12-nbsp-word      0061 x 00A0 x 0062 /
+LB12-nb-hyphen      0031 x 2011 x 0032 /
+LB12a-sp-gl         0061 x 0020 / 00A0 x 0062 /
+LB12a-ba-gl         0061 x 2010 / 00A0 x 0062 /
+LB13-ex             4E00 x 0021 /
+LB13-cl             4E00 x 3002 /
+LB13-is             4E00 x 002C / 4E00 /
+LB14-op-sp          0028 x 0020 x 4E00 /
+LB15-qu-sp-op       0022 x 0020 x 0028 x 0061 x 0029 x 0022 /
+LB16-cp-sp-ns       0029 x 0020 x 3005 /
+LB17-b2-sp-b2       2014 x 0020 x 2014 /
+LB18-sp             4E00 x 0020 / 0028 x 4E00 /
+LB19-qu             4E00 x 0022 x 4E00 /
+LB20-cb             0061 / FFFC / 0062 /
+LB21-hy             0061 x 002D / 0062 /
+LB21-ns             4E00 x 3041 / 3042 /
+LB21-bb             00B4 x 0061 /
+LB21a-hl-hy         05D0 x 002D x 05D1 /
+LB21b-sy-hl         002F x 05D0 /
+LB22-in             0061 x 2026 / 4E00 x 2026 /
+LB23-al-nu          0061 x 0031 x 0062 /
+LB23a-pr-id         0024 x 4E00 x 0025 /
+LB24-pr-al          0024 x 0061 x 0025 /
+LB25-number         0024 x 0031 x 0030 x 002E x 0035 x 0025 /
+LB25-paren          0028 x 0031 x 0029 x 0025 /
+LB25-hy-nu          0020 / 002D x 0035 /
+LB26-jamo           1100 x 1161 x 11A8 /
+LB26-h2-jt          AC00 x 11A8 /
+LB26-h3-jt          AC01 x 11A8 /
+LB26-h2-h2          AC00 / AC00 /
+LB27-hangul-po      0024 x AC00 x 0025 /
+LB28-al-al          0061 x 0062 /
+LB29-is-al          0061 x 002E x 0062 /
+LB30-op-cp          0061 x 0028 x 0062 x 0029 x 0063 /
+LB30-wide-brackets  0061 / FF08 x 0062 x FF09 / 0063 /
+LB30a-ri-pairs      1F1E6 x 1F1E8 / 1F1E6 x 1F1E8 /
+LB30a-ri-odd        1F1E6 x 1F1E8 / 1F1E6 /
+LB30b-eb-em         1F466 x 1F3FB /
+LB30b-id-em         4E00 / 1F3FB /
+LB31-id-id          4E00 / 4E00 /
+kana-small          3042 x 3063 / 3066 /

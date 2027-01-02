@@ -191,7 +191,29 @@ pub fn decode_bind<'a>(
     lazy: bool,
     out: &mut Vec<RawFixup<'a>>,
 ) -> FR<()> {
+    bind_stream(img, b, lazy, false, false, out)
+}
+
+pub(crate) fn decode_weak<'a>(img: &Image<'a>, b: Blob) -> FR<Vec<RawFixup<'a>>> {
+    let mut out = Vec::new();
+    bind_stream(img, b, false, true, false, &mut out)?;
+    Ok(out)
+}
+
+fn bind_stream<'a>(
+    img: &Image<'a>,
+    b: Blob,
+    lazy: bool,
+    coalescing: bool,
+    sized: bool,
+    out: &mut Vec<RawFixup<'a>>,
+) -> FR<()> {
     let s = blob(img, b);
+    // In the opt-in profile, a zero-length ordinary stream has no records.
+    // LC_DYLD_INFO has already validated the full file range.
+    if sized && img.kind == crate::macho::Kind::Dylib && s.is_empty() {
+        return Ok(());
+    }
     let w = "bind opcodes";
     let mut p = 0usize;
     let mut seg: Option<u64> = None;
@@ -205,6 +227,13 @@ pub fn decode_bind<'a>(
         let byte = s[p];
         p += 1;
         let (op, imm) = (byte & 0xf0, byte & 0x0f);
+        // Classic pointer overlays only. No dylib ordinal, import flags,
+        // non-weak definition markers, addends or threaded binding.
+        if coalescing
+            && !matches!(byte, 0 | 0x40 | 0x51 | 0x70..=0x7f | 0x80 | 0x90 | 0xa0 | 0xb0..=0xbf | 0xc0)
+        {
+            return Err(FixupError::Unsupported(Unsupported::WeakCoalescing));
+        }
         let bind_here = |seg: Option<u64>, off: u64, out: &mut Vec<RawFixup<'a>>| -> FR<()> {
             let sg = seg.ok_or(FixupError::Malformed(Malformed {
                 what: "bind before segment set",
@@ -232,6 +261,12 @@ pub fn decode_bind<'a>(
         };
         match op {
             0x00 => {
+                if coalescing && (s[p..].iter().any(|&x| x != 0) || out.is_empty()) {
+                    return Err(FixupError::Malformed(Malformed {
+                        what: "invalid weak bind stream",
+                        at,
+                    }));
+                }
                 if !lazy {
                     return Ok(());
                 }
@@ -272,6 +307,11 @@ pub fn decode_bind<'a>(
             0x80 => off = off.wrapping_add(uleb(s, &mut p, w)?),
             0x90 => {
                 bind_here(seg, off, out)?;
+                // Some ld64 streams end exactly at a complete DO_BIND.
+                // Check the decoded opcode, never just the last raw byte.
+                if sized && byte == 0x90 && p == s.len() && p % 8 == 0 {
+                    return Ok(());
+                }
                 off = off.wrapping_add(PTR);
             }
             0xa0 => {
@@ -316,6 +356,10 @@ const PAGE_START_NONE: u16 = 0xffff;
 const PAGE_START_MULTI: u16 = 0x8000;
 
 pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) -> FR<()> {
+    chained(img, b, out, false)
+}
+
+fn chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>, aliases: bool) -> FR<()> {
     let s = blob(img, b);
     let w = "chained fixups";
     let version = u32_at(s, 0, w)?;
@@ -445,7 +489,20 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
                     }
                 } else {
                     let t = v & 0xf_ffff_ffff;
-                    if (v >> 36) & 0xff != 0 {
+                    if (v >> 44) & 0x7f != 0 {
+                        return Err(FixupError::Malformed(Malformed {
+                            what: "chained rebase reserved bits",
+                            at: file,
+                        }));
+                    }
+                    let high = (v >> 36) & 0xff;
+                    if high != 0
+                        && !(aliases
+                            && high == 0x80
+                            && format == DYLD_CHAINED_PTR_64_OFFSET
+                            && img.kind == crate::macho::Kind::Executable
+                            && !img.is_flat())
+                    {
                         return Err(FixupError::Unsupported(Unsupported::ChainedHigh8));
                     }
                     let target = if format == DYLD_CHAINED_PTR_64_OFFSET {
@@ -453,7 +510,9 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
                     } else {
                         t
                     };
-                    RawKind::Rebase { target }
+                    RawKind::Rebase {
+                        target: target | (high << 56),
+                    }
                 };
                 push(
                     out,
@@ -483,13 +542,17 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
 
 /// All raw fixups of an image, in stream order (rebases, binds, lazy binds) or chain order.
 pub fn decode<'a>(img: &Image<'a>) -> FR<Vec<RawFixup<'a>>> {
+    decode_profile(img, false)
+}
+
+pub(crate) fn decode_profile<'a>(img: &Image<'a>, aliases: bool) -> FR<Vec<RawFixup<'a>>> {
     let mut out = Vec::new();
     if let Some(d) = img.dyld_info {
         decode_rebase(img, d.rebase, &mut out)?;
-        decode_bind(img, d.bind, false, &mut out)?;
+        bind_stream(img, d.bind, false, false, aliases, &mut out)?;
         decode_bind(img, d.lazy_bind, true, &mut out)?;
     } else if let Some(c) = img.chained {
-        decode_chained(img, c, &mut out)?;
+        chained(img, c, &mut out, aliases)?;
     }
     Ok(out)
 }

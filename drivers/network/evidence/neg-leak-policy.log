@@ -1,0 +1,14 @@
+PASS argv-isolated
+PASS no-host-sockets
+PASS guest:default-off
+PASS guest:loopback-request
+PASS guest:loopback-errors
+PASS guest:segment-request
+PASS guest:dns-failures
+PASS guest:segment-timeout
+FAIL guest:denied: FAIL denied destination accepted
+FAIL capture-no-leak: frame 20: ARP for 93.184.216.34; frame 21: ARP for 93.184.216.34; frame 22: ARP for 93.184.216.34
+PASS capture-request
+PASS capture-matches-guest
+PASS argv-guard
+NEGATIVE CAUGHT failed=['guest:denied', 'capture-no-leak']

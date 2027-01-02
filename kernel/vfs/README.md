@@ -8,7 +8,7 @@ its own tree, and `..` at the root is the root.
 
 ```sh
 ./check.sh            # fmt, clippy -D warnings, tests, aarch64-unknown-none-softfloat build, vector pins
-python3 mutants.py    # 28 planted bugs (mostly the Linux behavior) must each fail the tests
+python3 mutants.py    # 31 planted bugs (mostly the Linux behavior) must each fail the tests
 ```
 
 ## How it was built
@@ -46,15 +46,40 @@ or `Error::Console(n)` (fd is a console stream the BSD layer owns).
 - No `getdirentries64` record encoding yet (`for_each_entry` gives names in creation order).
 - Unsupported → `Error::Unsupported`: open flags outside O_ACCMODE/NONBLOCK/APPEND/NOFOLLOW/CREAT/
   TRUNC/EXCL/NOCTTY/DIRECTORY/SYMLINK/CLOEXEC (`open_flags`), other fcntl commands (`fcntl_cmd`),
-  SEEK_HOLE/SEEK_DATA (`seek_hole_data`), writing an O_SYMLINK descriptor (`write_symlink`), F_SETFD
-  on a console fd (`fcntl_console`).
+  SEEK_HOLE/SEEK_DATA (`seek_hole_data`), writing an O_SYMLINK descriptor (`write_symlink`), F_GETFL and F_SETFL
+  on a console fd (`Error::Console`).
 - Not verified on the Mac (project choices): `rmdir /` and `rename /` give EBUSY; creating a file in
   a removed cwd succeeds; hard link count limit (EMLINK at 65535).
 - Capacities: 96 nodes, 128 directory entries, 256 KiB data in 512-byte blocks, 32 KiB per file
   (EFBIG beyond), 64 open file descriptions system-wide (ENFILE), 64 descriptors per process (EMFILE).
   Exhausting nodes, entries or blocks gives ENOSPC and changes nothing.
 
-## Integration (not done here)
+## Shell redirection
+
+A parent and its `fork_proc` child share one VFS and inherited open file descriptions.
+A child can open with `O_CREAT | O_WRONLY | O_TRUNC` or `O_APPEND`, redirect with
+`dup2`, then call `close_on_exec`. Writes remain visible after `exit_proc`.
+When the system open table is full, `ENFILE` leaves the path and its contents intact.
+Saved console descriptors support `F_DUPFD_CLOEXEC`, `F_SETFD` and `F_GETFD`.
+These flags are local to each descriptor and copied at fork. See `tests/limits.rs`.
+
+## Anonymous pipes
+
+`pipe(&mut proc)` returns the lowest two available descriptors, read end first.
+Each pipe reserves one anonymous node, two open descriptions and eight 512-byte
+blocks. The 4096-byte capacity is an F01 harness limit. The separate F06 process
+model uses 16384 bytes. Both keep writes up to 512 bytes atomic. Larger writes
+can return short counts. Aliases from fork and dup keep the same end alive.
+The final writer close lets readers drain queued bytes before EOF. The final
+reader close makes subsequent nonempty writes return EPIPE.
+
+Use `read` and `write` directly for kernel buffers. For guest copyout, check
+`is_pipe` and serialize `pipe_peek`, copyout and `pipe_consume` under the same
+exclusive access. Skip consume if copyout fails. Positioned I/O returns ESPIPE.
+F01 reports EAGAIN when a read or write would block. Scheduling, signal delivery
+and syscall wiring belong to the caller. See `tests/pipes.rs`.
+
+## Integration
 
 B02's task keeps a fixed 3-slot descriptor table for the console; the task owner (B05) embeds one
 `Proc` per task, routes fds ≥ 3 (and any `Error::Console`) accordingly, and calls `exit_proc` on task

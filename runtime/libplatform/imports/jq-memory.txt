@@ -1,0 +1,9 @@
+# The 8 non-malloc memory imports of jq 1.8.2 (runtime/libsystem/inventory/jq-1.8.2-macos-arm64.unresolved.json)
+_bzero
+_memchr
+_memcmp
+_memcpy
+_memmem
+_memmove
+_memset
+_memset_pattern16

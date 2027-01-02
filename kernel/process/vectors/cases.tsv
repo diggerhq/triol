@@ -1,0 +1,25 @@
+# F06 case vector: parent-observable results per case.
+# name	darwin	linux	darwin_source
+# darwin: expected Darwin result, from xnu 9b6e7590 source facts (no Mac capture yet);
+#   tests/vector.rs replays every case through the Rust model and must produce it.
+# linux: tools/host_model.py on the Linux builder (glibc posix_spawn); check.sh compares.
+# A row whose columns differ is a pinned divergence (README, Divergences).
+exit_status	status=0x300	status=0x300	wait.h W_EXITCODE
+exit_wrap	status=0x700	status=0x700	kern_exit.c exit status & 0xff
+signaled	status=0xf	status=0xf	wait.h _WSTATUS
+spawn_enoent	spawn=ENOENT;wait=ECHILD	spawn=ENOENT;wait=ECHILD	kern_exec.c posix_spawn
+spawn_enoexec	spawn=ENOEXEC;wait=ECHILD	spawn=ENOEXEC;wait=ECHILD	kern_exec.c exec_activate_image
+reap_twice	first=0x0;second=ECHILD	first=0x0;second=ECHILD	kern_exit.c wait4
+wnohang_running	wnohang=0;status=0x9	wnohang=0;status=0x9	kern_exit.c wait4 WNOHANG
+kill_zombie	kill=0;status=0x0	kill=0;status=0x0	kern_sig.c kill pzfind
+kill_reaped	kill=ESRCH	kill=ESRCH	kern_sig.c kill
+kill_range	kill=EINVAL;status=0x9	kill=EINVAL;status=0x9	kern_sig.c kill signum >= NSIG
+ignored_by_default	wnohang=0;status=0x9	wnohang=0;status=0x9	signalvar.h sigprop SA_IGNORE
+pipe_eof	read=hi;eof=0;status=0x0	read=hi;eof=0;status=0x0	sys_pipe.c
+sigpipe	status=0xd	status=0xd	sys_pipe.c pipe_write EPIPE + SIGPIPE
+psfa_close_not_open	spawn=EBADF	spawn=ok	kern_exec.c exec_handle_file_actions PSFA_CLOSE
+cloexec_not_inherited	cloexec=no;plain=yes	cloexec=no;plain=yes	kern_exec.c fdt_exec
+dup2_same_fd	child_sees_fd=no	child_sees_fd=yes	kern_exec.c PSFA_DUP2 is dup2
+argv_env	status=0x0	status=0x0	kern_exec.c exec_copyout_strings
+wait_order	order=newer,older	order=older,newer	kern_proc.c pinsertchild LIST_INSERT_HEAD; kern_exit.c wait4
+parent_killed_while_waiting	m=0xf;orphan_reaped_by_reaper=0x9	m=0xf;orphan_reaped_by_reaper=0x9	kern_exit.c proc_reparentlocked

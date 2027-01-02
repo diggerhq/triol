@@ -1,0 +1,19 @@
+{
+ "v": 0,
+ "ticket": "AZ08",
+ "synthetic": {
+  "note": "tools/inputs.py placeholders; vhd.py build --size 64M --file EFI/BOOT/BOOTAA64.EFI=stub.efi --file TIROL/KERNEL.ELF=kernel.elf",
+  "stub_sha256": "e16b1c0cdd332cab5941f5d8ca76ba46802255ed5c4ce7b57cd68f4b8ac1f483",
+  "kernel_sha256": "1cba9b9c84098c9f9d32bf8938772cfe2a03424cc72ae8a6e5726582b6a9602f",
+  "vhd_bytes": 67109376,
+  "vhd_sha256": "0718f9f89d6dc4e6b1d47053bf7b6170ddfb28254976f3af489ede3ed15e5475"
+ },
+ "layout": {
+  "virtual_size_default": 67108864,
+  "gpt": "protective MBR, primary header LBA 1, 128 entries at LBA 2, backup at the end",
+  "esp": "one EF00 partition, LBA 2048 to the last 1 MiB boundary, FAT32, 512-byte clusters, label TIROL ESP",
+  "files": {"EFI/BOOT/BOOTAA64.EFI": "AZ02 stub (kernel/uefi)", "TIROL/KERNEL.ELF": "kernel; the path AZ02's stub opens"},
+  "vhd": "fixed (type 2), footer only, creator 'tirl', timestamp 0, ids derived from sha256 of the inputs"
+ },
+ "refusals": ["size-not-mib-aligned", "dynamic-vhd", "differencing-vhd", "bad-footer-checksum", "no-footer", "length-mismatch", "bad-gpt", "no-protective-mbr", "no-esp", "bad-esp", "esp-too-small", "bad-path"]
+}

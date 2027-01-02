@@ -9,7 +9,7 @@ copied: `tools/record.py` reads a public XNU tag once and writes facts, and
 ```sh
 runtime/libsystem_kernel/check.sh                 # everything; exit 0 = pass
 python3 -I tools/run.py --out build               # generate, build, inspect, round-trip, guest run
-python3 -I tools/mutants.py --out build/mutants   # 6 planted bugs, each must fail
+python3 -I tools/mutants.py --out build/mutants   # 10 planted bugs, each must fail
 python3 -I tools/run.py --out build --write-vectors   # re-pin (review the diff)
 python3 -I tools/record.py --xnu DIR --check      # re-record facts from an XNU checkout, compare
 ```
@@ -23,19 +23,22 @@ library's sha256.
 
 | Part | Count | Shape |
 |---|---|---|
-| BSD stubs | 446 (440 real, 6 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
+| BSD stubs | 446 (444 real, 2 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
 | Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
 | MIG routines | 159 of 203 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-789 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+791 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
 table slots, 61 user trap prototypes, 203 MIG routines and 30 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
 **Naming** follows the rules of Libsyscall's `create-syscalls.pl`, recorded as facts and
 not copied: `NO_SYSCALL_STUB` rows, `__` prefixes, `$NOCANCEL` variants and
 alias takeover. The literal result includes oddities such as `_____sigwait_nocancel`, which
-matches the perl.
+matches the perl. Tirol also exports the public `_gethostuuid` at the existing
+`___gethostuuid` stub for CoreFoundation. Both pointers (UUID buffer and timeout)
+pass through to BSD selector 142. C05 returns ENOSYS until the guest has an
+identity provider. The stub neither supplies a UUID nor reads the host identity.
 
 **Errno.** A02 records the stub as `... b.cc ok; bl cerror`. The generated stub branches on
 `b.hs` to a local trampoline, `b _cerror`, because Mach-O has no relocation for an
@@ -43,12 +46,38 @@ external conditional branch. It behaves the same: on carry set, `cerror` stores 
 bits of x0 in the thread's errno and returns -1. On carry clear, x0 is returned unchanged.
 Mach traps never look at the carry flag.
 
-**Per-thread state** (Tirol-defined, as in C04): if `TPIDRRO_EL0` is 0, errno and the MIG
-reply port are static words. Otherwise the register points to a thread block with errno at
-+8 and the reply port at +16.
+**Per-thread errno** follows Darwin's TSD layout (docs/decisions.md, 2027-01-01 TSD row;
+L04-1). `TPIDRRO_EL0` points at the thread's TSD, an array of 64-bit words. Slot 1 holds an
+`int *` to the thread's errno, set by libpthread (L06). `___error` returns that pointer and
+`cerror` stores through it; neither ever writes slot 1. If `TPIDRRO_EL0` is 0, or slot 1 is
+still NULL (a launch TSD seeded before libpthread runs), errno is a static word in this image.
 
-**Unsupported entry points trap.** BSD rows that need custom assembly (fork, vfork, pipe,
-gettimeofday, sigreturn, ptrace) become `movz x16,#n; brk #0x4c04`. MIG routines whose
+**MIG reply port** (Tirol-defined, as in C04): the 32-bit name at TSD offset 16 (slot 2), or a
+static word when `TPIDRRO_EL0` is 0. After an RPC, `mig_put_reply_port` leaves
+the cached receive right intact. The explicit deallocation path handles
+receive errors.
+
+The two-argument arm64 `___gettimeofday` entry clears x2 before syscall
+116, so only the timeval and timezone pointers reach the kernel. The raw
+syscall also accepts an optional third output for absolute ticks. The C05 kernel writes guest memory and returns zero on success. The
+normal carry branch reports errors through `_cerror_nocancel`.
+
+The arm64 `___sigreturn` stub forwards all three arguments to syscall 184
+and reports errors through `_cerror`. Signal context restoration depends
+on the guest kernel.
+
+The arm64 `___fork` wrapper checks carry before reading the child flag
+in x1. It passes the child PID to the parent and returns zero in the child.
+Errors use `_cerror`. L04 has no PID cache. The scripted guest checks both
+return paths and errno without creating a process.
+
+The arm64 pipe wrapper saves the output pointer in x9 across syscall 42.
+On success it stores the read and write descriptors as two adjacent
+32-bit integers and returns zero. On carry it uses _cerror without
+touching the array. The caller must supply a writable pair.
+
+**Unsupported entry points trap.** BSD rows that need custom assembly (vfork,
+ptrace) become `movz x16,#n; brk #0x4c04`. MIG routines whose
 types the generator does not handle (out-of-line data, port arrays, variable-size inline
 data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPORTED.
 
@@ -69,6 +98,11 @@ data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPO
   covers:
   - an errno vector: 8 stubs × 7 raw results, including C=1 with errno 0x7fffffff, and
     C=0 with -1, -4095 and values above 32 bits;
+  - errno through TSD slot 1 (L04-1): two stub threads (`tests/l06_tsd_stub.h`) switched by
+    `TPIDRRO_EL0`, 8 stubs × 5 raw results each. `__error()` must be the slot 1 pointer,
+    errno lands in that thread's own word, slot 1 still holds the pointer afterwards, and the
+    other thread's errno and the static word do not move. A launch TSD with slot 1 NULL and
+    `TPIDRRO_EL0` = 0 both use the static word;
   - a sweep of all 446 BSD stubs and all 63 Mach stubs;
   - byte-exact MIG requests and replies for `task_info`, `host_info`, `_host_page_size` and
     `mach_vm_allocate`, with every `mach_msg` error path: reply mismatch, bad size, server
@@ -82,12 +116,16 @@ Negative controls (`tools/mutants.py`):
 
 | Mutant | Caught by |
 |---|---|
+| `pipe_order` | swapped read and write descriptors |
+| `fork_child` | instruction check and nonzero raw PID in the child |
+| `clock_x2` | instruction check and nonzero x2 sentinel in the BSD sweep |
 | `no_carry` (stubs ignore C) | shape round trip and the errno vector |
 | `carry_inverted` | errno vector |
 | `wrong_nr` | round trip and the errno vector |
 | `mach_sign` | Mach shape round trip and the Mach sweep |
 | `mig_id` | byte-exact `task_info` |
 | `mig_reply_id` | `host_info` reply-mismatch test |
+| `errno_in_slot` (`src/errno.S` built with `-DL04_MUTANT_ERRNO_IN_SLOT`: errno stored into slot 1, the pre-L04-1 layout) | `errno_tsd_error_is_slot1_pointer`, `errno_tsd_slot1_word_kept` |
 
 ## Limits
 
@@ -101,6 +139,9 @@ Negative controls (`tools/mutants.py`):
   `mach_vm_map`, `vm_map_64` and the `*remap*` routines). The ELF driver passes stack
   arguments in AAPCS 8-byte slots, not Darwin's packed layout. The sweep passes only
   zeros, so no byte-exact test depends on this.
+- **L06 stub.** L06 (#211) is not on main, so `tests/l06_tsd_stub.h` models its thread:
+  slot 0 self, slot 1 `&err_no` in the thread structure. The threads are TSDs switched by
+  the fake kernel, not threads made by `pthread_create`. Replace with L06's header once it lands.
 - There is no `mach_port` subsystem, no `mach_task_self_` startup initialisation and no
   Libc wrappers (see the PR's Stubs).
 - The harness reuses C04's `runtime/libsystem/harness/boot.S` by path, and keeps its own

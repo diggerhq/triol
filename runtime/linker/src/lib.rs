@@ -14,19 +14,29 @@
 #![forbid(unsafe_code)]
 
 extern crate alloc;
+mod enforce;
+pub use enforce::Report;
+mod lifecycle;
+pub use lifecycle::{Identity, Pending, TaskSlot};
+pub use tirol_codesign::{CsopsError, PageVerdict};
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use tirol_link_plan::{macho, trie, Action, LinkPlan, PlanError, Request, Store};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 
-/// Non-linking load commands the planner records as ignored and that the loader has
-/// measured on its fixtures: LC_SYMTAB and LC_BUILD_VERSION. The loader does not act on
-/// them. Any other ignored command (code signature, function starts, split info, ...)
-/// is refused until someone measures what it needs.
-pub const MEASURED_IGNORED: &[u32] = &[0x2, 0x32];
+/// Metadata permitted in both profiles. Payloads confer no trust.
+pub const MEASURED_IGNORED: &[u32] = &[
+    macho::LC_SYMTAB,
+    macho::LC_DYSYMTAB,
+    macho::LC_BUILD_VERSION,
+    macho::LC_UUID,
+    macho::LC_SOURCE_VERSION,
+    macho::LC_FUNCTION_STARTS,
+    macho::LC_DATA_IN_CODE,
+];
 /// Largest number of images and fixups the loader accepts (matches A12's bounds).
-pub const MAX_IMAGES: usize = 32;
+pub const MAX_IMAGES: usize = 64;
 pub const MAX_FIXUPS: usize = 1 << 16;
 const PTR: u64 = 8;
 /// Exclusive end of user virtual addresses in this profile (48-bit VA, lower half).
@@ -143,8 +153,17 @@ pub trait Cpu {
 pub struct Mapped {
     pub name: String,
     pub va: u64,
+    /// Declared extent, excluding any zero padding in the final page.
     pub len: u64,
     pub perm: u8,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TlvV0 {
+    /// Slid start of a contiguous array of 24-byte descriptors.
+    pub descriptors: u64,
+    pub count: u64,
+    pub template: tirol_link_plan::TlvTemplate,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -154,6 +173,10 @@ pub struct LoadedImage {
     pub base: u64,
     /// Mapped segments. A prot-0 reserve (`__PAGEZERO`) is listed in `reserved` instead.
     pub mapped: Vec<Mapped>,
+    /// Half-open file range only. Only present after enforced main verification.
+    pub signature: Option<core::ops::Range<u64>>,
+    /// Registration input for C05, available before initializers. No thread storage.
+    pub tlv_v0: Option<TlvV0>,
     pub reserved: Vec<(u64, u64)>,
 }
 
@@ -187,28 +210,300 @@ fn span_end(va: u64, len: u64) -> Option<u64> {
     va.checked_add(len)
 }
 
-/// Check the whole plan against the bytes and the subset before touching memory.
-fn validate<S: Store + ?Sized>(
-    plan: &LinkPlan,
+#[derive(Default)]
+struct Metadata<'a> {
+    symtab: Option<&'a [u8]>,
+    dysymtab: Option<&'a [u8]>,
+    signature: Option<core::ops::Range<u64>>,
+}
+
+fn word(bytes: &[u8]) -> Option<u32> {
+    Some(u32::from_le_bytes(bytes.get(..4)?.try_into().ok()?))
+}
+
+// TOC, modules, references, indirect symbols, external and local relocations.
+const AUX_WIDTHS: [u64; 6] = [8, 56, 4, 4, 8, 8];
+
+fn valid_dysymtab(sym: &[u8], dysym: &[u8], file_len: u64) -> Option<()> {
+    if sym.len() != 24 || dysym.len() != 80 {
+        return None;
+    }
+    // Widen both u32 fields before arithmetic (largest entry is 56 bytes).
+    let fits = |cmd: &[u8], at: usize, width: u64, limit: u64| {
+        let start = u64::from(word(&cmd[at..])?);
+        let count = u64::from(word(&cmd[at + 4..])?);
+        (start + count * width <= limit).then_some(())
+    };
+    fits(sym, 8, 16, file_len)?;
+    fits(sym, 16, 1, file_len)?;
+    let nsyms = u64::from(word(&sym[12..])?);
+    for at in [8, 16, 24] {
+        fits(dysym, at, 1, nsyms)?;
+    }
+    for (i, width) in AUX_WIDTHS.into_iter().enumerate() {
+        fits(dysym, 32 + 8 * i, width, file_len)?;
+    }
+    Some(())
+}
+
+/// Check only intersections with the signature. Offsets are relative to
+/// the command, widths are bytes per entry for the 64-bit Mach-O format.
+fn disjoint_signature(mut commands: &[u8], signature: &core::ops::Range<u64>) -> Option<()> {
+    if signature.is_empty() {
+        return Some(());
+    }
+    while !commands.is_empty() {
+        let size = word(commands.get(4..)?)? as usize;
+        if size < 8 {
+            return None;
+        }
+        let (command, rest) = commands.split_at_checked(size)?;
+        commands = rest;
+        let check = |at: usize, width: u64| {
+            let start = u64::from(word(command.get(at..)?)?);
+            let count = u64::from(word(command.get(at + 4..)?)?);
+            let end = start + count * width; // u32 fields, width <= 56
+            (count == 0 || end <= signature.start || start >= signature.end).then_some(())
+        };
+        match word(command)? {
+            macho::LC_FUNCTION_STARTS
+            | macho::LC_DATA_IN_CODE
+            | macho::LC_SEGMENT_SPLIT_INFO
+            | macho::LC_DYLD_EXPORTS_TRIE
+            | macho::LC_DYLD_CHAINED_FIXUPS => check(8, 1)?,
+            macho::LC_DYLD_INFO | macho::LC_DYLD_INFO_ONLY => {
+                for at in (8..48).step_by(8) {
+                    check(at, 1)?;
+                }
+            }
+            macho::LC_SYMTAB => {
+                check(8, 16)?; // nlist_64
+                check(16, 1)?; // strings
+            }
+            macho::LC_DYSYMTAB => {
+                for (i, width) in AUX_WIDTHS.into_iter().enumerate() {
+                    check(32 + 8 * i, width)?;
+                }
+            }
+            macho::LC_SEGMENT_64 => {
+                for section in 0..word(command.get(64..)?)? as usize {
+                    check(72 + section * 80 + 56, 8)?; // relocation_info
+                }
+            }
+            _ => {}
+        }
+    }
+    Some(())
+}
+
+/// A12 records IDs but discards command sizes. Walk only the declared command
+/// area of the parsed image. Never interpret a UUID payload as a command.
+fn valid_commands<'a>(bytes: &'a [u8], segments: &[macho::Segment]) -> Option<Metadata<'a>> {
+    let mut metadata = Metadata::default();
+    let mut seen_signature = false;
+    let (header, rest) = bytes.split_at_checked(32)?;
+    let count = word(&header[16..])?;
+    let mut commands = rest.get(..word(&header[20..])? as usize)?;
+    let area = commands;
+    let mut seen_source = false;
+    let mut seen_functions = false;
+    let mut seen_data = false;
+    let mut seen_split = false;
+    let mut seen_uuid = false;
+    for _ in 0..count {
+        let cmd = word(commands)?;
+        let size = word(commands.get(4..)?)? as usize;
+        if size < 8 || size % 8 != 0 {
+            return None;
+        }
+        let (command, rest) = commands.split_at_checked(size)?;
+        commands = rest;
+        if cmd == macho::LC_SYMTAB || cmd == macho::LC_DYSYMTAB {
+            let slot = if cmd == macho::LC_SYMTAB {
+                &mut metadata.symtab
+            } else {
+                &mut metadata.dysymtab
+            };
+            if slot.replace(command).is_some() {
+                return None;
+            }
+            continue;
+        }
+        if cmd == macho::LC_UUID {
+            if seen_uuid || size != 24 {
+                return None;
+            }
+            seen_uuid = true;
+            continue;
+        }
+        let seen = match cmd {
+            macho::LC_CODE_SIGNATURE => &mut seen_signature,
+            macho::LC_SOURCE_VERSION => &mut seen_source,
+            macho::LC_FUNCTION_STARTS => &mut seen_functions,
+            macho::LC_DATA_IN_CODE => &mut seen_data,
+            macho::LC_SEGMENT_SPLIT_INFO => &mut seen_split,
+            _ => continue,
+        };
+        if *seen || size != 16 {
+            return None;
+        }
+        *seen = true;
+        if cmd != macho::LC_SOURCE_VERSION {
+            let offset = word(&command[8..])?;
+            let end = u64::from(offset.checked_add(word(&command[12..])?)?);
+            if cmd == macho::LC_CODE_SIGNATURE {
+                metadata.signature = Some(u64::from(offset)..end);
+            }
+            let mut matches = segments.iter().filter(|s| s.name() == "__LINKEDIT");
+            let segment = matches.next()?;
+            // Reject ambiguous intervals. Empty ranges can sit at either boundary.
+            if matches.next().is_some()
+                || u64::from(offset) < segment.fileoff
+                || end > segment.fileoff.checked_add(segment.filesize)?
+                || end > bytes.len() as u64
+            {
+                return None;
+            }
+        }
+    }
+    if !commands.is_empty() {
+        return None;
+    }
+    if let Some(signature) = &metadata.signature {
+        disjoint_signature(area, signature)?;
+    }
+    Some(metadata)
+}
+
+// Segment copying supplies the template bytes. Require a single readable template
+// and a contiguous descriptor array so C05 can register the image in one call.
+fn handoff(
+    li: &LoadedImage,
+    tlv: &tirol_link_plan::PlannedTlv,
+) -> Result<Option<TlvV0>, LoadError> {
+    let bad = |why| LoadError::Image {
+        image: li.path.clone(),
+        why,
+    };
+    let Some(template) = &tlv.template else {
+        return Ok(None);
+    };
+    let end =
+        span_end(template.va, template.total_size).ok_or_else(|| bad("TLV template overflow"))?;
+    if !li
+        .mapped
+        .iter()
+        .any(|m| m.va <= template.va && end <= m.va + m.len && m.perm & 1 != 0)
+    {
+        return Err(bad("unmapped TLV template"));
+    }
+    let Some(first) = tlv.descriptors.first() else {
+        return Ok(None);
+    };
+    let mut next = first.addr;
+    for d in &tlv.descriptors {
+        if d.addr != next {
+            return Err(bad("noncontiguous TLV descriptors"));
+        }
+        next = span_end(next, tirol_link_plan::tlv::DESCRIPTOR_SIZE)
+            .ok_or_else(|| bad("TLV descriptor overflow"))?;
+        if d.addr < end && template.va < next {
+            return Err(bad("TLV descriptor overlaps template"));
+        }
+    }
+    Ok(Some(TlvV0 {
+        descriptors: first.addr,
+        count: tlv.descriptors.len() as u64,
+        template: template.clone(),
+    }))
+}
+
+/// Dependency policy shared by planning and loader validation.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum LinkProfile {
+    Strict,
+    Reexports,
+    Upward,
+    Weak,
+    Aliases,
+}
+
+impl LinkProfile {
+    pub fn plan<S: Store + ?Sized>(
+        self,
+        store: &S,
+        req: &Request<'_>,
+    ) -> Result<LinkPlan, PlanError> {
+        match self {
+            Self::Strict => tirol_link_plan::plan(store, req),
+            Self::Reexports => tirol_link_plan::plan_with_reexports(store, req),
+            Self::Upward => tirol_link_plan::plan_with_upward(store, req),
+            Self::Weak => tirol_link_plan::plan_with_weak(store, req),
+            Self::Aliases => tirol_link_plan::plan_with_aliases(store, req),
+        }
+    }
+}
+
+/// Resolve a startup function using the same re-export order as binding.
+/// A missing root permits the startup's raw fallback. Once the root is
+/// loaded, absence of the requested function is a launch failure.
+pub fn plan_aliases_with_function<S: Store + ?Sized>(
     store: &S,
+    req: &Request<'_>,
+    image: &str,
+    symbol: &str,
+) -> Result<(LinkPlan, Option<u64>), LoadError> {
+    let (plan, resolved) =
+        tirol_link_plan::plan_with_lookup(store, req, image, symbol).map_err(LoadError::Plan)?;
+    if !plan.images.iter().any(|im| im.path == image) {
+        return Ok((plan, None));
+    }
+    let missing = || LoadError::NoSuchSymbol {
+        image: image.to_string(),
+        symbol: symbol.to_string(),
+    };
+    let (index, pc) = resolved.ok_or_else(missing)?;
+    let provider = plan.images.get(index).ok_or_else(missing)?;
+    // Require one complete arm64 instruction within the provider's
+    // file-backed executable bytes, never a data export or page padding.
+    if pc == 0
+        || pc % 4 != 0
+        || !provider.segments.iter().any(|s| {
+            s.initprot & 4 != 0
+                && pc
+                    .checked_sub(s.va)
+                    .and_then(|off| off.checked_add(4))
+                    .is_some_and(|end| end <= s.filesize.min(s.vmsize))
+        })
+    {
+        return Err(missing());
+    }
+    Ok((plan, Some(pc)))
+}
+
+fn validate<'a, S: Store + ?Sized>(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    store: &'a S,
     page: u64,
-) -> Result<Vec<LoadedImage>, LoadError> {
+    verified: Option<&enforce::Verified<'a, '_>>,
+) -> Result<(Vec<LoadedImage>, Vec<&'a [u8]>), LoadError> {
     if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
         return Err(LoadError::TooMany { what: "images" });
     }
     if plan.fixups.len() > MAX_FIXUPS {
         return Err(LoadError::TooMany { what: "fixups" });
     }
+    let mut sources = Vec::new();
     let mut out: Vec<LoadedImage> = Vec::new();
     for (ii, im) in plan.images.iter().enumerate() {
         let p = im.path.as_str();
-        if let Some(&cmd) = im.ignored.iter().find(|c| !MEASURED_IGNORED.contains(c)) {
-            return Err(lerr(p, |image| LoadError::UnsupportedCommand {
-                image,
-                cmd,
-            }));
+        let bytes = if ii == 0 {
+            verified.map(|v| v.bytes()).or_else(|| store.get(p))
+        } else {
+            store.get(p)
         }
-        let bytes = store.get(p).ok_or_else(|| {
+        .ok_or_else(|| {
             lerr(p, |image| LoadError::Image {
                 image,
                 why: "planned image absent from store",
@@ -221,9 +516,96 @@ fn validate<S: Store + ?Sized>(
                 why: "bytes do not parse",
             })
         })?;
+        // The aliases profile re-plans these exact bytes before mapping. Only
+        // defer the mechanisms that A12 checks as part of the complete graph.
+        let unsupported = if profile == LinkProfile::Aliases {
+            use tirol_link_plan::Unsupported::*;
+            img.unsupported.iter().find(|reason| match reason {
+                WeakCoalescing | InitFuncOffsets => false,
+                LoadCommand(macho::LC_ROUTINES_64) => img.routine.is_none(),
+                Rpath | RelativeDylibPath => img.kind != macho::Kind::Executable,
+                ReexportDylib | UpwardDylib => img.kind != macho::Kind::Dylib,
+                _ => true,
+            })
+        } else if profile != LinkProfile::Strict && img.kind == macho::Kind::Dylib {
+            img.unsupported.iter().find(|reason| match reason {
+                tirol_link_plan::Unsupported::ReexportDylib => false,
+                tirol_link_plan::Unsupported::UpwardDylib => profile == LinkProfile::Reexports,
+                tirol_link_plan::Unsupported::WeakCoalescing => {
+                    profile != LinkProfile::Weak
+                        || img.dyld_info.is_none()
+                        || img.flags & macho::MH_BINDS_TO_WEAK == 0
+                }
+                _ => true,
+            })
+        } else {
+            img.unsupported.first()
+        };
+        if let Some(reason) = unsupported {
+            return Err(LoadError::Plan(PlanError {
+                image: p.to_string(),
+                kind: tirol_link_plan::ErrorKind::Unsupported(reason.clone()),
+                detail: String::new(),
+            }));
+        }
+        // Check both sources so omitting a command cannot hide its diagnostic.
+        for &cmd in img.ignored.iter().chain(&im.ignored) {
+            if cmd == macho::LC_CODE_SIGNATURE {
+                continue;
+            }
+            // Whole images slide together. Split-segment data is unused
+            // outside shared-cache construction, but must be covered by K08.
+            if cmd == macho::LC_SEGMENT_SPLIT_INFO
+                && profile == LinkProfile::Aliases
+                && verified.is_some()
+                && img.kind == macho::Kind::Dylib
+                && img.ignored.contains(&macho::LC_CODE_SIGNATURE)
+            {
+                continue;
+            }
+            if !MEASURED_IGNORED.contains(&cmd) {
+                return Err(LoadError::UnsupportedCommand {
+                    image: p.to_string(),
+                    cmd,
+                });
+            }
+        }
+        let Some(metadata) =
+            valid_commands(bytes, &img.segments).filter(|_| img.ignored == im.ignored)
+        else {
+            return Err(LoadError::Image {
+                image: p.to_string(),
+                why: "ignored commands differ or invalid metadata",
+            });
+        };
+        if metadata.signature.is_some()
+            && ii != 0
+            && verified.is_some()
+            && profile == LinkProfile::Aliases
+        {
+            enforce::Verified::check(bytes, p, &mut Report::default())?;
+        } else if metadata.signature.is_some() && !(ii == 0 && verified.is_some()) {
+            return Err(LoadError::UnsupportedCommand {
+                image: p.to_string(),
+                cmd: macho::LC_CODE_SIGNATURE,
+            });
+        }
+        if let Some(dysym) = metadata.dysymtab {
+            if metadata
+                .symtab
+                .and_then(|sym| valid_dysymtab(sym, dysym, bytes.len() as u64))
+                .is_none()
+            {
+                return Err(LoadError::Image {
+                    image: p.to_string(),
+                    why: "invalid LC_DYSYMTAB or backing LC_SYMTAB",
+                });
+            }
+        }
         let same = img.segments.len() == im.segments.len()
             && img.segments.iter().zip(&im.segments).all(|(a, b)| {
                 a.vmaddr.checked_add(im.slide) == Some(b.va)
+                    && a.name() == b.name
                     && a.vmsize == b.vmsize
                     && a.fileoff == b.fileoff
                     && a.filesize == b.filesize
@@ -242,6 +624,8 @@ fn validate<S: Store + ?Sized>(
             base: im.base,
             mapped: Vec::new(),
             reserved: Vec::new(),
+            tlv_v0: None,
+            signature: metadata.signature,
         };
         for s in &im.segments {
             let bad = |why| {
@@ -257,10 +641,14 @@ fn validate<S: Store + ?Sized>(
                 }
                 continue;
             }
-            if s.va % page != 0 || s.vmsize % page != 0 {
+            let partial_ok = s.name == "__LINKEDIT" && s.initprot != 0;
+            if s.va % page != 0 || (!partial_ok && s.vmsize % page != 0) {
                 return bad("segment not aligned to the translation granule");
             }
-            if span_end(s.va, s.vmsize).is_none_or(|e| e > USER_VA_END) {
+            let Some(len) = s.vmsize.checked_next_multiple_of(page) else {
+                return bad("segment size overflow");
+            };
+            if span_end(s.va, len).is_none_or(|e| e > USER_VA_END) {
                 return bad("segment outside user VA");
             }
             let file_end = s.fileoff.checked_add(s.filesize);
@@ -295,7 +683,8 @@ fn validate<S: Store + ?Sized>(
                 why: "image maps nothing",
             }));
         }
-        // No overlap with anything already accepted, mapped or reserved.
+        // All starts are page-aligned, so no other segment can start in
+        // final-page padding. Logical and rounded overlap tests are equivalent.
         let mine = li
             .mapped
             .iter()
@@ -318,9 +707,28 @@ fn validate<S: Store + ?Sized>(
                 }
             }
         }
+        sources.push(bytes);
+        let has_tlv = img.flags & macho::MH_HAS_TLV_DESCRIPTORS != 0
+            || img.sections.iter().any(|s| {
+                matches!(
+                    s.ty,
+                    macho::S_THREAD_LOCAL_REGULAR
+                        | macho::S_THREAD_LOCAL_ZEROFILL
+                        | macho::S_THREAD_LOCAL_VARIABLES
+                )
+            });
+        if has_tlv != im.tlv.is_some() {
+            return Err(LoadError::Image {
+                image: p.to_string(),
+                why: "TLV presence differs from image",
+            });
+        }
+        if let Some(tlv) = &im.tlv {
+            li.tlv_v0 = handoff(&li, tlv)?;
+        }
         out.push(li);
     }
-    Ok(out)
+    Ok((out, sources))
 }
 
 fn writable_slot(li: &LoadedImage, addr: u64) -> bool {
@@ -337,7 +745,11 @@ fn points_into(li: &LoadedImage, v: u64) -> bool {
 /// inside a writable mapped segment of its own image, and the value must point into a
 /// mapped segment of the image it names (its own for a rebase, the source image for a
 /// bind), or be zero for an unresolved weak import.
-fn check_fixups(plan: &LinkPlan, imgs: &[LoadedImage]) -> Result<(), LoadError> {
+fn check_fixups(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    imgs: &[LoadedImage],
+) -> Result<(), LoadError> {
     let esc = |addr, why| Err(LoadError::FixupEscape { addr, why });
     let mut seen: Vec<u64> = Vec::with_capacity(plan.fixups.len());
     for f in &plan.fixups {
@@ -356,7 +768,15 @@ fn check_fixups(plan: &LinkPlan, imgs: &[LoadedImage]) -> Result<(), LoadError> 
         seen.push(f.addr);
         match &f.action {
             Action::Rebase { value } => {
-                if !points_into(li, *value) {
+                // The recomputed aliases plan validates C++ RTTI markers and
+                // executable chained data tags. Check the underlying address
+                // and preserve the original marker in guest memory.
+                let target = if profile == LinkProfile::Aliases {
+                    *value & !(1u64 << 63)
+                } else {
+                    *value
+                };
+                if !points_into(li, target) {
                     return esc(f.addr, "rebase value outside its own mapped image");
                 }
             }
@@ -414,9 +834,178 @@ pub fn load<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
+    load_profile(
+        LinkProfile::Strict,
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        None,
+    )
+}
+
+/// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
+/// A12 plan. Unverified signatures are refused.
+pub fn load_c05<S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Program, LoadError> {
+    load_profile(
+        LinkProfile::Strict,
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        None,
+    )
+}
+
+/// In every extended profile, re-plan every bind against the store to verify that
+/// its final provider is reachable through the original umbrella ordinal.
+pub fn load_c05_profile<S: Store + ?Sized, const P: usize>(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Program, LoadError> {
+    load_profile(profile, plan, store, space, frames, mem, hw, None)
+}
+
+pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &'a S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: &mut Report,
+) -> Result<(Program, Pending<'a>), LoadError> {
+    load_c05_enforced_profile(
+        LinkProfile::Strict,
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        report,
+    )
+}
+
+/// Verify the signed main before mapping. Only the aliases profile also
+/// verifies signed dependencies, without granting them the main's identity.
+#[allow(clippy::too_many_arguments)]
+pub fn load_c05_enforced_profile<'a, S: Store + ?Sized, const P: usize>(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    store: &'a S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: &mut Report,
+) -> Result<(Program, Pending<'a>), LoadError> {
+    *report = Report::default();
+    let main = plan.images.first().ok_or(LoadError::TooMany {
+        what: "missing main",
+    })?;
+    let bytes = store.get(&main.path).ok_or_else(|| LoadError::Image {
+        image: main.path.clone(),
+        why: "missing main",
+    })?;
+    let mut verified = enforce::Verified::check(bytes, &main.path, report)?;
+    let program = load_profile(
+        profile,
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        Some(&mut verified),
+    )?;
+    let text = main
+        .segments
+        .iter()
+        .filter(|s| s.initprot & 4 != 0)
+        .map(|s| (s.va, s.filesize, s.fileoff))
+        .collect();
+    Ok((program, lifecycle::Pending(verified.process, text)))
+}
+
+// Keep the exact slices validated for mapping while retaining visibility of
+// earlier run-path candidates omitted from an externally supplied plan.
+struct LoadStore<'a, S: ?Sized> {
+    plan: &'a LinkPlan,
+    sources: &'a [&'a [u8]],
+    store: &'a S,
+}
+
+impl<S: Store + ?Sized> Store for LoadStore<'_, S> {
+    fn get(&self, path: &str) -> Option<&[u8]> {
+        match self.plan.images.iter().position(|im| im.path == path) {
+            Some(i) => Some(self.sources[i]),
+            None => self.store.get(path),
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn load_profile<S: Store + ?Sized, const P: usize>(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    mut verified: Option<&mut enforce::Verified<'_, '_>>,
+) -> Result<Program, LoadError> {
     let page = space.granule().size();
-    let imgs = validate(plan, store, page)?;
-    check_fixups(plan, &imgs)?;
+    let (imgs, sources) = validate(profile, plan, store, page, verified.as_deref())?;
+    // An externally supplied plan can drop a thunk or forge its value in both
+    // records. Re-resolve against the immutable store before trusting TLV ranges.
+    if (1..=MAX_IMAGES).contains(&plan.images.len())
+        && (profile != LinkProfile::Strict || plan.images.iter().any(|im| im.tlv.is_some()))
+    {
+        let slides: Vec<_> = plan
+            .images
+            .iter()
+            .map(|im| (im.path.as_str(), im.slide))
+            .collect();
+        let req = Request {
+            main: &plan.images[0].path,
+            slides: &slides,
+        };
+        let pinned = LoadStore {
+            plan,
+            sources: &sources,
+            store,
+        };
+        let expected = profile.plan(&pinned, &req).map_err(LoadError::Plan)?;
+        if expected != *plan {
+            return Err(LoadError::Image {
+                image: req.main.to_string(),
+                why: if profile != LinkProfile::Strict {
+                    "profile plan differs from store"
+                } else {
+                    "TLV plan differs from store"
+                },
+            });
+        }
+    }
+    check_fixups(profile, plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;
         let ok = imgs.get(img).is_some_and(|li| {
@@ -434,8 +1023,8 @@ pub fn load<S: Store + ?Sized, const P: usize>(
         }
     }
 
-    for (im, li) in plan.images.iter().zip(&imgs) {
-        let bytes = store.get(&im.path).unwrap_or_default();
+    for (i, (im, li)) in plan.images.iter().zip(&imgs).enumerate() {
+        let bytes = sources[i];
         let merr = |op, err| LoadError::Memory {
             image: li.path.clone(),
             op,
@@ -448,13 +1037,44 @@ pub fn load<S: Store + ?Sized, const P: usize>(
         {
             let perm = Perm::from_bits(s.initprot as u8).map_err(|e| merr("perm", e))?;
             let max = Perm::from_bits(s.maxprot as u8).map_err(|e| merr("perm", e))?;
+            // validate checked this round-up and the resulting user VA end.
+            let len = s.vmsize.next_multiple_of(page);
             space
-                .map_zeroed(frames, mem, hw, s.va, s.vmsize, perm, max)
+                .map_zeroed(
+                    frames,
+                    mem,
+                    hw,
+                    s.va,
+                    len,
+                    if verified.is_some() && perm.exec() {
+                        Perm::R
+                    } else {
+                        perm
+                    },
+                    max,
+                )
                 .map_err(|e| merr("map", e))?;
             let (off, n) = (s.fileoff as usize, s.filesize as usize);
             space
                 .kernel_write(mem, hw, s.va, &bytes[off..off + n])
                 .map_err(|e| merr("copy", e))?;
+        }
+        // A zerofill section may fall inside the segment's copied file prefix.
+        // Clear only that intersection. A06 already zeroed the virtual tail.
+        if let Some(tlv) = &im.tlv {
+            for bss in &tlv.bss {
+                for seg in &im.segments {
+                    let mut va = bss.va.max(seg.va);
+                    let end = (bss.va + bss.size).min(seg.va + seg.filesize);
+                    while va < end {
+                        let n = (end - va).min(256);
+                        space
+                            .kernel_write(mem, hw, va, &[0; 256][..n as usize])
+                            .map_err(|e| merr("TLV zerofill", e))?;
+                        va += n;
+                    }
+                }
+            }
         }
     }
     let mut fixups = Vec::with_capacity(plan.fixups.len());
@@ -471,6 +1091,31 @@ pub fn load<S: Store + ?Sized, const P: usize>(
                 err,
             })?;
         fixups.push((f.image, f.addr, value));
+    }
+    if let Some(v) = verified.as_mut() {
+        v.compare(plan, space, mem)?;
+        if profile == LinkProfile::Aliases {
+            // Compare every dependency against the exact validated source
+            // before publishing any executable page.
+            for (image, bytes) in plan.images.iter().zip(&sources).skip(1) {
+                enforce::compare_text(image, bytes, space, mem)?;
+            }
+        }
+        for im in &plan.images {
+            for s in im
+                .segments
+                .iter()
+                .filter(|s| s.initprot & 4 != 0 && s.vmsize != 0)
+            {
+                space
+                    .protect(hw, s.va, s.vmsize, Perm::RX)
+                    .map_err(|err| LoadError::Memory {
+                        image: im.path.clone(),
+                        op: "publish text",
+                        err,
+                    })?;
+            }
+        }
     }
     Ok(Program {
         images: imgs,
@@ -548,4 +1193,20 @@ impl Program {
         cpu.call(pc, args)
             .map_err(|fault| LoadError::CallFault { pc, fault })
     }
+}
+
+#[cfg(test)]
+#[test]
+#[ignore = "requires the L04 build, see README"]
+fn l04_signature_metadata() {
+    extern crate std;
+    let bytes = std::fs::read("target/l04/libsystem_kernel.dylib").unwrap();
+    let img = macho::parse(&bytes).unwrap();
+    let range = valid_commands(&bytes, &img.segments)
+        .unwrap()
+        .signature
+        .unwrap();
+    std::eprintln!("L04 signature {range:?}");
+    assert!(!range.is_empty());
+    assert_eq!(range.end, bytes.len() as u64);
 }

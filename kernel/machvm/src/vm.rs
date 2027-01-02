@@ -21,7 +21,11 @@ use tirol_memory::PhysMem;
 
 pub const PAGE: u64 = desc::PAGE;
 pub const MAX_MAPS: usize = 4;
-pub const MAX_ENTRIES: usize = 32;
+/// Map entries, one pool shared by every map of a `Vm`: a single map may hold all of them.
+/// dyld leaves three entries per image, so 256 fits about 80 images. Past it a call that needs
+/// a new entry fails with KERN_RESOURCE_SHORTAGE and changes nothing. One pool (not one table per
+/// map) keeps `Vm` small enough to build on a 128 KiB debug kernel stack.
+pub const MAX_ENTRIES: usize = 256;
 pub const MAX_OBJECTS: usize = 48;
 pub const MAX_PAGES: usize = 128;
 pub const MAX_NAMED: usize = 16;
@@ -129,6 +133,8 @@ impl Region {
 
 #[derive(Debug, Clone, Copy)]
 struct Entry {
+    /// Index of the map holding it.
+    map: u8,
     start: u64,
     end: u64,
     obj: u8,
@@ -160,7 +166,6 @@ struct MapState {
     asid: Asid,
     lo: u64,
     hi: u64,
-    e: [Option<Entry>; MAX_ENTRIES],
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -302,6 +307,7 @@ pub fn check_flags(flags: u32, allowed: u32) -> Ret<()> {
 pub struct Vm {
     owner: Asid,
     maps: [Option<MapState>; MAX_MAPS],
+    ents: [Option<Entry>; MAX_ENTRIES],
     objs: [Option<Object>; MAX_OBJECTS],
     pages: [Option<Resident>; MAX_PAGES],
     named: [Option<Named>; MAX_NAMED],
@@ -333,6 +339,7 @@ impl Vm {
         Ok(Vm {
             owner,
             maps: [None; MAX_MAPS],
+            ents: [None; MAX_ENTRIES],
             objs: [None; MAX_OBJECTS],
             pages: [None; MAX_PAGES],
             named: [None; MAX_NAMED],
@@ -360,12 +367,7 @@ impl Vm {
             let _ = env.frames.release_asid(asid);
             return Err(Fail::Hw(e));
         }
-        self.maps[i] = Some(MapState {
-            asid,
-            lo,
-            hi,
-            e: [None; MAX_ENTRIES],
-        });
+        self.maps[i] = Some(MapState { asid, lo, hi });
         Ok(MapId(i as u8))
     }
 
@@ -419,25 +421,37 @@ impl Vm {
         self.maps[m].as_mut().expect("live map")
     }
 
+    /// Entries of map `m`.
+    fn ents(&self, m: usize) -> impl Iterator<Item = &Entry> {
+        self.ents
+            .iter()
+            .flatten()
+            .filter(move |e| e.map as usize == m)
+    }
+
     fn entry_at(&self, m: usize, va: u64) -> Option<(usize, Entry)> {
-        let ms = self.maps[m].as_ref()?;
-        ms.e.iter()
-            .enumerate()
-            .find_map(|(i, e)| e.filter(|e| e.start <= va && va < e.end).map(|e| (i, e)))
+        self.ents.iter().enumerate().find_map(|(i, e)| {
+            e.filter(|e| e.map as usize == m && e.start <= va && va < e.end)
+                .map(|e| (i, e))
+        })
     }
 
     fn overlaps(&self, m: usize, start: u64, end: u64) -> Option<Entry> {
-        let ms = self.maps[m].as_ref()?;
-        ms.e.iter()
-            .flatten()
+        self.ents(m)
             .find(|e| e.start < end && start < e.end)
             .copied()
     }
 
-    fn free_entries(&self, m: usize) -> usize {
-        self.maps[m]
-            .as_ref()
-            .map_or(0, |ms| ms.e.iter().filter(|e| e.is_none()).count())
+    /// Free slots in the shared entry pool.
+    fn free_entries(&self) -> usize {
+        self.ents.iter().filter(|e| e.is_none()).count()
+    }
+
+    fn free_slot(&self) -> usize {
+        self.ents
+            .iter()
+            .position(|x| x.is_none())
+            .expect("capacity checked")
     }
 
     fn shares(&self, pa: u64) -> usize {
@@ -451,10 +465,7 @@ impl Vm {
     }
 
     fn covered(&self, obj: u8, idx: u64) -> bool {
-        self.maps
-            .iter()
-            .flatten()
-            .any(|ms| ms.e.iter().flatten().any(|e| e.covers(obj, idx)))
+        self.ents.iter().flatten().any(|e| e.covers(obj, idx))
             || self
                 .named
                 .iter()
@@ -464,11 +475,8 @@ impl Vm {
 
     /// Maps and memory entries holding `obj`.
     fn sharers(&self, obj: u8) -> u32 {
-        let maps = self
-            .maps
-            .iter()
-            .flatten()
-            .filter(|ms| ms.e.iter().flatten().any(|e| e.obj == obj))
+        let maps = (0..MAX_MAPS)
+            .filter(|&m| self.ents(m).any(|e| e.obj == obj))
             .count();
         let named = self.named.iter().flatten().filter(|n| n.obj == obj).count();
         (maps + named) as u32
@@ -536,8 +544,8 @@ impl Vm {
         obj: u8,
         idx: u64,
     ) -> Ret<()> {
-        for ms in self.maps.iter().flatten() {
-            for e in ms.e.iter().flatten().filter(|e| e.covers(obj, idx)) {
+        for e in self.ents.iter().flatten().filter(|e| e.covers(obj, idx)) {
+            if let Some(ms) = &self.maps[e.map as usize] {
                 self.sync_va(env, ms.asid, e, e.va(idx))?;
             }
         }
@@ -591,8 +599,8 @@ impl Vm {
         obj: u8,
         idx: u64,
     ) -> Ret<()> {
-        for ms in self.maps.iter().flatten() {
-            for e in ms.e.iter().flatten().filter(|e| e.covers(obj, idx)) {
+        for e in self.ents.iter().flatten().filter(|e| e.covers(obj, idx)) {
+            if let Some(ms) = &self.maps[e.map as usize] {
                 let va = e.va(idx);
                 if env.leaf(ms.asid, va).is_some() {
                     env.apply(Action::Unmap { asid: ms.asid, va })?;
@@ -660,13 +668,9 @@ impl Vm {
             off: e.off + (at - e.start) / PAGE,
             ..e
         };
-        let ms = self.mapst(m);
-        let j =
-            ms.e.iter()
-                .position(|x| x.is_none())
-                .expect("capacity checked");
-        ms.e[i] = Some(Entry { end: at, ..e });
-        ms.e[j] = Some(right);
+        let j = self.free_slot();
+        self.ents[i] = Some(Entry { end: at, ..e });
+        self.ents[j] = Some(right);
         self.obj(e.obj).refs += 1;
     }
 
@@ -679,7 +683,7 @@ impl Vm {
     }
 
     fn clip_range(&mut self, m: usize, start: u64, end: u64) -> Ret<()> {
-        if self.clips_needed(m, start, end) > self.free_entries(m) {
+        if self.clips_needed(m, start, end) > self.free_entries() {
             return kern(KERN_RESOURCE_SHORTAGE);
         }
         self.clip(m, start);
@@ -698,7 +702,7 @@ impl Vm {
         self.clip_range(m, start, end)?;
         let asid = self.mapst(m).asid;
         for i in 0..MAX_ENTRIES {
-            let Some(e) = self.mapst(m).e[i] else {
+            let Some(e) = self.ents[i].filter(|e| e.map as usize == m) else {
                 continue;
             };
             if e.start < start || e.end > end {
@@ -717,7 +721,7 @@ impl Vm {
                 }
             }
             env.apply(Action::Barrier)?;
-            self.mapst(m).e[i] = None;
+            self.ents[i] = None;
             self.unref(env, e.obj)?;
         }
         Ok(())
@@ -800,7 +804,7 @@ impl Vm {
         } else {
             0
         };
-        if self.free_entries(m) < need {
+        if self.free_entries() < need {
             return kern(KERN_RESOURCE_SHORTAGE);
         }
         if matches!(src, Source::Fresh { .. } | Source::Copy { .. })
@@ -821,12 +825,9 @@ impl Vm {
                 return Err(e);
             }
         }
-        let ms = self.mapst(m);
-        let j =
-            ms.e.iter()
-                .position(|x| x.is_none())
-                .expect("capacity checked");
-        ms.e[j] = Some(Entry {
+        let j = self.free_slot();
+        self.ents[j] = Some(Entry {
+            map: m as u8,
             start,
             end,
             obj: obj.0,
@@ -999,7 +1000,7 @@ impl Vm {
         self.clip_range(m, start, end)?;
         let asid = self.mapst(m).asid;
         for i in 0..MAX_ENTRIES {
-            let Some(mut e) = self.mapst(m).e[i] else {
+            let Some(mut e) = self.ents[i].filter(|e| e.map as usize == m) else {
                 continue;
             };
             if e.start < start || e.end > end {
@@ -1011,7 +1012,7 @@ impl Vm {
             } else {
                 e.prot = new;
             }
-            self.mapst(m).e[i] = Some(e);
+            self.ents[i] = Some(e);
             for idx in e.off..e.off + e.pages() {
                 if self.page_of(e.obj, idx).is_some() {
                     self.sync_va(&mut env, asid, &e, e.va(idx))?;
@@ -1333,13 +1334,12 @@ impl Vm {
 
     /// `mach_vm_region` (basic 64 / extended): the first entry ending above `addr`.
     pub fn region(&self, map: MapId, addr: u64) -> Ret<Region> {
-        let ms = self.map(map)?;
-        let e =
-            ms.e.iter()
-                .flatten()
-                .filter(|e| e.end > addr)
-                .min_by_key(|e| e.start)
-                .ok_or(Fail::Kern(KERN_INVALID_ADDRESS))?;
+        self.map(map)?;
+        let e = self
+            .ents(map.0 as usize)
+            .filter(|e| e.end > addr)
+            .min_by_key(|e| e.start)
+            .ok_or(Fail::Kern(KERN_INVALID_ADDRESS))?;
         let mut resident = 0u32;
         let mut cow = false;
         for p in self

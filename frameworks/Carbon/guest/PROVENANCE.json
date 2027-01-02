@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "note": "Original U18 guest input source prerequisite.",
+  "records": [
+    {
+      "id": "u18-carbon-guest-input",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "US subset and property key strings have not been compared against a native Mac."
+      ],
+      "notes": "Original C, Python, shell, documentation and handwritten linker declarations. Interface facts from the in-tree E04 matrix and U18 host declarations at 8137f01e, public Apple Text Input Sources, Core Foundation and Unicode Utilities API knowledge (UCKeyboardLayout, UCKeyModifiersToTableNum, UCKeyToCharTableIndex). Original ANSI key mapping. No SDK headers, upstream binaries or framework implementation copied. Tests use C05 and an original test-only CF object model."
+    }
+  ]
+}

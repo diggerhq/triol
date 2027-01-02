@@ -1,0 +1,105 @@
+{
+  "revision": "4e2c6265a93a10f2e5ebf35643d48d774c88ec80",
+  "archive_sha256": "3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8",
+  "sparkle_sha256": "88509b64a869e45bc02ffea26219caf3824c0003356cd0f8d0bb9798480b9148",
+  "offset": 23134208,
+  "size": 22031024,
+  "sha256": "45580c2ba25c9c3d8ea5b900521af8364776b5c3f54c066137a6d10b440f3a80",
+  "swift_rows_sha256": "ea04b819a9eca2c042a9e53d331b98b4cd5a8e117f465182e9c63ec972abc0b2",
+  "observed": {
+    "linkage": {
+      "header_flags": "0x00a18085",
+      "chained_imports": 2723,
+      "ordinal_minus_3": 17,
+      "exports": 3478,
+      "weak_exports": 8
+    },
+    "survey": {
+      "exit": 0,
+      "json": {
+        "v": 0,
+        "unsupported": [
+          "weak_definition_coalescing",
+          "init_func_offsets",
+          "relative_dylib_path",
+          "lc_rpath",
+          "chained_high8"
+        ]
+      }
+    },
+    "plan": {
+      "exit": 1,
+      "json": {
+        "v": 0,
+        "status": "fail",
+        "reason": "missing_dylib",
+        "image": "/Applications/Ghostty.app/Contents/MacOS/ghostty",
+        "detail": "/usr/lib/libc++.1.dylib"
+      }
+    },
+    "start": {
+      "exit": 1,
+      "json": {
+        "v": 0,
+        "status": "fail",
+        "reason": "store",
+        "detail": "Store { path: \"/Applications/Ghostty.app/Contents/MacOS/ghostty\", why: \"store size bound exceeded\" }"
+      }
+    },
+    "launch_files": [],
+    "large_start": {
+      "exit": 1,
+      "json": {
+        "v": 0,
+        "status": "fail",
+        "reason": "missing_dylib",
+        "detail": "Load(Plan(PlanError { image: \"/Applications/Ghostty.app/Contents/MacOS/ghostty\", kind: MissingDylib, detail: \"/usr/lib/libc++.1.dylib\" }))"
+      }
+    },
+    "large_launch_files": [],
+    "control_without_sparkle": {
+      "exit": 1,
+      "json": {
+        "v": 0,
+        "status": "fail",
+        "reason": "missing_dylib",
+        "image": "/Applications/Ghostty.app/Contents/MacOS/ghostty",
+        "detail": "@rpath/Sparkle.framework/Versions/B/Sparkle"
+      }
+    },
+    "control_with_sparkle": {
+      "exit": 1,
+      "json": {
+        "v": 0,
+        "status": "fail",
+        "reason": "missing_dylib",
+        "image": "/Applications/Ghostty.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle",
+        "detail": "/usr/lib/libcompression.dylib"
+      }
+    }
+  },
+  "darling": {
+    "observed": {
+      "plan": {
+        "exit": 1,
+        "json": {
+          "v": 0,
+          "status": "fail",
+          "reason": "missing_dylib",
+          "image": "/Applications/Ghostty.app/Contents/MacOS/ghostty",
+          "detail": "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon"
+        }
+      },
+      "start": {
+        "exit": 1,
+        "json": {
+          "v": 0,
+          "status": "fail",
+          "reason": "missing_dylib",
+          "detail": "Load(Plan(PlanError { image: \"/Applications/Ghostty.app/Contents/MacOS/ghostty\", kind: MissingDylib, detail: \"/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon\" }))"
+        }
+      },
+      "launch_files": []
+    }
+  }
+}

@@ -103,3 +103,39 @@ Original code written for this ticket by Claude (OpenComputer thread), Apache-2.
 (`PROVENANCE.json`). Facts come from `spec/arm64` (A02) and the Arm ARM (TPIDRRO_EL0, BRK,
 ESR EC 0x15/0x3c). No Apple or libsyscall source was opened in this thread. LLVM and
 QEMU are host tools and are not committed.
+
+## Thread-local storage in the protected provider
+
+`build-protected.sh` links L01's guest code into the same image as C04-3 stdio.
+The isolated C04 inventory and its pinned library still describe only the base
+assembly. Run `sh runtime/libsystem/tests/tlv.sh` to link an arm64 TLS client and
+check that hiding either `__tlv_bootstrap` or `_tirol_tlv_register` breaks the link.
+The protected provider now includes L01's 256 KiB zero-fill arena.
+
+A12-1-1 must bind each descriptor to this provider. A12-1-2 must call its
+registration function after fixups and before initializers. Calling the original
+bootstrap without registration still stops with `tlv_unregistered_image`.
+
+To reproduce the combined test in a disposable checkout of #400 at eba285fe
+(includes #399 at 2810da00), run `bash runtime/start/check.sh` once. In that
+checkout's `runtime/start/fixtures/tlv.sh`, immediately before compiling the
+dependency with `-DDEPENDENCY`, insert the following line with the absolute
+path to this checkout. Leave the negative provider build unchanged.
+
+```sh
+sh /path/to/this/checkout/runtime/libsystem/build-protected.sh "$out"
+```
+
+From that checkout's `runtime/start`, run:
+
+```sh
+out=$(mktemp -d)
+ln -s "$PWD/target/c05-run/build" "$out/build"
+python3 -I tools/tlv.py "$out"
+```
+
+On the combined tree, registration preceded the first initializer and the
+dependency and main saw initialized and zero-fill values (exit 37). Missing,
+late and removed registration each stopped with `tlv_unregistered_image`.
+This exercises synthetic callers only. The full jq import set and L01-2
+independent guest evaluation remain separate.

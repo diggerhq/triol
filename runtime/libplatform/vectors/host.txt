@@ -1,0 +1,45 @@
+# L06-1 host vectors, expected output of tools/check.py host_results (tests/host.c).
+# "trap <vector> TRAP <reason>": the vector ended in the library trap with that reason
+# (src/platform.h TRAP_*; A = 10).
+PASS memmove_zero_len
+PASS memmove_overlap_dst_above_src
+PASS memmove_overlap_dst_below_src
+PASS memcpy_overlap_is_memmove
+PASS memcpy_unaligned_heads_tails
+PASS bcopy_argument_order
+PASS memset_edges
+PASS memset_pattern4_partial
+PASS memset_pattern8_partial
+PASS memset_pattern16_partial
+PASS memcmp_sign_and_position
+PASS memchr_memccpy_memmem
+PASS page_end_no_overread
+PASS platform_strings
+PASS ffs_fls
+PASS unfair_lock_owner_is_thread_port
+PASS unfair_lock_without_tsd_uses_initial_owner
+PASS unfair_lock_contended_waits_then_wakes
+PASS once_runs_once
+PASS spinlock_yields_until_free
+PASS osatomic_values
+PASS osqueue_lifo
+PASS setjmp_restores_callee_saved
+PASS longjmp_zero_returns_one
+PASS setjmp_mask_saved_and_restored
+PASS simple_format
+PASS simple_grows
+PASS simple_dprintf_writes_fd
+PASS simple_getenv_exact_names
+PASS asl_stub_drops_messages
+PASS platform_sigaction_passes_trampoline
+PASS sigtramp_calls_handler_then_sigreturn
+PASS alloc_once_zeroed_once
+trap unfair_unlock_non_owner_traps TRAP 1
+trap unfair_unlock_unlocked_traps TRAP 2
+trap unfair_recursive_lock_traps TRAP 3
+trap unfair_assert_owner_traps TRAP 4
+trap unfair_assert_not_owner_traps TRAP 5
+trap owner_even_port_traps TRAP 7
+trap once_recursive_traps TRAP 6
+trap sigtramp_sigreturn_returning_traps TRAP A
+trap alloc_once_no_memory_traps TRAP 9
