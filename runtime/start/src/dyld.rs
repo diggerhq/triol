@@ -180,13 +180,25 @@ pub(crate) fn extend(
         h.extend_from_slice(img.path.as_bytes());
         h.push(0);
     }
-    if h.len() as u64 > page {
+    finish(h, page, plan.init_order.len())?;
+    Ok(Some(Lookup { slot, header_cell }))
+}
+
+// The expanded CPU handoff must leave the final word for TASK_DYLD_INFO.
+// Check after appending all paths and events, before installing any globals.
+fn finish(h: &mut [u8], page: u64, constructors: usize) -> Result<(), StartError> {
+    let reserved = if constructors > crate::handoff::MAX_INIT {
+        8
+    } else {
+        0
+    };
+    if h.len() as u64 > page.saturating_sub(reserved) {
         return Err(bad());
     }
     let len = h.len() as u32;
     h[8..12].copy_from_slice(&len.to_le_bytes());
     h[12] |= FLAG_LOOKUP;
-    Ok(Some(Lookup { slot, header_cell }))
+    Ok(())
 }
 
 // Include images without constructors. Rebuild the dependency walk from the
@@ -240,4 +252,13 @@ fn objc_events(plan: &LinkPlan, store: &GuestStore) -> Result<Vec<u8>, StartErro
         return Err(bad());
     }
     Ok(events)
+}
+
+#[test]
+fn expanded_lookup_reserves_dyld_info_word() {
+    let mut page = [0u8; 16384];
+    finish(&mut page[..16376], 16384, 80).unwrap();
+    assert_eq!(u32::from_le_bytes(page[8..12].try_into().unwrap()), 16376);
+    assert!(finish(&mut page[..16377], 16384, 65).is_err());
+    finish(&mut page, 16384, 64).unwrap();
 }

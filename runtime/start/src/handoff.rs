@@ -32,6 +32,9 @@ pub const HEADER_SIZE: usize = 128;
 pub const FLAG_EXIT_PC: u32 = 1;
 const FLAG_TLV: u32 = 2;
 pub const MAX_INIT: usize = 64;
+// Objective-C event boundaries in the lookup trailer are u8 offsets.
+const CPU_MAX_INIT: usize = 80;
+const _: () = assert!(CPU_MAX_INIT <= u8::MAX as usize);
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Handoff<'a> {
@@ -52,14 +55,19 @@ pub struct Handoff<'a> {
 impl Handoff<'_> {
     /// Encoded bytes, or `None` when the tables do not fit one page or exceed v0 bounds.
     pub fn encode(&self) -> Option<Vec<u8>> {
-        self.encode_with_tlv(&[])
+        self.encode_with_tlv(&[], false)
     }
 
-    pub(crate) fn encode_with_tlv(&self, calls: &[crate::tlv::Registration]) -> Option<Vec<u8>> {
+    pub(crate) fn encode_with_tlv(
+        &self,
+        calls: &[crate::tlv::Registration],
+        verified_cpu: bool,
+    ) -> Option<Vec<u8>> {
         if calls.len() > self.images.len() {
             return None;
         }
-        if self.inits.len() > MAX_INIT
+        let limit = if verified_cpu { CPU_MAX_INIT } else { MAX_INIT };
+        if self.inits.len() > limit
             || self.images.is_empty()
             || self.images.len() > tirol_linker::LARGE_MAX_IMAGES
         {

@@ -189,6 +189,46 @@ the 786,432 aggregate raw fixup limit. K08 still verifies signed dependencies.
 After `check.sh`, run `cargo build --release --locked --bin tstart` and
 `python3 -IB tools/cpu_frames.py target/c05-run` for the host staging controls.
 
+The verified aliases CPU profile accepts up to 80 initializer PCs. The
+ordinary encoder, large store alone and default interpreters retain 64.
+Use `C05_CPU_INIT=1 sh guest/build.sh "$out"` in a fresh output directory
+and supply its additional `dyld-lookup-cpu` as the interpreter for
+`/usr/lib/dyld`. Regenerate ram.bin and launch.bin together. The separate
+interpreter uses the existing C05 interpreter trust model. Signature
+preflight for the executable and dependencies is unchanged.
+
+TSH0 v0 stores each PC in eight bytes. A change from 57 to 78 adds 168
+bytes before accounting for new images, TLV records, Objective-C events
+and paths. For more than 64 constructors the completed lookup handoff
+must fit in 16,376 bytes, leaving the last eight bytes of the read-only
+16 KiB page for TASK_DYLD_INFO. The lookup event offsets still fit u8.
+No image, store, frame or page-table budget increases.
+
+To run the signed CPU fixture, set `guest` to the absolute runtime/start
+directory of the matching 544 MiB guest (#878, 9fa68f44). From this
+runtime/start directory with the normal C05 toolchain, use:
+
+```sh
+out=$(mktemp -d)
+mkdir "$out/build"
+cargo test --locked
+cargo build --release --locked --bin tstart
+C05_CPU_INIT=1 sh guest/build.sh "$out/build"
+sh fixtures/build.sh "$out/build"
+C05_CPU_FRAMES=1 sh "$guest/harness/build.sh" "$out/build"
+python3 -IB tools/cpu_frames.py "$out"
+python3 -IB tools/cpu_init.py "$guest/tools/run.py" "$out/build/kernel.elf" "$out/build"
+```
+
+The signed three-image fixture traces 64, 65, 78 and 80 calls on both
+slides. A TLV counter checks the order of every dependency constructor.
+The provider registers Objective-C notifications during its first call.
+The executable notification must arrive after the final dependency call
+and before the executable constructor. Controls reject a modified provider,
+81 entries, and 65 without CPU mode. The original lookup interpreter
+rejects a 65-entry handoff before the first call. This synthetic fixture
+does not measure the LLVM closure.
+
 For standalone launches only, add `--extended-frames` to
 `--aliases --verify-signatures --large-store` at the default RAM base.
 This permits 9,216 frames (144 MiB) ending at 0x51000000. The last
