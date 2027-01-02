@@ -26,6 +26,28 @@ static u64 trap(long selector, u64 a, u64 b, u64 c, u64 d, u64 e) {
   return x0;
 }
 
+static int timed_wait(u32 sem, u32 task) {
+  u64 hz, before, after;
+  if (trap(-38, task, 0, 0, 0, 0) != 4 || trap(-38, 0, 0, 0, 0, 0) != 4)
+    return 220;
+  if (trap(-33, sem, 0, 0, 0, 0) || trap(-38, sem, 0, 1000000000, 0, 0) != 18 ||
+      trap(-38, sem, 2, 0, 0, 0) || trap(-38, sem, 0, 0, 0, 0) != 49)
+    return 221;
+  if (trap(-38, sem, 2, 0, 0, 0) != 46 || trap(-38, sem, 1, 1, 0, 0) != 46)
+    return 222;
+  __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(before) :: "memory");
+  if (trap(-38, sem, 0, 5000000, 0, 0) != 49)
+    return 223;
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(after) :: "memory");
+  if (!hz || after - before < (hz + 199) / 200)
+    return 224;
+  if (trap(-33, sem, 0, 0, 0, 0) || trap(-38, sem, 0, 0, 0, 0) ||
+      trap(-36, sem, 0, 0, 0, 0) != 46)
+    return 225;
+  return 37;
+}
+
 static int services(u32 task, u32 reply) {
   u32 host = trap(-29, 0, 0, 0, 0, 0);
   u32 clock = 0;
@@ -95,6 +117,8 @@ static int services(u32 task, u32 reply) {
           msg[11] != 1 || msg[13] != 8)
         return 114;
       if (i == 9) {
+        if (trap(-38, sem[0], 0, 0, 0, 0) != 4)
+          return 226;
         if (trap(-33, sem[0], 0, 0, 0, 0) != 4 || trap(-36, msg[7], 0, 0, 0, 0) != 46)
           return 115;
       } else
@@ -106,7 +130,7 @@ static int services(u32 task, u32 reply) {
                    trap(-33, sem[0], 0, 0, 0, 0)))
       return 116;
   }
-  return 37;
+  return timed_wait(sem[1], task);
 }
 
 static u64 protect(u64 addr, u64 len, u64 perm) {
@@ -436,11 +460,49 @@ static int sparse(u32 task, u32 reply, char mode) {
   return 37;
 }
 
+static volatile unsigned char region[3 * 16384] __attribute__((aligned(16384)));
+
+static int permanent_map(u32 task, u32 reply) {
+  volatile unsigned char *p = region + 16384;
+  p[-1] = 9;
+  p[16384] = 11;
+  for (unsigned i = 0; i < 16384; ++i) p[i] = 7;
+  for (unsigned i = 0; i < 10; ++i) {
+    u64 va = (u64)p;
+    u32 msg[25] = {0x80001513,100,task,reply,0,4811,1,0,0,19<<16,
+                   0,1,0,0,0x4000,0,0x3fff,0,0x4080,0,0,0,3,3,1};
+    if (i == 0) va++;
+    if (i == 1) va = (u64)permanent_map & ~0x3ffful;
+    if (i == 2) va = ARENA;
+    if (i == 3) msg[23] = 7;
+    if (i == 4) msg[18] = 0x4000;
+    if (i == 5) va = (u64)msg & ~0x3ffful;
+    if (i == 6) msg[16] = 0x7fff;
+    msg[12] = (u32)va;
+    msg[13] = (u32)(va >> 32);
+    u64 ret = trap(-31, (u64)msg, 3, 100, i == 7 ? 51 : 52, reply);
+    if (i == 7) {
+      if (ret != 0x10004004) return 211;
+    } else if (ret || msg[5] != 4911) return 212;
+    else if (i == 8) {
+      if (msg[1] != 44 || msg[8] || mapping_address(msg) != va) return 213;
+      for (unsigned j = 0; j < 16384; ++j) if (p[j]) return 214;
+      p[0] = 33;
+    } else {
+      u32 expected = i == 0 || i == 5 ? 4 : i == 1 || i == 9 ? 2 : 46;
+      if (msg[1] != 36 || msg[8] != expected) return 215;
+    }
+    if (p[-1] != 9 || p[16384] != 11 || p[0] != (i < 8 ? 7 : 33)) return 216;
+  }
+  return 37;
+}
+
 int main(int argc, char **argv) {
   if (argc != 2 || current_pid() <= 0) return 80;
   u32 task = trap(-28, 0, 0, 0, 0, 0);
   u32 reply = trap(-26, 0, 0, 0, 0, 0);
   if (!reply || !task || reply == task) return 81;
+  if (argv[1][0] == 'm') return permanent_map(task, reply);
   if (argv[1][0] == 's' || argv[1][0] == 'w' || argv[1][0] == 'z')
     return sparse(task, reply, argv[1][0]);
   if (argv[1][0] == 'b') return fork_arena(task, reply);

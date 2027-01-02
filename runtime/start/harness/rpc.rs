@@ -100,7 +100,7 @@ pub unsafe extern "C" fn c05_rpc(
     count: usize,
     out: &mut [u64; 5],
     names: &mut [u32; SPACE_WORDS],
-    writable_port_reply: u32,
+    writable_reply_bytes: u32,
 ) -> u32 {
     // SAFETY: EL1 supplies the active arena while EL0 is stopped.
     let pages = unsafe { core::slice::from_raw_parts(entries, count) };
@@ -141,6 +141,7 @@ pub unsafe extern "C" fn c05_rpc(
         Members(u64, usize),
         Space(u64),
         Mapping(u64, u64),
+        Permanent(u64),
         Release(u64, u64),
         Port(u32),
         Time(u32, u32),
@@ -192,7 +193,34 @@ pub unsafe extern "C" fn c05_rpc(
             && m.desc[0].name == PORT_NULL
             && m.desc[0].disp == COPY_SEND =>
         {
-            anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
+            if word(d, 32) == (vm::VM_FLAGS_OVERWRITE | vm::VM_FLAGS_PERMANENT)
+                && wide(d, 16) == 0x4000
+                && wide(d, 24) <= 0x3fff
+                && wide(d, 36) == 0
+                && word(d, 44) == 0
+                && word(d, 48) == vm::VM_PROT_DEFAULT
+                && word(d, 52) == vm::VM_PROT_DEFAULT
+                && word(d, 56) == vm::VM_INHERIT_DEFAULT
+            {
+                if (args[3] as u32) < 44 + TRAILER_SIZE as u32 {
+                    return RCV_TOO_LARGE;
+                }
+                if writable_reply_bytes < 52 {
+                    return RCV_INVALID_DATA;
+                }
+                extern "C" {
+                    fn c05_replace_page(va: u64, reply: u64) -> u32;
+                }
+                let va = wide(d, 8);
+                // SAFETY: EL0 is stopped. C checks the existing leaf, excludes
+                // the borrowed arena and checks the reply before zeroing.
+                match unsafe { c05_replace_page(va, args[0]) } {
+                    0 => Ok(Reply::Permanent(va)),
+                    code => Err(code),
+                }
+            } else {
+                anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
+            }
         }
         3223 if !m.complex && m.len == 0 => ports.ipc.space_table(task, names).and_then(|()| {
             free_range(0, (SPACE_WORDS * 4) as u64, 0, base, pages)
@@ -256,7 +284,7 @@ pub unsafe extern "C" fn c05_rpc(
                 Err(vm::KERN_INVALID_ARGUMENT)
             } else if (args[3] as u32) < 56 {
                 return RCV_TOO_LARGE;
-            } else if writable_port_reply == 0 {
+            } else if writable_reply_bytes < 56 {
                 return RCV_INVALID_DATA;
             } else {
                 // Publish the right only after validating the entire reply range.
@@ -302,7 +330,7 @@ pub unsafe extern "C" fn c05_rpc(
         Ok(Reply::Members(..)) => (56, BITS_COMPLEX),
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
-        Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
+        Ok(Reply::Time(..) | Reply::Mapping(..) | Reply::Permanent(_)) => (44, 0),
         Ok(Reply::Limit(..) | Reply::Member(..) | Reply::Destroy(_) | Reply::Release(..))
         | Err(_) => (36, 0),
     };
@@ -402,6 +430,11 @@ pub unsafe extern "C" fn c05_rpc(
         Ok(Reply::Release(offset, len)) => {
             buf[24..32].copy_from_slice(&NDR);
             (offset, len)
+        }
+        Ok(Reply::Permanent(address)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..44].copy_from_slice(&address.to_le_bytes());
+            (0, 0)
         }
         Ok(Reply::Mapping(offset, len)) => {
             buf[24..32].copy_from_slice(&NDR);
