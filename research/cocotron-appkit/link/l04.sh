@@ -98,3 +98,9 @@ PY
 ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-reply -o timed.dylib "${sleep_objs[@]/bsd.S.o/bsd-timed.o}" pgroup.o reply.o
 llvm-nm -gjU timed.dylib | sort | diff -u exports-reply -
 echo "fc210f3f60d80db7c3dd763b96ab4b5413484496e7f1c807081e9e0e7f21e0ba  timed.dylib" | sha256sum -c -
+
+# Keep both public timing paths in one image and retain the reference variants.
+combined_objs=("${sleep_objs[@]/compat.o/compat-sleep.o}")
+ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-reply -o combined.dylib "${combined_objs[@]/bsd.S.o/bsd-timed.o}" pgroup.o reply.o nanosleep.o
+llvm-nm -gjU combined.dylib | sort | diff -u exports-reply -
+echo "a57cf426fa0a491077ac9390152cfd4aa6623e1593ecd44c3938e1a7cf3983da  combined.dylib" | sha256sum -c -
