@@ -1,14 +1,18 @@
 //! Opt-in C05 scheduler for one main thread and one detached worker.
 //! EL0 is stopped and interrupts masked for the entire handoff.
 use super::{Files, Guest};
-use crate::Ports;
+use crate::{runloop::ticks, Ports};
+use tirol_machvm::abi::KERN_INVALID_ARGUMENT;
 use tirol_pthread::abi::sys::{BSDTHREAD_CREATE, BSDTHREAD_TERMINATE, THREAD_SELFID};
 use tirol_pthread::env::{Ports as ThreadPorts, Threads, Tid, Vm};
 use tirol_pthread::process::{Env, Outcome};
 use tirol_pthread::threads::{F03Threads, Next};
 use tirol_traps::TrapFrame;
 
+const WAIT_UNTIL: u64 = (-90i64) as u64;
+
 pub struct Pair {
+    waits: [Option<(Tid, u64)>; 2],
     threads: F03Threads<2>,
     main: Tid,
     main_receive: u32,
@@ -87,7 +91,10 @@ pub extern "C" fn c05_reschedule(
 ) {
     let local = &mut files.unix;
     let nr = raw[16];
-    let dispatch = matches!(nr, BSDTHREAD_CREATE | BSDTHREAD_TERMINATE | THREAD_SELFID);
+    let dispatch = matches!(
+        nr,
+        WAIT_UNTIL | BSDTHREAD_CREATE | BSDTHREAD_TERMINATE | THREAD_SELFID
+    );
     if !dispatch && local.pair.is_none() {
         return;
     }
@@ -99,6 +106,7 @@ pub extern "C" fn c05_reschedule(
         let mut threads = F03Threads::new();
         let main = threads.adopt_main(frame);
         Pair {
+            waits: [None; 2],
             threads,
             main,
             main_receive: receive,
@@ -111,7 +119,20 @@ pub extern "C" fn c05_reschedule(
     let current = threads.current();
     threads.set_tpidrro(current, tls[0]);
     let mut exited = false;
-    if dispatch {
+    if nr == WAIT_UNTIL {
+        let deadline = frame.x[0];
+        let now = ticks();
+        let hz: u64;
+        // SAFETY: EL1 reads the boot counter frequency, in ticks per second.
+        unsafe { core::arch::asm!("mrs {}, cntfrq_el0", out(reg) hz, options(nostack, nomem)) };
+        frame.x[0] = 0;
+        if deadline.saturating_sub(now) > hz {
+            frame.x[0] = KERN_INVALID_ARGUMENT as u64;
+        } else if deadline > now {
+            pair.waits[usize::from(current != pair.main)] = Some((current, deadline));
+            threads.park_current();
+        }
+    } else if dispatch {
         if nr == BSDTHREAD_CREATE && invalid_stack(raw[2], raw[3]) {
             frame.x[0] = 14;
             frame.spsr_el1 |= 1 << 29;
@@ -140,8 +161,27 @@ pub extern "C" fn c05_reschedule(
         *threads.frame_mut(current) = frame;
         threads.preempt();
     }
-    let Next::Run(next) = threads.schedule() else {
-        unreachable!("main stays runnable")
+    let next = loop {
+        let now = ticks();
+        for wait in &mut pair.waits {
+            if let Some((tid, deadline)) = *wait {
+                if deadline <= now {
+                    assert!(threads.unpark(tid));
+                    *wait = None;
+                }
+            }
+        }
+        match threads.schedule() {
+            Next::Run(next) => break next,
+            Next::Empty => unreachable!("main cannot terminate"),
+            Next::AllBlocked => {
+                // No runnable peer. Spin only until the earliest bounded wait.
+                let first = pair.waits.iter().flatten().map(|w| w.1).min().unwrap();
+                while ticks() < first {
+                    core::hint::spin_loop();
+                }
+            }
+        }
     };
     // A failed TSD copy may discard a worker before its first instruction.
     if threads.live() == 1 {

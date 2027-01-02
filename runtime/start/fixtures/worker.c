@@ -29,7 +29,21 @@ static inline __attribute__((always_inline)) void mark(word value) {
 }
 static unsigned char memory[32768] __attribute__((aligned(16384)));
 static volatile word done, tid, initial_port;
-static void work(word arg) { done = arg; }
+static volatile word sleeping;
+static word now(void) {
+  word ticks;
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(ticks) :: "memory");
+  return ticks;
+}
+static void work(word arg) {
+  if (arg == 1) {
+    if (!sleeping) call(1,175,0,0,0,0,0);
+    word deadline = now() + 10000;
+    if (call(-90,deadline,0,0,0,0,0) || now() < deadline)
+      call(1,176,0,0,0,0,0);
+  }
+  done = arg;
+}
 
 static void start(word self, word port, void (*fn)(word), word arg, word stack, word flags) {
   word sp;
@@ -54,6 +68,7 @@ int main(void) {
   long before = call(360,(word)work,0,self,self,0x90008ff,0);
   if (before == -78) return 78;
   if (before != -22) return 166;
+  if (call(-90,0,0,0,0,0,0) || call(-90,~0ul,0,0,0,0,0) != 4) return 174;
   word data[] = {52,160,0,224ul | (40ul << 32),24,0,392};
   if (call(366,(word)start,(word)start,16384,(word)data,52,160)) return 167;
   if (call(360,(word)work,0,self,0,0x90008ff,0) != -14) return 168;
@@ -66,6 +81,12 @@ int main(void) {
     word previous = tid;
     if (call(360,(word)work,i,self,self,0x90008ff,0) != self) return 169;
     if (call(360,(word)work,i,self,self,0x90008ff,0) != -12) return 173;
+    if (i == 1) {
+      sleeping = 1;
+      word deadline = now() + 6250000;
+      if (call(-90,deadline,0,0,0,0,0) || now() < deadline || done != 1) return 177;
+      sleeping = 0;
+    }
     for (int j = 0; j < 12 && done != i; ++j)
       if (call(372,0,0,0,0,0,0) != main_tid) return 170;
     if (done != i || !tid || tid == previous || tid == main_tid ||

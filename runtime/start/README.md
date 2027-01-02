@@ -771,7 +771,7 @@ K01 reports its 56-byte layout but limits reads and writes to the caller's
 record. The signed Unix fixture checks a guard immediately after byte 52,
 inaccessible addresses, a version mismatch and a second registration.
 C05 returns a zero feature mask because it provides no priority or workqueue
-controls. Thread creation (360) and termination (361) remain unsupported.
+controls. Only the worker profile below enables creation and termination.
 The separate K01 dispatcher retains its own feature mask.
 
 ### Cooperative detached worker
@@ -783,7 +783,7 @@ threads at completed SVC boundaries. There is no timer preemption.
 CPU-bound code and blocking kernel paths can starve the other thread.
 
 K01 handles custom-stack creation (360), worker termination (361) and
-thread identity (372). The main thread stays runnable. Each thread has
+thread identity (372). The main thread cannot terminate alone. Each thread has
 a dedicated F04 receive right and its own integer, FP/SIMD and TLS state.
 The worker starts at the registered trampoline. Failed TSD writeback
 discards the worker, and termination releases the receive right and
@@ -791,11 +791,20 @@ clears inactive FP and TLS state before slot reuse. Workqueue workers,
 joins, semaphore termination, contention waits and per-thread loader
 errors are outside this experiment.
 
+Mach wait-until (-90) accepts an absolute virtual counter deadline no
+more than one second ahead. Past deadlines succeed immediately and longer
+requests return KERN_INVALID_ARGUMENT. F03 parks the caller and checks
+deadlines at syscall boundaries. If neither thread can run, EL1 spins to
+the earliest deadline. This has no signal interruption or timer preemption.
+It does not implement Darling private syscall 60002.
+
 `tools/worker.py` uses the same signed fixture with the Unix and worker
 kernels. It expects 78 with creation disabled, then 37 after three worker
 lifetimes on each slide. It checks missing registration, bad stack and
 TSD, capacity, start arguments, thread identity, thread ports and
-preservation of D20 and the two TLS registers. This is a raw syscall
+preservation of D20 and the two TLS registers. It also checks expired and
+oversized deadlines, and a worker waiting and exiting while main sleeps.
+This is a raw syscall
 test. It does not establish libpthread or display callback behavior.
 
 The signed HIToolbox queue probe reached workq_kernreturn (368)
