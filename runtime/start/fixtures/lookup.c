@@ -138,6 +138,8 @@ static word mach_call(long selector, word task, word name) {
   return x0;
 }
 
+int check_data = 29;
+int check(void);
 static int verify(int initialized) {
   if (!slot[1] || slot[0] || pid() <= 0)
     return 71;
@@ -241,6 +243,29 @@ static int verify(int initialized) {
         !equal((const char *)result[3], "__dso_handle") || result[4] != header)
       return 86;
   }
+  if (lookup("__dyld_dlopen_interna", &fn) || fn ||
+      !lookup("__dyld_dlopen_internal", &fn) || !fn) return 110;
+  void *(*open_image)(const char *, int, void *) = fn;
+  if (lookup("__dyld_dlsym_internal_extra", &fn) || fn ||
+      !lookup("__dyld_dlsym_internal", &fn) || !fn) return 111;
+  void *(*symbol)(void *, const char *, void *) = fn;
+  if (!lookup("__dyld_dlclose", &fn) || !fn) return 112;
+  int (*close_image)(void *) = fn;
+  const char *provider = "/usr/lib/system/libdyld.dylib";
+  if (open_image(0, 9, 0) || open_image("/bin/c05prog", 9, 0) ||
+      open_image("/alternate/libdyld.dylib", 9, 0) || open_image(provider, 11, 0) ||
+      open_image("libdyld.dylib", 9, 0) || open_image("/usr/lib/dyld", 9, 0)) return 113;
+  void *h = open_image(provider, 9, check);
+  void *sys = open_image("/usr/lib/libSystem.B.dylib", 2, check);
+  if (!h || !sys || h == sys || open_image(provider, 9, check) != h) return 114;
+  if (symbol(h, "check", check) != check || symbol(h, "check_data", check) != &check_data ||
+      symbol(sys, "getpid", check) != pid ||
+      ((int (*)(void))symbol(sys, "getpid", check))() != pid()) return 115;
+  if (symbol(h, "getpid", 0) || symbol(sys, "check", 0) || symbol(h, "_check", 0) ||
+      symbol(h, "chec", 0) || symbol(h, "checks", 0) || symbol(h, "", 0) ||
+      symbol(h, 0, 0) || symbol((void *)1, "check", 0) || !close_image((void *)1)) return 116;
+  if (close_image(h) || symbol(h, "check", 0) != check || close_image(h) ||
+      symbol(h, "check", 0) || !close_image(h) || close_image(sys)) return 117;
   if (!lookup("__dyld_process_is_restricted", &fn) || !fn || !((_Bool(*)(void))fn)())
     return 76;
   if (lookup("__dyld_process_is_restricte", &fn) || fn)

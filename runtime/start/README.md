@@ -570,6 +570,23 @@ The returned path lives in the read-only handoff. Null, stack, interpreter
 and out-of-image addresses return null. The signed fixture checks all
 three images on both slides, including the provider's writable data.
 
+The lookup interpreter also supports borrowing a dylib already in this
+fixed closure. `__dyld_dlopen_internal` matches its exact launch path
+and accepts Darwin LAZY or NOW, optionally GLOBAL and NOLOAD. The
+closure is already eagerly bound. No new mapping, promotion, search or
+initializer replay occurs. `__dyld_dlsym_internal` follows the image's
+original export trie in TST0, adding the Mach-O underscore to the C name
+(1023 bytes maximum). Only direct regular definitions inside that same
+image are supported. Other symbol kinds, dependency traversal, special
+handles and alternate paths are outside this profile. Failed opens and
+lookups return null. There is no dlerror buffer. `__dyld_dlclose` balances
+opens on the single startup thread and leaves the image mapped.
+
+The signed fixture opens two libraries before and after initialization,
+calls a resolved function and checks data, prefix collisions, wrong-image
+symbols, invalid handles and balanced closes on both slide sets. It
+covers classic dyld info and a separate chained-image export trie.
+
 For an exact bound Mach header, `__dyld_dladdr` returns the verified
 store path, the header as both base and symbol address, and
 `__dso_handle`. Other addresses, including interior pointers and the
