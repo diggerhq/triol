@@ -1,0 +1,21 @@
+{
+ "name": "ucd-16.0.0",
+ "type": "files",
+ "url": "https://www.unicode.org/Public/16.0.0/ucd/",
+ "revision": "sha256:43f368ae7316b8733fc5dd5b0d9fb84f7c257eb84af5416d1adaa6efdbdad1fc",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); ticket L05-5 names the UCD (Unicode-3.0) via I01",
+ "authors": ["Unicode, Inc."],
+ "class": "permissive-oss-source",
+ "files": {
+  "UnicodeData.txt": "ff58e5823bd095166564a006e47d111130813dcf8bf234ef79fa51a870edb48f",
+  "EastAsianWidth.txt": "43adc76c0686a42cb370764eb8cfe2b2a45b10b855e5572a2db4a0eecce15d5b",
+  "DerivedCoreProperties.txt": "39d35161f2954497f69e08bdb9e701493f476a3d30222de20028feda36c1dabd",
+  "PropList.txt": "53d614508e2a0b2305a8aa21cd60d993de9326cdf65993660dfcce4503548583"
+ },
+ "exclude": [],
+ "overrides": [
+  {"glob": "*.txt", "license": "Unicode-3.0", "evidence": "UCD data files; terms at https://www.unicode.org/terms_of_use.html and https://www.unicode.org/license.txt (UNICODE LICENSE V3)"}
+ ],
+ "license_texts": {},
+ "modifications": []
+}
