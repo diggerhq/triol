@@ -22,7 +22,7 @@ typedef unsigned char u8;
 #if defined(C05_SINGLE_CHILD) || defined(C05_EXT2)
 #error "CPU frames require standalone"
 #endif
-#define CPU_PAGES 33792u
+#define CPU_PAGES 34816u
 #define CPU_SIGNED_VALID 0x20000001ul /* K08 CS_SIGNED | CS_VALID */
 #define CPU_DESC_PA 0x47f00000ul
 #define RAM_END 0x6a000000ul

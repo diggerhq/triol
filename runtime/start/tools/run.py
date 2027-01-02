@@ -86,8 +86,8 @@ def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None
     desc_pa = 0x47FC0000 if ram_bytes > 24 << 20 else DESC_PA
     size = os.path.getsize(os.path.join(out, "launch.bin"))
     if cpu_frames:
-        if disk or catalog or ram_bytes != 528 << 20:
-            raise ValueError("CPU frames require standalone 528 MiB image")
+        if disk or catalog or ram_bytes != 544 << 20:
+            raise ValueError("CPU frames require standalone 544 MiB image")
         desc_pa = 0x47F00000
         with open(os.path.join(out, "launch.bin"), "rb") as launch:
             count = int.from_bytes(launch.read(48)[40:48], "little")
