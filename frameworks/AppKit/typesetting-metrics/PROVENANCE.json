@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "note": "U04-2-2 engineering record, pending review.",
+  "records": [
+    {
+      "id": "tirol-u04-2-2-typesetting-metrics",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenAI Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex via OpenComputer, U04-2-2, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [],
+      "status": "recorded",
+      "unknowns": [
+        "Guest linkage and distribution of host libraries and fonts outside this host test remain unevaluated."
+      ],
+      "notes": "Original adapter, tests, scripts, documentation and observed host log. Public UAX #9 and #29, Q03 and U04-2 interfaces. No fonts, UCD or library sources vendored. See README for test pins and licences."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+PASS {"dest": "third_party/ucd-16.0.0", "files": 3, "licenses": {"Unicode-3.0": 3}, "tree_sha256": "da4a18b3b205db6feaf14d0b745cf1df64218a465085db82e70d193edacfbad5"}
+/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf: OK
+e706fa701cf44471fcc1d2cfb832139e6c3cb23f93412e613f9f6bf930be3a46  frameworks/AppKit/typesetting/tests/layout.txt
+ee2b9354d270ac061b29f09662cafea06341d77e704b8cc6bd72aaeeda363cb5  third_party/ucd-16.0.0/auxiliary/GraphemeBreakTest.txt
+d04a51a90052dcd71c4e91ee5b3a9d973ee35c12406b5a99875ac8163c8f2804  third_party/ucd-16.0.0/BidiCharacterTest.txt
+10.2.0
+26.2.20
+76.1
+1.0.16
+U04-2 typesetting: PASS
+GraphemeBreakTest 1093 cases
+BidiCharacterTest 91707 cases
+Unicode failures 0
+PASS emoji-zwj
+PASS bidi-line
+PASS mixed UTF-16 line starts 0 4 9 15
+U04-2 real-font replay 19 vectors 8 edits
+CTLine comparisons 153 max error 0.01367188 pt
+caught mutant FAIL emoji-zwj at 194: result.logical.lines[0].length == 5 && result.advance[3] == 0
+caught mutant FAIL bidi-line at 199: result.first[1] == 6 && !memcmp(result.visual, expected, sizeof expected)
+U04-2-2 PASS
