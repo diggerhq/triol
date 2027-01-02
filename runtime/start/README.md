@@ -439,7 +439,10 @@ checks a short reply, extracts every returned member, frees the snapshot
 and checks the empty set on both slides. Receiving through a set and
 guarded ports remain unsupported.
 
-CoreFoundation configures its run-loop port for one queued message.
+CoreFoundation first creates a send right on its run-loop receive name.
+Trap -21 accepts MAKE_SEND for that same local name in the caller's task.
+Other dispositions and different names remain unsupported.
+CoreFoundation then configures the port for one queued message.
 RPC 3218 accepts MACH_PORT_LIMITS_INFO and checks the count and packed
 length before changing that port. The 112-byte buffer fits the 17-word
 interface maximum. Other attribute flavors return KERN_NOT_SUPPORTED.

@@ -433,6 +433,26 @@ impl Ipc {
         r.ok()
     }
 
+    /// MAKE_SEND into the local name already holding the receive right.
+    /// No new name slot is needed, even when the task's table is full.
+    pub fn make_send_local(&mut self, t: TaskId, name: u32) -> u32 {
+        let Some(i) = self.lookup(t, name) else {
+            return KERN_INVALID_NAME;
+        };
+        let e = self.spaces[t.0 as usize].entries[i];
+        if !e.recv {
+            return KERN_INVALID_RIGHT;
+        }
+        if e.send == UREFS_MAX {
+            return KERN_UREFS_OVERFLOW;
+        }
+        if e.send == 0 {
+            self.ports[e.port as usize].srights += 1;
+        }
+        self.entry(t, i).send += 1;
+        KERN_SUCCESS
+    }
+
     /// Kernel-side seeding of a send right to the port `name` names in `from` into
     /// `to`, as a launcher installs a bootstrap port. Not reachable from user space.
     pub fn insert_send(&mut self, from: TaskId, name: u32, to: TaskId) -> Option<u32> {

@@ -405,6 +405,12 @@ int main(int argc, char **argv) {
   }
   if (trap(-23, task, member, set, 0, 0) != 12) return 171;
   if (!set_status(task, reply, set, member)) return 172;
+  // MAKE_SEND must use the caller's own receive name and exact disposition.
+  if (trap(-21, task, set, set, 20, 0) != 17 ||
+      trap(-21, task, member, set, 20, 0) != 46 ||
+      trap(-21, task, member, member, 19, 0) != 46 ||
+      trap(-18, task, member, 0, 0, 0) != 17 ||
+      trap(-21, task, member, member, 20, 0)) return 184;
   // CFRunLoop uses MACH_PORT_LIMITS_INFO with a one-word limit of one.
   const u32 codes[] = {0, 17, 18, 5, (u32)-304, 46, (u32)-304, 0, 0};
   for (unsigned i = 0; i < sizeof codes / sizeof codes[0]; ++i) {
@@ -421,6 +427,8 @@ int main(int argc, char **argv) {
     if (kr) return 174;
     for (unsigned j = 0; j < 11; ++j) if (req[j] != expected[j]) return 175 + i;
   }
+  if (trap(-18, task, member, 0, 0, 0) ||
+      trap(-18, task, member, 0, 0, 0) != 17) return 185;
   u32 bootstrap[14] = {0x1513,36,task,reply,0,3409,0,1,4};
   if (trap(-31, (u64)bootstrap, 3, 36, 55, reply) != 0x10004004) return 91;
   if (trap(-31, (u64)bootstrap, 3, 36, 56, reply)) return 92;

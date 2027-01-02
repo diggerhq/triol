@@ -692,3 +692,21 @@ fn receive_limit_controls_admission_without_losing_queued_messages() {
     }
     ok(&ipc);
 }
+
+#[test]
+fn make_send_requires_receive_and_reuses_a_full_table() {
+    let (mut ipc, a, b) = two();
+    let p = ipc.alloc_receive(a).unwrap();
+    let s = ipc.insert_send(a, p, b).unwrap();
+    assert_eq!(ipc.make_send_local(b, s), KERN_INVALID_RIGHT);
+    while ipc.alloc_receive(a).is_some() {}
+    assert_eq!(ipc.live_names(a), MAX_NAMES);
+    assert_eq!(ipc.make_send_local(a, p), KERN_SUCCESS);
+    assert_eq!(ipc.make_send_local(a, p), KERN_SUCCESS);
+    ok(&ipc);
+    send(&mut ipc, a, (p, MOVE_SEND), (0, 0), None, b"test").unwrap();
+    assert_eq!(ipc.deallocate(a, p), KERN_SUCCESS);
+    assert_eq!(ipc.deallocate(a, p), KERN_INVALID_RIGHT);
+    assert_eq!(recv(&mut ipc, a, p).unwrap().data, b"test");
+    ok(&ipc);
+}
