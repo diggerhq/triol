@@ -1,4 +1,4 @@
-"""Replay one signed caller against both L04 libraries with a timed C05 kernel."""
+"""Replay one signed caller against all four L04 timing variants with a timed C05 kernel."""
 from pathlib import Path
 import runpy
 import subprocess
@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as scratch:
     subprocess.run(["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
                     "-no_uuid", "-adhoc_codesign", "-pagezero_size", "0x4000", "-o", client,
                     obj, system, libs / "timed.dylib"], check=True)
-    for name, status in [("reply", 11), ("timed", 37)]:
+    for name, status in [("reply", 11), ("sleep", 11), ("timed", 37), ("combined", 37)]:
         for label, slides in run["SLIDES"].items():
             dest = str(out / (name + label))
             images = [(run["MAIN"], str(client)), (run["LIBSYS"], str(system)),
