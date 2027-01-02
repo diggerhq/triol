@@ -46,10 +46,11 @@ def sources(a, work, target):
     return [*src, HERE / "Button.swift"], pins
 
 
-def native(a):
+def native(a, extra=(), clients=()):
     work = a.work / "linux"
     work.mkdir()
     src, _ = sources(a, work, False)
+    src.extend(extra)
     num = a.numeric / "linux"
     flags = [
         "swiftc",
@@ -81,6 +82,7 @@ def native(a):
         check=True,
     )
     for client, files in [
+        *clients,
         ("buttons", ["-parse-as-library", HERE / "Client.swift"]),
         ("layout", [layout.HERE / "Client.swift"]),
     ]:
@@ -177,10 +179,11 @@ def negative(work, src, flags, run, group):
     require("concrete witness", prefix + "WP" in needs, True)
 
 
-def build(a):
+def check_group(a, here, extra, export_hash, coverage, fixups):
     work = a.work
     work.mkdir()
     src, pins = sources(a, work, True)
+    src.extend(extra)
     _, swift, ld = prior.toolchain(a)
     flags = [
         *swift,
@@ -210,7 +213,7 @@ def build(a):
         "-I",
         work,
         "-emit-object",
-        HERE / "Client.swift",
+        here / "Client.swift",
         "-o",
         "Client.o",
     )
@@ -222,14 +225,14 @@ def build(a):
     require(
         "prior exports",
         digest(a.layout / "exports"),
-        "8e8571c98bd45a56d2a6f9e4c5e1daf28098cb4d1a97f147fdd041f1ef063488",
+        export_hash,
     )
-    group = layout.read(HERE / "imports.txt")
+    group = layout.read(here / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
         (len(strong), len(group), len(names & strong), len(names & weak)),
-        (654, 26, 367, 2),
+        coverage,
     )
     layout.write_names(work / "exports", names)
     ids = [
@@ -292,14 +295,13 @@ def build(a):
     require(
         "fixup counts",
         (len(binds), Counter(r[4] for r in rows)),
-        (284, {"bind": 357, "rebase": 1476}),
+        fixups,
     )
     require(
         "separate client imports",
         set(output("llvm-nm", "-uj", work / "Client.o")) & group,
         group,
     )
-    descriptors(a.thin, image, group)
     run(*ld, "-dylib", *objects, *providers, "Full.o", "Client.o", "-o", "Consumer")
     require(
         "consumer strong",
@@ -309,15 +311,28 @@ def build(a):
         ),
         True,
     )
-    negative(work, src, flags, run, group)
+    return image, group, src, flags, run
+
+
+def build(a):
+    image, group, src, flags, run = check_group(
+        a,
+        HERE,
+        (),
+        "8e8571c98bd45a56d2a6f9e4c5e1daf28098cb4d1a97f147fdd041f1ef063488",
+        (654, 26, 367, 2),
+        (284, {"bind": 357, "rebase": 1476}),
+    )
+    descriptors(a.thin, image, group)
+    negative(a.work, src, flags, run, group)
     native(a)
     print(
         "PASS 26 new, 367 strong, 2 weak, 287 remaining. Concrete label control rejected."
     )
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def arguments(description):
+    parser = argparse.ArgumentParser(description=description)
     for key in [
         "cache",
         "runtime",
@@ -336,4 +351,8 @@ if __name__ == "__main__":
         "work",
     ]:
         parser.add_argument(key, type=lambda s: Path(s).resolve())
-    build(parser.parse_args())
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    build(arguments(__doc__))
