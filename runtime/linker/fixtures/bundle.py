@@ -20,4 +20,5 @@ struct.pack_into("<QII", data, pos+40, 8, 0x1080, 2)
 struct.pack_into("<I", data, pos+64, 0x16)
 (out / "tplan").write_bytes(data)
 (out / "libsample.dylib").write_bytes(gen["lib"](
-    install=install, exports={"_candidate": (4, 0x1010)}))
+    install=install, chained=True, weak_stream=b"",
+    binds=[("got", 0, -3, "_candidate", False, 0)], exports={"_candidate": (4, 0x1010)}))
