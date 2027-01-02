@@ -17,7 +17,10 @@ mod child_queue;
 mod pthread;
 #[cfg(feature = "child-worker")]
 mod child_worker;
+#[cfg(not(test))]
 mod rpc;
+#[cfg(all(test, feature = "single-child"))]
+mod service_tests;
 #[cfg(feature = "single-child")]
 mod delivery;
 #[cfg(feature = "single-child")]
@@ -29,6 +32,7 @@ mod runloop;
 #[cfg(feature = "unix")]
 mod unix;
 
+#[cfg(not(test))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     loop {
@@ -273,7 +277,9 @@ pub extern "C" fn c05_self_trap(
     }
 }
 
+#[cfg(not(test))]
 struct Random;
+#[cfg(not(test))]
 impl tirol_commpage::entropy::Source for Random {
     fn next(&mut self) -> Option<u64> {
         let (value, valid): (u64, u64);
@@ -288,6 +294,7 @@ impl tirol_commpage::entropy::Source for Random {
 }
 
 #[no_mangle]
+#[cfg(not(test))]
 pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u32 {
     use tirol_commpage::{entropy, Fail};
     let present = caps::IdRegs {

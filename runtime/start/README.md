@@ -420,6 +420,45 @@ Interface facts from Darling 2e20fd3d src/launchd/src/job{,_types}.defs
 and liblaunch/libbootstrap.c, plus the F05 codec. No generated MIG code
 is linked into the guest.
 
+### Privacy boundaries in the single-child listener profile
+
+The seven Ghostty privacy requests confer no authority. C05 has no consent
+broker and uses no entitlement bits for dispatch. Only the two exact
+LaunchServices names above may be declared, in either order. Any other
+declaration fails boot before registry allocation. Unknown lookups and
+check-ins return 1102 without a service right, even for job 1.
+
+| Request | Access path and remaining work |
+| --- | --- |
+| Apple Events | ARM64 uses XPC for remote targets. The peer handshake requires a receive-right transfer that C05 refuses. The separate Mach bridge is blocked as described below. Require sender and target authorization before enabling remote delivery. |
+| Audio input, camera | No capture devices or capture service in this profile. A future device open and stream start both need authorization. |
+| Address book, calendars, photos library | No guest provider or library broker. Ordinary guest VFS reads have no data classification. Keep private stores out of guest files and disk images. |
+| Location | No position service or sensor interface. Future fixes and subscriptions need a consent decision. |
+
+Darling 2e20fd3d CoreServices/src/LaunchServices/LSDMachProtocol.h selects
+Mach only for PPC. AE/AEEvents.c:1295–1355 uses XPC on ARM64. Darling
+libxpc 12de628 connection.m:1129–1143 sends MOVE_RECEIVE and MAKE_SEND
+on check-in. The current descriptor restriction is a transport limitation.
+Enabling XPC requires a separate policy at the provider.
+
+LaunchServices/launchservicesd/LSDMachListener.m:185–193,293–315 bridges
+between transports. A client may already possess a target or bridge right.
+The single-child send trap therefore reserves event ID 0x4c534401 on **all**
+ports, including loopback, returning SEND_INVALID_DEST before F04 queues
+anything. This also excludes unrelated uses of that ID. Request 0x4c534400
+remains available for ordinary registration. This does not inspect arbitrary
+IPC, local handler calls, inherited files or other transports.
+
+Host checks use original Apache-2.0 test vectors derived from the interface
+facts above. They exercise F04 and F05 with test trap glue, without booting
+a guest or testing the full frameworks.
+
+```sh
+cd runtime/start/harness
+cargo test --locked --lib --features single-child
+cargo check --locked --release --features child-dispatch
+```
+
 ### AX registration over the Mach service
 
 Signed A/J probes exercise the one-way registration used by Darling
