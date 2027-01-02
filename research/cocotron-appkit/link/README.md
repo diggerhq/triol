@@ -222,7 +222,7 @@ Use the L04 build above. Set START to an absolute runtime/start path at
 The same signed caller leaves 13 in w2. The original image returns 11
 from the client because invalid nanoseconds consumed a permit. The new
 one rejects the interval with KERN_INVALID_VALUE (18), preserves the permit, checks a zero poll and
-a two-second refusal, and waits at least five milliseconds on an empty
+a refusal one nanosecond past five seconds, and waits at least five milliseconds on an empty
 semaphore. Both layouts must exit 37 with the new provider. This tests
 the wrapper only. It does not exercise delayed Dispatch callbacks.
 

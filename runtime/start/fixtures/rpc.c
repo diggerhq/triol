@@ -31,9 +31,9 @@ static int timed_wait(u32 sem, u32 task) {
   if (trap(-38, task, 0, 0, 0, 0) != 4 || trap(-38, 0, 0, 0, 0, 0) != 4)
     return 220;
   if (trap(-33, sem, 0, 0, 0, 0) || trap(-38, sem, 0, 1000000000, 0, 0) != 18 ||
-      trap(-38, sem, 2, 0, 0, 0) || trap(-38, sem, 0, 0, 0, 0) != 49)
+      trap(-38, sem, 6, 0, 0, 0) || trap(-38, sem, 0, 0, 0, 0) != 49)
     return 221;
-  if (trap(-38, sem, 2, 0, 0, 0) != 46 || trap(-38, sem, 1, 1, 0, 0) != 46)
+  if (trap(-38, sem, 6, 0, 0, 0) != 46 || trap(-38, sem, 5, 1, 0, 0) != 46)
     return 222;
   __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
   __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(before) :: "memory");
