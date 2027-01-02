@@ -89,3 +89,27 @@ python3 -I tools/summarize.py results/build-files.tsv ../v2-demand/matrix.tsv re
 - **N01** (PR #231) not merged: its pins and compile profile are copied into
   `pins.json` / `profile.json`.
 - **Ticket** defined in PR #302, not yet on main.
+
+### Combine object diagnostic
+
+From this directory, use the pinned Darling source tree from `tools/fetch.sh`
+and the cached Ghostty 1.4.0 DMG from `integration/ghostty/check.sh --download`.
+The optional `--thin PATH` takes the same SHA-checked ARM64 slice directly.
+Fetch U13 once to make the pinned OpenCombine Sources tree available locally.
+
+```sh
+git fetch origin bdc1b6e3827d999c88914bc587826aa93dfe487d
+python3 -IB link/combine.py --darling /tmp/n012/in/darling > /tmp/combine.json
+```
+
+Tested with Linux Swift 6.4.2, unwrapped Clang 21 and llvm-nm. The check
+renames OpenCombine module references in scratch, adapts the Linux Swift
+and concurrency interfaces for ARM64 macOS 15 and disables availability
+checking and Objective-C interop. It builds the upstream C++ helpers with
+Darling headers. The Swift object defines all 92 strong names at ordinal
+11. Omitting the C++ object leaves ten helper references, which the check
+requires it to resolve. The report lists 455 remaining external names
+across the objects, including Swift concurrency and libc++ references.
+
+These counts compare public names only. They establish neither ABI
+compatibility nor runtime behavior. No framework is linked or staged.
