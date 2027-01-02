@@ -10,6 +10,11 @@ if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then KF="$KF -DC05_SERIAL_STDIN"; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then C05_SINGLE_CHILD=1; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then KF="$KF -DC05_SINGLE_CHILD"; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then KF="$KF -DC05_EXT2"; fi
+if [ "${C05_DISPLAY:-0}" = 1 ]; then C05_UNIX=1; KF="$KF -DC05_DISPLAY"; fi
+if [ "${C05_UNIX:-0}" = 1 ]; then
+  [ "${C05_SINGLE_CHILD:-0}" != 1 ] && [ "${C05_SERIAL_STDIN:-0}" != 1 ] || { echo "Unix profile needs one task and no serial input" >&2; exit 1; }
+  KF="$KF -DC05_UNIX"
+fi
 clang $KF -I "$fp/include" -c "$here/kernel.c" -o "$out/kernel.o"
 clang --target=aarch64-none-elf -c "$here/boot.S" -o "$out/boot.o"
 clang --target=aarch64-none-elf -c "$here/enter_el0.S" -o "$out/enter_el0.o"
@@ -23,6 +28,8 @@ if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then set -- "$@" --features serial-stdin; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi
+if [ "${C05_UNIX:-0}" = 1 ]; then set -- "$@" --features unix; fi
+if [ "${C05_DISPLAY:-0}" = 1 ]; then set -- "$@" --features display; fi
 cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target "$target" \
   --target-dir "$out/el1"
 # Other fixtures link kernel.c alone, so its Rust references are weak.
@@ -30,7 +37,9 @@ cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target 
 set -- -uc05_commpage -uc05_thread_init -uc05_self_trap -uc05_entropy -uc05_rpc \
   -uC05_PORTS -uC05_FILES -uc05_close -uc05_output -uc05_file
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- "$@" -uc05_seed; fi
-ld.lld --gc-sections "$@" -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o" "$out/el1/$target/release/libc05_el1.a"
+stack=0x40000
+if [ "${C05_UNIX:-0}" = 1 ]; then stack=0x800000; fi
+ld.lld --defsym=EL1_STACK=$stack --gc-sections "$@" -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o" "$out/el1/$target/release/libc05_el1.a"
 llvm-nm --defined-only "$out/kernel.elf" > "$out/kernel.symbols"
 for flag in "$@"; do
   grep -q " ${flag#-u}$" "$out/kernel.symbols" || { echo "missing ${flag#-u}" >&2; exit 1; }

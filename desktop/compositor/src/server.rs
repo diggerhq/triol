@@ -249,6 +249,32 @@ impl<M: Memory> Server<M> {
         self.clients.get(&cid).is_none_or(|c| c.dead)
     }
 
+    /// Request that the client close its currently mapped xdg toplevels.
+    /// The client owns their lifetime. This only queues xdg_toplevel.close
+    /// and returns the number of events sent, without unmapping any surface.
+    pub fn request_close_mapped(&mut self, cid: ClientId) -> usize {
+        let Some(c) = self.clients.get_mut(&cid).filter(|c| !c.dead) else {
+            return 0;
+        };
+        let mut count = 0;
+        for (&id, obj) in &c.objects {
+            let Obj::Toplevel { xdg } = obj else {
+                continue;
+            };
+            let Some(Obj::XdgSurface(role)) = c.objects.get(xdg) else {
+                continue;
+            };
+            let Some(Obj::Surface(surface)) = c.objects.get(&role.surface) else {
+                continue;
+            };
+            if role.toplevel == Some(id) && self.compositor.is_mapped(surface.sid) {
+                Event::new(id, 1).write(&mut c.out);
+                count += 1;
+            }
+        }
+        count
+    }
+
     pub fn take_output(&mut self, cid: ClientId) -> Vec<u8> {
         self.clients
             .get_mut(&cid)
