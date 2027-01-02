@@ -260,7 +260,19 @@ fn invalid_stack(sp: u64, pthread: u64) -> bool {
     pthread >= (1 << 47) || unsafe { c05_stack_valid(sp) == 0 }
 }
 
+#[cfg(feature = "child-worker")]
+fn main_stack(addr: u64, size: u64, sp: u64, commit: bool) -> bool {
+    extern "C" {
+        fn c05_child_main_stack(addr: u64, size: u64, sp: u64, commit: i32) -> i32;
+    }
+    // SAFETY: the C mapper checks the active bank and every page before
+    // changing any leaf. EL0 cannot run between validation and K01 unmap.
+    unsafe { c05_child_main_stack(addr, size, sp, commit.into()) != 0 }
+}
+
 struct Arena {
+    #[cfg(feature = "child-worker")]
+    main_sp: Option<u64>,
     workq: bool,
 }
 impl Vm for Arena {
@@ -276,6 +288,10 @@ impl Vm for Arena {
         (base != 0).then_some(base)
     }
     fn unmap(&mut self, addr: u64, len: u64) -> bool {
+        #[cfg(feature = "child-worker")]
+        if let Some(sp) = self.main_sp {
+            return main_stack(addr, len, sp, true);
+        }
         extern "C" {
             fn c05_release_stack(addr: u64, len: u64) -> i32;
         }
@@ -313,7 +329,7 @@ pub extern "C" fn c05_reschedule(
     fp: &mut [u64; 66],
     tls: &mut [u64; 2],
     routed: u32,
-) {
+) -> u32 {
     #[cfg(feature = "worker")]
     let local = &mut files.unix;
     #[cfg(feature = "child-worker")]
@@ -323,12 +339,12 @@ pub extern "C" fn c05_reschedule(
     let dispatch = routed != 0;
     let request = dispatch && nr == WORKQ_KERNRETURN && raw[0] == 0x20;
     if !dispatch && local.pair.is_none() {
-        return;
+        return 0;
     }
     let mut frame = TrapFrame::new_user(raw[31], raw[33]);
     frame.spsr_el1 = raw[32];
     frame.x.copy_from_slice(&raw[..31]);
-    let (owner, receive, _) = ports.thread.unwrap();
+    let (owner, receive, task) = ports.thread.unwrap();
     let pair = local.pair.get_or_insert_with(|| {
         let mut threads = F03Threads::new();
         let main = threads.adopt_main(frame);
@@ -375,12 +391,21 @@ pub extern "C" fn c05_reschedule(
             threads.park_current();
         }
     } else if dispatch && !psynch {
+        #[cfg(feature = "child-worker")]
+        let retiring_main = nr == BSDTHREAD_TERMINATE
+            && current == pair.main
+            && pair.detached.is_some()
+            && main_stack(raw[0], raw[1], raw[33], false);
+        #[cfg(feature = "worker")]
+        let retiring_main = false;
         if nr == BSDTHREAD_CREATE && invalid_stack(raw[2], raw[3]) {
             frame.x[0] = 14;
             frame.spsr_el1 |= 1 << 29;
         } else if nr == BSDTHREAD_CREATE && pair.detached.is_some() {
             result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
-        } else if nr == BSDTHREAD_TERMINATE && pair.detached != Some(current) {
+        } else if retiring_main && !ports.ipc.sends_to(task, raw[2] as u32, owner, receive) {
+            result(&mut frame, Err(EINVAL));
+        } else if nr == BSDTHREAD_TERMINATE && !retiring_main && pair.detached != Some(current) {
             frame.x[0] = 78;
             frame.spsr_el1 |= 1 << 29;
         } else if request
@@ -400,7 +425,11 @@ pub extern "C" fn c05_reschedule(
                 threads,
                 ports: &mut rights,
                 mem: &mut Guest,
-                vm: &mut Arena { workq: request },
+                vm: &mut Arena {
+                    workq: request,
+                    #[cfg(feature = "child-worker")]
+                    main_sp: retiring_main.then_some(raw[33]),
+                },
             };
             match local.pthread.dispatch(&mut env, &mut frame) {
                 Outcome::ThreadExit => exited = true,
@@ -469,6 +498,11 @@ pub extern "C" fn c05_reschedule(
         }
         *threads.frame_mut(current) = frame;
     }
+    // A parked workqueue has no remaining requester once all ordinary
+    // pthreads are gone. A running worker must first finish its upcall.
+    if (exited || parked) && threads.live() == local.pthread.wq.idle() {
+        return 1;
+    }
     let next = loop {
         // Resume K04's original waiter, never apply the changelist twice.
         #[cfg(feature = "worker")]
@@ -495,7 +529,7 @@ pub extern "C" fn c05_reschedule(
         }
         match threads.schedule() {
             Next::Run(next) => break next,
-            Next::Empty => unreachable!("main cannot terminate"),
+            Next::Empty => unreachable!("last thread handled before scheduling"),
             Next::AllBlocked => {
                 // No runnable peer. Spin only until the earliest bounded wait.
                 let first = pair.waits.iter().flatten().map(|w| w.1).min().unwrap();
@@ -525,7 +559,9 @@ pub extern "C" fn c05_reschedule(
         if exited {
             ports.ipc.destroy_name(owner, pair.saved[from].receive);
             pair.saved[from] = Saved::EMPTY;
-            pair.detached = None;
+            if pair.detached == Some(current) {
+                pair.detached = None;
+            }
         } else {
             pair.saved[from].fp = *fp;
             pair.saved[from].tls = tls[1];
@@ -540,4 +576,5 @@ pub extern "C" fn c05_reschedule(
     raw[31] = saved.elr_el1;
     raw[32] = saved.spsr_el1;
     raw[33] = saved.sp_el0;
+    0
 }

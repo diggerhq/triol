@@ -1261,3 +1261,19 @@ the pthread is live. It checks distinct ports, thread IDs, TSD copyout
 failure, slot exhaustion and reuse after termination. Each enabled probe
 must exit 37 with zero EL1 traps on both slide sets. These are wire-level
 controls. They do not establish AppKit or LSDMachListener startup.
+
+An exec child with a live detached pthread can retire its main thread
+through 361. The port must name the calling thread. A nonempty stack range
+must span whole private launch pages from the guard to just below the
+current SP page. The mapper removes those translations, retaining the
+bank's backing storage until replacement. Main termination with an exit
+semaphore, a malformed range or only an idle worker is unsupported.
+
+The P probe verifies that the surviving manager sees a dead main port,
+loses access to the retired stack and can wake the original worker. The
+parent requires pipe evidence of work after retirement, EOF and a single
+wait status. One child exits explicitly with 27, one ends its last
+pthread with a parked worker, and one leaves a callback running. For
+implicit exit the scheduler reports status zero only when no ordinary
+thread or active callback remains. The normal child teardown then releases
+IPC, descriptors and worker state before the parent resumes.

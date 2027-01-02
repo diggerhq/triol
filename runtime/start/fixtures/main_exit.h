@@ -1,0 +1,70 @@
+// The listener drops its main pthread while its dispatch manager lives.
+// Exercise 361 with the 15 launch stack pages below the current page.
+static u64 retired_port, retired_stack;
+
+static void surviving_manager(void) {
+  unsigned type = 0;
+  if (port_call(-76, retired_port, (u64)&type, 0)) file_call(1, 126, 0, 0, 0);
+  if (type != (1u << 20)) file_call(1, 146, 0, 0, 0);
+  if (mach(-27, 0, 0) != manager_port) file_call(1, 147, 0, 0, 0);
+  if (file_call(372, 0, 0, 0, 0) != manager_tid) file_call(1, 148, 0, 0, 0);
+  if (file_call(4, 4, retired_stack, 1, 0) != -14) file_call(1, 149, 0, 0, 0);
+  // If enabled, leave a K04 object for the last-thread teardown to reap.
+  long queue = file_call(362, 0, 0, 0, 0);
+  if (queue != -78 && queue != 5) file_call(1, 151, 0, 0, 0);
+  last_work = release_manager == 4;
+  // The parked workqueue has its original right, TSD and stack.
+  if (file_call(368, 0x20, 0, 1, 0x02000000)) file_call(1, 127, 0, 0, 0);
+  if (last_work) {
+    // Worker yielded at thread_selfid. It must finish before task exit.
+    file_call(361, 0, 0, manager_port, 0);
+    file_call(1, 152, 0, 0, 0);
+  }
+  unsigned msg[32];
+  if (timed_transfer(msg, 0x106, 0, sizeof msg, inbox, 100) || msg[5] != 1234)
+    file_call(1, 128, 0, 0, 0);
+  for (unsigned i = 0; i < 8; ++i) file_call(372, 0, 0, 0, 0);
+  if (runs != 2 || file_call(4, 4, (u64)"ok", 2, 0) != 2)
+    file_call(1, 129, 0, 0, 0);
+  if (release_manager == 2) file_call(1, 27, 0, 0, 0);
+  // Otherwise thread_entry terminates the last ordinary pthread.
+}
+
+static int retire_main(unsigned action) {
+  int rc = worker_round(0);
+  if (rc) return rc;
+  retired_port = mach(-27, 0, 0);
+  u64 sp;
+  __asm__ volatile("mov %0, sp" : "=r"(sp));
+  retired_stack = (sp & ~0x3ffful) - 0x3c000;
+  *(volatile unsigned char *)retired_stack = 42;
+  if (file_call(361, retired_stack, 0x3c000, retired_port, 0) != -78) return 130;
+  u64 self = (u64)manager_stack + 0x87000;
+  if (create_manager(self) != self) return 131;
+  for (unsigned i = 0; i < 12 && !manager_runs; ++i) file_call(372, 0, 0, 0, 0);
+  if (!manager_runs || file_call(361, retired_stack, 0x3c000, retired_port, 1) != -78 ||
+      file_call(361, retired_stack, 0x40000, retired_port, 0) != -78 ||
+      file_call(361, retired_stack, 0x3c000, manager_port, 0) != -22 ||
+      *(volatile unsigned char *)retired_stack != 42) return 132;
+  release_manager = action;
+  long err = file_call(361, retired_stack, 0x3c000, retired_port, 0);
+  return err < 0 ? -err : 133;
+}
+
+static int main_exit_probe(void) {
+  for (unsigned pass = 0; pass < 3; ++pass) {
+    register long r __asm__("x0"), w __asm__("x1"), nr __asm__("x16") = 42;
+    __asm__ volatile("svc #0x80" : "=r"(r), "=r"(w) : "r"(nr) : "memory", "cc");
+    if (r != 3 || w != 4) return 134;
+    long child = launch_stage(pass == 2 ? "^" : pass ? "m" : "~");
+    unsigned status;
+    if (child <= 0 || file_call(6, 4, 0, 0, 0) ||
+        file_call(7, child, (u64)&status, 0, 0) != child) return 135;
+    if (status != (pass ? 0 : 27*256)) return status ? status >> 8 : 136;
+    char proof[2];
+    if (file_call(3, 3, (u64)proof, 2, 0) != 2 || proof[0] != 'o' || proof[1] != 'k' ||
+        file_call(3, 3, (u64)proof, 1, 0) || file_call(6, 3, 0, 0, 0) ||
+        file_call(7, child, 0, 0, 0) != -10) return 137;
+  }
+  return 37;
+}
