@@ -22,6 +22,8 @@ pub use plan::{
     plan_with_weak, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage,
     PlannedSegment, Request, Store, LARGE_MAX_IMAGES, MAX_IMAGES,
 };
+#[cfg(not(target_os = "none"))]
+pub use plan::{plan_host_aliases, survey_host_aliases};
 pub use tlv::{PlannedTlv, TlvDescriptor, TlvRange, TlvTemplate, TlvThunk};
 
 use alloc::string::String;

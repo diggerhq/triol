@@ -7,6 +7,7 @@ use crate::read::*;
 use crate::{Malformed, Unsupported};
 use alloc::vec::Vec;
 
+pub(crate) const HOST_DYLIB_FIXUPS: usize = 55 * 4096;
 pub const MAX_FIXUPS: usize = 1 << 16;
 /// Signed AppKit requires 67,303 actions. Keep one extra block of 4,096.
 pub const LARGE_DYLIB_FIXUPS: usize = MAX_FIXUPS + 4096;
@@ -212,9 +213,21 @@ pub fn decode_bind<'a>(
     bind_stream(img, b, lazy, false, false, out, MAX_FIXUPS)
 }
 
-pub(crate) fn decode_weak<'a>(img: &Image<'a>, b: Blob) -> FR<Vec<RawFixup<'a>>> {
+pub(crate) fn decode_weak<'a>(
+    img: &Image<'a>,
+    b: Blob,
+    remaining: Option<usize>,
+) -> FR<Vec<RawFixup<'a>>> {
     let mut out = Vec::new();
-    bind_stream(img, b, false, true, false, &mut out, MAX_FIXUPS)?;
+    bind_stream(
+        img,
+        b,
+        false,
+        true,
+        false,
+        &mut out,
+        MAX_FIXUPS.min(remaining.unwrap_or(usize::MAX)),
+    )?;
     Ok(out)
 }
 
@@ -569,19 +582,26 @@ fn chained<'a>(
 
 /// All raw fixups of an image, in stream order (rebases, binds, lazy binds) or chain order.
 pub fn decode<'a>(img: &Image<'a>) -> FR<Vec<RawFixup<'a>>> {
-    decode_profile(img, false, false)
+    decode_profile(img, false, false, None)
 }
 
 pub(crate) fn decode_profile<'a>(
     img: &Image<'a>,
     aliases: bool,
     large: bool,
+    host_remaining: Option<usize>,
 ) -> FR<Vec<RawFixup<'a>>> {
     let limit = if img.large_dylib(aliases, large) {
-        LARGE_DYLIB_FIXUPS
+        // WebCore-x contains 160,674 rebases and 58,635 binds.
+        if host_remaining.is_some() && img.bytes.len() > crate::macho::MAX_IMAGE_BYTES {
+            HOST_DYLIB_FIXUPS
+        } else {
+            LARGE_DYLIB_FIXUPS
+        }
     } else {
         MAX_FIXUPS
     };
+    let limit = limit.min(host_remaining.unwrap_or(usize::MAX));
     let mut out = Vec::new();
     if let Some(d) = img.dyld_info {
         rebase_stream(img, d.rebase, &mut out, limit)?;

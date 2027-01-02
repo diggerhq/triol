@@ -256,7 +256,14 @@ fn blob_in_file(len: usize, b: Blob, at: u64, what: &'static str) -> Result<Blob
 }
 
 pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
-    if bytes.len() > MAX_IMAGE_BYTES {
+    parse_dependency(bytes, false)
+}
+
+pub const HOST_DYLIB_BYTES: usize = 65 << 20;
+
+pub(crate) fn parse_dependency(bytes: &[u8], host: bool) -> Result<Image<'_>, Malformed> {
+    let oversized = bytes.len() > MAX_IMAGE_BYTES;
+    if oversized && (!host || bytes.len() > HOST_DYLIB_BYTES) {
         return Err(Malformed {
             what: "image too large",
             at: 0,
@@ -723,6 +730,12 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
     {
         return Err(Malformed {
             what: "header not covered by a segment",
+            at: 0,
+        });
+    }
+    if oversized && !img.large_dylib(true, true) {
+        return Err(Malformed {
+            what: "image too large",
             at: 0,
         });
     }

@@ -8,6 +8,8 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 pub const PAGE: u64 = 0x4000;
+// Full host closure measured 730,063 raw fixups plus 395 weak overlays.
+const HOST_FIXUPS: usize = 786_432;
 pub const MAX_IMAGES: usize = 80;
 pub const LARGE_MAX_IMAGES: usize = 160;
 /// Exclusive upper bound of user virtual addresses in this profile.
@@ -303,17 +305,23 @@ fn trie_err(path: &str, e: TrieError) -> PlanError {
     }
 }
 
-fn exports_of(img: &Image<'_>, aliases: bool, large: bool) -> Result<Vec<Export>, TrieError> {
+fn exports_of(
+    img: &Image<'_>,
+    aliases: bool,
+    large: bool,
+    host: bool,
+) -> Result<Vec<Export>, TrieError> {
     let b = img
         .dyld_info
         .map(|d| d.export)
         .or(img.exports_trie)
         .unwrap_or_default();
-    trie::walk(
+    trie::walk_bounded(
         &img.bytes[b.off as usize..b.off as usize + b.size as usize],
         b.off as u64,
         aliases,
         img.large_dylib(aliases, large),
+        host && img.bytes.len() > macho::MAX_IMAGE_BYTES,
     )
 }
 
@@ -321,7 +329,7 @@ fn exports_of(img: &Image<'_>, aliases: bool, large: bool) -> Result<Vec<Export>
 pub fn survey(bytes: &[u8]) -> Result<Vec<Unsupported>, Malformed> {
     let img = macho::parse(bytes)?;
     let mut out = img.unsupported.clone();
-    if let Err(TrieError::Unsupported(u)) = exports_of(&img, false, false) {
+    if let Err(TrieError::Unsupported(u)) = exports_of(&img, false, false, false) {
         out.push(u);
     }
     if let Err(FixupError::Unsupported(u)) = fixups::decode(&img) {
@@ -335,8 +343,9 @@ fn load<'a, S: Store + ?Sized>(
     store: &'a S,
     req: &Request<'_>,
     profile: Profile,
+    host: bool,
 ) -> Result<Vec<Loaded<'a>>, PlanError> {
-    let image_limit = if profile == Profile::Aliases && store.large_store() {
+    let image_limit = if profile == Profile::Aliases && (host || store.large_store()) {
         LARGE_MAX_IMAGES
     } else {
         MAX_IMAGES
@@ -393,8 +402,8 @@ fn load<'a, S: Store + ?Sized>(
                 }
                 return Err(err(&imgs[i].path, ErrorKind::MissingDylib, path));
             };
-            let img =
-                macho::parse(bytes).map_err(|m| err(path, ErrorKind::Malformed(m), m.what))?;
+            let img = macho::parse_dependency(bytes, host)
+                .map_err(|m| err(path, ErrorKind::Malformed(m), m.what))?;
             first_unsupported(path, &img, profile)?;
             if img.kind != Kind::Dylib {
                 return Err(err(path, ErrorKind::NotADylib, path));
@@ -668,7 +677,50 @@ fn build<S: Store + ?Sized>(
     profile: Profile,
     lookup: Option<(&str, &str)>,
 ) -> Result<(LinkPlan, Option<(usize, u64)>), PlanError> {
-    let imgs = load(store, req, profile)?;
+    build_bounded(store, req, profile, lookup, false)
+}
+
+/// Inspect a single host input. Propagate structural and budget errors even
+/// when the regular survey would only collect unsupported mechanisms.
+#[cfg(not(target_os = "none"))]
+pub fn survey_host_aliases(path: &str, bytes: &[u8]) -> Result<Vec<Unsupported>, PlanError> {
+    let img = macho::parse_dependency(bytes, true)
+        .map_err(|m| err(path, ErrorKind::Malformed(m), m.what))?;
+    let mut out = img.unsupported.clone();
+    if let Err(e) = exports_of(&img, true, true, true) {
+        match e {
+            TrieError::Unsupported(u) => out.push(u),
+            _ => return Err(trie_err(path, e)),
+        }
+    }
+    if let Err(e) = fixups::decode_profile(&img, true, true, Some(HOST_FIXUPS)) {
+        match e {
+            FixupError::Unsupported(u) => out.push(u),
+            _ => return Err(fixup_err(path, e)),
+        }
+    }
+    out.dedup();
+    Ok(out)
+}
+
+/// Host diagnostics only. No guest mapping or signature verification.
+#[cfg(not(target_os = "none"))]
+pub fn plan_host_aliases(
+    store: &[(&str, &[u8])],
+    req: &Request<'_>,
+) -> Result<LinkPlan, PlanError> {
+    build_bounded(store, req, Profile::Aliases, None, true).map(|(plan, _)| plan)
+}
+
+fn build_bounded<S: Store + ?Sized>(
+    store: &S,
+    req: &Request<'_>,
+    profile: Profile,
+    lookup: Option<(&str, &str)>,
+    host: bool,
+) -> Result<(LinkPlan, Option<(usize, u64)>), PlanError> {
+    let imgs = load(store, req, profile, host)?;
+    let large = host || store.large_store();
     let order = init_order(&imgs, profile)?;
 
     // Slides and slid segment layout.
@@ -765,7 +817,7 @@ fn build<S: Store + ?Sized>(
     let mut exports = Vec::new();
     for l in &imgs {
         exports.push(
-            exports_of(&l.img, profile == Profile::Aliases, store.large_store())
+            exports_of(&l.img, profile == Profile::Aliases, large, host)
                 .map_err(|e| trie_err(&l.path, e))?,
         );
     }
@@ -832,10 +884,15 @@ fn build<S: Store + ?Sized>(
                 })
         })
     };
+    // Charge raw entries before any valid lazy pair or overlay collapses.
+    let mut fixups_left = host.then_some(HOST_FIXUPS);
     let mut actions: Vec<FixupAction> = Vec::new();
     for (ii, l) in imgs.iter().enumerate() {
-        let raw = fixups::decode_profile(&l.img, profile == Profile::Aliases, store.large_store())
+        let raw = fixups::decode_profile(&l.img, profile == Profile::Aliases, large, fixups_left)
             .map_err(|e| fixup_err(&l.path, e))?;
+        if let Some(left) = &mut fixups_left {
+            *left -= raw.len();
+        }
         let slide = planned[ii].slide;
         let flat = l.img.is_flat();
         let start = actions.len();
@@ -1060,8 +1117,11 @@ fn build<S: Store + ?Sized>(
         actions[start..].sort_by_key(|a| a.addr);
         if matches!(profile, Profile::Weak | Profile::Aliases) {
             if let Some(info) = l.img.dyld_info.filter(|d| d.weak_bind.size != 0) {
-                let overlays = fixups::decode_weak(&l.img, info.weak_bind)
+                let overlays = fixups::decode_weak(&l.img, info.weak_bind, fixups_left)
                     .map_err(|e| fixup_err(&l.path, e))?;
+                if let Some(left) = &mut fixups_left {
+                    *left -= overlays.len();
+                }
                 apply_weak(
                     ii,
                     l,

@@ -57,7 +57,25 @@ pub(crate) fn walk(
     extended: bool,
     large_dylib: bool,
 ) -> Result<Vec<Export>, TrieError> {
-    let limit = if large_dylib {
+    walk_bounded(t, base_off, extended, large_dylib, false)
+}
+
+// Stripped WebCore has 120,366 nodes and a longest name of 1,572 bytes.
+const HOST_NODES: usize = 122_880;
+const HOST_NAME: usize = 2048;
+
+pub(crate) fn walk_bounded(
+    t: &[u8],
+    base_off: u64,
+    extended: bool,
+    large_dylib: bool,
+    host: bool,
+) -> Result<Vec<Export>, TrieError> {
+    let wide = host && large_dylib;
+    let name_limit = if wide { HOST_NAME } else { MAX_NAME };
+    let limit = if wide {
+        HOST_NODES
+    } else if large_dylib {
         LARGE_DYLIB_NODES
     } else {
         MAX_NODES
@@ -96,7 +114,8 @@ pub(crate) fn walk(
                 }
                 let ordinal = uleb(t, &mut p, "re-export ordinal")? as usize;
                 let rename = stream_cstr(t, &mut p, "re-export name")?;
-                if ordinal == 0 || rename.len() > MAX_NAME || name.is_empty() || p != children_at {
+                if ordinal == 0 || rename.len() > name_limit || name.is_empty() || p != children_at
+                {
                     return Err(bad("invalid re-export terminal", node));
                 }
                 out.push(Export {
@@ -157,7 +176,7 @@ pub(crate) fn walk(
             if edge.is_empty() && uleb(t, &mut terminal, "export terminal size")? == 0 {
                 return Err(bad("empty nonterminal edge", child));
             }
-            if edge.len() > MAX_NAME - name.len() {
+            if edge.len() > name_limit - name.len() {
                 return Err(bad("export name too long", p));
             }
             let mut nm = name.clone();
@@ -280,6 +299,43 @@ mod tests {
                 ..
             }))
         ));
+    }
+
+    #[test]
+    fn host_limits_and_malformed_edges() {
+        let host = |t: &[u8]| walk_bounded(t, 0, true, true, true);
+        assert_eq!(
+            host(&binary_trie(HOST_NODES)).unwrap().len(),
+            HOST_NODES / 2
+        );
+        assert!(matches!(
+            host(&binary_trie(HOST_NODES + 1)),
+            Err(TrieError::Malformed(Malformed {
+                what: "export trie too large",
+                ..
+            }))
+        ));
+        for n in [1572, HOST_NAME, HOST_NAME + 1] {
+            let mut t = alloc::vec![0, 1];
+            t.resize(2 + n, b'x');
+            let child = n + 5;
+            t.extend_from_slice(&[0, 128 | (child as u8 & 127), (child >> 7) as u8, 2, 0, 1, 0]);
+            assert!(walk(&t, 0, true, true).is_err());
+            assert!(walk_bounded(&t, 0, true, false, true).is_err());
+            if n <= HOST_NAME {
+                assert_eq!(host(&t).unwrap()[0].name.len(), n);
+            } else {
+                assert!(matches!(
+                    host(&t),
+                    Err(TrieError::Malformed(Malformed {
+                        what: "export name too long",
+                        ..
+                    }))
+                ));
+            }
+        }
+        assert!(host(&[0, 1, b'_', 0, 5, 0, 1, b'a', 0, 5]).is_err());
+        assert!(host(&[0, 1, b'_', 0, 99]).is_err());
     }
 
     #[test]
