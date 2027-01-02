@@ -386,7 +386,7 @@ static u32 protect_user(u64 addr, u64 len, u32 prot) {
 }
 
 static u32 task_rpc(const u64 *f) {
-  u8 msg[100] = {0};
+  u8 msg[112] = {0};
   u64 out[5] = {0};
   u32 names[32] = {0};
   u64 addr = f[0];

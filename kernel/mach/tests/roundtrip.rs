@@ -496,3 +496,22 @@ fn unsupported_is_reported_and_changes_nothing() {
         );
     }
 }
+
+#[test]
+fn raising_limit_wakes_blocked_sender() {
+    let mut g = Guest::new(2);
+    let p = g.ret(A, TRAP_REPLY_PORT, &[]);
+    let s = g.ipc.insert_send(g.id(A), p, g.id(B)).unwrap();
+    assert_eq!(g.ipc.set_queue_limit(g.id(A), p, 1), KERN_SUCCESS);
+    ok(g.send(B, (s, COPY_SEND), (0, 0), 1, None, b"one!", 0, 0));
+    assert_eq!(
+        g.send(B, (s, COPY_SEND), (0, 0), 2, None, b"two!", 0, 0),
+        Trap::Block
+    );
+    assert!(!g.ipc.ready(g.id(B), g.now));
+    assert_eq!(g.ipc.set_queue_limit(g.id(A), p, 2), KERN_SUCCESS);
+    assert!(g.ipc.ready(g.id(B), g.now));
+    ok(g.resume(B));
+    assert_eq!(g.ipc.queued(g.id(A), p), Some(2));
+    g.audit();
+}

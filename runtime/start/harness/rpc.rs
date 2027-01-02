@@ -88,7 +88,7 @@ fn free_range(
 /// immutable until the RPC returns.
 pub unsafe extern "C" fn c05_rpc(
     ports: &mut Ports,
-    buf: &mut [u8; 100],
+    buf: &mut [u8; 112],
     args: &[u64; 7],
     base: u64,
     entries: *const u64,
@@ -132,6 +132,7 @@ pub unsafe extern "C" fn c05_rpc(
     enum Reply {
         Destroy(u32),
         Member(u32, u32),
+        Limit(u32, u32),
         Members(u64, usize),
         Mapping(u64, u64),
         Release(u64, u64),
@@ -197,6 +198,18 @@ pub unsafe extern "C" fn c05_rpc(
                 free_range(0, (n * 4) as u64, 0, base, pages)
                     .map(|(offset, _)| Reply::Members(offset, n))
             }),
+        3218 if !m.complex && m.len >= 20 && d[..8] == NDR => {
+            let count = word(d, 16);
+            if count > 17 || u32::from(m.len) != 20 + 4 * count {
+                Err(MIG_BAD_ARGUMENTS as u32)
+            } else if word(d, 12) != MACH_PORT_LIMITS_INFO {
+                Err(vm::KERN_NOT_SUPPORTED)
+            } else if count == 0 {
+                Err(vm::KERN_FAILURE)
+            } else {
+                Ok(Reply::Limit(word(d, 8), word(d, 20)))
+            }
+        }
         3226 | 3227 if !m.complex && m.len == 16 && d[..8] == NDR => {
             Ok(Reply::Member(word(d, 8), word(d, 12)))
         }
@@ -266,8 +279,8 @@ pub unsafe extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3205 | 3211 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800 | 4801 | 4811
-        | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        200 | 206 | 1000 | 3205 | 3211 | 3218 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800 | 4801
+        | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
@@ -275,7 +288,8 @@ pub unsafe extern "C" fn c05_rpc(
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
         Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
-        Ok(Reply::Member(..) | Reply::Destroy(_) | Reply::Release(..)) | Err(_) => (36, 0),
+        Ok(Reply::Limit(..) | Reply::Member(..) | Reply::Destroy(_) | Reply::Release(..))
+        | Err(_) => (36, 0),
     };
     if (args[3] as u32 as usize) < size + TRAILER_SIZE {
         return RCV_TOO_LARGE;
@@ -297,6 +311,13 @@ pub unsafe extern "C" fn c05_rpc(
             buf[44..52].copy_from_slice(&NDR);
             buf[52..56].copy_from_slice(&(n as u32).to_le_bytes());
             (offset, if n == 0 { 0 } else { 0x4000 })
+        }
+        Ok(Reply::Limit(name, limit)) => {
+            // Change admission only after validating capacity for the reply.
+            let status = ports.ipc.set_queue_limit(task, name, limit);
+            buf[24..32].copy_from_slice(&NDR);
+            buf[32..36].copy_from_slice(&status.to_le_bytes());
+            (0, 0)
         }
         Ok(Reply::Member(name, set)) => {
             let status = ports.ipc.change_member(task, name, set, insert_member);

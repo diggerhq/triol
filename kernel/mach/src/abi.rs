@@ -84,3 +84,6 @@ pub const MSG_IPC_SPACE: u32 = 0x0000_2000;
 
 pub const KERN_ALREADY_IN_SET: u32 = 11;
 pub const KERN_NOT_IN_SET: u32 = 12;
+
+pub const MACH_PORT_LIMITS_INFO: u32 = 1;
+pub const QLIMIT_MAX: u32 = 1024;

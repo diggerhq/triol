@@ -48,7 +48,9 @@ struct Port {
     srights: u32,
     sorights: u32,
     kobject: Option<u8>,
-    queue: [u16; QLIMIT_DEFAULT],
+    // One port can hold at most the entire shared message pool.
+    queue: [u16; MAX_KMSGS],
+    qlimit: u16,
     qhead: u8,
     qlen: u8,
 }
@@ -58,7 +60,8 @@ const PORT0: Port = Port {
     srights: 0,
     sorights: 0,
     kobject: None,
-    queue: [0; QLIMIT_DEFAULT],
+    queue: [0; MAX_KMSGS],
+    qlimit: QLIMIT_DEFAULT as u16,
     qhead: 0,
     qlen: 0,
 };
@@ -339,6 +342,26 @@ impl Ipc {
         Some(self.name(t, i))
     }
 
+    /// Lowering the limit preserves queued messages. A subsequent send
+    /// waits until the queue drops below the new limit.
+    pub fn set_queue_limit(&mut self, t: TaskId, name: u32, limit: u32) -> u32 {
+        if limit > QLIMIT_MAX {
+            return KERN_INVALID_VALUE;
+        }
+        if matches!(name, PORT_NULL | PORT_DEAD) {
+            return KERN_INVALID_RIGHT;
+        }
+        let Some(i) = self.lookup(t, name) else {
+            return KERN_INVALID_NAME;
+        };
+        let e = self.spaces[t.0 as usize].entries[i];
+        if !e.recv {
+            return KERN_INVALID_RIGHT;
+        }
+        self.ports[e.port as usize].qlimit = limit as u16;
+        KERN_SUCCESS
+    }
+
     /// Snapshot the current local receive names, including their generations.
     pub fn set_members(
         &self,
@@ -521,7 +544,7 @@ impl Ipc {
             return None;
         }
         let k = port.queue[port.qhead as usize];
-        port.qhead = (port.qhead + 1) % QLIMIT_DEFAULT as u8;
+        port.qhead = (port.qhead + 1) % MAX_KMSGS as u8;
         port.qlen -= 1;
         Some(k)
     }
@@ -858,10 +881,10 @@ impl Ipc {
             return Err(MsgErr::Unsupported(crate::Unsup::KobjectMsg));
         }
         let port = &mut self.ports[dest as usize];
-        if port.qlen as usize == QLIMIT_DEFAULT {
+        if u16::from(port.qlen) >= port.qlimit {
             return Err(MsgErr::Wait(dest));
         }
-        let slot = (port.qhead as usize + port.qlen as usize) % QLIMIT_DEFAULT;
+        let slot = (port.qhead as usize + port.qlen as usize) % MAX_KMSGS;
         port.queue[slot] = k;
         port.qlen += 1;
         Ok(())
@@ -869,7 +892,7 @@ impl Ipc {
 
     pub(crate) fn queue_has_room(&self, p: u16) -> bool {
         let port = &self.ports[p as usize];
-        !port.live || !self.active(p) || (port.qlen as usize) < QLIMIT_DEFAULT
+        !port.live || !self.active(p) || u16::from(port.qlen) < port.qlimit
     }
 
     pub(crate) fn queue_nonempty(&self, p: u16) -> bool {
@@ -1115,7 +1138,7 @@ impl Ipc {
                     return Err("queue holds a free or misrouted message");
                 }
                 queued[k] += 1;
-                h = (h + 1) % QLIMIT_DEFAULT;
+                h = (h + 1) % MAX_KMSGS;
             }
         }
         for (ki, m) in self.kmsgs.iter().enumerate() {

@@ -405,6 +405,22 @@ int main(int argc, char **argv) {
   }
   if (trap(-23, task, member, set, 0, 0) != 12) return 171;
   if (!set_status(task, reply, set, member)) return 172;
+  // CFRunLoop uses MACH_PORT_LIMITS_INFO with a one-word limit of one.
+  const u32 codes[] = {0, 17, 18, 5, (u32)-304, 46, (u32)-304, 0, 0};
+  for (unsigned i = 0; i < sizeof codes / sizeof codes[0]; ++i) {
+    u32 len = i == 3 ? 44 : i == 7 ? 112 : 48;
+    u32 req[28] = {0x1513,len,task,reply,0,3218,0,i != 6,i == 1 ? set : member,
+                   i == 5 ? 99 : 1, i == 3 ? 0 : i == 4 ? 2 : i == 7 ? 17 : 1,
+                   i == 2 ? 1025 : 1};
+    u64 kr = trap(-31, (u64)req, 3, len, i == 0 ? 43 : 44, reply);
+    if (!i) {
+      if (kr != 0x10004004) return 173;
+      continue;
+    }
+    u32 expected[11] = {0x1200,36,0,reply,0,3318,0,1,codes[i],0,8};
+    if (kr) return 174;
+    for (unsigned j = 0; j < 11; ++j) if (req[j] != expected[j]) return 175 + i;
+  }
   u32 bootstrap[14] = {0x1513,36,task,reply,0,3409,0,1,4};
   if (trap(-31, (u64)bootstrap, 3, 36, 55, reply) != 0x10004004) return 91;
   if (trap(-31, (u64)bootstrap, 3, 36, 56, reply)) return 92;

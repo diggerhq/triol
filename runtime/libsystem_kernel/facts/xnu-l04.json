@@ -11585,6 +11585,39 @@
       {
        "dir": "in",
        "flags": [],
+       "name": "flavor",
+       "type": "mach_port_flavor_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "port_info",
+       "type": "mach_port_info_t"
+      }
+     ],
+     "id": 3218,
+     "index": 18,
+     "kind": "routine",
+     "line": 376,
+     "name": "mach_port_set_attributes"
+    },
+    {
+     "args": [
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "task",
+       "type": "ipc_space_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
+       "name": "name",
+       "type": "mach_port_name_t"
+      },
+      {
+       "dir": "in",
+       "flags": [],
        "name": "pset",
        "type": "mach_port_name_t"
       }
@@ -16897,6 +16930,19 @@
     "name": "uint64_t"
    },
    "var": false
+  },
+  "mach_port_flavor_t": {
+   "kind": "name",
+   "name": "int"
+  },
+  "mach_port_info_t": {
+   "kind": "array",
+   "max": 17,
+   "of": {
+    "kind": "name",
+    "name": "integer_t"
+   },
+   "var": true
   },
   "mach_port_make_send_once_t": {
    "kind": "name",

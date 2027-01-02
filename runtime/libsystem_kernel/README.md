@@ -25,11 +25,11 @@ library's sha256.
 |---|---|---|
 | BSD stubs | 446 (444 real, 2 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
 | Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
-| MIG routines | 163 of 207 | C, `mach_msg` with a per-thread reply port |
+| MIG routines | 164 of 208 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-795 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
-table slots, 61 user trap prototypes, 207 MIG routines and 31 constants, recorded from
+796 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+table slots, 61 user trap prototypes, 208 MIG routines and 31 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
 **Naming** follows the rules of Libsyscall's `create-syscalls.pl`, recorded as facts and
@@ -143,7 +143,7 @@ Negative controls (`tools/mutants.py`):
   slot 0 self, slot 1 `&err_no` in the thread structure. The threads are TSDs switched by
   the fake kernel, not threads made by `pthread_create`. Replace with L06's header once it lands.
 - The selected `mach_port` routines are `mach_port_destroy`, `mach_port_insert_member`,
-  `mach_port_extract_member` and `mach_port_get_set_status`.
+  `mach_port_extract_member`, `mach_port_set_attributes` and `mach_port_get_set_status`.
   The last routine accepts a single LP64 out-of-line descriptor for names
   and checks the byte size against the count before publishing either result.
   There is no `mach_task_self_` startup initialisation or

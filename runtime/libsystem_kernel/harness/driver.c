@@ -562,6 +562,18 @@ static void mig_exact(void) {
                   : kr == -300 && count == 17 && (u64)members == 0x4000));
   }
 
+  static const u8 limits_req[] = {W(0x1513), W(48), W(FAKE_TASK), W(0), W(0),
+                                  W(3218), NDR, W(0x203), W(1), W(1), W(1)};
+  static const u8 limits_ok[] = {REPLY_HDR(36, 3318), W(0)};
+  u32 limit = 1;
+  k0 = kst();
+  serve(limits_req, sizeof limits_req, limits_ok, sizeof limits_ok);
+  kr = mach_port_set_attributes(FAKE_TASK, 0x203, 1, &limit, 1);
+  check("mig_set_queue_limit", kr == 0 && kst().last_rcv_size == 44 && kernel_clean(k0));
+  k0 = kst();
+  kr = mach_port_set_attributes(FAKE_TASK, 0x203, 1, &limit, 18);
+  check("mig_limit_count", kr == -307 && kst().nmsg == k0.nmsg);
+
   /* Per-thread reply port: a thread block gets its own, the main slot is untouched. */
   static u64 block[4] __attribute__((aligned(16)));
   block[0] = block[1] = block[2] = block[3] = 0;

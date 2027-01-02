@@ -439,6 +439,11 @@ checks a short reply, extracts every returned member, frees the snapshot
 and checks the empty set on both slides. Receiving through a set and
 guarded ports remain unsupported.
 
+CoreFoundation configures its run-loop port for one queued message.
+RPC 3218 accepts MACH_PORT_LIMITS_INFO and checks the count and packed
+length before changing that port. The 112-byte buffer fits the 17-word
+interface maximum. Other attribute flavors return KERN_NOT_SUPPORTED.
+
 For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
 so the reply carries one null send-port descriptor. Other selectors return
 KERN_NOT_SUPPORTED. The task RPC probe
