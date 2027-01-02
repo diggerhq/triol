@@ -583,6 +583,8 @@ def main():
     for kind, syms in (("bsd", [y for s in bsd.values() for y in [s["asm"]] + s["aliases"]]),
                        ("mach", list(mach)), ("mig", list(mig)),
                        ("support", ["_cerror", "_cerror_nocancel", "___error", "_mach_msg",
+                                    "___libkernel_voucher_init", "_voucher_mach_msg_set",
+                                    "_voucher_mach_msg_adopt", "_voucher_mach_msg_revert",
                                     "_mach_msg_overwrite", "_mig_get_reply_port",
                                     "_mig_put_reply_port", "_mig_dealloc_reply_port"])):
         for y in syms:
