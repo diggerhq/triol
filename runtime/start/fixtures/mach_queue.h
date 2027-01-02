@@ -86,10 +86,56 @@ static unsigned queue_member_rpc(unsigned id, unsigned reply, unsigned member, u
   return m[8];
 }
 
+static unsigned port4(long, u64, u64, u64, u64);
+static u64 queue_ticks(void) {
+  u64 now;
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(now));
+  return now;
+}
+
+static int queue_timers(unsigned set, unsigned reply) {
+  const unsigned poll=0x07000906, timeout=0x10004003;
+  unsigned timer=mach(-91,0,0), m[32];
+  u64 hz, cancelled=0;
+  __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+  if (!timer || queue_member_rpc(3226,reply,timer,set) ||
+      mach(-93,timer,~0ul) || timed_transfer(m,poll,0,sizeof m,set,2)!=timeout ||
+      mach(-94,timer,(u64)&cancelled) || cancelled!=~0ul ||
+      transfer(m,poll,0,sizeof m,set)!=timeout) return 231;
+  u64 due=queue_ticks()+hz/200;
+  m[29]=0xabc;
+  if (mach(-93,timer,due)) return 237;
+  unsigned rc=timed_transfer(m,0x07000806,0,sizeof m,set,~0u);
+  if (rc) return 232;
+  if (queue_ticks()<due) return 238;
+  if (m[0]!=0x1100) return 239;
+  if (m[1]!=48 || m[3]!=timer) return 240;
+  if (m[5] || m[12] || m[13]!=68 || m[14] || m[15] || m[16]!=1) return 241;
+  if (m[29]!=0xabc) return 242;
+  if (transfer(m,poll,0,sizeof m,set)!=timeout) return 243;
+  for (int i=17;i<29;i++) if (m[i]) return 233;
+  // Expired before cancellation. Neither failed receive commits the sequence.
+  m[1]=0;
+  if (mach(-93,timer,1) || mach(-94,timer,(u64)&cancelled) || cancelled ||
+      transfer(m,poll,0,115,set)!=0x10004004 || m[1]!=48 ||
+      transfer((void*)1,poll,0,sizeof m,set)!=0x10004008 ||
+      transfer(m,poll,0,sizeof m,set) || m[14]!=1 ||
+      transfer(m,poll,0,sizeof m,timer)!=timeout) return 234;
+  due=queue_ticks()+hz/200;
+  if (mach(-93,timer,due) || timed_transfer(m,0x03000106,0,sizeof m,set,500) ||
+      queue_ticks()<due || m[13]!=52 || m[14]!=2 || m[16]!=1 ||
+      mach(-92,timer,0) || transfer(m,poll,0,sizeof m,timer)!=0x10004002) return 235;
+  return 0;
+}
+
 static int queue_peer(void) {
   unsigned service=0, reply=mach(-26,0,0), idle=mach(-26,0,0), status=0;
-  unsigned set = 0, port = mach(-26,0,0), task = mach(-28,0,0);
+  const u64 guard = 0x12010e420ul;
+  struct { unsigned flags, limit; u64 reserved[2]; } opts = {0x31,0,{0,0}};
+  unsigned type, set = 0, port = 2, task = mach(-28,0,0);
   if (port_call(-16,3,(u64)&set,0) || !set ||
+      port4(-24,task,(u64)&opts,guard,(u64)&port) ||
+      port4(-76,task,port,(u64)&type,0) || type != 0x30000 ||
       queue_member_rpc(3226,reply,2,set) != 15 || queue_member_rpc(3226,reply,8,set) != 15 ||
       queue_member_rpc(3226,reply,task,set) != 17 || queue_member_rpc(3226,reply,idle,set) ||
       queue_member_rpc(3226,reply,port,set) || queue_member_rpc(3226,reply,port,set) != 11) return 209;
@@ -110,9 +156,11 @@ static int queue_peer(void) {
       file_call(7,child,0,1,0) || transfer(second,0x11,sizeof second,0,0)) return 196;
   if (file_call(7,child,(u64)&status,0,0) != child || !status) return 197;
   if (status != 37*256) return status>>8;
-  if (file_call(-21,task,port,port,20)) return 211;
+
   unsigned note[] = {19,24,port,0,0,904};
-  if (transfer(note,0x11,sizeof note,0,0) || queue_member_rpc(3227,reply,port,set) ||
+  if (transfer(note,0x11,sizeof note,0,0) ||
+      port4(-25,task,port,-1,guard^(1ul<<40)) != 4 ||
+      queue_member_rpc(3226,reply,port,set) != 11 || queue_member_rpc(3227,reply,port,set) ||
       queue_member_rpc(3227,reply,port,set) != 12 ||
       transfer(scratch,0x106,0,sizeof scratch,set) != 0x10004003 ||
       queue_member_rpc(3226,reply,port,set)) return 212;
@@ -120,5 +168,26 @@ static int queue_peer(void) {
       transfer((void *)1,0x106,0,sizeof scratch,set) != 0x10004008 ||
       transfer(scratch,0x106,0,sizeof scratch,set) || scratch[3] != port || scratch[5] != 904 ||
       transfer(scratch,0x106,0,sizeof scratch,port) != 0x10004003) return 213;
+  int error=queue_timers(set,reply);
+  if (error) return error;
+  if (transfer(note,0x11,sizeof note,0,0) ||
+      transfer(scratch,0x07000906,0,sizeof scratch,set) || scratch[3]!=port ||
+      scratch[5]!=904 || scratch[7]!=68 || scratch[19]!=(unsigned)guard ||
+      scratch[20]!=guard>>32) return 236;
+  // CF polls its main dispatch port directly before waiting on the set.
+  unsigned direct[768];
+  direct[0]=0xfeed;
+  direct[23]=0xbeef;
+  if (transfer(direct,0x07000906,0,0xc00,port)!=0x10004003 || direct[0]!=0xfeed ||
+      transfer(note,0x11,sizeof note,0,0) ||
+      transfer(direct,0x07000906,0,91,port)!=0x10004004 || direct[1]!=24 ||
+      transfer((void*)1,0x07000906,0,0xc00,port)!=0x10004008 ||
+      transfer(direct,0x07000906,0,0xc00,port) || direct[1]!=24 ||
+      direct[3]!=port || direct[5]!=904 || direct[7]!=68 || direct[8]!=3 ||
+      direct[16]!=current_pid() || direct[19]!=(unsigned)guard ||
+      direct[20]!=guard>>32 || direct[21] || direct[22] || direct[23]!=0xbeef ||
+      transfer(direct,0x07000906,0,0xc00,port)!=0x10004003) return 244;
+  if (port4(-25,task,port,-1,guard) || queue_member_rpc(3226,reply,port,set) != 15 ||
+      transfer(scratch,0x106,0,sizeof scratch,set) != 0x10004003) return 214;
   return 37;
 }

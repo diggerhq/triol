@@ -757,8 +757,8 @@ snapshot in name-slot order for the first nonempty queue. The returned
 header identifies that member. The signed # case in tools/child_worker.py
 receives an audited peer reply through a set, removes and reinserts a
 member with queued data, and checks short buffers and copyout faults.
-No fairness across simultaneously ready ports is guaranteed. This does
-not enable the Unix timer path, new receive flags or kevent port sets.
+No fairness across simultaneously ready ports is guaranteed. Kevent
+registrations still require individual receive rights.
 
 CoreFoundation first creates a send right on its run-loop receive name.
 Trap -21 accepts MAKE_SEND for that same local name in the caller's task.
@@ -1037,8 +1037,14 @@ cancels and returns the prior unexpired deadline or zero (-94), and
 destroys the timer (-92). Leeway (-95) remains unsupported. Each timer
 keeps one pending expiration. Cancellation preserves a due notification
 and repeated expirations coalesce until successful delivery. The child
-profile tracks deadlines and pending state on rearm and cancel. Child
-expiry delivery and scheduler wakeups are outside this implementation.
+profile accepts CF polling (0x07000906) and waiting (0x07000806) on direct
+rights and sets. Queued messages take priority over timer notifications.
+The 68-byte AV trailer carries the sender audit token and receive context.
+An empty poll leaves memory untouched. Short LARGE receives report the body
+size. Timed retries preserve the caller deadline, rechecking membership
+and expiry after handoff. With no runnable peer, a CF wait requires an
+armed timer within one second. The signed # fixture checks direct 0xc00
+polls, guarded membership, deadline ordering and copyout rollback.
 
 In the Unix profile, receive-only mach_msg (-31) accepts zero-time polls (0x102, 0x07000906)
 and the CFRunLoop wait (0x07000806) with zero send size and notify name.

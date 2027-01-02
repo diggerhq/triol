@@ -724,11 +724,13 @@ static void serve_inner(u64 kind, u64 *f) {
 #endif
 #ifdef C05_SINGLE_CHILD
       if ((u32)f[1] != 3) {
-        extern u32 c05_delivery(struct ports *, const u64 *);
-        u32 kr = c05_delivery(&C05_PORTS, f);
-        u32 ms = (u32)f[5];
-        if (kr == 0x10004003 && ms) {
-          if (yield_receive(f, ms)) return;
+        extern u32 c05_delivery(struct ports *, const u64 *, u64 *);
+        u64 timer = 0;
+        u32 kr = c05_delivery(&C05_PORTS, f, &timer);
+        int wait = (u32)f[1] == 0x07000806;
+        u32 ms = wait ? 0 : (u32)f[5];
+        if (kr == 0x10004003 && (wait || ms)) {
+          if (yield_receive(f, ms, timer)) return;
         }
         receive_deadline = 0;
         if (kr == 0x10000004 && ms) { /* MACH_SEND_TIMED_OUT */
