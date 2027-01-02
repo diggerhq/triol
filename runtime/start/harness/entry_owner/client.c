@@ -57,6 +57,21 @@ static u32 claim(u32 name, u32 reply, u32 owner, u32 tag, u32 flags, u32 cap) {
     return msg[8];
 }
 
+// mach_port_space_info returns a snapshot. Release its OOL mapping each time.
+static u32 task_refs(u32 task, u32 reply) {
+    u32 msg[27] = {0x1513,24,task,reply,0,3223};
+    if (rpc(msg,sizeof msg) || msg[0]!=0x80001200 || msg[1]!=100 ||
+        msg[5]!=3323 || msg[6]!=2 || msg[10]!=33*28 || msg[23]!=33 ||
+        (task>>8)>=msg[23]) return 0;
+    const volatile u32 *row = (const volatile u32 *)(((u64)msg[8]<<32) | msg[7]);
+    if (!row) return 0;
+    row += (task>>8)*7;
+    u32 refs = row[0]==task && row[2]==(1u<<16) ? row[3] : 0;
+    u32 release[] = {0x1513,48,task,reply,0,4801,0,1,msg[7],msg[8],msg[10],0};
+    if (rpc(release,44) || release[1]!=36 || release[8]) return 0;
+    return refs;
+}
+
 int main(void) {
     u32 task = trap(-28,0,0,0,0,0);
 #ifdef L04
@@ -65,6 +80,11 @@ int main(void) {
     u32 reply = trap(-26,0,0,0,0,0);
 #endif
     CHECK(task && reply);
+#ifdef EXTRA_REFS
+    CHECK(trap(-28,0,0,0,0,0)==task && trap(-28,0,0,0,0,0)==task);
+#endif
+    u32 before = task_refs(task,reply);
+    CHECK(before);
     for (unsigned round=0; round<2; ++round) {
 #ifdef L04
         u64 va = 0;
@@ -111,9 +131,14 @@ int main(void) {
         CHECK(!trap(-18,task,full,0,0,0));
         CHECK(claim(full,reply,task,4,0,44)==INVALID_DEST);
     }
-    // All COPY_SEND requests must preserve exactly one user reference.
+#ifdef LEAK_COPY
+    CHECK(trap(-28,0,0,0,0,0)==task);
+#endif
+    // Preserve SDK startup rights. Drop only the reference acquired by main.
+    if (task_refs(task,reply)!=before) return 91;
     CHECK(!trap(-18,task,task,0,0,0));
-    CHECK(trap(-18,task,task,0,0,0)==INVALID_DEST);
+    if (before==1) CHECK(trap(-18,task,task,0,0,0)==INVALID_DEST);
+    else CHECK(task_refs(task,reply)==before-1);
     CHECK(write(1,"entry passed\n",13)==13);
     return 37;
 }

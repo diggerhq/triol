@@ -53,3 +53,9 @@ osfmk/mach/memory_entry.defs (SHA-256
 27617c3f2057e512b9f1a8331a97b3ea9ab17033c3e83d990f91ef9bb531ebb5).
 4902 takes a 56-byte complex request with one COPY_SEND descriptor.
 The 36-byte simple reply has ID 5002 and an additional 8-byte trailer.
+
+The caller snapshots its task send urefs via 3223 before and after both
+rounds and releases each out-of-line table. It drops only its own uref,
+then checks the remaining count (or invalid destination on the last drop).
+Two additional s1 boots simulate startup with two existing references
+(exit 37) and intentionally leak a copy (detected with exit 91).

@@ -51,7 +51,8 @@ for name, key, inputs in [(system, "LIBSYS", ["-fixup_chains", "libsystem.o"]),
                           (lib, "FIX", ["-no_fixup_chains", "fix.o", system])]:
     run(*ld, "-dylib", "-install_name", driver[key], "-compatibility_version", "1",
         "-current_version", "1", *inputs, "-o", name)
-run(*ld, "-pagezero_size", "0x4000", "-fixup_chains", "-dead_strip", *objects, system, "-o", "client")
+link = [*ld, "-pagezero_size", "0x4000", "-fixup_chains", "-dead_strip", *objects, system, "-o", "client"]
+run(*link)
 if len(sys.argv) == 3:
     symbols = sp.check_output(["llvm-nm", "--defined-only", "client"], cwd=out, text=True)
     for symbol in ("mach_memory_entry_ownership", "mig_get_reply_port", "mach_msg_trap"):
@@ -75,3 +76,20 @@ for label, slides in driver["SLIDES"].items():
     if serial.count("entry passed") != 1 or "C05 K EXIT status=37 via=libSystem" not in serial:
         raise RuntimeError(serial)
     print(label, "PASS stock rejection, 4902 and cleanup, exit 37")
+
+# Repeat with two preexisting task references and a deliberate extra copy.
+for label, flags, status in (("startup", [], 37), ("leak", ["-DLEAK_COPY"], 91)):
+    run(*cc, "-DEXTRA_REFS", *flags, here / "client.c", "-o", label + ".o")
+    run(*(label + ".o" if a == "client.o" else label if a == "client" else a for a in link))
+    files.update(c05prog=str(out / label))
+    dest = str(out / (label + "-s1"))
+    rc, result, err = driver["tstart"](
+        dest, files, driver["SLIDES"]["s1"], extra=["--aliases", "--verify-signatures"]
+    )
+    if rc:
+        raise RuntimeError((result, err))
+    serial = driver["qemu"](dest, str(out / "kernel.elf"), 15)
+    (out / (label + ".log")).write_text(serial)
+    if f"C05 K EXIT status={status} via=libSystem" not in serial:
+        raise RuntimeError(serial)
+    print(label, "PASS expected exit", status)
