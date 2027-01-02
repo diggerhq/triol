@@ -31,8 +31,9 @@ precondition(bridged.object as? NSObject === sender && bridged.userInfo?["number
 let publisher = center.publisher(for: focus, object: sender)
 let receiver = Receiver()
 publisher.subscribe(receiver)
-// On Linux the center holds its registration until removeObserver.
-weak var registration = Mirror(reflecting: receiver.token!).descendant("token", "some") as AnyObject?
+// Retain the real center token past cancellation so its deinit cannot mask
+// a missing removeObserver call in the instrumented registration check.
+let registration = Mirror(reflecting: receiver.token!).descendant("token", "some") as AnyObject?
 precondition(registration != nil)
 func post(_ n: Int) { center.post(name: focus, object: sender, userInfo: ["number": n]) }
 post(1)
@@ -48,7 +49,8 @@ receiver.onValue = { receiver.token!.cancel() }
 post(4)
 receiver.token!.cancel()
 post(5)
-precondition(receiver.values == [2, 4] && registration == nil)
+precondition(receiver.values == [2, 4])
+withExtendedLifetime(registration) { post(6) }
 
 var count = 0
 var sink: AnyCancellable? = center.publisher(for: focus).sink { note in
