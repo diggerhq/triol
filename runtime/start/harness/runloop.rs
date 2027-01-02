@@ -1,12 +1,38 @@
-//! Port lifetime for a single-task run loop. No timer delivery or worker thread.
+//! Port lifetime for a single-task run loop. One-shot timers, no worker thread.
 use crate::Ports;
 use tirol_mach::abi::{KERN_INVALID_NAME, RIGHT_RECEIVE, RIGHT_SEND};
 use tirol_machvm::abi::*;
 
 #[derive(Clone, Copy)]
 pub enum Kind {
-    IdleTimer,
+    Timer(Timer),
     Guarded(u64),
+}
+
+#[derive(Clone, Copy, Default)]
+pub struct Timer {
+    armed: Option<u64>,
+    pending: Option<u64>,
+    sequence: u32,
+}
+
+fn ticks() -> u64 {
+    let now;
+    // SAFETY: EL1 reads the same virtual counter used for guest absolute time.
+    unsafe {
+        core::arch::asm!("isb", "mrs {}, cntvct_el0", out(reg) now, options(nostack, nomem));
+    }
+    now
+}
+
+impl Timer {
+    // Materialize an elapsed deadline before cancel or rearm. The single
+    // notification slot coalesces expirations until a successful copyout.
+    fn advance(&mut self, now: u64) {
+        if self.armed.is_some_and(|d| d <= now) {
+            self.pending = self.pending.or(self.armed.take());
+        }
+    }
 }
 
 pub type Names = [Option<(u32, Kind)>; tirol_mach::MAX_NAMES];
@@ -39,6 +65,7 @@ pub extern "C" fn c05_runloop(
     args: &[u64; 4],
     opts: &[u32; 6],
     result: &mut u32,
+    cancelled: &mut u64,
 ) -> u32 {
     let Some((_, _, task)) = ports.thread else {
         return KERN_INVALID_ARGUMENT;
@@ -62,7 +89,7 @@ pub extern "C" fn c05_runloop(
             return if timer { 0 } else { KERN_NO_SPACE };
         };
         if timer {
-            *slot = Some((name, Kind::IdleTimer));
+            *slot = Some((name, Kind::Timer(Timer::default())));
             return name;
         }
         let mut status = ipc.make_send_local(task, name);
@@ -86,6 +113,22 @@ pub extern "C" fn c05_runloop(
     else {
         return KERN_INVALID_NAME;
     };
+    if let Some((_, Kind::Timer(timer))) = slot {
+        match nr {
+            -93 => {
+                timer.advance(ticks());
+                timer.armed = Some(args[1]);
+                return KERN_SUCCESS;
+            }
+            -94 => {
+                timer.advance(ticks());
+                *cancelled = timer.armed.take().unwrap_or(0);
+                return KERN_SUCCESS;
+            }
+            -95 => return KERN_NOT_SUPPORTED,
+            _ => {}
+        }
+    }
     let status = match (nr, *slot) {
         (-25, Some((_, Kind::Guarded(guard)))) => {
             if args[3] != guard {
@@ -103,9 +146,7 @@ pub extern "C" fn c05_runloop(
             }
             ipc.mod_refs(task, name, RIGHT_RECEIVE, -1)
         }
-        (-92, Some((_, Kind::IdleTimer))) => ipc.destroy_name(task, name),
-        (-94, Some((_, Kind::IdleTimer))) => return KERN_SUCCESS,
-        (-93 | -95, Some((_, Kind::IdleTimer))) => return KERN_NOT_SUPPORTED,
+        (-92, Some((_, Kind::Timer(_)))) => ipc.destroy_name(task, name),
         _ => return KERN_INVALID_RIGHT,
     };
     if status == KERN_SUCCESS {
@@ -114,19 +155,22 @@ pub extern "C" fn c05_runloop(
     status
 }
 
-/// A zero-time receive needs no user copy when the queue is empty. Refuse
-/// queued traffic without dequeuing it until trailer copyout is supported.
+// Only timer notifications can wake this single-threaded profile.
+// Refuse unrelated queued traffic without consuming it.
 #[no_mangle]
-pub extern "C" fn c05_receive_poll(ports: &Ports, args: &[u64; 7]) -> u32 {
+pub extern "C" fn c05_receive(ports: &mut Ports, args: &[u64; 7], hz: u64) -> u32 {
     use tirol_mach::abi::{
-        RCV_INVALID_NAME, RCV_MSG, RCV_TIMED_OUT, RCV_TIMEOUT, SEND_INVALID_HEADER,
+        PORT_SEND, RCV_INVALID_DATA, RCV_INVALID_NAME, RCV_MSG, RCV_TIMED_OUT, RCV_TIMEOUT,
+        RCV_TOO_LARGE, SEND_INVALID_HEADER,
     };
     const POLL: u32 = RCV_MSG | RCV_TIMEOUT;
-    // Observed CFRunLoop options include LARGE, VOUCHER and a trailer request.
-    const CF_POLL: u32 = POLL | 0x0700_0804;
-    if !matches!(args[1] as u32, POLL | CF_POLL)
+    const CF_WAIT: u32 = RCV_MSG | 0x0700_0804;
+    const CF_POLL: u32 = CF_WAIT | RCV_TIMEOUT;
+    let options = args[1] as u32;
+    let wait = options == CF_WAIT;
+    if !matches!(options, POLL | CF_POLL | CF_WAIT)
         || args[2] as u32 != 0
-        || args[5] as u32 != 0
+        || (!wait && args[5] as u32 != 0)
         || args[6] as u32 != 0
     {
         return SEND_INVALID_HEADER;
@@ -143,12 +187,73 @@ pub extern "C" fn c05_receive_poll(ports: &Ports, args: &[u64; 7]) -> u32 {
             1
         }
     };
-    for &member in &members[..count] {
+    let members = &members[..count];
+    for &member in members {
         match ports.ipc.queued(task, member) {
             Some(0) => {}
             Some(_) => return SEND_INVALID_HEADER,
             None => return RCV_INVALID_NAME,
         }
     }
-    RCV_TIMED_OUT
+    let now = ticks();
+    let candidate = ports
+        .runloop
+        .iter_mut()
+        .flatten()
+        .filter_map(|(port, kind)| {
+            let Kind::Timer(timer) = kind else {
+                return None;
+            };
+            if !members.contains(port) {
+                return None;
+            }
+            timer.advance(now);
+            Some((timer.pending.or(timer.armed)?, *port, timer))
+        })
+        .min_by_key(|x| x.0);
+    let Some((deadline, port, timer)) = candidate else {
+        return if wait {
+            SEND_INVALID_HEADER
+        } else {
+            RCV_TIMED_OUT
+        };
+    };
+    if deadline > now {
+        if !wait {
+            return RCV_TIMED_OUT;
+        }
+        // Bound synchronous EL1 work. Never turn an unsupported wait into
+        // a timeout, or report an expiration before the counter reaches it.
+        if deadline - now > hz {
+            return SEND_INVALID_HEADER;
+        }
+        while ticks() < deadline {
+            core::hint::spin_loop();
+        }
+        timer.advance(ticks());
+    }
+    // mk_timer_expire_msg_t followed by a format-0 trailer. This kernel
+    // has no separate audit/session or MAC label state.
+    let trailer = if options == POLL { 8 } else { 68 };
+    let size = 48 + trailer;
+    if (args[3] as u32) < size {
+        return RCV_TOO_LARGE;
+    }
+    let mut msg = [0u32; 29];
+    msg[0] = u32::from(PORT_SEND) << 8;
+    msg[1] = 48;
+    msg[3] = port;
+    msg[13] = trailer;
+    msg[14] = timer.sequence;
+    extern "C" {
+        fn c05_copyout(dst: u64, src: *const u8, len: usize) -> u32;
+    }
+    // SAFETY: size is 56 or 116 bytes, within msg. C validates the entire
+    // guest range before copying synchronously and retains no reference.
+    if unsafe { c05_copyout(args[0], msg.as_ptr().cast(), size as usize) } != 0 {
+        return RCV_INVALID_DATA;
+    }
+    timer.pending = None;
+    timer.sequence = timer.sequence.wrapping_add(1);
+    KERN_SUCCESS
 }
