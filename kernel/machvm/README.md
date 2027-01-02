@@ -15,7 +15,38 @@ is the caller's own task port, otherwise `MACH_SEND_INVALID_DEST`, as the refere
 kernel/machvm/check.sh   # fmt, clippy -D warnings, host tests, vector, mutants, aarch64 build
 ```
 
+## Named entry ports
+
+Use one serialized `Vm` and `Ipc` pair for the lifetime of the kernel.
+After `make_memory_entry`, call `publish_entry(ipc, task, entry)` once.
+On failure the caller still owns the entry and can retry or call
+`entry_release`. On success IPC owns its lifetime. Only the returned
+task-local send name may cross the user boundary. Resolve a name in the
+caller's space with `entry_for_port` immediately before using it. Never
+keep the resulting slot ID across an IPC change or task teardown.
+
+The dispatcher must call `reap_entry_ports(env, ipc)` after any operation
+that can drop rights, including failed receives and task destruction.
+This scans at most 16 entries after IPC commits or rolls back. A message
+in flight holds a send right. At zero senders the scan releases the port
+and the named reference exactly once. Existing mappings survive. Skipping
+the scan leaves those resources reserved.
+
+This kernel interface adds no user RPC, task identity tokens or VM ledger.
+WebCore's `VM_PROT_IS_MASK`, `MAP_MEM_USE_DATA_ADDR` and
+`VM_FLAGS_RETURN_DATA_ADDR` still require separate VM support.
+
 ## Tests
+
+- `cargo test --locked --manifest-path kernel/machvm/Cargo.toml --test ports`
+  covers type and namespace checks, stale names, duplicate publication,
+  table exhaustion, message transfer and rollback, receiver teardown,
+  protection checks and recovery of the final frame.
+- In `kernel/machvm/check.sh --qemu` the kernel transfers a named entry
+  between tasks and releases both send rights before EL0 reads and writes
+  the shared frame. A task port fails entry lookup and an entry port fails
+  task lookup. The original guest transcript and teardown counts still apply.
+
 
 - Positive: two tasks map one memory entry and see each other's writes
   (`tests/vm.rs::positive_two_tasks_share_…`, pinned in `vectors/v0.json`).
@@ -58,7 +89,6 @@ kernelrpc trap (`kernelrpc_bad_user_pointer`), and touching a purged page (`vm_p
 
 ## Hooks needed from other tickets
 
-- F04: kernel-object ports, so a memory entry can be a real send right with no-senders.
 - F04: MIG dispatch on the task port for `mach_vm_region/read/write/copy/map` with an entry and
   `mach_make_memory_entry_64`; today those are kernel-side calls.
 - F02: `mmap` and these calls need one map per task; F02's `Vm` should route through this crate.
