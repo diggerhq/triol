@@ -364,6 +364,27 @@ pub extern "C" fn main(_me: u64) -> ! {
     COND.store(0, Relaxed);
 
     register();
+    // Replay the v2 record from the signed HIToolbox main-queue trace.
+    let record = [2u64, 64, 0];
+    let setup = |size| {
+        sys(
+            sys::WORKQ_KERNRETURN,
+            [
+                tirol_pthread::abi::wq::WQOPS_SETUP_DISPATCH as u64,
+                record.as_ptr() as u64,
+                size,
+                0,
+                0,
+                0,
+            ],
+        )
+    };
+    if setup(23) != (tirol_pthread::abi::errno::EINVAL, true) {
+        exit(77);
+    }
+    if setup(24) != (0, false) || setup(24) != (0, false) {
+        exit(78);
+    }
     tsd_set(KEY, 0xb00);
     for i in 0..THREADS {
         let p = pth_addr(i);
