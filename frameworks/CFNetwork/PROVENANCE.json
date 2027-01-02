@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "note": "N07 original host slice. curl and nghttp2 are pinned recipes under imports/, staged by I01 only with check.sh --online; no upstream code is vendored here.",
+  "records": [
+    {
+      "id": "tirol-n07",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer N07 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude N07 worker",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original C over the host's libcurl (curl licence), libnghttp2 (MIT) and OpenSSL 3 (Apache-2.0), linked, not copied. Apple facts used: public CFNetwork C symbol names, NSURLError code values and NSURLSession delegate order from public documentation. No Apple code, headers or artwork."
+    }
+  ]
+}

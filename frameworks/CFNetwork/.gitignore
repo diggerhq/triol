@@ -1,0 +1,4 @@
+# build products stay out of git; check.sh builds in a temp dir
+*.o
+/unit
+/fetch

@@ -1,0 +1,27 @@
+{
+  "name": "n07-nghttp2",
+  "type": "git",
+  "url": "https://github.com/nghttp2/nghttp2",
+  "revision": "526ff38e0249acbcc4d0e8958c12cdeae9960cfe",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required) and N07 brief",
+  "authors": ["Tatsuhiro Tsujikawa and nghttp2 contributors, see AUTHORS"],
+  "class": "permissive-oss-source",
+  "comment": "v1.64.0, same version as Debian trixie's libnghttp2-14. Only the C library is needed.",
+  "exclude": [
+    {"glob": "tests/**", "reason": "upstream tests and fixtures"},
+    {"glob": "doc/**", "reason": "documentation only"},
+    {"glob": "src/**", "reason": "nghttp/nghttpd/h2load tools, not the library"},
+    {"glob": "examples/**", "reason": "example programs"},
+    {"glob": "integration-tests/**", "reason": "Go integration tests"},
+    {"glob": "fuzz/**", "reason": "fuzzers"},
+    {"glob": "third-party/**", "reason": "tool-only dependencies (llhttp, neverbleed, mruby, urlparse)"},
+    {"glob": "python/**", "reason": "Python bindings"},
+    {"glob": "bpf/**", "reason": "eBPF helper for the tools"},
+    {"glob": "contrib/**", "reason": "packaging helpers"},
+    {"glob": "script/**", "reason": "maintainer scripts"},
+    {"glob": "genlibtokenlookup.py", "reason": "maintainer script"}
+  ],
+  "overrides": [],
+  "license_texts": {},
+  "modifications": []
+}

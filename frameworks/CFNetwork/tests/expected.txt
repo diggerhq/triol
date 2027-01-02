@@ -1,0 +1,102 @@
+redirects-and-cookies GET /start
+  challenge server-trust localhost trusted=1
+  redirect 302 /start -> GET /step2
+  redirect 301 /step2 -> GET /final
+  response 200 HTTP/1.1 text/plain /final length=16 cache=0
+  body cookie=a=1; b=2
+  complete 0 ok state=3
+cookie-store count=3
+  cookie localhost / a=1 host-only
+  cookie localhost / b=2 host-only secure httponly
+  cookie localhost /private scoped=3 host-only
+download GET /file
+  response 200 HTTP/1.1 application/octet-stream /file length=100000 cache=0
+  downloaded CFNetworkDownload_*.tmp bytes=100000 sha256=5889ab642baa09c41570b8888cbf45f3762152cea2490ea6b150208a99c92b10
+  written 100000
+  file-removed yes
+  complete 0 ok state=3
+upload POST /upload
+  response 200 HTTP/1.1 text/plain /upload length=75 cache=0
+  body POST 5000 5bbace0b5bc97f88400c8053330a5e4c05170f590a34fb48cfbdb6c92b0073c5
+  sent 5000
+  complete 0 ok state=3
+see-other POST /post-303
+  redirect 303 /post-303 -> GET /method
+  response 200 HTTP/1.1 text/plain /method length=6 cache=0
+  body GET 0
+  sent 3
+  complete 0 ok state=3
+cache GET /cached (1)
+  response 200 HTTP/1.1 text/plain /cached length=14 cache=0
+  body cached body 1
+  complete 0 ok state=3
+cache GET /cached (2)
+  response 200 HTTP/1.1 text/plain /cached length=14 cache=1
+  body cached body 1
+  complete 0 ok state=3
+revalidate GET /etag (1)
+  response 200 HTTP/1.1 text/plain /etag length=12 cache=0
+  body etag body 1
+  complete 0 ok state=3
+revalidate GET /etag (2)
+  response 200 HTTP/1.1 text/plain /etag length=12 cache=1
+  body etag body 1
+  complete 0 ok state=3
+no-store GET /nostore (1)
+  response 200 HTTP/1.1 - /nostore length=10 cache=0
+  body nostore 1
+  complete 0 ok state=3
+no-store GET /nostore (2)
+  response 200 HTTP/1.1 - /nostore length=10 cache=0
+  body nostore 2
+  complete 0 ok state=3
+cache-only miss GET /never
+  complete -1008 NSURLErrorResourceUnavailable state=3
+server hits GET /hits
+  response 200 HTTP/1.1 text/plain /hits length=41 cache=0
+  body cached=1 etag-200=1 etag-304=1 nostore=2
+  complete 0 ok state=3
+redirect limit GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  redirect 302 /loop -> GET /loop
+  complete -1007 NSURLErrorHTTPTooManyRedirects state=3
+redirect refused GET /post-303
+  redirect 303 /post-303 -> GET /method
+  response 303 HTTP/1.1 - /post-303 length=0 cache=0
+  complete 0 ok state=3
+cancel on response GET /slow
+  response 200 HTTP/1.1 - /slow length=1000000 cache=0
+  complete -999 NSURLErrorCancelled state=3
+cancel before start GET /final
+  complete -999 NSURLErrorCancelled state=3
+http2 GET /h2.txt
+  challenge server-trust localhost trusted=1
+  response 200 HTTP/2 text/plain /h2.txt length=6 cache=0
+  body h2 ok
+  complete 0 ok state=3
+untrusted GET /final
+  challenge server-trust localhost trusted=0
+  complete -1202 NSURLErrorServerCertificateUntrusted state=3
+hostname mismatch GET /final
+  challenge server-trust localhost trusted=0
+  complete -1202 NSURLErrorServerCertificateUntrusted state=3
+untrusted with UseCredential GET /method
+  challenge server-trust localhost trusted=0
+  response 200 HTTP/1.1 text/plain /method length=6 cache=0
+  body GET 0
+  complete 0 ok state=3
+cookie-store count=3

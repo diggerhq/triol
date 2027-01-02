@@ -1,0 +1,25 @@
+# podman run debian:trixie-slim + apt clang libcurl4-openssl-dev libssl-dev openssl pkg-config nghttp2-server python3; frameworks/CFNetwork/check.sh
+== toolchain
+libcurl 8.14.1
+OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+== guest traps
+PASS arm64 Mach-O, 21 exported T0 UNSUPPORTED trap pairs
+== build
+== unit
+PASS unit 235 checks
+== fixtures
+== scenarios
+PASS transcript matches tests/expected.txt (102 lines)
+PASS vectors 15/15
+== mutants (each must fail the transcript)
+PASS mutant trust-accept-all killed: >   response 200 HTTP/1.1 text/plain /final length=16 cache=0
+PASS mutant trust-no-callback killed: >   response 200 HTTP/1.1 text/plain /final length=16 cache=0
+PASS mutant cookie-any-path killed: >   response 200 HTTP/1.1 text/plain /final length=26 cache=0
+PASS mutant cookie-no-delete killed: >   response 200 HTTP/1.1 text/plain /final length=23 cache=0
+PASS mutant redirect-keep-post killed: >   redirect 303 /post-303 -> POST /method
+PASS mutant redirect-unlimited killed: >   redirect 302 /loop -> GET /loop
+PASS mutant cache-never-fresh killed: >   response 200 HTTP/1.1 text/plain /cached length=14 cache=0
+PASS mutant cache-ignore-no-store killed: >   response 200 HTTP/1.1 - /nostore length=10 cache=1
+PASS mutant download-keep-file killed: >   file-removed no
+PASS N07 host check
+exit 0
