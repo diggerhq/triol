@@ -279,6 +279,15 @@ subprocess.run([*cmd, "-o", client], check=True)
 bindings = button.probe.chained(client.read_bytes())
 require("strict client", {n for n, o, w in bindings if o == 1 and not w} & group, group)
 require("client ordinals", all(o > 0 and not w for n, o, w in bindings), True)
+if controls:
+    # Ghostty binds URL metadata from Foundation (checked at ordinal 4 in
+    # check_group); the strict client has no Foundation and must resolve its
+    # own ordinal to the SwiftUI provider, whose URL.o stand-in exports it.
+    url = [(o, w) for n, o, w in bindings if n == "_$s10Foundation3URLVMa"]
+    require("strict URL metadata binds", len(url) == 1 and not url[0][1], True)
+    dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
+    require("strict URL provider", dylibs[url[0][0] - 1]["name"],
+            button.probe.macho.read(framework.read_bytes())["id"])
 failure = subprocess.run(
     [*cmd[:-1], "-o", a.work / "missing"], capture_output=True, text=True, check=False
 )

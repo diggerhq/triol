@@ -36,7 +36,9 @@ strongly from Foundation, ordinal 4. The strict client finds it in the `URL.o`
 stand-in linked into SwiftUI, so SwiftUI must export it. The check adds all
 four to the Darwin exports and requires them to lie outside Ghostty's SwiftUI
 imports. It also checks that Ghostty's single bind of the URL accessor is
-strong and at ordinal 4.
+strong and at ordinal 4. Separately, `ui_routing/check.py` checks that the
+strict client binds the URL accessor strongly once, and that its own ordinal
+for it names the SwiftUI provider's install name.
 
 **Wiring:** `ui_routing/check.py --controls` implies `--field`. Coverage is
 `(654, 124, 586, 4)`. Fixups stay unpinned until the ARM64 SDK replay.
