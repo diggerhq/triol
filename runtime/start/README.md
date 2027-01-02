@@ -634,6 +634,18 @@ open F01 files return EOPNOTSUPP. Zero-timeout scans may return zero.
 If no entry is ready and the timeout requests a wait, the single-task
 profile returns EAGAIN, including for an infinite timeout.
 
+The signed HIToolbox queue probe reached workq_kernreturn (368)
+after registering a user event. In this single-task profile the
+WQOPS_SETUP_DISPATCH operation (0x400) accepts the 24-byte version 2
+configuration with zero flags. It copies the serial number and label
+offsets into task storage. An identical registration is idempotent.
+This profile rejects changes with EBUSY, malformed records with EINVAL
+and inaccessible records with EFAULT. The signed Unix fixture mutates
+the original buffer to check that the first registration survives.
+This is metadata only. workq_open, thread requests and worker scheduling
+remain unsupported. A successful registration does not establish that
+the main event loop runs.
+
 Only AF_UNIX streams are enabled. K06 owns socket names separately
 from the filesystem. There is no prebound compositor or host socket.
 The single-task harness returns EAGAIN when K06 requests a wait and
