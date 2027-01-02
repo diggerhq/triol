@@ -164,6 +164,22 @@ static int verify(int initialized) {
       !equal((const char *)info[24], "/usr/lib/dyld"))
     return 74;
   const word *records = (const word *)info[1];
+  if (lookup("__dyld_image_count_extra", &fn) || fn ||
+      !lookup("__dyld_image_count", &fn) || !fn || ((unsigned (*)(void))fn)() != 3)
+    return 160;
+  if (lookup("__dyld_get_image_nam", &fn) || fn ||
+      !lookup("__dyld_get_image_name", &fn) || !fn)
+    return 161;
+  const char *(*name_at)(unsigned) = fn;
+  if (name_at(3) || name_at(~0u)) return 162;
+  const char *expected_paths[] = {
+    "/bin/c05prog", "/usr/lib/libSystem.B.dylib", "/usr/lib/system/libdyld.dylib"
+  };
+  for (unsigned i = 0; i < 3; ++i) {
+    const char *path = name_at(i);
+    if (!path || (word)path != records[3*i + 1] || !equal(path, expected_paths[i]))
+      return 163;
+  }
   if (lookup("__dyld__NSGetExecutablePat", &fn) || fn ||
       lookup("__dyld__NSGetExecutablePath_extra", &fn) || fn ||
       !lookup("__dyld__NSGetExecutablePath", &fn) || !fn)
