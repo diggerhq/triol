@@ -265,3 +265,35 @@ python3 -IB link/web_arm64/recover.py "$scratch/inventory65" "$work" "$i02/build
 ```
 
 The scan matched 65/105 stock and 0/4 parents. The expected exit remains 1.
+
+### Replay ten graphics and data providers
+
+Continue from the 65-image build. Keep the same absolute scratch paths
+and the strict links in `$scratch/strict-web`. Use the following recipes
+to prepare the remaining input directories under `$scratch`.
+
+- Run [native_paths.py](../native_paths.md) with `--strict` into `native`.
+  Use the four strict codecs in the documented order, FreeType and
+  Fontconfig from strict-web, and profiles/ColorSync.strict.
+- Run [cpu_graphics.py](../graphics.md) with `--c05` into `cpu`.
+  Run [appkit.py](../appkit.md#optional-imageio-relink) with `--imageio`
+  into `io`, keeping the original `relink` directory intact.
+- Run [printcore](../printcore.md), [svg](../svg.md), [ciimage](../ciimage.md)
+  and [catalog](../catalog.md) into `print`, `svg`, `ciimage` and `catalog`.
+- Run [nib](../nib.md), [flow](../flow.md) and [fragments](../fragments.md)
+  into `nib`, `flow` and `fragments`. Run [coredata](../coredata.md)
+  with `--sdk "$sdk"` into `cd`.
+
+The helper uses the stock library order, including the ImageIO and
+CoreUI baselines from #780 and #781. It replaces the diagnostic Onyx2D
+path in the ImageIO response file and checks all ten full hashes.
+
+```sh
+bash link/web_arm64/graphics.sh "$scratch" "$scratch/graphics-strict"
+python3 -IB link/web_arm64/recover.py "$scratch/inventory75" "$work" "$i02/build" \
+  "$scratch"/{strict-web,gif-out,jpeg-out,tiff-out,codecs,profiles,graphics-strict}
+```
+
+The fresh link replay matched 75/105 stock images and 0/4 parents.
+The scan still exits 1. LLD warns about libdyld targeting 26.4 with an
+11.0 deployment target. Matching bytes does not establish guest execution.
