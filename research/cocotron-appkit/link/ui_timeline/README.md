@@ -55,7 +55,9 @@ SwiftUI imports. On Linux the `date` getter mangles with
 `FoundationEssentials`, so the Linux object binds nine of the ten.
 
 **Wiring:** `ui_routing/check.py --timeline` implies `--effects`. Coverage is
-`(654, 143, 605, 4)`. Fixups stay unpinned until an SDK replay measures them.
+`(654, 143, 605, 4)`. Stand-in fixups are pinned at 411 imports, 605 binds
+and 3,578 rebases from the SDK replay of 655ee86f. The shared-Foundation
+profile stays unpinned until its own replay.
 
 **Limits:**
 - Snapshots keep no appearance date, so a schedule's entries start at each
