@@ -118,25 +118,15 @@ static void disposePixels(void *info, const void *pixels, size_t size) {
     [layer release];
     [super dealloc];
 }
-- (void)addPresentedHandler:(MTLDrawablePresentedHandler)handler {
-    @synchronized(self) {
-        if (handler && !_claimed) [_handlers addObject:[[handler copy] autorelease]];
-    }
-}
+#include "cpu_callbacks.inc"
+
 // Direct callers must finish writing first. Command buffers use the completion hook.
 - (void)present { [self _tirolPresentAfterCompletion:YES]; }
 - (void)presentAtTime:(CFTimeInterval)t { [self doesNotRecognizeSelector:_cmd]; }
 - (void)presentAfterMinimumDuration:(CFTimeInterval)t { [self doesNotRecognizeSelector:_cmd]; }
 
-- (void)_tirolPresentAfterCompletion:(BOOL)success {
-    NSArray *callbacks;
-    @synchronized(self) {
-        if (_claimed) return;
-        _claimed = YES;
-        callbacks = [_handlers autorelease];
-        _handlers = nil;
-    }
-    if (!success || layer.device != texture.device ||
+- (void)publishSnapshot {
+    if (layer.device != texture.device ||
         layer.drawableSize.width != texture.width || layer.drawableSize.height != texture.height) return;
     size_t bytes = _row * texture.height;
     void *copy = malloc(bytes);
@@ -156,6 +146,5 @@ static void disposePixels(void *info, const void *pixels, size_t size) {
     layer.contents = (id)image;
     CGImageRelease(image);
     presentedTime = CACurrentMediaTime();
-    for (MTLDrawablePresentedHandler handler in callbacks) handler(self);
 }
 @end

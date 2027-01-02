@@ -34,3 +34,17 @@ residency set, transaction presentation or waiting for a free drawable.
 Slots return on drawable destruction. framebufferOnly restricts requested
 texture usage but cannot enforce private storage on this shared path.
 The profile has no guest device or pixel verification yet.
+
+The shared notification code delivers registered handlers once, including
+when a command fails or a snapshot is refused. Check presentedTime for zero
+on a dropped frame. Handlers should use their drawable argument to avoid
+a retain cycle if the caller abandons an unsubmitted drawable.
+
+Run the notification test with GNUstep Base and libobjc2 on a native host.
+
+    clang $(gnustep-config --objc-flags) -fobjc-runtime=gnustep-2.0 -fblocks \
+        link/cpu_callbacks_test.m $(gnustep-config --base-libs) -o /tmp/notifications
+    /tmp/notifications
+
+This exercises two handlers, failed and successful completions, duplicate
+delivery and reentrant delivery. It does not allocate a Metal resource.
