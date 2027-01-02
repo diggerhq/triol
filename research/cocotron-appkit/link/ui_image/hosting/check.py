@@ -18,6 +18,7 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 CAP = "2c3d782a3b46fe481fe5fcd650c6c0146318b258"
+OVERLAY = "2396d4d5619b145653f0a487cafd6d583daab3fbe645acab2a4b86de0ea5e67f"
 FRAMES = "1a11022969b888cb82835f2d627e89557e26a05c"
 
 
@@ -104,6 +105,13 @@ def client(a, files):
         "-I",
         a.layout,
     ]
+    if button.digest(a.numeric / "libswiftCoreGraphics.dylib") == OVERLAY:
+        flags.extend(
+            [
+                "-Xcc",
+                f"-fmodule-map-file={HERE.parents[1]}/cgfloat_runtime/overlay.modulemap",
+            ]
+        )
     obj = a.work / "Client.o"
     sp.run(
         [
@@ -167,6 +175,7 @@ def run(a):
     numeric = a.numeric / Path(graphics).name
     # Keep the original host-only receipt independently reproducible.
     plans = {
+        OVERLAY: (301806, 4387, 69502184, 4243, 8651),
         "1303f94d5f005fbb4f05763d3b48d9d60334bf77a75b9559c58f93fce9a15350": (
             301724,
             4385,

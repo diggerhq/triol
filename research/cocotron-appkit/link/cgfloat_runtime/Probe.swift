@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import CoreGraphics
+#if OVERLAY
+import OverlayABI
+#else
 import GeometryABI
+#endif
 
 @inline(never)
 public func scale(_ value: CGFloat) -> CGFloat { value * CGFloat(1.5) }
