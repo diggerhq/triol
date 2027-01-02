@@ -17,9 +17,9 @@ sources in scratch only (see individual license notices). From the pinned
 UIFoundation.m it keeps the notices, includes, two archive constants and
 the archive signature check. It checks the exact compiled definitions.
 No placeholder functions or environment initializer from that file enter
-the link. Decoder.inputs lists the four decoder objects without text keys.
+the link. Decoder.inputs lists the two decoder objects without text keys.
 
-UIFoundation 641e3112 exposes 106 symbols and has 49 flat imports. AppKit
+UIFoundation d528bb2d exposes 102 symbols and has 43 flat imports. AppKit
 6164c308 keeps its previous exports and now defines NSNib, NSNibOwner and
 NSNibTopLevelObjects. UINibDecoder and UIDataLooksLikeNibArchive bind to
 UIFoundation. NSFormatter and kCFBundleNameKey add two unresolved names,
@@ -29,4 +29,6 @@ check breaks the definition and binding checks.
 Both images use diagnostic dynamic lookup after strict failure. No archive
 was decoded, no guest code ran and these images must stay out of the guest.
 For a combined link, add NSNib.m.o to AppKit.inputs and Archive.m.o to the
-full UIFoundation object set, which already includes the decoder sources.
+48-unit UIFoundation object set. It already includes UINibDecoder.m.o.
+Both builds exclude UINibCoderValue and UINibStringIDTable, which forward
+to placeholder methods. Neither is needed for the measured bindings.

@@ -40,15 +40,18 @@ def run(a):
     lines = source.read_text().splitlines(True)
     archive = a.work/"Archive.m"
     archive.write_text("".join(lines[:25] + lines[94:110]))
-    units = [compile_one(root/"src"/(n + ".m")) for n in (
-        "UINibCoderValue", "UINibStringIDTable", "UINibDecoder")]
-    units.append(compile_one(archive))
+    decoder_source = root/"src/UINibDecoder.m"
+    require("decoder forwarding", "darling-stub-forwarding" in decoder_source.read_text(), False)
+    archive_obj = compile_one(archive)
+    units = [compile_one(decoder_source), archive_obj]
     (a.work/"Decoder.inputs").write_text(shlex.join(map(str, units)) + "\n")
     units.append(compile_one(root/"src/NSTextAttributeKeys.m"))
-    require("archive definitions", set(output("llvm-nm", "-gjU", units[3])),
+    require("archive definitions", set(output("llvm-nm", "-gjU", archive_obj)),
             {"_UIArchiveHeaderIdentifier", "_UIDataLooksLikeNibArchive",
              "_UIMaximumCompatibleFormatVersion"})
     ui_info, public, imports = diagnostic(a.work, UI, units, [], ("1", "547.5"))
+    excluded = ("UINibCoderValue", "UINibStringIDTable")
+    require("forwarding classes", {n for n in public if n.endswith(excluded)}, set())
     objects = [a.base/("constructor.o" if n == "AppKit/NSApplication.m" else object_name(n))
                for n in appkit_sources()]
     require("AppKit objects", len(objects), 414)
@@ -66,8 +69,8 @@ def run(a):
     verify(info, binds, new, [(UI, public, 42)], weak_flat={"__LSOpenFileOnHost"}, reexports={UI})
     verify(ui_info, imports, {n for n, _, _ in imports}, [])
     for file, sha in [
-        ("UIFoundation.exports", "78497f3e5bb31bfdb4bfda1330bf7c765eec78ec39c87849894b228a21b3ab3a"),
-        ("UIFoundation.flat", "e5ce84e40e1a4764bca409be7bb7d0070d1ac5901dd3c0be0dc734a07761c785"),
+        ("UIFoundation.exports", "955a8dc8432eee56acef9b0cad824d4ed261f687c34f8000749684016510d6b5"),
+        ("UIFoundation.flat", "c62739d19679976fa711d2092ba14997ef12c7a0945237d09072fd1f3c64b0f4"),
         ("AppKit.exports", "d6474d93edea5b3d68f41b1922f58a0526e1a572dd9c307194cdc7f564d6f09d"),
         ("AppKit.flat", "01ac66b5ac02c4a19b2a8e6660e4de81550c8663d4eb79a6c0d6ab9c1f79d273"),
     ]:
