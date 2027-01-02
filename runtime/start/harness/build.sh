@@ -14,6 +14,7 @@ if [ "${C05_DISPLAY_INPUT:-0}" = 1 ]; then
   [ "${C05_DISPLAY:-0}" = 1 ] || { echo "display input requires C05_DISPLAY=1" >&2; exit 1; }
   KF="$KF -DC05_DISPLAY_INPUT"
 fi
+if [ "${C05_WORKER:-0}" = 1 ]; then C05_UNIX=1; KF="$KF -DC05_WORKER"; fi
 if [ "${C05_DISPLAY:-0}" = 1 ]; then C05_UNIX=1; KF="$KF -DC05_DISPLAY"; fi
 if [ "${C05_UNIX:-0}" = 1 ]; then
   [ "${C05_SINGLE_CHILD:-0}" != 1 ] && [ "${C05_SERIAL_STDIN:-0}" != 1 ] || { echo "Unix profile needs one task and no serial input" >&2; exit 1; }
@@ -32,6 +33,7 @@ if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then set -- "$@" --features serial-stdin; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi
+if [ "${C05_WORKER:-0}" = 1 ]; then set -- "$@" --features worker; fi
 if [ "${C05_UNIX:-0}" = 1 ]; then set -- "$@" --features unix; fi
 if [ "${C05_DISPLAY:-0}" = 1 ]; then set -- "$@" --features display; fi
 if [ "${C05_DISPLAY_INPUT:-0}" = 1 ]; then set -- "$@" --features display-input; fi

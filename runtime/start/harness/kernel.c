@@ -784,9 +784,34 @@ static void serve(u64 kind, u64 *f) {
   fini("fault");
 }
 
+#ifdef C05_WORKER
+int c05_stack_valid(u64 sp) {
+  return sp >= 16 && !(sp & 15) && user_writable(sp - 16, 16);
+}
+int c05_release_stack(u64 addr, u64 size) {
+  u64 args[2] = {addr, size};
+  return arena_entries ? anonymous_memory(args, 1) : 22;
+}
+extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *);
+#endif
+
 void trap(u64 kind, u64 *f) {
   tirol_fpsimd_save(&task_fp);
-  serve(kind, f);
+#ifdef C05_WORKER
+  u64 esr = SYSREG_R(ESR_EL1);
+  if (thread_ready && kind == 8 && !(f[32] & 15) && (esr >> 26) == 0x15 && (esr & 0xffff) == 0x80) {
+    if (f[16] == 360 || f[16] == 361 || f[16] == 372)
+      el0_traps++;
+    else
+      serve(kind, f);
+    u64 tls[] = { SYSREG_R(TPIDRRO_EL0), SYSREG_R(TPIDR_EL0) };
+    c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls);
+    SYSREG_W(TPIDRRO_EL0, tls[0]);
+    SYSREG_W(TPIDR_EL0, tls[1]);
+    __asm__ volatile("isb" ::: "memory");
+  } else
+#endif
+    serve(kind, f);
   tirol_fpsimd_restore(&task_fp);
 }
 

@@ -49,7 +49,7 @@ impl UserMem for Guest {
     }
 }
 // Registration uses packed fields, including an unaligned stack hint.
-// The sole guest thread is stopped for the entire copy. These byte copies
+// EL0 is stopped for the entire copy on the single vCPU. These byte copies
 // are not a concurrent ulock adapter.
 impl tirol_pthread::env::UserMem for Guest {
     fn read_u32(&self, addr: u64) -> Result<u32, Fault> {
@@ -87,7 +87,13 @@ impl Console for Guest {
 mod peer;
 #[path = "queue.rs"]
 mod queue;
+#[cfg(feature = "worker")]
+#[path = "worker.rs"]
+mod worker;
+
 pub struct Local {
+    #[cfg(feature = "worker")]
+    pair: Option<worker::Pair>,
     pthread: Process,
     queues: queue::Queues,
     #[cfg(feature = "display")]
@@ -99,6 +105,8 @@ pub struct Local {
 impl Local {
     pub const fn new() -> Self {
         Self {
+            #[cfg(feature = "worker")]
+            pair: None,
             pthread: Process::new(1),
             queues: queue::user_queues(),
             bsd: None,
@@ -212,7 +220,7 @@ pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: 
     let args: &[u64; 6] = regs[..6].try_into().unwrap();
     if nr == tirol_pthread::abi::sys::BSDTHREAD_REGISTER {
         // C05 has no workqueue or priority controls. Advertise no optional
-        // features. Creation and termination still fall through to ENOSYS.
+        // features. The worker profile routes creation separately.
         *result = files
             .unix
             .pthread
