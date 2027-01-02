@@ -65,7 +65,8 @@ def build(out, mutant):
         defs = ["-DL04_MUTANT_ERRNO_IN_SLOT"] if (mutant == "errno_in_slot" and s.endswith("errno.S")) else []
         run(["clang", "--target=" + TARGET] + defs + ["-c", s, "-o", o])
         objs.append(o)
-    for c in [os.path.join(gen, "mig.c"), os.path.join(HERE, "src/mach_msg.c")]:
+    for c in [os.path.join(gen, "mig.c"), os.path.join(HERE, "src/mach_msg.c"),
+              os.path.join(HERE, "src/proc.c")]:
         o = os.path.join(out, os.path.basename(c) + ".o")
         run(["clang", "--target=" + TARGET] + CFLAGS + ["-I", os.path.join(HERE, "src"), "-c", c, "-o", o])
         objs.append(o)

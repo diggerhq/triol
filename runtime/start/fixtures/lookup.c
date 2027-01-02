@@ -162,6 +162,31 @@ static int verify(int initialized) {
       !equal((const char *)info[24], "/usr/lib/dyld"))
     return 74;
   const word *records = (const word *)info[1];
+  if (lookup("__dyld__NSGetExecutablePat", &fn) || fn ||
+      lookup("__dyld__NSGetExecutablePath_extra", &fn) || fn ||
+      !lookup("__dyld__NSGetExecutablePath", &fn) || !fn)
+    return 92;
+  int (*get_path)(char *, unsigned *) = fn;
+  enum { needed = sizeof("/bin/c05prog") };
+  char buf[1026];
+  unsigned size = 0;
+  if (get_path(0, &size) != -1 || size != needed)
+    return 93;
+  for (unsigned i = 0; i < sizeof(buf); ++i)
+    buf[i] = '!';
+  size = needed - 1;
+  if (get_path(buf, &size) != -1 || size != needed)
+    return 94;
+  for (unsigned i = 0; i < sizeof(buf); ++i)
+    if (buf[i] != '!') return 95;
+  if (get_path(buf, &size) || size != needed || buf[needed - 1] ||
+      !equal(buf, "/bin/c05prog") || buf[needed] != '!')
+    return 96;
+  size = sizeof(buf);
+  buf[0] = buf[needed - 1] = '!';
+  if (get_path(buf, &size) || size != sizeof(buf) || buf[needed - 1] ||
+      !equal(buf, "/bin/c05prog") || buf[needed] != '!')
+    return 97;
 #if INITIAL == 5
   if (slot[2] != records[0]) return 87;
 #endif

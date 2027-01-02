@@ -2,6 +2,7 @@
 
 Follow the [combined AppKit relink](appkit.md) and [Swift overlay](overlay/README.md)
 to check Ghostty’s separate framework and Swift dependencies.
+See the [HIToolbox experiment](hitoolbox.md) for event dispatch and queue checks.
 
 Research only. Both strict links fail. The subsequent diagnostic links use
 `-undefined dynamic_lookup` to inspect exports despite missing dependencies.

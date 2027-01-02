@@ -15,6 +15,7 @@
 #![cfg_attr(not(any(test, feature = "std")), no_std)]
 
 pub mod abi;
+pub mod dispatch;
 pub mod env;
 pub mod process;
 pub mod stubs;

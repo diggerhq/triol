@@ -81,6 +81,53 @@ static i32 *lib_error(void) {
   return (i32 *)call_checked(ADDR___error, 0, 0, 0, &fl);
 }
 
+/* Check the actual six argument registers at the trap boundary. Successful
+ * results use pre-filled buffers because this harness scripts return values. */
+int proc_listallpids(void *, int);
+int proc_pidinfo(int, int, u64, void *, int);
+int proc_pidpath(int, void *, u32);
+
+static void proc_trap(struct script *s, u64 call, u64 pid, u64 flavor, u64 arg,
+                      void *buffer, u64 size, u64 carry, u64 result) {
+  script(s, 336, carry, result);
+  s->check_args = 6;
+  s->want_x0 = call;
+  s->want_x1 = pid;
+  s->want_x2 = flavor;
+  s->want_x3 = arg;
+  s->want_x4 = (u64)buffer;
+  s->want_x5 = size;
+}
+
+static void proc_vector(void) {
+  struct script s;
+  i32 *err = lib_error();
+  proc_trap(&s, 1, 1, 0, 0, 0, 0, 0, 88);
+  check("proc_list_estimate", proc_listallpids(0, 0) == 22 && !s.armed);
+  proc_trap(&s, 1, 1, 0, 0, scratch, 16, 0, 12);
+  check("proc_list_count", proc_listallpids(scratch, 16) == 3 && !s.armed);
+  proc_trap(&s, 1, 1, 0, 0, scratch, 1, 1, 12);
+  check("proc_list_error", !proc_listallpids(scratch, 1) && *err == 12 && !s.armed);
+  u64 token = 0x123456789abcdef0ul;
+  proc_trap(&s, 2, 37, 3, token, scratch, 136, 0, 136);
+  check("proc_info_bytes", proc_pidinfo(37, 3, token, scratch, 136) == 136 && !s.armed);
+  proc_trap(&s, 2, 37, 3, 0, scratch, 136, 1, 3);
+  check("proc_info_error", !proc_pidinfo(37, 3, 0, scratch, 136) && *err == 3 && !s.armed);
+  u64 before = kst().nsvc;
+  check("proc_path_small", !proc_pidpath(37, scratch, 1023) && *err == 12);
+  check("proc_path_large", !proc_pidpath(37, scratch, 4097) && *err == 84);
+  check("proc_path_no_trap", kst().nsvc == before);
+  scratch[0] = '/'; scratch[1] = 'a'; scratch[2] = 0;
+  proc_trap(&s, 2, 37, 11, 0, scratch, 4096, 0, 0);
+  check("proc_path_length", proc_pidpath(37, scratch, 4096) == 2 && !s.armed);
+  proc_trap(&s, 2, 37, 11, 0, 0, 1024, 1, 14);
+  check("proc_path_fault", !proc_pidpath(37, 0, 1024) && *err == 14 && !s.armed);
+  for (int i = 0; i < 1024; ++i) scratch[i] = 'a';
+  scratch[1024] = 0;
+  proc_trap(&s, 2, 37, 11, 0, scratch, 1024, 0, 0);
+  check("proc_path_unterminated", !proc_pidpath(37, scratch, 1024) && *err == 84 && !s.armed);
+}
+
 /* -- errno vector: named BSD entry points, raw result -> C result ------------------------ */
 struct evec { const char *name; u64 addr; u64 nr; };
 static const struct evec ev[] = {
@@ -698,6 +745,7 @@ void el0_main(void) {
   voucher_callbacks();
   errno_vector();
   errno_tsd_vector();
+  proc_vector();
   bsd_sweep();
   mach_sweep();
   mig_exact();
