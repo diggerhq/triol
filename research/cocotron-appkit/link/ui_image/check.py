@@ -50,6 +50,28 @@ def prepare(a, work, target):
     return [*src, stroke.HERE / "Paths.swift", stroke.HERE / "Effects.swift"], pins
 
 
+def compile_raster(headers, host, raster):
+    subprocess.run(
+        [
+            "clang",
+            "-target",
+            "arm64-apple-macos27",
+            "-O2",
+            "-isysroot",
+            headers,
+            "-I",
+            os.environ["FREETYPE_INCLUDE"],
+            "-fblocks",
+            "-DDARLING",
+            "-c",
+            raster / "raster.c",
+            "-o",
+            host / "raster.o",
+        ],
+        check=True,
+    )
+
+
 def build(a):
     host = a.work.parent / (a.work.name + "-headers")
     host.mkdir()
@@ -69,15 +91,26 @@ def build(a):
     with (host / "ColorKit.h").open("a") as f:
         f.write('\n#import "Bridge.h"\n')
     a.color = host
-    extra = [HERE / "Image.swift"]
+    extra = [HERE / "Image.swift", HERE / "GlyphLine.swift", HERE / "TextPlane.swift"]
+    raster = stroke.raster_source()
+    headers = button.prior.toolchain(a)[0]
+    compile_raster(headers, host, raster)
     image, *_ = button.check_group(
         a,
         HERE,
         extra,
         "0fdaefb9dc4f1846970865a939d54d51d68b3019146757dc111811ec05a01c4d",
         (654, 14, 462, 4),
-        (301, {"rebase": 2395, "bind": 414}),
+        (314, {"rebase": 2427, "bind": 427}),
         prepare,
+        flags_extra=["-Xcc", f"-fmodule-map-file={raster}/module.modulemap"],
+        linked_objects=[host / "raster.o"],
+        libraries=[
+            (
+                "/usr/lib/libfreetype.6.dylib",
+                "50eb8c5878b0497f71e3b9a7e4210da292a57abc9904cecedbd4cd63098b0c1f",
+            )
+        ],
     )
     providers(a, image)
     native(a, extra)
@@ -92,6 +125,22 @@ def providers(a, image):
         "_NSDeviceRGBColorSpace": 5,
         "_OBJC_CLASS_$_NSBundle": 6,
     }
+    required.update(
+        {
+            "_FT_" + n: 11
+            for n in [
+                "Done_Face",
+                "Done_FreeType",
+                "Get_Char_Index",
+                "Get_Kerning",
+                "Init_FreeType",
+                "Load_Glyph",
+                "New_Face",
+                "Select_Charmap",
+                "Set_Pixel_Sizes",
+            ]
+        }
+    )
     require(
         "image providers",
         {n: o for n, o, _ in button.probe.chained(data) if n in required},
@@ -104,7 +153,13 @@ def providers(a, image):
         paths[i] = a.runtime / "install/lib/swift" / paths[i].name
     paths[3] = a.numeric / paths[3].name
     paths[9] = a.combine
-    paths.pop(4)
+    for ordinal, name in [(5, "AppKit"), (11, "FreeType")]:
+        omit(a, ld, paths, ordinal, name, required)
+
+
+def omit(a, ld, paths, ordinal, name, required):
+    paths = paths.copy()
+    paths.pop(ordinal - 1)
     result = subprocess.run(
         [
             *ld,
@@ -112,6 +167,7 @@ def providers(a, image):
             a.base / "Shortcuts.o",
             a.base / "Constants.o",
             a.work / "Full.o",
+            a.color / "raster.o",
             *paths,
             "-o",
             a.work / "omitted",
@@ -120,14 +176,14 @@ def providers(a, image):
         capture_output=True,
         text=True,
     )
-    (a.work / "omit.log").write_text(result.stderr)
+    (a.work / f"omit-{name}.log").write_text(result.stderr)
     require(
-        "missing AppKit",
+        f"missing {name}",
         result.returncode != 0
         and all(
             "undefined symbol: " + n in result.stderr
             for n, o in required.items()
-            if o == 5
+            if o == ordinal
         ),
         True,
     )
@@ -146,31 +202,25 @@ def native(a, extra):
         "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
     )
     (a.work / "plus.rgba").write_bytes(capture.read_bytes())
+    label = capture.with_name("label.rgba")
+    require(
+        "signed label",
+        button.digest(label),
+        "283347f48bf744d9e3c02ec8d85acc6b47eac59f1776c784d956b621b7b59352",
+    )
+    require(
+        "bold",
+        button.digest(Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")),
+        "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895",
+    )
+    (a.work / "label.rgba").write_bytes(label.read_bytes())
     client = a.work / "Host.swift"
     client.write_bytes((HERE / "Host.swift").read_bytes())
 
     def additional(raster, obj, lib):
-        return [
-            (
-                "images",
-                [
-                    "-parse-as-library",
-                    "-I",
-                    raster,
-                    "-L",
-                    lib,
-                    "-Xlinker",
-                    "-rpath",
-                    "-Xlinker",
-                    lib,
-                    "-lfreetype",
-                    obj,
-                    client,
-                ],
-            )
-        ]
+        return [("images", ["-parse-as-library", client])]
 
-    stroke.native(a, extra, prepare, additional)
+    stroke.native(a, extra, prepare, additional, link_raster=True)
 
 
 if __name__ == "__main__":

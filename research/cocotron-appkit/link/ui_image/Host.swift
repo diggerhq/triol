@@ -1,33 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 @_spi(Tirol) import SwiftUI
 import CoreGraphics
-import LeafRaster
 import struct Foundation.Data
 import struct Foundation.URL
 
 private func pixel(_ image: ImagePlane, _ x: Int, _ y: Int) -> [UInt8] {
     let i = 4*(y*image.width+x)
     return Array(image.bytes[i..<(i+4)])
-}
-
-// One black, regular text run for the host label control.
-private func title(_ runs: [Text.Run]) -> ImagePlane? {
-    guard runs.count == 1, let run = runs.first,
-          let scratch = leaf_create(1,1) else { return nil }
-    defer { leaf_free(scratch) }
-    let scalars = run.string.unicodeScalars.map(\.value)
-    let font = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    let size = Int32(run.font.resolved(scale: 1).points)
-    var metrics = LeafMetrics()
-    let count = Int32(scalars.count)
-    guard leaf_run(scratch,font,size,scalars,count,0,0,nil,&metrics) != 0 else { return nil }
-    let w = metrics.width, h = metrics.ascent+metrics.descent, baseline = metrics.ascent
-    guard let canvas = leaf_create(w,h) else { return nil }
-    defer { leaf_free(canvas) }
-    var ink = LeafColor(r:0,g:0,b:0,a:255)
-    guard leaf_run(canvas,font,size,scalars,count,0,baseline,&ink,&metrics) != 0 else { return nil }
-    return .init(width: Int(w), height: Int(h),
-                 bytes: Array(UnsafeBufferPointer(start: leaf_pixels(canvas), count: Int(w*h*4))))
 }
 
 @main struct Controls {
@@ -73,8 +52,44 @@ private func title(_ runs: [Text.Run]) -> ImagePlane? {
         }
         let label = Label(title: { Text(String("Add")) }, icon: { plus })
         let renderer = ImageRenderer(content: label)
+        let line = renderer.raster()!
+        let capture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("label.rgba")
+        let expected = Array(try Data(contentsOf: capture))
+        precondition([UInt8(line.width), UInt8(line.height)] + line.bytes == expected)
+        precondition(renderer.raster(text: { _ in nil }) == nil)
+        let regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+        let bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        renderer.fontFiles(regular: "/missing.ttf", bold: bold)
         precondition(renderer.raster() == nil)
-        let line = renderer.raster(text: title)!
+        renderer.fontFiles(regular: regular, bold: bold)
+        precondition(renderer.raster()?.bytes == line.bytes)
+        let first = Text(String("I")).foregroundColor(.red)
+        let second = Text(String("Wide")).bold().foregroundColor(Color.blue.opacity(0.5))
+        let a = ImageRenderer(content: first).raster()!
+        let b = ImageRenderer(content: second).raster()!
+        precondition(a.width < b.width && a.height == b.height)
+        let joined = ImageRenderer(content: first + second)
+        let pair = joined.raster()!
+        let stack = ImageRenderer(content: HStack(spacing: 0) { TupleView((first, second)) }).raster()!
+        precondition(stack.bytes == pair.bytes && pair.width == a.width + b.width && pair.height == a.height)
+        var red = false, blue = false
+        for y in 0..<pair.height {
+            for x in 0..<pair.width {
+                let p = pixel(pair,x,y)
+                precondition(p == (x < a.width ? pixel(a,x,y) : pixel(b,x-a.width,y)))
+                if p[3] == 0 { continue }
+                if x < a.width {
+                    precondition(p[0] == 255 && p[1] == 0 && p[2] == 0)
+                    red = true
+                } else {
+                    precondition(p[0] == 0 && p[1] == 0 && p[2] == 255 && p[3] <= 128)
+                    blue = true
+                }
+            }
+        }
+        precondition(red && blue)
+        joined.fontFiles(regular: regular, bold: "/missing.ttf")
+        precondition(joined.raster() == nil)
         precondition(line.width > bitmap.width+4)
         var left = 0, right = 0
         for y in 0..<line.height {
