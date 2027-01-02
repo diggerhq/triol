@@ -947,11 +947,7 @@ fn build_bounded<S: Store + ?Sized>(
         }
         let chained_main = ii == 0 && profile == Profile::Aliases && l.img.chained.is_some();
         let mut type_names = alloc::collections::BTreeSet::new();
-        if profile == Profile::Aliases
-            && l.img.kind == Kind::Dylib
-            && l.img.dyld_info.is_some()
-            && !flat
-        {
+        if profile == Profile::Aliases && l.img.kind == Kind::Dylib && !flat {
             for f in &raw {
                 if let RawKind::Bind {
                     symbol,
@@ -1184,8 +1180,8 @@ fn build_bounded<S: Store + ?Sized>(
             let Action::Rebase { value } = action.action else {
                 continue;
             };
-            // Classic RTTI additionally requires the adjacent libc++abi
-            // vtable. Chained data offsets were checked by section above.
+            // Dylib RTTI additionally requires the adjacent libc++abi
+            // vtable. Executable data offsets were checked by section above.
             if value & DATA_TAG == 0 || chained_main {
                 continue;
             }
