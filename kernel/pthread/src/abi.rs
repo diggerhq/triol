@@ -137,6 +137,7 @@ pub mod errno {
     pub const ESRCH: u64 = 3;
     pub const EINTR: u64 = 4;
     pub const EFAULT: u64 = 14;
+    pub const EBUSY: u64 = 16;
     pub const ENOMEM: u64 = 12;
     pub const EINVAL: u64 = 22;
     pub const EAGAIN: u64 = 35;

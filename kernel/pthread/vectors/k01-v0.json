@@ -31,8 +31,7 @@
       "ulock_shared",
       "workq_reqthreads2",
       "workq_kevent_return",
-      "workq_workloop_return",
-      "workq_setup_dispatch"
+      "workq_workloop_return"
     ]
   },
   "register_features": "0x4000001f",
