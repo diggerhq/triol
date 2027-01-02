@@ -31,17 +31,26 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def appkit_sources():
+    with (HERE/"results/build-files.tsv").open() as f:
+        next(f)
+        files = {row["file"] for row in csv.DictReader(f, delimiter="\t")
+                 if row["status"] == "ok" and Path(row["file"]).name not in EXCLUDE}
+    files.update("AppKit/" + name for name in EXTRA)
+    return sorted(files)
+
+
+def object_name(rel):
+    return hashlib.sha256(rel.encode()).hexdigest()[:16] + ".o"
+
+
 def build(a):
     src, work = a.src, a.work
     pins = measure.load("pins.json")
     for name, pin in dict(pins["repos"], darling=pins["darling"], objc4=pins["objc4"]).items():
         probe.require_equal(name, output("git", "-C", src/name, "rev-parse", "HEAD"), [pin["rev"]])
     work.mkdir()
-    with (HERE/"results/build-files.tsv").open() as f:
-        next(f)
-        files = {row["file"] for row in csv.DictReader(f, delimiter="\t")
-                 if row["status"] == "ok" and Path(row["file"]).name not in EXCLUDE}
-    files.update("AppKit/" + name for name in EXTRA)
+    files = appkit_sources()
     profile = measure.load("profile.json")
     headers = measure.header_map(str(src), str(work), profile)
     # Create the shared include link before parallel compiler jobs start.
@@ -52,7 +61,7 @@ def build(a):
                 "-I", str(src/"darling/src/private-frameworks/CoreSVG/include")]
 
     def compile_one(rel):
-        obj = work/(hashlib.sha256(rel.encode()).hexdigest()[:16] + ".o")
+        obj = work/object_name(rel)
         path = src/"darling-cocotron"/rel
         if rel == "NSTextAttributeKeys.m":
             path = src/"darling/src/private-frameworks/UIFoundation/src"/rel
@@ -62,7 +71,7 @@ def build(a):
         return obj
 
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
-        objects = dict(zip(sorted(files), pool.map(compile_one, sorted(files))))
+        objects = dict(zip(files, pool.map(compile_one, files)))
     probe.require_equal("NSApplication hook", HOOK in output("llvm-nm", "-ju",
                         objects["AppKit/NSApplication.m"]), True)
     # Use the Foundation constructor instead of a second explicit call.
