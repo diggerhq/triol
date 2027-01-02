@@ -1,0 +1,8 @@
+_AXTextMarkerCreate
+_AXTextMarkerGetBytePtr
+_AXTextMarkerGetLength
+_AXTextMarkerGetTypeID
+_AXTextMarkerRangeCopyEndMarker
+_AXTextMarkerRangeCopyStartMarker
+_AXTextMarkerRangeCreate
+_AXTextMarkerRangeGetTypeID
