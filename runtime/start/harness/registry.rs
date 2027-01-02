@@ -13,6 +13,16 @@ pub(super) struct Registry {
 }
 
 impl Registry {
+    pub(super) fn owner(&self) -> TaskId {
+        self.owner
+    }
+
+    pub(super) fn retains(&self, name: u32) -> bool {
+        name == self.server.bootstrap()
+            || (0..tirol_mig::bootstrap::MAX_SERVICES as u8)
+                .any(|slot| self.server.port(slot) == name)
+    }
+
     pub(super) fn owns(&self, ipc: &Ipc, task: TaskId, name: u32) -> bool {
         ipc.sends_to(task, name, self.owner, self.server.bootstrap())
     }
@@ -36,6 +46,10 @@ pub extern "C" fn c05_registry_init(ports: &mut Ports) -> u32 {
     let Some(name) = option_env!("C05_BOOTSTRAP_SERVICE") else {
         return 1;
     };
+    declare(ports, name, option_env!("C05_BOOTSTRAP_SECOND_SERVICE"))
+}
+
+pub(super) fn declare(ports: &mut Ports, name: &str, second: Option<&str>) -> u32 {
     let Some((owner, _, _)) = ports.thread else {
         return 1;
     };
@@ -47,10 +61,7 @@ pub extern "C" fn c05_registry_init(ports: &mut Ports) -> u32 {
         return 1;
     }
     let mut server = Server::new(bootstrap);
-    for service in [Some(name), option_env!("C05_BOOTSTRAP_SECOND_SERVICE")]
-        .into_iter()
-        .flatten()
-    {
+    for service in [Some(name), second].into_iter().flatten() {
         let Some(endpoint) = ipc.alloc_receive(owner) else {
             return 1;
         };
