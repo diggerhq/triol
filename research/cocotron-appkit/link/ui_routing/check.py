@@ -13,7 +13,8 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
-controls = HERE.parent / "ui_controls" if "--controls" in sys.argv else None
+effects = HERE.parent / "ui_effects" if "--effects" in sys.argv else None
+controls = HERE.parent / "ui_controls" if effects or "--controls" in sys.argv else None
 field = HERE.parent / "ui_field" if controls or "--field" in sys.argv else None
 items = HERE.parent / "ui_items" if field or "--items" in sys.argv else None
 layer = HERE.parent / "ui_layering" if items or "--layering" in sys.argv else None
@@ -21,7 +22,7 @@ access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.a
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in ("--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -118,6 +119,10 @@ if controls:
     extra.append(controls / "Controls.swift")
 
 
+if effects:
+    extra.append(effects / "Compositing.swift")
+
+
 originals = {}
 
 
@@ -136,6 +141,9 @@ def render(work, sources):
     require("render copies", sorted(p.name for p in target.iterdir()),
             ["Accessibility.swift", "Effects.swift", "Image.swift"])
     subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", layer / "render.patch"], check=True)
+    if effects:
+        # Offscreen layers for the compositing effects, on top of layering's painter.
+        subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", effects / "render.patch"], check=True)
 
 
 def inputs(work, sources):
@@ -185,6 +193,8 @@ def prepare(a, work, target):
         render(work, sources)
     if items:
         subprocess.run(["patch", "-F0", layout, items / "layout.patch"], check=True)
+    if effects:
+        subprocess.run(["patch", "-F0", layout, effects / "layout.patch"], check=True)
     if field:
         inputs(work, sources)
     return sources, pins
@@ -208,11 +218,15 @@ def clients(raster, obj, lib):
         result.append(("field", ["-parse-as-library", field / "Host.swift"]))
     if controls:
         result.append(("controls", ["-parse-as-library", controls / "Host.swift"]))
+    if effects:
+        result.append(("effects", ["-parse-as-library", effects / "Host.swift"]))
     return result
 
 
-if controls:
+if effects:
     # Fixup counts come from the ARM64 link, which only the SDK replay runs.
+    coverage, fixups = (654, 133, 595, 4), None
+elif controls:
     coverage, fixups = (654, 124, 586, 4), (380, {"rebase": 3338, "bind": 554})
 elif field:
     coverage, fixups = (654, 112, 574, 4), (366, {"rebase": 3250, "bind": 539})
@@ -246,6 +260,7 @@ framework, group, *_ = button.check_group(
     items=items,
     field=field,
     controls=controls,
+    effects=effects,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
