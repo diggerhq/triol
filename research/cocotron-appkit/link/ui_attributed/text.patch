@@ -1,0 +1,73 @@
+--- a/Text.swift
++++ b/Text.swift
+@@ -23,6 +23,8 @@
+     (bundle ?? .main).localizedString(forKey: key, value: nil, table: table)
+ }
+ #endif
++import struct Foundation.AttributedString
++import enum Foundation.AttributeScopes
+ 
+ // Frozen storage matches the client's retain and release helpers. A tag of
+ // zero selects the String. One selects the Swift box. The last word owns
+@@ -34,6 +36,7 @@
+         enum Content {
+             case localized(LocalizedStringKey, String?, Bundle?)
+             case joined(Text, Text)
++            case attributed(AttributedString)
+         }
+         let content: Content
+         init(_ content: Content) { self.content = content }
+@@ -67,6 +70,13 @@
+         self.init(.boxed(Box(.localized(key, tableName, bundle))))
+     }
+ 
++    // Each character keeps its own font and color attributes; runs are the
++    // longest spans where both agree. Attributes win over the Text's font
++    // and foreground color, and weight modifiers still apply.
++    public init(_ attributedContent: AttributedString) {
++        self.init(.boxed(Box(.attributed(attributedContent))))
++    }
++
+     public static func + (lhs: Text, rhs: Text) -> Text { Text(.boxed(Box(.joined(lhs, rhs)))) }
+ 
+     private func applying(_ modifier: Modifier) -> Self {
+@@ -124,6 +134,30 @@
+             return Run(string: string, font: base, foreground: color,
+                        tabularDigits: tabular)
+         }
++
++        func resolve(_ text: AttributedString, in environment: EnvironmentValues) -> [Run] {
++            typealias Keys = AttributeScopes.SwiftUIAttributes
++            func attributes(at i: AttributedString.Index) -> (Font?, Color?) {
++                let one = text[i..<text.index(i, offsetByCharacters: 1)]
++                return (one[Keys.FontAttribute.self], one[Keys.ForegroundColorAttribute.self])
++            }
++            guard text.startIndex < text.endIndex else { return [resolve("", in: environment)] }
++            var runs: [Run] = []
++            var start = text.startIndex
++            while start < text.endIndex {
++                let (font, color) = attributes(at: start)
++                var end = text.index(start, offsetByCharacters: 1)
++                while end < text.endIndex, attributes(at: end) == (font, color) {
++                    end = text.index(end, offsetByCharacters: 1)
++                }
++                var style = self
++                if let font { style.fontOverride = .font(font) }
++                if let color { style.colorOverride = .foreground(color) }
++                runs.append(style.resolve(String(text[start..<end].characters), in: environment))
++                start = end
++            }
++            return runs
++        }
+     }
+ 
+     @_spi(Tirol) public func runs(in environment: EnvironmentValues) -> [Run]? {
+@@ -144,6 +178,8 @@
+                 case let .joined(left, right):
+                     pending.append((right, style))
+                     pending.append((left, style))
++                case let .attributed(value):
++                    result.append(contentsOf: style.resolve(value, in: environment))
+                 }
+             }
+         }

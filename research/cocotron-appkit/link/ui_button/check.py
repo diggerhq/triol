@@ -204,6 +204,7 @@ def check_group(
     controls=None,
     effects=None,
     timeline=None,
+    attributed=None,
     foundation=None,
 ):
     work = a.work
@@ -250,6 +251,7 @@ def check_group(
         *([controls / "ControlsDemand.swift"] if controls else []),
         *([effects / "CompositingDemand.swift"] if effects else []),
         *([timeline / "TimelineDemand.swift"] if timeline else []),
+        *([attributed / "AttributedDemand.swift"] if attributed else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -285,6 +287,8 @@ def check_group(
         group |= layout.read(effects / "imports.txt")
     if timeline:
         group |= layout.read(timeline / "imports.txt")
+    if attributed:
+        group |= layout.read(attributed / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -437,6 +441,11 @@ def check_group(
         require("shared Foundation install name", probe.macho.read(foundation.read_bytes())["id"], prior.FD)
         direct = prior.exports(foundation)
         require("shared Foundation definitions", sorted(n for n in demand if shims.foundation_owned(n) and n not in direct), [])
+        # Everything the client takes from Foundation, such as AttributedString
+        # for the attributed Text, is defined there and not in SwiftUI. SwiftUI's
+        # own AttributeScopes extension keys stay SwiftUI's.
+        taken = {n for n in output("llvm-nm", "-uj", work / "Client.o") if shims.foundation_owned(n)}
+        require("client Foundation names defined there", sorted(taken - direct), [])
     for p in [*providers, *objects]:
         if p != foundation:
             require(p.name, digest(p), pins[p.name])

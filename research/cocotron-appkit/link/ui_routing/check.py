@@ -21,7 +21,8 @@ uti = Path(os.environ["UTI_OUTPUT"]).resolve()
 # links against that Foundation and no stand-in is built.
 shared = Path(os.environ["FOUNDATION_OUTPUT"]).resolve() if os.environ.get("FOUNDATION_OUTPUT") else None
 includes = [Path(d).resolve() for d in os.environ.get("FOUNDATION_INCLUDES", "").split(os.pathsep) if d]
-timeline = HERE.parent / "ui_timeline" if "--timeline" in sys.argv else None
+attributed = HERE.parent / "ui_attributed" if "--attributed" in sys.argv else None
+timeline = HERE.parent / "ui_timeline" if attributed or "--timeline" in sys.argv else None
 effects = HERE.parent / "ui_effects" if timeline or "--effects" in sys.argv else None
 controls = HERE.parent / "ui_controls" if effects or "--controls" in sys.argv else None
 field = HERE.parent / "ui_field" if controls or "--field" in sys.argv else None
@@ -31,7 +32,7 @@ access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.a
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--timeline", "--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in ("--attributed", "--timeline", "--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -73,6 +74,10 @@ flags = [
     "-Xcc",
     f"-fmodule-map-file={raster}/module.modulemap",
 ]
+if attributed and not shared:
+    # AttributedString comes from the shared Foundation (#869); a stand-in
+    # would be a second definition of it.
+    sys.exit("--attributed needs FOUNDATION_OUTPUT")
 if shared:
     require("shared Foundation module", (shared / "Foundation.swiftmodule").exists(), True)
     flags.extend(["-I", shared])
@@ -141,6 +146,8 @@ if effects:
 
 if timeline:
     extra.append(timeline / "Timeline.swift")
+if attributed:
+    extra.append(attributed / "Attributed.swift")
 
 
 originals = {}
@@ -191,6 +198,22 @@ def inputs(work, sources):
     require("input patched forward", "struct EditingScope" in (target / "Keyboard.swift").read_text(), True)
 
 
+def text(work, sources):
+    """Give Text an AttributedString case, on a fresh copy of the original."""
+    # Not work / "attributed": the attributed host client is linked there.
+    target = work / "attributed-text"
+    target.mkdir()
+    for i, path in enumerate(sources):
+        if Path(path).name == "Text.swift":
+            original = originals.setdefault("Text.swift", Path(path))
+            sources[i] = target / "Text.swift"
+            sources[i].write_bytes(original.read_bytes())
+    require("attributed copies", sorted(p.name for p in target.iterdir()), ["Text.swift"])
+    require("text original unpatched", "case attributed(" in originals["Text.swift"].read_text(), False)
+    subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", attributed / "text.patch"], check=True)
+    require("text patched forward", "case attributed(" in (target / "Text.swift").read_text(), True)
+
+
 def prepare(a, work, target):
     sources, pins = image.prepare(a, work, target)
     if scroll:
@@ -217,6 +240,8 @@ def prepare(a, work, target):
         subprocess.run(["patch", "-F0", layout, effects / "layout.patch"], check=True)
     if field:
         inputs(work, sources)
+    if attributed:
+        text(work, sources)
     return sources, pins
 
 
@@ -242,10 +267,14 @@ def clients(raster, obj, lib):
         result.append(("effects", ["-parse-as-library", effects / "Host.swift"]))
     if timeline:
         result.append(("timeline", ["-parse-as-library", timeline / "Host.swift"]))
+    if attributed:
+        result.append(("attributed", ["-parse-as-library", attributed / "Host.swift"]))
     return result
 
 
-if timeline:
+if attributed:
+    coverage, fixups = (654, 148, 610, 4), None
+elif timeline:
     coverage, fixups = (654, 143, 605, 4), (411, {"rebase": 3578, "bind": 605})
 elif effects:
     coverage, fixups = (654, 133, 595, 4), (380, {"rebase": 3464, "bind": 555})
@@ -272,7 +301,8 @@ if shared:
     # The shared-Foundation profile links no stand-in, so its fixups differ
     # from the pins above. They come from its own ARM64 replay (SDK, scratch
     # 0228e344 of this checker for the timeline).
-    fixups = (419, {"rebase": 3554, "bind": 599}) if timeline else None
+    fixups = ((445, {"rebase": 3567, "bind": 627}) if attributed  # SDK, scratch 57bc4d52
+              else (419, {"rebase": 3554, "bind": 599}) if timeline else None)
     print("shared Foundation", button.digest(shared / "Foundation"), flush=True)
 
 UT = "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
@@ -292,6 +322,7 @@ framework, group, *_ = button.check_group(
     controls=controls,
     effects=effects,
     timeline=timeline,
+    attributed=attributed,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
