@@ -14,6 +14,7 @@ python3 -IB link/test_appkit.py
 python3 -IB link/test_coredata.py
 python3 -IB link/test_hitoolbox.py
 python3 -IB link/test_apple_events.py
+python3 -IB link/test_regions.py
 python3 -I tools/check.py verify
 [ "${1:-}" = "--full" ] || exit 0
 src=${N01_2_SRC:-$(mktemp -d)/src}

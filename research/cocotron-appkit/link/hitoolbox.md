@@ -30,6 +30,22 @@ binds 103 CoreGraphics and nine CoreText names with 153 flat remaining.
 Both strict links must fail. The two .inputs files record linker inputs
 for independent comparisons. Never stage dynamic-lookup images in a guest.
 
+## Optional process calls
+
+Add `--processes` to the first command with a fresh output directory.
+The baseline stays intact. The `processes/` subdirectory contains a
+separate HIToolbox with the same 19 exports and 148 flat imports.
+Five calls bind to HIServices, including ShowHideProcess and GetNextProcess.
+Processes.cpp uses C++17 to preserve the four-question-mark signature
+literal. Three bindings go to LSRunning.m and two to CoreGraphics.
+LaunchServices retains 21 flat imports and HIServices retains six.
+Combine the objects and export lists with the icon providers when
+testing a shared stack to avoid duplicate install names.
+
+This host check cannot establish visibility or enumeration in Tirol.
+The pinned implementation reads /proc to enumerate processes. All
+three diagnostic images must stay out of the guest.
+
 ## Separate queue test
 
 With Rust available, build an isolated signed client and a three-unit
@@ -88,3 +104,19 @@ files record the arguments for each image. All four strict links fail
 without additional providers, including file services for aliases and
 XPC for transport. No guest image, message delivery or handler execution
 is established by this check.
+
+## QuickDraw region dependencies
+
+Run the first command with `link/regions.py` in place of `link/hitoolbox.py`
+and a fresh output directory. The original experiment runs under
+`baseline/`. The pinned Darling QDRegions.c and QDRects.c sources
+(GPL-3.0-or-later) supply ten region and two rectangle functions.
+Their six handle operations bind to CarbonCore from MacRecordHeap.c
+and MacMemory.cpp. Use the union of the CarbonCore export lists and
+one copy of each object when combining with other providers.
+
+The isolated HIToolbox retains 19 exports and changes only the twelve
+region and rectangle bindings. HIToolbox, QD and CarbonCore still have
+141, 11 and 24 flat imports respectively. All three strict links fail.
+Keep these diagnostics on the host. This checks neither drawing nor
+region behavior.
