@@ -50,3 +50,37 @@ strictly linked stack is eligible for guest testing. Expected exit 37
 checks retention, duplicate posting, class and kind filtering, priority,
 FIFO ordering and removal. Exits 41 through 52 identify failures in
 queue.c. This isolated test does not exercise mouse input or window delivery.
+
+## Apple Events
+
+The combined runtime comparison first stopped at `AEDisposeDesc`.
+To isolate that dependency, reuse the [icon build](icons.md) without
+optional file or type flags and the same pinned inputs as above.
+
+```sh
+python3 -IB link/apple_events.py "$scratch/src" "$scratch/work" "$scratch/engines" \
+  "$scratch/relink" "$thin" "$scratch/icons" "$scratch/ae"
+```
+
+The script rebuilds the event baseline and adds Darling's descriptor,
+handler and LaunchServices transport units. It extends the icon build's
+CarbonCore objects with MixedModeCallable, CoreEndian, Aliases and Script.
+The original scripts and tests live here. Keep the pinned upstream code
+(including GPL-3.0-or-later AE sources, see individual notices) and all
+build products in scratch.
+
+| ARM64 image | Added strong bindings | Flat imports left |
+| --- | --- | ---: |
+| CarbonCore | none | 64 |
+| AE | 13 CarbonCore | 84 |
+| HIToolbox | 4 CarbonCore and 10 AE | 139 |
+| AppKit | 2 CarbonCore and 6 AE | 584 |
+
+Two AE names are shared by the consumers. The AppKit CarbonCore pair
+already binds in the icon experiment. These counts are local to this
+experiment. For combined checks, merge the CarbonCore object lists and
+export lists into one library, retaining each object once. The .inputs
+files record the arguments for each image. All four strict links fail
+without additional providers, including file services for aliases and
+XPC for transport. No guest image, message delivery or handler execution
+is established by this check.

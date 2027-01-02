@@ -1,0 +1,26 @@
+"""Reject partial or misattributed Apple Event links."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from link.apple_events import check_delta
+
+
+class AppleEvents(unittest.TestCase):
+    def test_bindings(self):
+        old = [("_GetHandleSize", -2, False), ("_AEDisposeDesc", -2, False),
+               ("_Other", 1, False), ("_Optional", -2, True)]
+        new = [("_GetHandleSize", 3, False), ("_AEDisposeDesc", 4, False), *old[2:]]
+        check_delta(old, new, 3, (1, 1))
+        for bad in (new[:1] + new[2:], new + new[:1], new[:-1],
+                    [new[0], ("_AEDisposeDesc", 3, False), *new[2:]],
+                    [new[0], ("_AEDisposeDesc", 4, True), *new[2:]]):
+            with self.assertRaises(ValueError):
+                check_delta(old, bad, 3, (1, 1))
+        with self.assertRaises(ValueError):
+            check_delta(old, new, 3, (1, 2))
+
+
+if __name__ == "__main__":
+    unittest.main()
