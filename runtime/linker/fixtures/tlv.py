@@ -45,3 +45,20 @@ for chained in (False, True):
         out.mkdir(parents=True, exist_ok=True)
         for filename, data in files.items():
             (out / filename).write_bytes(data)
+
+    consumer = bytearray(gen["lib"](chained=chained,
+        deps=[(gen["LC_LOAD_DYLIB"], "/usr/lib/libvars.dylib")],
+        binds=[("got", 0, 1, "_thread", False, 0)]))
+    pos = consumer.index(b"__got".ljust(16, b"\0"))
+    consumer[pos:pos+16] = b"__thread_ptrs".ljust(16, b"\0")
+    struct.pack_into("<Q", consumer, pos+40, 8)
+    struct.pack_into("<I", consumer, pos+64, 0x14)
+    out = Path(sys.argv[1]) / ("import-chained" if chained else "import-opcodes")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "tplan").write_bytes(images["tplan"])
+    (out / "libtplan.dylib").write_bytes(consumer)
+    (out / "libSystem.B.dylib").write_bytes(system)
+    (out / "libvars.dylib").write_bytes(gen["lib"](
+        install="/usr/lib/libvars.dylib", deps=[(gen["LC_LOAD_DYLIB"], provider)],
+        exports={"_thread": (1, 0x4200)}, tlv=dict(offsets=[0], data=bytes(8), bss=0),
+        binds=[("tlv", 0, 1, "__tlv_bootstrap", False, 0)]))
