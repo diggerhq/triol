@@ -28,7 +28,7 @@
    "id": "cocotron-appkit-link",
    "location": "repo",
    "paths": [
-    "link/**", "tests/test_text_link.py", "tests/test_profiles.py", "tests/test_jpeg.py", "tests/test_gif.py", "tests/test_tiff.py"
+    "link/**", "tests/test_text_link.py", "tests/test_profiles.py", "tests/test_jpeg.py", "tests/test_gif.py", "tests/test_tiff.py", "tests/test_native_paths.py"
    ],
    "kind": "source",
    "lane": "original-support",
