@@ -148,3 +148,27 @@ For a combined link replace LaunchServices.c.o and LaunchServices.cpp.o
 together. AppKit's separate weak MacWorkspace reference remains in this
 isolated probe. This checks ARM64 linkage only. Registration, launchservicesd
 and event delivery have not run here. Keep diagnostic images out of guests.
+
+## Read-only CoreTypes registry probe
+
+The signed Swift UTType probe reported SQLite 14 (SQLITE_CANTOPEN).
+Darling LSInfo.m opens /private/var/db/launchservices.db read-only.
+To isolate the registry data from guest file access, use Python 3.11+
+with SQLite serialization and a fresh scratch output path.
+
+```sh
+python3 -IB link/coretypes_registry.py "$scratch/src/darling" "$scratch/launchservices.db"
+```
+
+The original helper checks both input hashes before executing SQL. It uses
+Darling 2e20fd3d CoreTypes/Info.plist and launchservicesd/schema.sql
+(repository LICENSE GPLv3, neither input carries a separate license notice).
+Keep inputs and derived data in scratch. No distribution decision is implied.
+
+The empty schema fails the positive checks. Importing all 154 declarations
+preserves parent and tag order. The host read-only reopen checks plain text,
+transitive data conformance, extension and MIME lookups, preferred MIME,
+an unknown extension and SQLite integrity. Existing files are refused.
+This is a version 3 type registry only. It omits bundle ownership, daemon
+migrations and app registration. The check does not mount a guest file,
+exercise FMDB or establish UTType behavior on ARM64.
