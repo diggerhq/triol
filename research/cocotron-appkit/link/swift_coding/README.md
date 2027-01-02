@@ -90,16 +90,32 @@ application binaries included.
 Coding.h imports #880 TirolStringInterop and #857 TirolErrorInterop when
 their header directories are on the module search path. Keep those paths
 on downstream clients. Without either module, coding supplies only the
-missing class declarations. The dictionary accessors and factory live in
-categories in both configurations.
+missing class declarations. With #857's bridges enabled, import
+TirolBridgeInterop for dictionary accessors and NSNumber factories.
+Coding supplies their fallback declarations only when needed. The mutable
+dictionary factory is always a coding category.
 
 With the Objective-C headers rooted at `$HEADERS/objc/NSObject.h`, run
-from the link directory with #862, #880 and #857 available.
+from the link directory with #862 175385ff, #880 42713a99, #857 a3804678
+and #867 12781bd1 available. Use a new module cache when changing profiles.
 
 ```sh
 python3 -IB swift_coding/check_interop.py --url "$URL_DIR" --string swift_string \
-    --errors swift_foundation/errors --headers "$HEADERS"
+    --errors swift_foundation/errors --headers "$HEADERS" \
+    --bridges swift_foundation/bridges --notifications swift_foundation/notifications/interop
 ```
 
 Each ARM64 syntax check uses a fresh Clang module cache. The cases cover
-standalone use, each dependency separately and both combined import orders.
+standalone use, String and Error separately, both together and both orders
+of the full profile. The last two options are optional for narrower profiles.
+For the full SDK build keep swift_string/shared, swift_string,
+swift_foundation/errors, swift_foundation/bridges and
+swift_foundation/notifications/interop alongside the coding and URL include
+paths on both the provider and its clients.
+
+For a negative control, use the original Coding.h from dfb8f576 in a
+separate directory with its module map in place of this coding directory.
+Import String, Error, Bridge, Notification and then Coding and access the
+array and dictionary methods. Clang diagnoses conflicting definitions for
+NSArray (objectAtIndex: parameter name), NSDictionary and NSMutableDictionary.
+Keep this control outside all include roots of the passing build.

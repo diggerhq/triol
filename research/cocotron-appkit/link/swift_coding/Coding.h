@@ -8,6 +8,10 @@
 #if __has_include(<ErrorInterop.h>)
 @import TirolErrorInterop;
 #endif
+#if __has_include(<Bridges.h>) && __has_include(<StringInterop.h>) && __has_include(<ErrorInterop.h>)
+@import TirolBridgeInterop;
+#define TIROL_CODING_SHARED_BRIDGES 1
+#endif
 
 #pragma clang assume_nonnull begin
 @protocol NSCoding
@@ -66,18 +70,22 @@ static inline NSObject *_Nullable TCRoot(Class cls, NSData *data, _Bool *failed)
 - (void)setObject:(id)value forKey:(id)key;
 @end
 #endif
+#ifndef TIROL_CODING_SHARED_BRIDGES
 @interface NSDictionary (TirolCoding)
 - (NSArray *)allKeys;
 - (nullable id)objectForKey:(id)key;
 @end
+#endif
 @interface NSMutableDictionary (TirolCoding)
 + (instancetype)dictionary;
 @end
 @interface NSNumber (TirolCoding)
+#ifndef TIROL_CODING_SHARED_BRIDGES
 + (instancetype)numberWithBool:(BOOL)value;
++ (instancetype)numberWithLongLong:(long long)value;
+#endif
 + (instancetype)numberWithDouble:(double)value;
 + (instancetype)numberWithFloat:(float)value;
-+ (instancetype)numberWithLongLong:(long long)value;
 + (instancetype)numberWithUnsignedLongLong:(unsigned long long)value;
 - (NSString *)stringValue;
 @end
@@ -122,3 +130,4 @@ static inline NSObject *TCDouble(double v) { return [NSNumber numberWithDouble:v
 static inline NSString *TCNumberText(NSNumber *n) { return [n stringValue]; }
 static inline NSString *TCBase64(NSData *data) { return [data base64EncodedStringWithOptions:0]; }
 #pragma clang assume_nonnull end
+#undef TIROL_CODING_SHARED_BRIDGES
