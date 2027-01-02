@@ -44,7 +44,7 @@ def build(a):
         return list(pool.map(compile_one, sorted(names)))
 
 
-def link(work, install, objects, providers, version):
+def diagnostic(work, install, objects, providers, version):
     path = work/Path(install).name
     cmd = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "11", "11",
            "-dylib", "-fixup_chains", "-no_uuid", "-adhoc_codesign", "-install_name", install,
@@ -57,6 +57,12 @@ def link(work, install, objects, providers, version):
     info, exports, imports = inspect(path, install)
     names = work/(path.name + ".exports")
     names.write_text("\n".join(sorted(exports)) + "\n")
+    return info, exports, imports
+
+
+def link(work, install, objects, providers, version):
+    info, exports, imports = diagnostic(work, install, objects, providers, version)
+    names = work/(Path(install).name + ".exports")
     expected = {CG: "473a748a82cfe454fc76791b37f5e9061e524e73466c5c0339b4a6afafe639de",
                 CT: "25251453cc3d1ad93a3a47197bf73b6bf708373af15000426f04e8bc78976c53",
                 O2: "0f78c4ac8c72488918c11b3e351368db1fe850d9a35f96271c8ec5faceb391fc"}
@@ -64,7 +70,7 @@ def link(work, install, objects, providers, version):
     return info, exports, imports
 
 
-def verify(info, binds, demand, providers):
+def verify(info, binds, demand, providers, *, weak_flat=()):
     """Check every import, including those still requiring a flat lookup."""
     require("load order", [(d["name"], d["kind"]) for d in info["dylibs"]],
             [(name, "load") for name, _, _ in providers])
@@ -75,7 +81,8 @@ def verify(info, binds, demand, providers):
         require(name, len(found), count)
         expected.extend((symbol, ordinal, False) for symbol in found)
         remaining -= found
-    expected.extend((symbol, -2, False) for symbol in remaining)
+    require("weak flat subset", set(weak_flat) - remaining, set())
+    expected.extend((symbol, -2, symbol in weak_flat) for symbol in remaining)
     require("provider bindings", sorted(binds), sorted(expected))
 
 
