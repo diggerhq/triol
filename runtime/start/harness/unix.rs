@@ -238,7 +238,7 @@ pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: 
     }
     let args: &[u64; 6] = regs[..6].try_into().unwrap();
     if nr == tirol_pthread::abi::sys::BSDTHREAD_REGISTER {
-        // C05 has no workqueue or priority controls. Advertise no optional
+        // C05 has no priority controls. Advertise no optional
         // features. The worker profile routes creation separately.
         *result = files
             .unix
