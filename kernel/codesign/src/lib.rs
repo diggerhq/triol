@@ -11,6 +11,7 @@ pub mod blob;
 pub mod csops;
 pub mod entitlements;
 pub mod flags;
+pub mod privacy;
 pub mod process;
 pub mod sha;
 
