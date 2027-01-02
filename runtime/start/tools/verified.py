@@ -133,7 +133,7 @@ def wide_store(out, lib, opts, lookup=False):
                             *flags, "-c", root / "fixtures/wide_lookup.c",
                             "-o", out / (stem + ".o")], check=True)
     leaves = []
-    for i in range(125 if lookup else 77):
+    for i in range(157 if lookup else 77):
         name = f"/usr/lib/libwide{i}.dylib"
         obj = build / "libsystem.o"
         if lookup:
@@ -143,14 +143,14 @@ def wide_store(out, lib, opts, lookup=False):
                 obj = out / "provider.o"
         path = out / Path(name).name
         # Chain groups of 38 to keep every image below 64 direct dependencies.
-        deps = [p for _, p in leaves[i-38:i]] if i == 38 or (lookup and i == 76) else []
+        deps = [p for _, p in leaves[i-38:i]] if i == 38 or (lookup and i in (76, 114)) else []
         subprocess.run(ld + ["-dylib", "-install_name", name, "-o", path,
                              obj, *deps], check=True)
         leaves.append((name, str(path)))
-    for count in ((80, 107, 128) if lookup else (72, 80)):
+    for count in ((80, 107, 128, 160) if lookup else (72, 80)):
         wide = out / f"wide{count}"
         libs = leaves[:count - 3]
-        direct = libs[76:] if lookup else libs[38:]
+        direct = libs[114:] if count > 128 else libs[76:] if lookup else libs[38:]
         subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", wide, build / "prog_s.o",
                              build / "prog.o", str(system), lib,
                              *[p for _, p in direct]], check=True)
@@ -164,9 +164,11 @@ def wide_store(out, lib, opts, lookup=False):
         flags = opts + ["--large-store"]
         # At 64 MiB spacing each leaf needs its own 32 MiB L3 window.
         base, stride = (0x1000000000, 0x4000000) if count > 80 else (0x400000000, 0x1000000)
+        if count == 160:  # Share L3 windows within the unchanged table pool.
+            stride = 0x1000000
         for i, (name, _) in enumerate(libs):
             flags += ["--slide", f"{name}={base + i * stride:#x}"]
-        if count == 128:
+        if count == 160:
             # One extra store entry must fail before writing a launch.
             dest = out / "wide-overflow"
             rc, error, _ = run["tstart"](str(dest), files, run["SLIDES"]["s1"], extra=flags,
