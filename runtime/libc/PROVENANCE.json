@@ -1,0 +1,71 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-l05-libc",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (claude-opus-5-5) via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Tirol-side files for L05: the I01 import spec and lock for Darling's Libc, build and grading scripts, tests, and overlay/ (14 original replacements for Libc files the import excludes because they carry the APPLE_OSREFERENCE header: fixed-width/locale typedef headers, os/linker_set.h, regex/TRE/tre-last-matched.h, darwin/compatibility_hacks.c, emulated/brk.c). Interface facts used: typedef names and guards, TRE's last-matched field names and order (used by TRE lib, BSD-2-Clause), the $ld$weak$os linker convention and its symbol list, brk/sbrk behaviour. patches/apply.sh edits one line of Darling's CMakeLists.txt in a scratch checkout. evidence/ holds text observations of the local build (check output, layout facts, sha256s; no raw symbol list); no third-party source or binary is committed."
+    },
+    {
+      "id": "l05-darling-libc-e3e7428",
+      "location": "external",
+      "paths": [],
+      "kind": "source",
+      "lane": "external-oss",
+      "origin": "third-party",
+      "authors": [
+        "Apple Inc.",
+        "The Darling Project",
+        "FreeBSD, NetBSD and OpenBSD contributors",
+        "David M. Gay",
+        "Ville Laurikari"
+      ],
+      "generated": "no",
+      "upstream": {
+        "url": "https://github.com/darlinghq/darling-Libc",
+        "revision": "e3e74289b2435b4d8367765d21eac1c2a39220ed"
+      },
+      "license": "APSL-2.0 AND APSL-1.1 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND Apache-2.0 AND GPL-3.0-or-later",
+      "license_evidence": "per-file SPDX from policy/imports/imports.py with runtime/libc/import/darling-libc.json (2586 files: APSL-2.0 455, APSL-1.1 7, BSD-2-Clause 297, BSD-3-Clause 543, ISC 24, MIT 2, Apache-2.0 5, GPL-3.0-or-later 1253); APPLE_LICENSE at the pinned revision; tree sha256 in import/darling-libc.lock",
+      "redistribution": "allowed-with-notices",
+      "service_use": "none",
+      "notices": [
+        "APPLE_LICENSE",
+        "LICENSES/ (written by the I01 import)"
+      ],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-oss-source"
+      ],
+      "status": "approved",
+      "approved_by": "Mohamed Habib",
+      "unknowns": [],
+      "notes": "Darling's fork of Apple Libc-1752.120.2, the commit pinned by darlinghq/darling 2e20fd3 (I02 submodules.lock). Used as the I04-chosen libc base (PR #191, Darling forks; AGPL/GPL and APSL allowed per docs/decisions.md). Imported at build time by build.sh into the gitignored build/ tree, never committed. 14 files with the APPLE_OSREFERENCE header and tests/, exclave/, darling/tests/, Libc.xcodeproj/ are excluded; 14 are replaced by Tirol originals in overlay/."
+    }
+  ]
+}

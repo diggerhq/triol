@@ -1,0 +1,6 @@
+positive: rc=0
+L05-2 darling-libc: pass=261 fail=0 pending=2 not-run=6
+negative: rc=1
+FAIL stat.st_uid.offset: expected 16 observed 20
+FAIL stat.st_gid.offset: expected 20 observed 16
+FAIL stat: field order differs at st_uid, st_gid (observed order st_dev, st_mode, st_nlink, st_ino, st_gid, st_uid, st_rdev, st_atimespec, st_mtimespec, st_ctimespec, st_birthtimespec, st_size, st_blocks, st_blksize, st_flags, st_gen, st_lspare, st_qspare)

@@ -1,0 +1,1156 @@
+{
+  "name": "darling-libc",
+  "type": "git",
+  "url": "https://github.com/darlinghq/darling-Libc",
+  "revision": "e3e74289b2435b4d8367765d21eac1c2a39220ed",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required) and row 17 (Darling's open parts may be imported into the guest through I01); I04 PR #191 chose Darling's Libc fork for libsystem_c",
+  "authors": [
+    "Apple Inc. (Libc-1752.120.2, APSL-2.0)",
+    "The FreeBSD, NetBSD and OpenBSD projects (BSD-licensed files)",
+    "Darling developers (fork additions under darling/)"
+  ],
+  "class": "apple-oss-source",
+  "exclude": [
+    {
+      "glob": "tests/**",
+      "reason": "upstream unit tests, not built; five carry the APPLE_OSREFERENCE header (A11 deny)"
+    },
+    {
+      "glob": "exclave/**",
+      "reason": "exclave variant headers, not built for macOS; APPLE_OSREFERENCE header (A11 deny)"
+    },
+    {
+      "glob": "darling/tests/**",
+      "reason": "Darling's own tests, not built into libsystem_c"
+    },
+    {
+      "glob": "Libc.xcodeproj/**",
+      "reason": "Xcode project, not used by the CMake build"
+    },
+    {
+      "glob": "darwin/compatibility_hacks.c",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay/darwin/compatibility_hacks.c (Tirol original)"
+    },
+    {
+      "glob": "emulated/brk.c",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay/emulated/brk.c (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_intmax_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_locale_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_nl_item.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_uint16_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_uint32_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_uint64_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_uint8_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_uintmax_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_wctrans_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "include/_types/_wctype_t.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    },
+    {
+      "glob": "os/linker_set.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay/os/linker_set.h (Tirol original)"
+    },
+    {
+      "glob": "regex/TRE/tre-last-matched.h",
+      "reason": "APPLE_OSREFERENCE header (A11 deny); replaced by overlay (Tirol original)"
+    }
+  ],
+  "overrides": [
+    {
+      "glob": ".editorconfig",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": ".git",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": ".upstream_base_commits",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "Compatibility.md",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "README.md",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "ppc-aliases.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "Platforms/appletvos/Makefile.inc",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "Platforms/bridgeos/Makefile.inc",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "Platforms/driverkit/Makefile.inc",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "Platforms/iphoneos/Makefile.inc",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "Platforms/macosx/*",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "Platforms/watchos/Makefile.inc",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "compat-43/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "darwin/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "darwin/forceLibcToBuild.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "darwin/en.lproj/ErrnoErrors.strings",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "db/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "db/hash/FreeBSD/db_hash.plist.part",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "db/man/FreeBSD/dbm.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "emulated/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "emulated/lchflags.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "emulated/lchmod.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "emulated/lutimes.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "emulated/statvfs.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "fbsdcompat/port_after.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "fbsdcompat/port_before.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/gd_qnan.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/gdtoa.tgz",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-dmisc.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-dtoa.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-gdtoa.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-gethex.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-gmisc.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-hd_init.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-hexnan.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-misc.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-smisc.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-strtod.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-strtodg.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-strtof.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-strtopdd.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-strtord.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-sum.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa-ulp.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoa_fltrnds.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/gdtoaimp.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/glue.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gdtoa/FreeBSD/ppc_dd_exact.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/__dirent.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/compat.5",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/ppc_arc4random.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/thread_stack_pcs.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/utmpx-darwin.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/utmpx-darwin.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/utmpx_thread.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/_rand48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/drand48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/erand48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/gen.plist.part",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/getprogname.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/jrand48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/lcong48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/lrand48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/mrand48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/nrand48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/rand48.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/rand48.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/seed48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/setprogname.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/srand48.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/FreeBSD/sysctlbyname.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "generated/derived/libc-features.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "generated/derived/arm/libc-features.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "generated/derived/arm64/libc-features.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "generated/derived/i386/libc-features.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "generated/derived/ppc/libc-features.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "generated/derived/x86_64/libc-features.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gmon/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "i386/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "include/asm.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "include/search.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "include/stdint.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "include/strhash.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "include/wordexp.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "libdarwin/AppleFactoryVariant.plist",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "libdarwin/AppleInternalVariant.plist",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "libdarwin/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "libdarwin/ctl.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "libdarwin/tapi.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "locale/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "locale/duplocale.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "locale/freelocale.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "locale/newlocale.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "locale/querylocale.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "locale/uselocale.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "locale/xlocale.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "locale/FreeBSD/nomacros.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "man/gethostuuid.2",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "man/manpages.lst",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "man/style.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "net/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "net/FreeBSD/addr2ascii.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "net/FreeBSD/addr2ascii.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "net/FreeBSD/ascii2addr.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "nls/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "nls/FreeBSD/msgcat.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "nls/FreeBSD/msgcat.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "os/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "os/assumes_ppc.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "posix1e/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "posix1e/acl_copy_ext.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "posix1e/acl_get_permset_mask_np.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "regex/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "regex/FreeBSD/WHATSNEW",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "secure/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdio/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdio/xprintf.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdio/xprintf.5",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdio/xprintf_comp.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdio/xprintf_domain.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdio/xprintf_exec.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/a64l.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/l64a.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/qsort_b.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/_Exit_.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/insque.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/insque.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/lsearch.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/lsearch.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/qsort_r.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/remque.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/strhash.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/system_legacy.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/tdelete.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/tfind.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/tsearch.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdlib/FreeBSD/twalk.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/getdate.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/asctime.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/difftime.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/localtime.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/private.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/strftime.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/time2posix.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/time32.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/tzfile.5",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "stdtime/FreeBSD/tzfile.h",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "string/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "string/memset_pattern.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "string/FreeBSD/string.plist.part",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "string/FreeBSD/strrchr.c",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "sys/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "util/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "util/mkpath_np.3",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "uuid/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "uuid/uuidman.sed",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "x86_64/CMakeLists.txt",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/abort_unsupported.sh",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/alias.list",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/build_linklists.sh",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/collections.xcconfig",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/collections_exclavekit.xcconfig",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/eos.xcconfig",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/force_libc_to_build.sh",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/generate_features.pl",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/headers.sh",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/legacy_alias.list",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/libc.xcconfig",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/libc_exclavekit.xcconfig",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/libc_static.xcconfig",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/manpages.sh",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/prepare_exclavecore_headers.sh",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/prepare_exclavekit_headers.sh",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/skip_installhdrs.sh",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/strip-header.ed",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "xcodescripts/variants.xcconfig",
+      "license": "APSL-2.0",
+      "evidence": "no recognised per-file grant; APPLE_LICENSE (APSL 2.0) at the tree root is the distribution licence of Apple Libc-1752.120.2; any in-file notice (e.g. Lucent/David M. Gay, FreeBSD rand48) is kept unmodified"
+    },
+    {
+      "glob": "gen/ftw.3",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "gen/nftw.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "gen/FreeBSD/arc4random.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "gen/FreeBSD/basename.3",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "gen/FreeBSD/dirname.3",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "gen/FreeBSD/readpassphrase.3",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "gen/FreeBSD/readpassphrase.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "generated/private-include/ftw.h",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "include/ftw.h",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "include/readpassphrase.h",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "net/inet_pton.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "net/FreeBSD/inet_net_ntop.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "net/FreeBSD/inet_net_pton.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "net/FreeBSD/inet_neta.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "net/FreeBSD/nsap_addr.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "stdlib/FreeBSD/strtonum.3",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "stdlib/FreeBSD/strtonum.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "stdlib/OpenBSD/*",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "string/FreeBSD/strlcpy.3",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "string/FreeBSD/timingsafe_bcmp.3",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "string/FreeBSD/timingsafe_bcmp.c",
+      "license": "ISC",
+      "evidence": "file carries the ISC permission notice (OpenBSD/Todd C. Miller style); the scanner does not fingerprint this wording"
+    },
+    {
+      "glob": "regex/TRE/config.h",
+      "license": "BSD-2-Clause",
+      "evidence": "TRE (Ville Laurikari) files say \"released under a BSD-style license, see the file LICENSE\"; TRE upstream LICENSE is BSD-2-Clause, not shipped in this tree"
+    },
+    {
+      "glob": "regex/TRE/tre-config.h",
+      "license": "BSD-2-Clause",
+      "evidence": "TRE (Ville Laurikari) files say \"released under a BSD-style license, see the file LICENSE\"; TRE upstream LICENSE is BSD-2-Clause, not shipped in this tree"
+    },
+    {
+      "glob": "regex/TRE/lib/*",
+      "license": "BSD-2-Clause",
+      "evidence": "TRE (Ville Laurikari) files say \"released under a BSD-style license, see the file LICENSE\"; TRE upstream LICENSE is BSD-2-Clause, not shipped in this tree"
+    },
+    {
+      "glob": "string/FreeBSD/rpmatch.c",
+      "license": "BSD-2-Clause",
+      "evidence": "header is the FreeBSD two-clause grant; the scanner's id BSD-2-Clause-FreeBSD is the deprecated SPDX alias of BSD-2-Clause"
+    },
+    {
+      "glob": "darling/**",
+      "license": "GPL-3.0-or-later",
+      "evidence": "Darling fork additions with no per-file grant; darlinghq/darling is GPL-3.0 (root LICENSE at 2e20fd3); recorded as GPL-3.0-or-later, the conservative reading"
+    }
+  ],
+  "license_texts": {
+    "APSL-2.0": {
+      "url": "https://raw.githubusercontent.com/darlinghq/darling-Libc/e3e74289b2435b4d8367765d21eac1c2a39220ed/APPLE_LICENSE",
+      "sha256": "e5881019d8766c1e88a5fe1dbca4ba40c78011d41fcb18f6e9f50df60182685b"
+    },
+    "GPL-3.0-or-later": {
+      "url": "https://raw.githubusercontent.com/darlinghq/darling/2e20fd3dfb6c93ffa52a38288c779be77bd256a0/LICENSE",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    "APSL-1.1": {
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/APSL-1.1.txt",
+      "sha256": "81757b1a656d5e762711d6e45395fe9772db5058fc962c8f8a1b64b9d29fb9ac"
+    },
+    "Apache-2.0": {
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/Apache-2.0.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+    },
+    "ISC": {
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/ISC.txt",
+      "sha256": "f2ec607f67bb0dd3053b49835b02110d5cd0f8eb6da3aac4dc0b142a6b299be9"
+    },
+    "MIT": {
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/MIT.txt",
+      "sha256": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0"
+    }
+  },
+  "modifications": []
+}

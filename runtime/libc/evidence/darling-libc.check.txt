@@ -1,0 +1,9 @@
+NOT-RUN dyn.fd_set.fd33.word: dynamic check needs a run on the target (expected 1)
+NOT-RUN dyn.fd_set.fd33.mask: dynamic check needs a run on the target (expected 2)
+NOT-RUN dyn.stdin_is___stdinp: dynamic check needs a run on the target (expected 1)
+NOT-RUN dyn.stdout_is___stdoutp: dynamic check needs a run on the target (expected 1)
+NOT-RUN dyn.stderr_is___stderrp: dynamic check needs a run on the target (expected 1)
+NOT-RUN dyn.stderr_fileno: dynamic check needs a run on the target (expected 2)
+PENDING symbol popen: observed _popen$DARWIN_EXTSN; arm64 name not yet established
+PENDING symbol select: observed _select$DARWIN_EXTSN; arm64 name not yet established
+L05-2 darling-libc: pass=261 fail=0 pending=2 not-run=6

@@ -1,0 +1,15 @@
+{
+  "a11_records": 10,
+  "files": 2586,
+  "licenses": {
+    "APSL-1.1": 7,
+    "APSL-2.0": 455,
+    "Apache-2.0": 5,
+    "BSD-2-Clause": 297,
+    "BSD-3-Clause": 543,
+    "GPL-3.0-or-later": 1253,
+    "ISC": 24,
+    "MIT": 2
+  },
+  "tree_sha256": "8811ac785d892b98207484fa83ef31efb8878f21b30d97eb2b842c8f316ff3f8"
+}
