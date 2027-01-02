@@ -11,6 +11,13 @@ typedef struct log_handle *LogRef;
 #define CREATED
 #endif
 LogRef _Nullable os_log_create(const char * _Nonnull, const char * _Nonnull) CREATED;
+#ifndef __OBJC__
+extern struct log_handle _os_log_disabled;
+static inline LogRef _Nonnull hostLog(const char * _Nonnull sub, const char * _Nonnull cat) {
+    LogRef result = os_log_create(sub, cat);
+    return result ? result : &_os_log_disabled;
+}
+#endif
 void _os_log_impl(void * _Nonnull, LogRef _Nonnull, os_log_type_t,
                   const char * _Nonnull, const unsigned char * _Nonnull, unsigned);
 static inline void emitLiteral(const void * _Nonnull dso, LogRef _Nonnull log,

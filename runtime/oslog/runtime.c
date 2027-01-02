@@ -37,7 +37,21 @@ static bool label(char dest[128], const char *src) {
   }
   return false;
 }
+// Stored labels are immutable and always terminated within 128 bytes.
+static bool same_label(const char *stored, const char *input) {
+  while (*stored && *stored == *input) {
+    ++stored;
+    ++input;
+  }
+  return *stored == *input;
+}
 os_log_t os_log_create(const char *subsystem, const char *category) {
+  if (!subsystem || !category)
+    return NULL;
+  for (unsigned i = 0; i < log_count; ++i)
+    if (same_label(logs[i].subsystem, subsystem) &&
+        same_label(logs[i].category, category))
+      return &logs[i];
   if (log_count == 64)
     return NULL;
   os_log_t h = &logs[log_count];

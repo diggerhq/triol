@@ -7,7 +7,11 @@ public struct Logger {
     public init(subsystem: String, category: String) {
         logObject = subsystem.withCString { sub in
             category.withCString { cat in
+                #if os(Linux)
+                hostLog(sub, cat)
+                #else
                 os_log_create(sub, cat)!
+                #endif
             }
         }
     }

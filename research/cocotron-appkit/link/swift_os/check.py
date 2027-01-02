@@ -52,11 +52,12 @@ def host(work):
     client = work / "client"
     run("swiftc", "-I", work, "-L", work, "-los", "-Xlinker", "-rpath", "-Xlinker",
         work, HERE / "Client.swift", "-o", client)
-    for args, status in [([], 0), (["unsupported"], -signal.SIGILL)]:
+    for args, status in [([], 0), (["repeat"], 0), (["unsupported"], -signal.SIGILL)]:
         result = subprocess.run([client, *args], cwd=work, capture_output=True)
         require("literal status", result.returncode, status)
         records = [s for s in result.stderr.splitlines() if s.startswith(b"v=0|")]
-        require("L10 output", records, [b"v=0|info|dev.tirol|startup|none|startup complete"])
+        count = 101 if args == ["repeat"] else 1
+        require("L10 output", records, [b"v=0|info|dev.tirol|startup|none|startup complete"] * count)
     print("PASS Linux Logger to L10 and rejection of format arguments")
 
 
@@ -88,7 +89,8 @@ def build(work):
         "-import-objc-header", HERE / "Bridge.h", HERE / "Logger.swift", "-o", obj)
     dylib = work / "libswiftos.dylib"
     link = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
-            "-dylib", "-install_name", LIB, "-no_fixup_chains", "-ignore_auto_link", obj, "-o", dylib]
+            "-dylib", "-install_name", LIB, "-compatibility_version", "1", "-current_version", "1",
+            "-no_fixup_chains", "-ignore_auto_link", obj, "-o", dylib]
     strict = subprocess.run(link, capture_output=True, text=True)
     if not strict.returncode or "undefined symbol: _os_log_create" not in strict.stderr:
         raise ValueError("strict link did not fail on missing os_log_create")
@@ -101,6 +103,14 @@ def arm64(dylib, required):
     data = dylib.read_bytes()
     info = probe.macho.read(data)
     require("image", (info["id"], info["subtype"], info["filetype"]), (LIB, "arm64", "dylib"))
+    buf = probe.macho.Buf(data)
+    pos = 32
+    versions = []
+    for _ in range(buf.u32(16)):
+        if buf.u32(pos) == probe.macho.LC_ID_DYLIB:
+            versions.append((buf.u32(pos + 16), buf.u32(pos + 20)))
+        pos += buf.u32(pos + 4)
+    require("current and compatibility versions", versions, [(0x10000, 0x10000)])
     exports = {row.split()[1]: int(row.split()[0], 16)
                for row in output("llvm-objdump", "--macho", "--exports-trie", dylib).splitlines()
                if row.startswith("0x")}

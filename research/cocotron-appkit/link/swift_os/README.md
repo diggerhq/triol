@@ -42,6 +42,14 @@ and llvm-objdump --macho --indirect-symbols on the pinned slice.
   [L10](../../../../runtime/oslog), checks the exact emitted line and
   requires SIGILL for a formatted argument.
 
+The diagnostic library declares current and compatibility versions 1.0.0,
+matching the client minimum. The checker reads both fields from LC_ID_DYLIB.
+A Linux regression emits 100 records with identical labels, fills the
+64-pair table, then verifies one more record with the original labels.
+The Linux bridge uses the disabled handle for rejected or excess labels.
+Darwin still requires a provider that returns a valid retained object
+even when logging is disabled.
+
 ## Limits
 
 The Swift compiler uses a temporary retargeted Linux standard library

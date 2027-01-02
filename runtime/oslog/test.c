@@ -32,6 +32,11 @@ int main(void) {
   assert(run_probe() == 0);
   os_log_t h = os_log_create("sub", "cat");
   assert(h && !os_log_create("evil|name", "bad"));
+  assert(!os_log_create(NULL, "cat") && !os_log_create("sub", NULL));
+  for (unsigned i = 0; i < 100; ++i)
+    assert(os_log_create("sub", "cat") == h);
+  assert(os_log_create("sub", "category") != h);
+  assert(os_log_create("subs", "cat") != h);
   assert(!os_log_type_enabled(&_os_log_disabled, 0));
   tirol_set_logd(capture);
   _os_log_impl(NULL, h, 0, FORMAT, b, size);
