@@ -87,7 +87,9 @@ def build(src, work, ghostty, sdk):
     exports = {line.split()[1] for line in output("llvm-objdump", "--macho", "--exports-trie", cv)
                if line.startswith("0x")}
     probe.require_equal("direct exports", exports, API)
-    subprocess.run(LD + ["-syslibroot", sdk, work/"display_link.o", cv, cg, system, "-o", client], check=True)
+    # Match the signed C05 main image layout on both slides.
+    subprocess.run(LD + ["-syslibroot", sdk, "-pagezero_size", "0x4000",
+                         work/"display_link.o", cv, cg, system, "-o", client], check=True)
     imports = check(client, [CV, CG, SYSTEM])
     probe.require_equal("client imports", {n for n, i, _ in imports if i == 1}, API)
 
