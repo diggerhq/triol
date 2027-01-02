@@ -153,6 +153,14 @@ Chained fixups use the same limit. The separate weak overlay stream keeps
 its original bound. The command selects a parsing budget only. Signature
 verification belongs to C03.
 
+The same large-store aliases policy allows 65,536 export trie nodes per
+dylib carrying `LC_CODE_SIGNATURE`. Ordinary walks keep the 32,768-node
+limit. Both reject repeated offsets, names over 1,024 bytes and paths
+deeper than 128 edges. The full ARM64 JavaScriptCore trie exceeded the
+ordinary node budget. The signed C05 regression adds 32,768 exported
+functions to its fixture library and checks both layouts, the ordinary
+budget, an unsigned library and a modified signed page.
+
 A12 accepts up to 128 load commands and 64 dependency commands per image,
 and normally up to 80 distinct images including the executable. Only
 aliases planning with a store opting in via `Store::large_store` allows
