@@ -1,0 +1,496 @@
+{
+  "classes": {
+    "NSGlyphInfo": {
+      "before": "Missing AppKit/AppKitIvarLayout.h",
+      "blocker": "Missing CoreFoundation/CFData.h",
+      "build": "fail",
+      "compiled": 0,
+      "compiled_apps": [],
+      "missing_apps": [
+        "textmate"
+      ],
+      "source": "ui/src/NSGlyphInfo.m"
+    },
+    "NSMutableParagraphStyle": {
+      "before": "Missing AppKit/AppKitIvarLayout.h",
+      "blocker": "Missing CoreFoundation/CFData.h",
+      "build": "fail",
+      "compiled": 0,
+      "compiled_apps": [],
+      "missing_apps": [
+        "maccy",
+        "alttab",
+        "amethyst",
+        "rectangle",
+        "hiddenbar",
+        "xcodes-app",
+        "stats",
+        "meetingbar",
+        "sequel-ace",
+        "lulu",
+        "textmate",
+        "markedit",
+        "codeedit",
+        "fsnotes",
+        "macvim",
+        "iina",
+        "netnewswire",
+        "vienna",
+        "ghostty",
+        "iterm2"
+      ],
+      "source": "ui/src/NSMutableParagraphStyle.m"
+    },
+    "NSParagraphStyle": {
+      "before": "Missing AppKit/AppKitIvarLayout.h",
+      "blocker": "Missing CoreFoundation/CFData.h",
+      "build": "fail",
+      "compiled": 0,
+      "compiled_apps": [],
+      "missing_apps": [
+        "hammerspoon",
+        "sequel-ace",
+        "textmate",
+        "codeedit",
+        "fsnotes",
+        "netnewswire",
+        "vienna",
+        "iterm2"
+      ],
+      "source": "ui/src/NSParagraphStyle.m"
+    },
+    "NSTextAttachment": {
+      "before": "Missing AppKit/AppKitIvarLayout.h",
+      "blocker": "Missing CoreFoundation/CFData.h",
+      "build": "fail",
+      "compiled": 0,
+      "compiled_apps": [],
+      "missing_apps": [
+        "alttab",
+        "meetingbar",
+        "sequel-ace",
+        "markedit",
+        "codeedit",
+        "fsnotes",
+        "iterm2"
+      ],
+      "source": "ui/src/NSTextAttachment.m"
+    },
+    "NSTextBlock": {
+      "before": "Missing AppKit/AppKitIvarLayout.h",
+      "blocker": "Missing CoreFoundation/CFData.h",
+      "build": "fail",
+      "compiled": 0,
+      "compiled_apps": [],
+      "missing_apps": [
+        "iterm2"
+      ],
+      "source": "ui/src/NSTextBlock.m"
+    },
+    "NSTextStorage": {
+      "before": "Missing Foundation/NSRangeEntries.h",
+      "blocker": "Missing CoreFoundation/CFData.h",
+      "build": "fail",
+      "compiled": 0,
+      "compiled_apps": [],
+      "missing_apps": [
+        "alttab",
+        "markedit",
+        "codeedit",
+        "fsnotes",
+        "macvim",
+        "vienna",
+        "iterm2"
+      ],
+      "source": "ui/src/NSTextStorage.m"
+    },
+    "NSTextTable": {
+      "before": "Missing AppKit/AppKitIvarLayout.h",
+      "blocker": "Missing CoreFoundation/CFData.h",
+      "build": "fail",
+      "compiled": 0,
+      "compiled_apps": [],
+      "missing_apps": [
+        "textmate",
+        "iterm2"
+      ],
+      "source": "ui/src/NSTextTable.m"
+    },
+    "NSTextTableBlock": {
+      "before": "Missing AppKit/AppKitIvarLayout.h",
+      "blocker": "Missing CoreFoundation/CFData.h",
+      "build": "fail",
+      "compiled": 0,
+      "compiled_apps": [],
+      "missing_apps": [
+        "textmate",
+        "iterm2"
+      ],
+      "source": "ui/src/NSTextTableBlock.m"
+    }
+  },
+  "host_probed_cells": 7,
+  "predecessor": "e73595df1543f4724c342e394703e82ce5b9c3b3",
+  "scans": {
+    "cocotron": {
+      "excluded": [],
+      "files": [
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/AppKitExport.h",
+          "sha256": "a06693a121f834712e4178d8b1df2b6bab9e2bf241cebb0bf0b73de298bd57c1"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "AppKit/include/AppKit/AppKitIvarLayout.h",
+          "sha256": "ee59d13d01959b71c1840aa33794c28b4aaec3d88d328af4f955ff083c894ea9"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSAccessibilityProtocols.h",
+          "sha256": "27c16143cfff3540b3e78fedbc6fd6fda5bfc5f5a48aa66ef83664156bf71623"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSAlert.h",
+          "sha256": "ccdeb76fd54615c08f010ee92211d80b6d00e348a9187f9b206444e26f9db376"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSAnimation.h",
+          "sha256": "8e3e7edb2e18ae114d064754b1d640be74ce39584fa2c33f203997728443d0ad"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSAppearance.h",
+          "sha256": "18db0344a0902322348a3ae4996ca241207eee943f747754da70a0d281f460d7"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSApplication.h",
+          "sha256": "c2d742507e8eb18bfafb36ec3d79528e99b303253386d7b17e676fe99b78cf01"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSCell.h",
+          "sha256": "2b883a6aefa2668977144e8ffe267c0ba086ed026a8cc99afc1e4a463015d213"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSDragging.h",
+          "sha256": "21c7de988cd71fbee8f96e21bd3457e3c0dc8383931db26c26379b6b29543b00"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSEvent.h",
+          "sha256": "a885ef400678c08d23aaf4a52138f2d903c704fd4f5e0ee96e7932904a6d78b2"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSFont.h",
+          "sha256": "4435bc25c58977dcf7d150105c03dae2aefb0b3a2ee57d467ff02ce0336c6925"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSFontDescriptor.h",
+          "sha256": "293b4811f5099e5459484094bfb9abb756bdc176e5cdb8b61c085a2ba78ffc2e"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSGlyphGenerator.h",
+          "sha256": "12c6274a683098bdbf2b83b70b4948cc361a63dd7b306bbcf262869895852285"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSGlyphInfo.h",
+          "sha256": "d335acd6dc3f5b588d06d6055e03b33d4ac60e59d932bccd94c7d4c0378ec780"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSGraphics.h",
+          "sha256": "bd947836c753ae52183f61de848e1cb90623dd742d85f82a116f6a6f4aeffed8"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSLayoutConstraint.h",
+          "sha256": "d88dd2a9de37535990c3e0e99f58c1563bda87bf44c4e1dadbf503e4b9dd481d"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSLayoutManager.h",
+          "sha256": "b09056a4e5117b6fa3a3335913d802ceaf59beb1fb88b74af7572b60dd694220"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSMenu.h",
+          "sha256": "a2135699f32dc6e58f6e7a4111e5239acc2745a306eaa71cb5fbf3ddd6871724"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSMutableParagraphStyle.h",
+          "sha256": "6a582ad5deaa91f52662d2b2537abc378348595e316348cf4b4785bc2e267e35"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSParagraphStyle.h",
+          "sha256": "47a0fdbc2268f4c8efe24ab6c6a299255527679448b75591eeb181501e35ddbe"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSResponder.h",
+          "sha256": "1bec5442abb90ba0de46c8cd325f6e725063de1018d5712b9e5473d054a6006f"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSRunningApplication.h",
+          "sha256": "f3313ce27d6d1bc1950462ab6ac4ffd4b65c64b3fc64f09b92a9d3fed02d4275"
+        },
+        {
+          "evidence": "directory: LICENSE",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSSpellProtocol.h",
+          "sha256": "8c591611ed531e8daa1a7a83c5f31b3437fe4e5161451fef1940d73d2466139b"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSText.h",
+          "sha256": "e42138e3ab110631e09c68bb652275bcc7d30a0541010e6f74a290d8a02c62a2"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextAlternatives.h",
+          "sha256": "51d45d79d84d5437d6a3c4106a73808616209adb930734d77ea7614e7786c1bb"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextAttachment.h",
+          "sha256": "806b5eb22cdc260b84c03efb84fa139aaeff33e441dc7468be28727edb1f1da6"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextAttachmentCell.h",
+          "sha256": "ba1e1073c1fbd8a0892c049ee6b5aa71ecd612ad832e36cb6a49a1d3b3ebe827"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextBlock.h",
+          "sha256": "41ea308a48f1c3f37d2624e38a740428cc9cea51bc9f195bcb9026841a590365"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextList.h",
+          "sha256": "e35c3e5c29ef1ef993fd1ce09c572c909cfd89b1f012406947764b1abf2c99ca"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextStorage.h",
+          "sha256": "4f61b71ded3d5fe42419340a327fa7f57e31ee6bf5a239c0a5476d16e0ae0ce5"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextTab.h",
+          "sha256": "bef297a07f50f8c99b8908eeabba426df118d586895738133e5cb2bf3277bc20"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextTable.h",
+          "sha256": "a0fbafe33d064a2a912f88912bff71c74567bf6cc3320ec6de4a5dc19e7ea5a2"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTextTableBlock.h",
+          "sha256": "8d246fbf2f026f2dad0fefb695b9b0ffe2a501c501de9b8a09107a463780a9ca"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTouch.h",
+          "sha256": "5b6dddc41327a186fa2a0c6991cf6c4f9e2738a299f0c9c464ef92f4520f3992"
+        },
+        {
+          "evidence": "directory: LICENSE",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSTypesetter.h",
+          "sha256": "1ade07b3d4161adfacec50caad9d20f3729a997e4c4fbfb8aa02ebaf949342f1"
+        },
+        {
+          "evidence": "directory: LICENSE",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSUserInterfaceItemIdentification.h",
+          "sha256": "c8d273dba50592c424ee2011a507689e26981a4c8576d36eb75854e9410d64c9"
+        },
+        {
+          "evidence": "directory: LICENSE",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSUserInterfaceLayoutDirection.h",
+          "sha256": "a17c901f79808e32df242f15ba415b5926b7b863d666643e32dda415cc6173e9"
+        },
+        {
+          "evidence": "directory: LICENSE",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSUserInterfaceValidation.h",
+          "sha256": "f562e731b960e651934422446233195a6b250da33ff33c0eca8a1034b9097763"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSView.h",
+          "sha256": "01e0a6e32dd7f5a7848ad821ead31da13844a126cc73ce7b4e835a36d874e38b"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "AppKit/include/AppKit/NSViewAnimation.h",
+          "sha256": "e00cb50aba4d33087c10db98bf07b1849251b73cdd5af97b2f391e06349b2597"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "LICENSE",
+          "sha256": "c6870fedf8f008bb1a95610a4c17aa3b97c55503fb40d60906708bd2fa117ccb"
+        },
+        {
+          "evidence": "override: GPLv3 text from pinned Darling LICENSE for headers granting v3 or later",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "LICENSES/COPYING",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "QuartzCore/include/QuartzCore/LegacyIvarLayout.h",
+          "sha256": "6228e2a81e1ea42a1bbfee62f586900fa6c1904e29c551905d283334a192dd17"
+        }
+      ],
+      "name": "darling-cocotron",
+      "revision": "387380dd7b22f3ee7139e015a49f3eb21777843a",
+      "tool": "policy/imports/imports.py v0",
+      "tree_sha256": "2d3a0956f6cbdea8940dc419061cd06aa8fac3eeabf069e7262fc3407582ff2d",
+      "upstream": "https://github.com/darlinghq/darling-cocotron",
+      "v": 0
+    },
+    "foundation": {
+      "excluded": [],
+      "files": [
+        {
+          "evidence": "override: GPLv3 text from pinned Darling LICENSE for headers granting v3 or later",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "LICENSES/COPYING",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "include/Foundation/NSLegacyIvarAccess.h",
+          "sha256": "500717ae5d33d2a217085b007fc3d8ce68254d447b2d86de715f067b8fe4efda"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "GPL-3.0-or-later",
+          "modified": false,
+          "path": "include/Foundation/NSLegacyIvarLayout.h",
+          "sha256": "9776147e68175fd51c579d9f51ba45840ad8623b19acebc40e3a2be5b402163f"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "include/Foundation/NSRaise.h",
+          "sha256": "8d34a3c59fe57a2778d0a2003caa5b951590894f0a65c020a312c2044b09ce70"
+        },
+        {
+          "evidence": "licence-text",
+          "license": "MIT",
+          "modified": false,
+          "path": "include/Foundation/NSRangeEntries.h",
+          "sha256": "7b17d910d9bacdca55cdb9464170399ca29501c5f6b89fa27842e8aec6f3683d"
+        }
+      ],
+      "name": "darling-foundation",
+      "revision": "5bb4968096528bdcb31f76acd897828517fd7016",
+      "tool": "policy/imports/imports.py v0",
+      "tree_sha256": "c6ad73c4aba3a45e5ed46b405c9cb51277f6dfe3e3fb3ef245446550446f7995",
+      "upstream": "https://github.com/darlinghq/darling-foundation",
+      "v": 0
+    }
+  },
+  "ui_sha256": "7196101247a3ba6335e7c5843a24f49d646be7d745f6c8f4a48b4d9280a74a4d",
+  "v": 0
+}
