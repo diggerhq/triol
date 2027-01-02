@@ -1,0 +1,16 @@
+[package]
+name = "tirol-sandbox"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+tirol-vfs = { path = "../vfs" }
+tirol-codesign = { path = "../codesign" }
+
+[dev-dependencies]
+tirol-vfs-darwin = { path = "../vfs-darwin" }
+
+[workspace]
