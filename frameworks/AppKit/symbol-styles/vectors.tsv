@@ -1,0 +1,80 @@
+# v=0 U10-4-3 symbol configuration vectors. Columns are tab separated; "-" = empty.
+# Config strings list factories left to right, combined with -configurationByApplyingConfiguration:
+#   ts=<textStyle>[,scale=..]  pt=<points>[,w=<weight>][,scale=..]  scale=small|medium|large
+#   hc=<rrggbbaa> (hierarchical colour)  pal=<c>|<c>|<c> (palette)  prefer=monochrome|hierarchical|multicolor
+# text:   a=config                  expect=resolved size
+# apply:  a=base  b=applied         expect=resolved size + configured mode and colours
+# layers: a=config  b=sym=<name>,tint=<rrggbbaa>  expect=used mode; then per layer in drawing order
+#         level:colour@opacity/scale,tx,ty
+# Text style sizes and weights: Apple HIG, Typography, macOS built-in text styles (public documentation).
+name	op	a	b	expect
+text_largeTitle	text	ts=largeTitle	-	pt=26,w=regular,scale=medium
+text_largeTitle_small	text	ts=largeTitle,scale=small	-	pt=26,w=regular,scale=small
+text_largeTitle_medium	text	ts=largeTitle,scale=medium	-	pt=26,w=regular,scale=medium
+text_largeTitle_large	text	ts=largeTitle,scale=large	-	pt=26,w=regular,scale=large
+text_title1	text	ts=title1	-	pt=22,w=regular,scale=medium
+text_title1_small	text	ts=title1,scale=small	-	pt=22,w=regular,scale=small
+text_title1_medium	text	ts=title1,scale=medium	-	pt=22,w=regular,scale=medium
+text_title1_large	text	ts=title1,scale=large	-	pt=22,w=regular,scale=large
+text_title2	text	ts=title2	-	pt=17,w=regular,scale=medium
+text_title2_small	text	ts=title2,scale=small	-	pt=17,w=regular,scale=small
+text_title2_medium	text	ts=title2,scale=medium	-	pt=17,w=regular,scale=medium
+text_title2_large	text	ts=title2,scale=large	-	pt=17,w=regular,scale=large
+text_title3	text	ts=title3	-	pt=15,w=regular,scale=medium
+text_title3_small	text	ts=title3,scale=small	-	pt=15,w=regular,scale=small
+text_title3_medium	text	ts=title3,scale=medium	-	pt=15,w=regular,scale=medium
+text_title3_large	text	ts=title3,scale=large	-	pt=15,w=regular,scale=large
+text_headline	text	ts=headline	-	pt=13,w=bold,scale=medium
+text_headline_small	text	ts=headline,scale=small	-	pt=13,w=bold,scale=small
+text_headline_medium	text	ts=headline,scale=medium	-	pt=13,w=bold,scale=medium
+text_headline_large	text	ts=headline,scale=large	-	pt=13,w=bold,scale=large
+text_subheadline	text	ts=subheadline	-	pt=11,w=regular,scale=medium
+text_subheadline_small	text	ts=subheadline,scale=small	-	pt=11,w=regular,scale=small
+text_subheadline_medium	text	ts=subheadline,scale=medium	-	pt=11,w=regular,scale=medium
+text_subheadline_large	text	ts=subheadline,scale=large	-	pt=11,w=regular,scale=large
+text_body	text	ts=body	-	pt=13,w=regular,scale=medium
+text_body_small	text	ts=body,scale=small	-	pt=13,w=regular,scale=small
+text_body_medium	text	ts=body,scale=medium	-	pt=13,w=regular,scale=medium
+text_body_large	text	ts=body,scale=large	-	pt=13,w=regular,scale=large
+text_callout	text	ts=callout	-	pt=12,w=regular,scale=medium
+text_callout_small	text	ts=callout,scale=small	-	pt=12,w=regular,scale=small
+text_callout_medium	text	ts=callout,scale=medium	-	pt=12,w=regular,scale=medium
+text_callout_large	text	ts=callout,scale=large	-	pt=12,w=regular,scale=large
+text_footnote	text	ts=footnote	-	pt=10,w=regular,scale=medium
+text_footnote_small	text	ts=footnote,scale=small	-	pt=10,w=regular,scale=small
+text_footnote_medium	text	ts=footnote,scale=medium	-	pt=10,w=regular,scale=medium
+text_footnote_large	text	ts=footnote,scale=large	-	pt=10,w=regular,scale=large
+text_caption1	text	ts=caption1	-	pt=10,w=regular,scale=medium
+text_caption1_small	text	ts=caption1,scale=small	-	pt=10,w=regular,scale=small
+text_caption1_medium	text	ts=caption1,scale=medium	-	pt=10,w=regular,scale=medium
+text_caption1_large	text	ts=caption1,scale=large	-	pt=10,w=regular,scale=large
+text_caption2	text	ts=caption2	-	pt=10,w=medium,scale=medium
+text_caption2_small	text	ts=caption2,scale=small	-	pt=10,w=medium,scale=small
+text_caption2_medium	text	ts=caption2,scale=medium	-	pt=10,w=medium,scale=medium
+text_caption2_large	text	ts=caption2,scale=large	-	pt=10,w=medium,scale=large
+apply_text_style_over_point_size	apply	pt=20,w=light,scale=small	ts=headline	pt=13,w=bold,scale=small,mode=-
+apply_point_size_over_text_style	apply	ts=largeTitle,scale=large	pt=9,w=heavy	pt=9,w=heavy,scale=large,mode=-
+apply_scale_keeps_text_style	apply	ts=title2	scale=small	pt=17,w=regular,scale=small,mode=-
+apply_text_style_scale_overrides_scale	apply	ts=body,scale=large	ts=caption2,scale=small	pt=10,w=medium,scale=small,mode=-
+apply_text_style_keeps_scale	apply	pt=20,scale=large	ts=footnote	pt=10,w=regular,scale=large,mode=-
+apply_color_keeps_size	apply	ts=title1,scale=large	hc=ff0000ff	pt=22,w=regular,scale=large,mode=hierarchical,c=ff0000ff
+apply_size_keeps_color	apply	pal=ff0000ff|00ff00ff|0000ffff	ts=callout	pt=12,w=regular,scale=medium,mode=palette,c=ff0000ff|00ff00ff|0000ffff
+apply_palette_replaces_hierarchical	apply	hc=ff0000ff	pal=00ff00ff|0000ffff	pt=13,w=regular,scale=medium,mode=palette,c=00ff00ff|0000ffff
+apply_hierarchical_replaces_palette	apply	pal=00ff00ff|0000ffff	hc=112233ff	pt=13,w=regular,scale=medium,mode=hierarchical,c=112233ff
+apply_multicolor_replaces_palette	apply	pal=00ff00ff	prefer=multicolor	pt=13,w=regular,scale=medium,mode=multicolor
+apply_monochrome_replaces_multicolor	apply	prefer=multicolor	prefer=monochrome	pt=13,w=regular,scale=medium,mode=monochrome
+apply_empty_keeps_all	apply	ts=headline,scale=large,pal=ff0000ff	-	pt=13,w=bold,scale=large,mode=palette,c=ff0000ff
+apply_chain_last_wins	apply	ts=body,hc=ff0000ff	pt=30,w=black,pal=00ff00ff,scale=small	pt=30,w=black,scale=small,mode=palette,c=00ff00ff
+layers_monochrome	layers	prefer=monochrome	sym=tirol.checkmark.circle.square,tint=0a84ffff	monochrome;tertiary:0a84ffff@1.000/1.000,0.000,0.000;primary:0a84ffff@1.000/0.450,0.000,0.000;secondary:0a84ffff@1.000/0.800,0.000,0.000
+layers_unset_is_monochrome	layers	ts=body	sym=tirol.checkmark.circle.square,tint=000000ff	monochrome;tertiary:000000ff@1.000/1.000,0.000,0.000;primary:000000ff@1.000/0.450,0.000,0.000;secondary:000000ff@1.000/0.800,0.000,0.000
+hierarchical_three_layer	layers	hc=ff2d55ff	sym=tirol.checkmark.circle.square,tint=000000ff	hierarchical;tertiary:ff2d55ff@0.250/1.000,0.000,0.000;primary:ff2d55ff@1.000/0.450,0.000,0.000;secondary:ff2d55ff@0.500/0.800,0.000,0.000
+hierarchical_prefer_uses_tint	layers	prefer=hierarchical	sym=tirol.checkmark.circle.square,tint=0a84ffff	hierarchical;tertiary:0a84ffff@0.250/1.000,0.000,0.000;primary:0a84ffff@1.000/0.450,0.000,0.000;secondary:0a84ffff@0.500/0.800,0.000,0.000
+hierarchical_primary_drawn_first	layers	hc=336699ff	sym=tirol.xmark.badge,tint=000000ff	hierarchical;primary:336699ff@1.000/0.750,-0.0625,0.0625;secondary:336699ff@0.500/0.375,0.3125,-0.3125
+palette_three_colors	layers	pal=ff0000ff|00ff00ff|0000ffff	sym=tirol.checkmark.circle.square,tint=000000ff	palette;tertiary:0000ffff@1.000/1.000,0.000,0.000;primary:ff0000ff@1.000/0.450,0.000,0.000;secondary:00ff00ff@1.000/0.800,0.000,0.000
+palette_two_colors_last_repeats	layers	pal=ff0000ff|00ff00ff	sym=tirol.checkmark.circle.square,tint=000000ff	palette;tertiary:00ff00ff@1.000/1.000,0.000,0.000;primary:ff0000ff@1.000/0.450,0.000,0.000;secondary:00ff00ff@1.000/0.800,0.000,0.000
+palette_one_color_all_layers	layers	pal=ff9500ff	sym=tirol.checkmark.circle.square,tint=000000ff	palette;tertiary:ff9500ff@1.000/1.000,0.000,0.000;primary:ff9500ff@1.000/0.450,0.000,0.000;secondary:ff9500ff@1.000/0.800,0.000,0.000
+palette_primary_drawn_first	layers	pal=ff0000ff|00ff00ff	sym=tirol.xmark.badge,tint=000000ff	palette;primary:ff0000ff@1.000/0.750,-0.0625,0.0625;secondary:00ff00ff@1.000/0.375,0.3125,-0.3125
+multicolor_three_layer	layers	prefer=multicolor	sym=tirol.checkmark.circle.square,tint=0a84ffff	multicolor;tertiary:2e9e4fff@1.000/1.000,0.000,0.000;primary:ffffffff@1.000/0.450,0.000,0.000;secondary:0a84ffff@1.000/0.800,0.000,0.000
+multicolor_fallback_monochrome	layers	prefer=multicolor	sym=tirol.plus.circle,tint=0a84ffff	monochrome;secondary:0a84ffff@1.000/1.000,0.000,0.000;primary:0a84ffff@1.000/0.500,0.000,0.000
+multicolor_unannotated_layer_tint	layers	prefer=multicolor	sym=tirol.xmark.badge,tint=8e8e93ff	multicolor;primary:8e8e93ff@1.000/0.750,-0.0625,0.0625;secondary:d93025ff@1.000/0.375,0.3125,-0.3125
+applied_palette_over_hierarchical_layers	layers	hc=ff2d55ff,pal=ff0000ff|00ff00ff|0000ffff	sym=tirol.checkmark.circle.square,tint=000000ff	palette;tertiary:0000ffff@1.000/1.000,0.000,0.000;primary:ff0000ff@1.000/0.450,0.000,0.000;secondary:00ff00ff@1.000/0.800,0.000,0.000
