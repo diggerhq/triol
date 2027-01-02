@@ -58,3 +58,28 @@ FSPathMakeRef, _LSIsClassicApplicationURL and _LSWaitForRegistrations,
 among others. The code expects /private/var/db/launchservices.db.
 No database access or file association behavior was tested. The same
 host-only restriction applies.
+
+## URL launch and registration
+
+With the file types included, the combined AppKit link first failed on
+LSOpenFromURLSpec in MacWorkspace. To include the launch calls, follow
+the file type setup above and add the pinned logging headers.
+
+```sh
+git -C "$scratch/src/darling" submodule update --init --depth 1 src/external/libtrace
+python3 -IB link/icons.py --open "$scratch/src" "$scratch/work" "$scratch/open"
+```
+
+This mode includes --types. It uses the Darling libtrace headers at
+ab7592a9 and compiles LaunchServices.c, LaunchServices.cpp, LSClassic.c
+and LSOpen.m. The C++ source needs ICU's C++ API and C++17. The five
+additional exports are LSOpenFromURLSpec, _LSOpenFromURLSpecWithInitialEvent,
+LSOpenURLsWithRole, LSOpenApplication and LSRegisterURL. Removing
+LSOpenFromURLSpec from the export list fails the AppKit residual check.
+
+In isolation AppKit 36a0201d retains 5,444 exports with 1,027 flat
+imports. LaunchServices 0ef1e074 has 31 exports and 218 flat imports
+including two weak package hooks. It still needs file manager calls,
+database access and service communication. The host-open helpers remain
+unresolved. No host bridge is built or invoked. These diagnostic images
+must stay outside the guest. No file opening or registration was tested.

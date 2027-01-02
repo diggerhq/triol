@@ -39,7 +39,12 @@ _kUTTypeVolume
 
 
 def run(a):
+    if a.open:
+        a.types = True
     types = TYPES if a.types else []
+    if a.open:
+        types = types + ["_LSOpenApplication", "_LSOpenFromURLSpec", "_LSOpenURLsWithRole",
+                         "_LSRegisterURL", "__LSOpenFromURLSpecWithInitialEvent"]
     baseline = a.base/"AppKit"
     require("AppKit baseline", digest(baseline), BASE)
     pins = measure.load("pins.json")
@@ -56,12 +61,14 @@ def run(a):
     profile["appkit"]["prefix"] = []
     extras = []
     if a.types:
-        for name in ("fmdb", "sqlite"):
+        for name in ["fmdb", "sqlite"] + (["libtrace"] if a.open else []):
             sub = "src/external/" + name
             require(name, output("git", "-C", dar/sub, "rev-parse", "HEAD"),
                     output("git", "-C", dar, "rev-parse", "HEAD:" + sub))
         flags = ["-I" + str(dar/"src/external/fmdb/src"), "-I" + str(dar/"src/external/sqlite")] + flags
         extras = ["constants.c", "LSInfo.m", "UTType.m"]
+    if a.open:
+        extras += ["LaunchServices.c", "LSOpen.m", "LSClassic.c", "LaunchServices.cpp"]
     sources = ["CoreServices/src/CarbonCore/MacMemory.cpp",
                "CoreServices/src/CarbonCore/MacRecordHeap.c",
                "CoreServices/src/LaunchServices/IconsCore.c",
@@ -71,7 +78,10 @@ def run(a):
         obj = a.work/(path.name + ".o")
         args = ["-DDARLING", f"-ffile-prefix-map={a.src}=/tirol-src"]
         if path.suffix == ".cpp":
-            args += ["-isystem", str(dar/"src/external/libcxx/include"), "-std=c++14"]
+            if path.name == "LaunchServices.cpp":
+                args += ["-DU_SHOW_CPLUSPLUS_API=1", "-DU_USING_ICU_NAMESPACE=1"]
+            args += ["-isystem", str(dar/"src/external/libcxx/include"),
+                     "-std=c++17" if path.name == "LaunchServices.cpp" else "-std=c++14"]
         cmd = measure.command(str(a.src), str(a.work), profile, None, "clang",
                               str(path), str(obj), args + flags)
         subprocess.run(cmd, check=True)
@@ -88,6 +98,12 @@ def run(a):
         residual.update(
             LaunchServices="e8087e783adf43658003df806dad4b285500e6116717ffabf70f2eec77b1d900",
             AppKit="cc7241e5db91a9fab17163cdc86e2c70120906ae2b6c9f1b885f16643f3edf0e",
+        )
+
+    if a.open:
+        residual.update(
+            LaunchServices="f3aa3c768efbfdf19be9024bb456d1bcc038957d64a18b8013d36131a8337b62",
+            AppKit="f7b48ffaf96cf840f56e06f520459dc08deff4b9d7c77698598a2effe747a347",
         )
 
     def provider(parent, name, version, names, sources, deps):
@@ -135,6 +151,8 @@ def run(a):
                 "_GetIconRefFromIconFamilyPtr", "_IconRefToIconFamily"}
     if a.types:
         require("MacWorkspace disk image import", "_kUTTypeDiskImage" in calls, True)
+    if a.open:
+        require("MacWorkspace URL launch", "_LSOpenFromURLSpec" in calls, True)
     require("MacWorkspace icon calls", (calls & set.union(*public.values())) - set(types), expected)
     require("AppKit icon calls", requests & set.union(*public.values()), expected | set(types))
     require("AppKit residual", digest(a.work/"AppKit.flat"), residual["AppKit"])
@@ -148,4 +166,5 @@ if __name__ == "__main__":
     for arg in ("src", "base", "work"):
         parser.add_argument(arg, type=lambda p: Path(p).resolve())
     parser.add_argument("--types", action="store_true")
+    parser.add_argument("--open", action="store_true")
     run(parser.parse_args())
