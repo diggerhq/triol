@@ -2,17 +2,22 @@
 # Without a Foundation module this only compiles the isolated object.
 sources=(Entity.swift)
 digest=dbb3eff83bbaf0710f2b2bf3ad159d4a74ad561e2d149b7e8b453a2dbb6cb956
-if [[ ${1:-} == --uuid ]]; then
+mode=${1:-}
+if [[ $mode == --uuid || $mode == --properties ]]; then
     shift
     if (( $# < 4 )); then
-        echo "--uuid requires a combined Foundation module" >&2
+        echo "$mode requires a combined Foundation module" >&2
         exit 2
     fi
     sources+=(UUIDEntity.swift)
     digest=488cf4693771f43fd171339f288d01e9c8a46baa15beca082535436deb5e84ab
+    if [[ $mode == --properties ]]; then
+        sources+=(Properties.swift)
+        digest=e5b4cdd9a733d2a4182e172e5899c65c13bcee7e7a4f7f6cc50578e413903875
+    fi
 fi
 if (( $# != 3 && $# != 4 && $# != 6 )); then
-    echo "usage: $0 [--uuid] CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
+    echo "usage: $0 [--uuid|--properties] CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
     exit 2
 fi
 set -euo pipefail

@@ -109,3 +109,18 @@ Pass `--uuid` before CACHE in the ARM64 command when the supplied Foundation
 module includes UUID. This adds one required witness. Conversion delegates
 to Foundation's UUID initializer and uuidString getter. The uppercase
 canonical spelling is a compatibility assumption pending native comparison.
+
+### Enum display and entity properties
+
+Use `--properties` in place of `--uuid` to include both UUID conversion and
+the enum and property APIs. The Linux UUID check also runs a separate
+property client and checks the combined object against 94 required and
+three weak Ghostty names. It verifies missing AppEnum and setter symbols
+when linking without the new sources.
+
+String, integer and enum property wrappers hold per-instance values. The
+outer optional distinguishes unassigned storage from an assigned nil.
+Reading before assignment and requesting a missing case title currently
+fail a precondition. The tested path sets each property before reading it
+and provides a title for every case. No native fallback behavior or
+automatic intent parameter resolution has been established.

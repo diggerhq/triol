@@ -9,7 +9,7 @@ trap 'rm -rf "$d"' EXIT
 flags=(-frontend -parse-as-library -enable-library-evolution -swift-version 6 -O -emit-module -emit-object)
 swiftc "${flags[@]}" -module-name Foundation "$localization" "$uuid" \
     -emit-module-path "$d/Foundation.swiftmodule" -o "$d/Foundation.o"
-swiftc "${flags[@]}" -module-name AppIntents -I "$d" Entity.swift UUIDEntity.swift \
+swiftc "${flags[@]}" -module-name AppIntents -I "$d" Entity.swift UUIDEntity.swift Properties.swift \
     -emit-module-path "$d/AppIntents.swiftmodule" -o "$d/Entity.o" \
     -emit-loaded-module-trace-path "$d/loaded.json"
 python3 -I tests/module.py "$d/loaded.json" "$d/Foundation.swiftmodule"
@@ -25,3 +25,17 @@ fi
 grep -Fq "$witness" "$d/error"
 swiftc "$d/Client.o" "$d/Entity.o" "$d/Foundation.o" -o "$d/client"
 "$d/client"
+swiftc -parse-as-library -I "$d" -emit-object tests/PropertiesClient.swift -o "$d/PropertiesClient.o"
+swiftc "$d/PropertiesClient.o" "$d/Entity.o" "$d/Foundation.o" -o "$d/properties"
+"$d/properties"
+if swiftc "$d/PropertiesClient.o" "$d/base.o" "$d/Foundation.o" -o "$d/bad" 2>"$d/omission"; then
+    echo "unexpected link without entity properties" >&2
+    exit 1
+fi
+grep -Fq '$s10AppIntents0A4EnumMp' "$d/omission"
+grep -Fq '$s10AppIntents14EntityPropertyC12wrappedValuexvs' "$d/omission"
+llvm-nm -gj --defined-only "$d/Entity.o" | sed 's/^/_/' | sort -u >"$d/names"
+awk -F '\t' '$4 ~ /AppIntents.framework/ && $6 ~ /ghostty/ {print $5}' \
+    ../../../research/v2-demand/matrix.tsv | sort -u >"$d/demand"
+comm -12 "$d/demand" "$d/names" >"$d/matches"
+echo "e5b4cdd9a733d2a4182e172e5899c65c13bcee7e7a4f7f6cc50578e413903875  $d/matches" | sha256sum -c -
