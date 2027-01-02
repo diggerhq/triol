@@ -1,0 +1,2 @@
+{"at":"2027-01-01T16:41:53+00:00","by":"G2","challenge":"664977523fc5b31d7d294438c3ab3671","op":"issue","rung":3,"seed":"6efe53b6821ed667f21cf6c3b19670282525c9b21af90ee0c4c3848b396846db","ticket":"r3-b6e10b4b"}
+{"at":"2027-01-01T16:41:54+00:00","bundle":"r3-b6e10b4b","bundle_sha256":"6512d94f7f80427ae7c5f7bba57d15957a6278be9e1ace1c776ab29ed7f954d0","evaluator":"G2","for_ticket":"r3-b6e10b4b","grade":"pass","note":"Guest challenge only. Native matrix graded separately.","op":"accept","rung":3,"ticket":"r3-b6e10b4b"}
