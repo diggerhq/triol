@@ -8,7 +8,7 @@ from link.ui_draw import check as draw
 from link.ui_draw.check import DYLD
 
 
-def replay(tstart, kernel, out, main, client, pins, files):
+def boot_logs(tstart, kernel, out, main, client, pins, files):
     def boot(slide):
         dest = out / slide
         value = "0x100000000" if slide == "s1" else "0x723400000"
@@ -82,7 +82,14 @@ def replay(tstart, kernel, out, main, client, pins, files):
             s.run(boot, stdout=stream, stderr=s.STDOUT, timeout=40, check=True)
         serial = log.read_text()
         print(slide, serial.splitlines()[-1])
-        draw.require("exit", "C05 K EXIT status=37 " in serial, True)
+        return serial
 
     with ThreadPoolExecutor(2) as pool:
-        list(pool.map(boot, ["s1", "s2"]))
+        return list(pool.map(boot, ["s1", "s2"]))
+
+
+def replay(tstart, kernel, out, main, client, pins, files):
+    logs = boot_logs(tstart, kernel, out, main, client, pins, files)
+    for serial in logs:
+        draw.require("exit", "C05 K EXIT status=37 " in serial, True)
+    return logs
