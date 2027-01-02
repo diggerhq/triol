@@ -48,7 +48,37 @@ FMDB = "/System/Library/PrivateFrameworks/FMDB.framework/Versions/A/FMDB"
 QUEUE = "_OBJC_CLASS_$_FMDatabaseQueue"
 
 
+HOST_OPEN = {"__LSIsHostOpenURL", "__LSOpenFileOnHost", "__LSOpenURLOnHost"}
+
+
+def local_source(path, work):
+    """Route documents, folders and schemes through the registered handlers."""
+    source = path.read_text()
+    if path.name == "LaunchServices.c":
+        require("URL dispatch source", digest(path),
+                "fc8800ce9479365cacabacd4899d58a88aaeab08c686e1f763d4a0f305be1707")
+        # Keep explicit application launches and the common item batching path.
+        for start, end in [
+            ('#include "LSHostOpen.h"', "\n"),
+            ("static Boolean is_folder_without_handler(", "OSStatus LSOpenFromURLSpec("),
+            ("\t\t\telse if (is_folder_without_handler(url))", "\t\t\telse\n"),
+            ("\t\telse if (_LSIsHostOpenURL(url))", "\t\telse\n"),
+        ]:
+            i = source.index(start)
+            source = source[:i] + source[source.index(end, i):]
+    else:
+        require("XDG helper source", digest(path),
+                "9bf4069bc871960dc2ac9f2eb82eb6439197ea2af3f2b1c38e6f1bfdbb6294a4")
+        # Unused helpers still install C++ initializers for two command paths.
+        source = source[:source.index("namespace\n{")] + source[source.index("// in FileManager.cpp"):]
+    target = work/path.name
+    target.write_text(source)
+    return target
+
+
 def run(a):
+    if a.local_handlers:
+        a.fmdb = True
     if a.fmdb:
         a.files = True
     files = ["FileManager.cpp", "Files.cpp"] if a.files else []
@@ -100,6 +130,9 @@ def run(a):
                 args += ["-DU_SHOW_CPLUSPLUS_API=1", "-DU_USING_ICU_NAMESPACE=1"]
             args += ["-isystem", str(dar/"src/external/libcxx/include"),
                      "-std=c++17" if path.name == "LaunchServices.cpp" else "-std=c++14"]
+        if a.local_handlers and path.name in ("LaunchServices.c", "LaunchServices.cpp"):
+            args += ["-iquote", str(path.parent), f"-ffile-prefix-map={a.work}=/tirol-local"]
+            path = local_source(path, a.work)
         cmd = measure.command(str(a.src), str(a.work), profile, None, "clang",
                               str(path), str(obj), args + flags)
         subprocess.run(cmd, check=True)
@@ -137,6 +170,9 @@ def run(a):
             LaunchServices="55d10463376ef922c4eeb95b21cddf788cbd84b9449b30ad2525940d31332ebe",
         )
 
+    if a.local_handlers:
+        residual["LaunchServices"] = "c39be427f1943517987461227025b02be80a1651760afc29b1de667eb96a288c"
+
     def provider(parent, name, version, names, sources, deps):
         install = FMDB if name == "FMDB" else f"/System/Library/Frameworks/{parent}.framework/Versions/A/Frameworks/{name}.framework/Versions/A/{name}"
         api = a.work/(name + ".api")
@@ -148,6 +184,9 @@ def run(a):
         require(name, symbols, set(names))
         paths[install] = a.work/name
         public[install] = symbols
+        if a.local_handlers and name == "LaunchServices":
+            require("host open imports", {n for n, _, _ in imports} & HOST_OPEN, set())
+            require("XDG paths", b"/usr/bin/xdg-" in paths[install].read_bytes(), False)
         require(name + " residual", digest(a.work/(name + ".flat")), residual[name])
         weak = set()
         if a.types and name == "LaunchServices":
@@ -208,4 +247,5 @@ if __name__ == "__main__":
     parser.add_argument("--open", action="store_true")
     parser.add_argument("--files", action="store_true")
     parser.add_argument("--fmdb", action="store_true")
+    parser.add_argument("--local-handlers", action="store_true")
     run(parser.parse_args())

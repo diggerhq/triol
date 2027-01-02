@@ -124,3 +124,27 @@ check. AppKit 79dc7d93 stays byte-identical because it has no direct
 dependency on FMDB. This tests host linking only. It does not exercise
 the database, dispatch queue execution or file associations. Do not load
 any diagnostic image into the guest.
+
+## Registered handlers only
+
+With the same pins as --fmdb, run
+
+```sh
+python3 -IB link/icons.py --local-handlers "$scratch/src" "$scratch/work" "$scratch/local"
+```
+
+Darling's URL dispatcher uses the host desktop for selected schemes and
+folders without a handler. In scratch, this mode removes those branches.
+Explicit application launches keep their existing path. Other URLs and
+folders use the existing registered handler lookup, which retries after
+registration and reports kLSApplicationNotFoundErr for missing handlers.
+The unused XDG helper namespace also goes away to avoid initializing
+two command paths. Both source edits require exact input hashes.
+
+LaunchServices fa69ddce keeps 31 exports and 204 flat imports. Relative to
+--fmdb only the three host helpers and the C++ initializer's ___cxa_atexit
+disappear. Reverting the source edits fails the host import check.
+For a combined link replace LaunchServices.c.o and LaunchServices.cpp.o
+together. AppKit's separate weak MacWorkspace reference remains in this
+isolated probe. This checks ARM64 linkage only. Registration, launchservicesd
+and event delivery have not run here. Keep diagnostic images out of guests.
