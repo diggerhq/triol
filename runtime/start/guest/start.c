@@ -13,7 +13,11 @@ typedef unsigned char u8;
 
 #define H_MAGIC 0x30485354u /* "TSH0" */
 #define S_MAGIC 0x30545354u /* "TST0" */
+#ifdef C05_CPU_INIT
+#define MAX_INIT 80u
+#else
 #define MAX_INIT 64u
+#endif
 #define MAX_IMAGES 160u
 #define MAX_ARGS 256u
 #define MAX_ENV 256u

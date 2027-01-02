@@ -9,7 +9,7 @@ use crate::StartError;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
-use tirol_link_plan::Request;
+use tirol_link_plan::{Request, Store};
 pub use tirol_linker::LinkProfile;
 use tirol_linker::{LoadError, Mapped, Program};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
@@ -327,12 +327,10 @@ fn launch_inner<'a, const P: usize>(
         main_path: req.main,
         interp_path: &ie.path,
     }
-    .encode_with_tlv(&crate::tlv::registrations(
-        &plan,
-        &program,
-        store,
-        verified_aliases.then_some(&request),
-    )?)
+    .encode_with_tlv(
+        &crate::tlv::registrations(&plan, &program, store, verified_aliases.then_some(&request))?,
+        verified_aliases && store.cpu_frames(),
+    )
     .ok_or(StartError::Layout {
         why: "handoff does not fit one page".to_string(),
     })?;
