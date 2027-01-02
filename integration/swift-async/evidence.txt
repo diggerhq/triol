@@ -1,0 +1,15 @@
+Swift version 6.4.2 (swift-6.4.2-RELEASE)
+Target: x86_64-unknown-linux-gnu
+HOST positive: b'start\nchild\ndone\n' 0
+HOST never: TIMEOUT after waiting (killed)
+PASS dylib data and function kinds: {}
+L16 executor.o imports dispatch_async_f only for job submission
+ARM64 strict SPI link against #388 succeeded
+ld64.lld: error: undefined symbol: _dispatch_async_swift_job
+BLOCKED L16-1: Swift 6.4.4 executor overlay removes the SPI call
+pthread 91449acf8bcb7c8c24d420efe76a45dffb4e517317998d3dcc605e84a9193273
+pthread (False, b'', b'', 'T0 EXIT 1 37', [])
+workq (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 workq_stack'])
+drop366 (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'])
+workq (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 workq_stack'])
+BLOCKED before Swift guest launch: L16-1 removes SPI, C06-1 lacks worker stacks

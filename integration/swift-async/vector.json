@@ -1,0 +1,16 @@
+{
+  "v": 0,
+  "boots": 5,
+  "stdout": "start\nchild\ndone\n",
+  "exit": 0,
+  "never": "start\nwaiting\n",
+  "spi": "_dispatch_async_swift_job",
+  "pins": {
+    "358": "39a9b3a4f61f652d35494528bb9a422cb975517c",
+    "270": "20f4d7eaf8ef2b593d9cc6af6fe43fffb41209b3",
+    "268": "4eb5e8557d217ae25e4a6248441b41011fe1c894",
+    "235": "198ffbc1de5a6904f4cc9e3dfd6e46e185133ed9",
+    "370": "af14247fbd2d46cb5a607e5e82373aa1f842da45",
+    "388": "86d99d5887ebddabafa394971c397d4779d06501"
+  }
+}
