@@ -17,7 +17,7 @@ from link.surface import INSTALL as SURFACE
 require = probe.require_equal
 
 
-def build(src, work, sdk, enumerate_devices=False):
+def build(src, work, sdk, enumerate_devices=False, dependencies=False):
     pins = measure.load("pins.json")
     for name, pin in dict(pins["repos"], darling=pins["darling"], objc4=pins["objc4"]).items():
         require(name, output("git", "-C", src/name, "rev-parse", "HEAD"), [pin["rev"]])
@@ -42,16 +42,26 @@ def build(src, work, sdk, enumerate_devices=False):
     ]
     if enumerate_devices:
         clients.append(("metal-enumerate", [METAL, QUARTZ, CG], metal_bindings))
+    if dependencies:
+        clients.append(("metal-dependencies", [METAL, QUARTZ, CG], metal_bindings))
+    loader = {"_dlopen", "_dlsym", "_dlerror", "_dlclose"}
     for name, deps, bindings in clients:
         enumeration = name == "metal-enumerate"
-        source = "metal.m" if enumeration else name + ".m"
+        diagnostic = name == "metal-dependencies"
+        source = "surface.m" if name == "surface" else "metal.m"
         options = ["-DTIROL_ENUMERATE_METAL"] if enumeration else []
+        if diagnostic:
+            options.append("-DTIROL_METAL_DEPENDENCIES")
         obj = work/(name + ".o")
         subprocess.run(measure.command(str(src), str(work), profile, None, "clang",
                                        str(here/source), str(obj), flags + options + headers), check=True)
         undefined = set(output("llvm-nm", "-uj", obj))
         require(name, set(bindings) - undefined, set())
         require(name, "_MTLCopyAllDevices" in undefined, enumeration)
+        require(name, undefined & loader, loader if diagnostic else set())
+        if diagnostic:
+            control = set(output("llvm-nm", "-uj", work/"metal.o"))
+            require("lost Metal control imports", control - undefined, set())
         print(obj, digest(obj))
         if sdk:
             exe = work/name
@@ -64,6 +74,9 @@ def build(src, work, sdk, enumerate_devices=False):
             imports = check(exe, deps)
             require(name, [(i, weak) for n, i, weak in imports if n == "_MTLCopyAllDevices"],
                     [(1, False)] if enumeration else [])
+            if diagnostic:
+                require(name, {n for n, i, weak in imports if deps[i-1] == SYSTEM and not weak}
+                        & loader, loader)
             for ordinal, symbol in enumerate(bindings, 1):
                 require(symbol, (symbol, ordinal, False) in imports, True)
 
@@ -74,6 +87,8 @@ if __name__ == "__main__":
         parser.add_argument(arg, type=lambda p: Path(p).resolve())
     parser.add_argument("--enumerate-devices", action="store_true",
                         help="also build metal-enumerate alongside the original control")
+    parser.add_argument("--dependencies", action="store_true",
+                        help="also build metal-dependencies for an independent loader check")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--sdk", type=lambda p: Path(p).resolve())
     mode.add_argument("--compile-only", action="store_const", dest="sdk", const=None)

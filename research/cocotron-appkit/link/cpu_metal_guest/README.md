@@ -25,6 +25,36 @@ and their dependency closure. Record the hashes after any guest signing,
 stderr or write traps, exit status and first fault PC. Both clients expect
 exit 0. A trap before the first marker needs loader or startup tracing.
 
+## Independent dependency diagnostics
+
+Add `--dependencies` to build `$out/metal-dependencies`. Boot it as the
+main executable in a fresh guest for each slide, using the same closure
+as `$out/metal`. The client retains the Metal probe's strong references
+and load commands. It never calls the device factory or enumerator.
+The object check compares control imports and the strict link checks
+the library list and libSystem loader bindings. No LLVM or Vulkan load
+command is added.
+
+The client reports each absolute path to stderr, opens it with RTLD_LAZY,
+and looks up its C symbol. It reads dlerror immediately after each loader
+operation and prints failures before continuing. It closes each successful
+open. The fixed-closure interpreter only sees images already staged at
+the requested paths.
+
+| Path | Test | Exit contribution |
+| --- | --- | --- |
+| /usr/lib/libLLVM-21.dylib | Call LLVMGetVersion and print the major | 1 open, 2 lookup, 3 wrong major, add 4 for close failure |
+| /usr/lib/libvulkan.1.dylib | Resolve vkGetInstanceProcAddr | 16 open, 32 lookup, add 64 for close failure |
+
+Add both contributions. Exit 0 means both checks succeeded. Exit 17
+means both opens failed. No Vulkan instance, device or GPU work is
+requested. Host controls use real shared libraries, including an LLVM
+version other than 21.
+
+```sh
+python3 -IB link/cpu_metal_guest/test_dependencies.py "$LLVM21" "$LLVM_OTHER" "$VULKAN"
+```
+
 ## Optional device inventory
 
 Add `--enumerate-devices` to either build mode to produce a third client,

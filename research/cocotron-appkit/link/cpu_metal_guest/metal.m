@@ -8,6 +8,11 @@
 
 #define STAGE(code, name) do { failure = code; (void)write(2, name "\n", sizeof(name)); } while (0)
 
+#ifdef TIROL_METAL_DEPENDENCIES
+#include "dependencies.h"
+// Keep the same strong Metal, QuartzCore and CG references without invoking the factory.
+__attribute__((used))
+#endif
 static int probe(void) {
     volatile int failure = 10;
     id<MTLDevice> device = nil;
@@ -100,5 +105,11 @@ static int probe(void) {
 }
 
 int main(void) {
+#ifdef TIROL_METAL_DEPENDENCIES
+    @autoreleasepool {
+        return inspectDependencies("/usr/lib/libLLVM-21.dylib", "/usr/lib/libvulkan.1.dylib");
+    }
+#else
     @autoreleasepool { return probe(); }
+#endif
 }
