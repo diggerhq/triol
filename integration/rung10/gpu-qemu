@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""E07 device adapter. Leave A08 machine/version probes alone."""
+import os
+import sys
+
+args = sys.argv[1:]
+if args not in (["-machine", "help"], ["--version"]):
+    pairs = [i for i in range(len(args)) if args[i:i+2] == ["-device", "ramfb"]]
+    if len(pairs) != 1:
+        sys.exit("expected E07's single ramfb device")
+    i = pairs[0]
+    args[i:i+2] = ["-global", "virtio-mmio.force-legacy=false",
+                   "-device", "virtio-gpu-device,xres=800,yres=600"]
+    print("X02-2 display:", *args[i:i+4], file=sys.stderr, flush=True)
+os.execvp("qemu-system-aarch64", ["qemu-system-aarch64", *args])
