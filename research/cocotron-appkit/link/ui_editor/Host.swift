@@ -71,6 +71,21 @@
         type(.delete)
         type(.space)
         check(session.mount(fixed), "fixed")
+        var commands = ""
+        let bare = TextEditor(text: binding)
+        let move = Text(String("move")).onMoveCommand { _ in commands += "m" }
+        let exit = Text(String("exit")).onExitCommand { commands += "e" }
+        _ = session.mount(TupleView((bare, move, exit)))
+        type(.leftArrow)
+        type(.escape)
+        precondition(commands == "me" && !session.keyDown(.space))
+        value = ""
+        _ = session.mount(first)
+        type(KeyEquivalent("A"), .capsLock)
+        type(KeyEquivalent("b"), [.capsLock, .shift])
+        precondition(value == "Ab")
+        precondition(!session.keyDown(.space, modifiers: [.capsLock, .command]))
+        print("PASS translated Caps Lock input and unscoped commands after an unfocused editor")
         print("PASS live TextEditor, selection, Unicode, external writes, cancellation and focus transfer")
     }
 }

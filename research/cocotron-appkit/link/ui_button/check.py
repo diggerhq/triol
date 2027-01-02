@@ -195,6 +195,7 @@ def check_group(
     external=(),
     keyboard=None,
     editor=None,
+    scroll=None,
 ):
     work = a.work
     work.mkdir()
@@ -233,6 +234,7 @@ def check_group(
         here / "Client.swift",
         *([keyboard / "Commands.swift"] if keyboard else []),
         *([editor / "Consumer.swift"] if editor else []),
+        *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
     )
@@ -251,12 +253,24 @@ def check_group(
         group |= layout.read(keyboard / "imports.txt")
     if editor:
         group |= layout.read(editor / "imports.txt")
+    if scroll:
+        group |= layout.read(scroll / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
         (len(strong), len(group), len(names & strong), len(names & weak)),
         coverage,
     )
+    if scroll:
+        # The independent Swift client also needs the generic metadata accessor.
+        accessor = "_$s7SwiftUI16ScrollViewReaderVMa"
+        require("client-only accessor", accessor in strong | weak, False)
+        require(
+            "reader metadata",
+            accessor in output("llvm-nm", "-uj", work / "Client.o"),
+            True,
+        )
+        names.add(accessor)
     layout.write_names(work / "exports", names)
     ids = [
         prior.CORE,

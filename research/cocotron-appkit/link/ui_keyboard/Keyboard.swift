@@ -65,7 +65,9 @@ public final class KeyboardSession {
         guard !tracking.isTracking else { return false }
         let input = KeyboardShortcut(key, modifiers: modifiers)
         let focused = current
-        let scope = focused ?? scopes.first { $0.focus == nil }
+        let scope = focused ?? scopes.first {
+            $0.focus == nil && (key == .escape ? $0.exit != nil : $0.move != nil)
+        }
         if let focused, focused.handle?(input, tracking) == true {
             pressedFocus = focused.focus
             return true
