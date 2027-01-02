@@ -29,3 +29,15 @@ Ghostty ARM64 slice for 84 direct and two re-exported names. To combine,
 replace only the four recompiled objects listed in AppKit.inputs by
 matching their basenames. The diagnostic images use dynamic lookup and
 must stay on the host. No clipboard data, dialogs or tray icons were tested.
+
+Append `--local-reveal` to the local_panels.py command to rebuild a fifth
+object, MacWorkspace.m. This removes the optional host file manager
+call that still blocks a strict link when LaunchServices lacks the private
+symbol. The file viewer event and the existing attempt to open enclosing
+folders remain. This check does not establish that a viewer exists or a
+folder opens. LaunchServices dependencies need separate verification.
+
+The baseline comparison must lose exactly the three strong desktop
+imports and the weak `__LSOpenFileOnHost` import. All other bindings and
+exports must match. Restore the weak call and declaration to check that
+the comparison rejects them. Keep these artifacts outside the guest.
