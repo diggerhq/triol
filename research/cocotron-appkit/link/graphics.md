@@ -30,3 +30,29 @@ The remaining five are `_CGColorCreateGenericGrayGamma2_2`,
 `_CGSGetActiveSpace` and `_CGSSpaceGetType`. The checker rejects a truncated
 Ghostty slice, a changed AppKit list and removal of a matched required export.
 This measurement establishes neither API behavior nor application startup.
+
+## CPU variant without CGL pixel readback
+
+Reuse the 79 objects above and the original verified Ghostty slice.
+Run in a fresh output directory.
+
+```sh
+python3 -IB link/cpu_graphics.py "$scratch/src" "$scratch/graphics" \
+  "$scratch/work/AppKit.flat" "$thin" "$scratch/cpu" \
+  "$CAIRO_INCLUDE" "$FONTCONFIG_INCLUDE" "$FREETYPE_INCLUDE"
+```
+
+The probe first reproduces the original image. In a scratch copy of the
+pinned CGDirectDisplay.m it makes the optional Linux write tracker
+unavailable. The source's existing zero-count path compares framebuffer
+contents each time. This may cost more CPU. Keeping CGLPixelSurface in
+this control must restore all 1,567 exports and all imports except
+`__elfcalls`.
+
+The final host diagnostic omits CGLPixelSurface.m.o. It loses 12 class,
+metaclass and ivar symbols and drops seven GL calls and the O2Surface
+class import. It retains 325 AppKit matches and 48 of 53 required
+Ghostty names, with 696 flat imports before supplying dependencies.
+CoreGraphics.inputs records the 78 objects in order for a separate
+strict link. This variant cannot provide OpenGL pixel readback. It
+does not change QuartzCore or test framebuffer presentation in a guest.
