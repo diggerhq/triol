@@ -2,9 +2,7 @@
 """Compare strong chained imports with the standalone SwiftUI implementation."""
 import argparse
 import hashlib
-import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -12,6 +10,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3] / "integration/ghostty"))
 import probe
+sys.path.insert(0, str(HERE.parent))
+from swift_interface import prepare
 
 LIB = "/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI"
 PREFIX = ("_$s7SwiftUI5StateV", "_$s7SwiftUI7BindingV")
@@ -45,26 +45,8 @@ def host(work, required):
 
 
 def cross(work, required):
-    # Type-check against the open-source toolchain's interface, without an SDK.
-    # Drop only unsupported availability and x86 Float80 implementation details.
-    paths = json.loads(output("swiftc", "-print-target-info"))["paths"]
-    root = Path(paths["runtimeResourcePath"])
-    interface = root / "linux/Swift.swiftmodule/x86_64-unknown-linux-gnu.swiftinterface"
     target = "arm64-apple-macosx14.0"
-    text = interface.read_text().replace("-target x86_64-unknown-linux-gnu", "-target " + target)
-    text = re.sub(r"(?m)^@backDeployed\(.*\)\n", "", text)
-    for signature, helper in [
-        ("formRemainder(dividingBy other: Swift::Float80)", "_stdlib_remainderl"),
-        ("formSquareRoot()", "_stdlib_squareRootl"),
-    ]:
-        declaration = "public mutating func " + signature
-        pattern = (r"(?m)^  @[^\n]+" + re.escape(declaration) +
-                   r" \{\s+self = " + helper + r"\([^\n]*\)\s+\}")
-        text, count = re.subn(pattern, "  " + declaration, text)
-        probe.require_equal(helper, count, 1)
-    module = work / "Swift.swiftmodule"
-    module.mkdir()
-    (module / "arm64-apple-macos.swiftinterface").write_text(text)
+    prepare(work, target)
     obj = work / "SwiftUI.o"
     subprocess.run(["swiftc", "-frontend", "-O", "-target", target, "-I", work,
                     "-disable-objc-interop", "-disable-implicit-concurrency-module-import",
