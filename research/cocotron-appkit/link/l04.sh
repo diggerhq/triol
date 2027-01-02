@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Host research only. Rebuild the exact libsystem_kernel input used for AppKit.
+# Run from the repository root with the revisions in README.md available.
+set -euo pipefail
+export LC_ALL=C
+w=${1:?fresh absolute path}
+[[ "$w" == /* ]] || { echo "Expected an absolute output path" >&2; exit 2; }
+mkdir -- "$w"
+cp research/cocotron-appkit/link/getcpu.S "$w/"
+b=runtime/libsystem_kernel
+c=runtime/darling-closure
+git archive 44139e0a6bce897bfaefc237fff63ab8b5ab3409 "$b" spec | tar -xC "$w"
+p=f8240ddce06d35a904e6fde3f7a890c116bf2394
+git archive "$p" "$b"/{src/{eventlink,process,public,spawn}.h,facts/wrappers.tsv,owners.tsv} | tar -xC "$w"
+git show "$p:$b/tools/gen.py" >"$w/public.py"
+git archive a700f53444bbc8119159b29feb8238d761bbff73 "$c"/{closure.S,strings.c} | tar -xC "$w"
+git show 4ba397a828f0b255803c00224e4f7de4b8b72c3f:runtime/darling-compat/compat.S >"$w/compat.S"
+cd "$w"
+# Keep the current voucher and reply-port implementations in mach_msg.c.
+sed -i '/^typedef struct .*voucher_callbacks;$/,/^typedef struct .*late_config;$/ { /late_config;$/!d; }' "$b/src/public.h"
+sed -i '/^refuse _mig_put_reply_port,/d' "$c/closure.S"
+# Add only the public wrapper generator to the newer syscall inventory.
+python3 -IB - <<'PY'
+from pathlib import Path
+import runpy
+p=Path('runtime/libsystem_kernel/tools/gen.py')
+s=p.read_text()
+pub=Path('public.py').read_text().split('def public_wrappers',1)[1].split('def main()',1)[0]
+s=s.replace('def main():','import csv\ndef public_wrappers'+pub+'def main():')
+s=s.replace('    names = {}','    _, assembly = public_wrappers(None, bsd)\n    mig_c.append(\'#include "public.h"\')\n    names = {}')
+s=s.replace('("bsd.S", gen_bsd(bsd, mutant))','("bsd.S", gen_bsd(bsd, mutant) + assembly)')
+p.write_text(s)
+runpy.run_path(str(p.resolve().with_name('run.py')))['build'](str(Path('obj').resolve()),None)
+PY
+cc=(clang --target=arm64-apple-macos14)
+"${cc[@]}" -O2 -ffreestanding -fno-builtin -nostdlib -fno-stack-protector -ffixed-x18 -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mno-omit-leaf-frame-pointer -c "$b/src/mach_msg.c" -o obj/mach_msg.c.o
+"${cc[@]}" -c getcpu.S -o obj/getcpu.o
+"${cc[@]}" -D___linux_syscall=_tirol_linux_refusal -c compat.S -o obj/compat.o
+"${cc[@]}" -c "$c/closure.S" -o obj/closure.o
+"${cc[@]}" -ffreestanding -fno-builtin -fno-stack-protector -mno-omit-leaf-frame-pointer -mgeneral-regs-only -ffixed-x18 -O2 -c "$c/strings.c" -o obj/strings.o
+cd obj
+# Match the original object order and exclude private support symbols.
+objs=(bsd.S.o closure.o compat.o errno.S.o getcpu.o mach.S.o mach_msg.c.o mig.c.o mig_unsupported.S.o strings.o proc.c.o)
+llvm-nm -gjU "${objs[@]}" | grep '^_' | grep -Ev '^(_tirol_linux_refusal|_cpy|_l04_errno_main|_l04_reply_port_main|_l04_wall_time)$' | sort -u >exports
+test "$(wc -l <exports)" = 957
+ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports -o full615.dylib "${objs[@]}"
+echo '1a0448fc73aab963e6fda27c733102b5d752b6d35144275ffb600ec7f87694c5  full615.dylib' | sha256sum -c -
