@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import CoreGraphics
 import SwiftUI
-#if !os(macOS)
+#if os(macOS)
+import ColorKit
+#else
 import struct Foundation.CGPoint
 #endif
 
