@@ -251,11 +251,20 @@ static int verify(int initialized) {
   void *(*symbol)(void *, const char *, void *) = fn;
   if (!lookup("__dyld_dlclose", &fn) || !fn) return 112;
   int (*close_image)(void *) = fn;
+  if (lookup("__dyld_dlerror_extra", &fn) || fn ||
+      !lookup("__dyld_dlerror", &fn) || !fn) return 152;
+  const char *(*last_error)(void) = fn;
+  if (last_error()) return 153;
   const char *provider = "/usr/lib/system/libdyld.dylib";
   if (open_image(0, 9, 0) || open_image("/bin/c05prog", 9, 0) ||
       open_image("/alternate/libdyld.dylib", 9, 0) || open_image(provider, 11, 0) ||
       open_image("libdyld.dylib", 9, 0) || open_image("/usr/lib/dyld", 9, 0)) return 113;
+  const char *message = last_error();
+  if (!message || !equal(message, "dlopen: image unavailable or invalid mode") ||
+      last_error()) return 154;
+  if (open_image("/missing.dylib", 1, 0)) return 155;
   void *h = open_image(provider, 9, check);
+  if (last_error()) return 156;
   void *sys = open_image("/usr/lib/libSystem.B.dylib", 2, check);
   if (!h || !sys || h == sys || open_image(provider, 9, check) != h) return 114;
   if (symbol(h, "check", check) != check || symbol(h, "check_data", check) != &check_data ||
@@ -264,6 +273,12 @@ static int verify(int initialized) {
   if (symbol(h, "getpid", 0) || symbol(sys, "check", 0) || symbol(h, "_check", 0) ||
       symbol(h, "chec", 0) || symbol(h, "checks", 0) || symbol(h, "", 0) ||
       symbol(h, 0, 0) || symbol((void *)1, "check", 0) || !close_image((void *)1)) return 116;
+  message = last_error();
+  if (!message || !equal(message, "dlclose: invalid handle") || last_error()) return 157;
+  if (symbol(h, "missing", 0)) return 158;
+  message = last_error();
+  if (!message || !equal(message, "dlsym: symbol unavailable or invalid handle") ||
+      last_error()) return 159;
   if (close_image(h) || symbol(h, "check", 0) != check || close_image(h) ||
       symbol(h, "check", 0) || !close_image(h) || close_image(sys)) return 117;
   if (!lookup("__dyld_process_is_restricted", &fn) || !fn || !((_Bool(*)(void))fn)())
