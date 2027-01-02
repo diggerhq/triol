@@ -1,0 +1,52 @@
+../blend/include/cgblend.h: OK
+../blend/src/cgblend.c: OK
+../blend/tests/grid.c: OK
+x86_64 portable vectors
+PASS Normal 6699350
+PASS Multiply 6699350
+PASS Screen 6699350
+PASS Overlay 6699350
+PASS Darken 6699350
+PASS Lighten 6699350
+PASS ColorDodge 6699350
+PASS ColorBurn 6699350
+PASS SoftLight 6699350
+PASS HardLight 6699350
+PASS Difference 6699350
+PASS Exclusion 6699350
+PASS Hue 6699350
+PASS Saturation 6699350
+PASS Color 6699350
+PASS Luminosity 6699350
+PASS Clear 6699350
+PASS Copy 6699350
+PASS SourceIn 6699350
+PASS SourceOut 6699350
+PASS SourceAtop 6699350
+PASS DestinationOver 6699350
+PASS DestinationIn 6699350
+PASS DestinationOut 6699350
+PASS DestinationAtop 6699350
+PASS XOR 6699350
+PASS PlusDarker 6699350
+PASS PlusLighter 6699350
+FAIL ColorDodge index=71412 src=0,37,0,37 dst=18,182,126,200 alpha=255 cov=255 expected=12c17ed0 span=12c17fd0 pixel=12c17fd0
+mode full_Mpix/s scalar speedup aa128_Mpix/s scalar speedup
+Normal            1947.65   139.73 13.938   237.62   180.66  1.315
+ColorDodge         142.96    84.93  1.683   138.80    91.15  1.523
+ColorBurn          140.61    80.88  1.738   132.97    94.13  1.413
+SoftLight           62.15    26.18  2.374    61.74    29.34  2.105
+Hue                 31.73    22.12  1.434    33.60    25.81  1.302
+Saturation          31.49    23.29  1.352    36.12    26.17  1.380
+Color               53.84    32.67  1.648    52.43    36.02  1.456
+Luminosity          52.91    28.08  1.884    48.67    35.20  1.383
+Clear             9917.55   364.10 27.239  1227.52   358.60  3.423
+Copy               271.62   178.12  1.525   231.75   201.75  1.149
+SourceIn           276.27   180.79  1.528   241.89   210.82  1.147
+SourceOut          275.49   181.12  1.521   239.60   205.60  1.165
+SourceAtop         261.32   151.29  1.727   230.55   173.39  1.330
+DestinationOver    259.25   206.07  1.258   228.78   244.13  0.937
+DestinationIn      282.52   170.45  1.658   238.33   194.44  1.226
+DestinationOut     292.79   173.90  1.684   235.16   200.22  1.175
+DestinationAtop    261.35   158.70  1.647   240.57   177.64  1.354
+XOR                256.18   147.99  1.731   222.94   166.70  1.337

@@ -1,0 +1,70 @@
+{
+  "v": 0,
+  "note": "Q01-2-1. Original optimizations for the Tirol compositor. Grid and benchmark adapted from Q01-2 at 364fc75a.",
+  "records": [
+    {
+      "location": "repo",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer Q01-2-1 worker",
+        "Tirol Q01-2 worker (test workloads)"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, OpenComputer cs_h83nybttsqjvsygp (2027-01-01)",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "source uploaded to GitHub",
+      "notices": [],
+      "object_only": false,
+      "status": "recorded",
+      "lane": "original-support",
+      "classes": [],
+      "sdk_access": "none",
+      "unknowns": [],
+      "id": "q01-2-1-blend-source",
+      "kind": "source",
+      "paths": [
+        "fast.c",
+        "pd.h",
+        "tables.py",
+        "edges.c",
+        "bench.c",
+        "grid.c",
+        "check.sh",
+        "README.md",
+        "PROVENANCE.json"
+      ],
+      "note": "Includes the sibling Tirol cgblend.c read-only. No imported external source or SDK."
+    },
+    {
+      "location": "repo",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer Q01-2-1 worker",
+        "Tirol Q01-2 worker (test workloads)"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, OpenComputer cs_h83nybttsqjvsygp (2027-01-01)",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "source uploaded to GitHub",
+      "notices": [],
+      "object_only": false,
+      "status": "recorded",
+      "lane": "original-support",
+      "classes": [],
+      "sdk_access": "none",
+      "unknowns": [],
+      "id": "q01-2-1-blend-data",
+      "kind": "data",
+      "paths": [
+        "evidence/**",
+        "pin.sha256",
+        "negative.txt"
+      ],
+      "note": "SHA-256 of Q01-2 inputs, first divergent vectors and local check logs. No binaries."
+    }
+  ]
+}

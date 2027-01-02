@@ -1,0 +1,53 @@
+../blend/include/cgblend.h: OK
+../blend/src/cgblend.c: OK
+../blend/tests/grid.c: OK
+aarch64 NEON QEMU user (non-native)
+PASS Normal 6699350
+PASS Multiply 6699350
+PASS Screen 6699350
+PASS Overlay 6699350
+PASS Darken 6699350
+PASS Lighten 6699350
+PASS ColorDodge 6699350
+PASS ColorBurn 6699350
+PASS SoftLight 6699350
+PASS HardLight 6699350
+PASS Difference 6699350
+PASS Exclusion 6699350
+PASS Hue 6699350
+PASS Saturation 6699350
+PASS Color 6699350
+PASS Luminosity 6699350
+PASS Clear 6699350
+PASS Copy 6699350
+PASS SourceIn 6699350
+PASS SourceOut 6699350
+PASS SourceAtop 6699350
+PASS DestinationOver 6699350
+PASS DestinationIn 6699350
+PASS DestinationOut 6699350
+PASS DestinationAtop 6699350
+PASS XOR 6699350
+PASS PlusDarker 6699350
+PASS PlusLighter 6699350
+FAIL ColorDodge index=71412 src=0,37,0,37 dst=18,182,126,200 alpha=255 cov=255 expected=12c17ed0 span=12c17fd0 pixel=12c17fd0
+FAIL Normal index=5311 src=0,1,0,1 dst=0,0,0,0 alpha=255 cov=100 expected=00000000 span=00010001 pixel=00000000
+mode full_Mpix/s scalar speedup aa128_Mpix/s scalar speedup
+Normal             155.61    61.45  2.532    93.15    71.00  1.312
+ColorDodge          52.45    29.75  1.763    47.77    31.67  1.508
+ColorBurn           49.49    30.51  1.622    55.48    33.36  1.663
+SoftLight           15.02     6.05  2.483    23.74     8.38  2.833
+Hue                 10.11     8.74  1.157    10.97     8.63  1.272
+Saturation          10.23     9.12  1.122     9.82     9.85  0.997
+Color               17.11    10.96  1.561    17.69    11.92  1.484
+Luminosity          16.41    11.14  1.473    13.50    12.81  1.054
+Clear             3580.77   155.74 22.992   200.69   130.62  1.536
+Copy               118.34    77.21  1.533    95.29    83.26  1.144
+SourceIn           116.91    77.81  1.502    93.37    86.47  1.080
+SourceOut          130.51    77.35  1.687   103.42    39.48  2.620
+SourceAtop         120.09    68.95  1.742   102.31    77.78  1.315
+DestinationOver    114.34    83.60  1.368   104.16    93.96  1.109
+DestinationIn      119.21    81.53  1.462   102.08    87.89  1.161
+DestinationOut     120.23    81.31  1.479   101.52    88.05  1.153
+DestinationAtop    131.76    70.83  1.860   103.93    78.91  1.317
+XOR                131.18    68.60  1.912   102.62    77.30  1.328
