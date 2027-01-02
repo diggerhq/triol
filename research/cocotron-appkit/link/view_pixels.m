@@ -40,7 +40,8 @@ int main(void) {
         [window orderFront:nil];
         if (![window isVisible]) return 44;
         [window display];
-        [window flushWindow];
+        // Avoid explicitly submitting an undrawn bitmap if layout stopped early.
+        if (drew) [window flushWindow];
         [window orderOut:nil];
         [window release];
     }
