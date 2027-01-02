@@ -46,6 +46,10 @@ static void draw(CALayerHost *host, int row) {
     CGContextRef ctx = CGBitmapContextCreate(pixels, 4, 4, 8, 16, rgb, 0x2002);
     CGColorSpaceRelease(rgb);
     CHECK(ctx);
+    // Native bitmap y=0 starts at memory row 3. Match Cairo's row 0
+    // before applying the independent parent-layer transform below.
+    CGContextTranslateCTM(ctx, 0, 4);
+    CGContextScaleCTM(ctx, 1, -1);
 #endif
     // A parent's sublayer traversal supplies this transform, while a
     // direct renderInContext: starts in the receiver's own coordinates.

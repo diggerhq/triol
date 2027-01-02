@@ -80,5 +80,9 @@ object list, retaining CALayer.m.o and CALayerRender.m.o. Keep the
 existing providers and strict undefined checks. Compare the resulting
 exports against the original and link $OUT/test.o separately as a client
 of that image, CoreGraphics, Foundation, libobjc and libSystem. Its
-target path uses CGBitmapContext. The strict relink, native pixels,
-WebCore link and guest run are unverified here.
+target path uses CGBitmapContext. Native y=0 lands at memory row 3
+on the SDK builder. The native client translates by four and reverses y
+before applying the parent geometry transform so the same pixel oracle
+applies to both backends. The SDK builder reported status 0 on both
+signed layouts with this correction in scratch and the unchanged
+provider. This does not verify remote hosting or a WebCore launch.
