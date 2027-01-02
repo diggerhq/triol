@@ -70,12 +70,18 @@ loader rejected the full export trie at its 32,768-node limit.
 
 WebCore compilation needs the SDK's missing dns_sd.h from
 darling-mDNSResponder a318ce5d4cd0611c2a8d9c7a6c9ca4b9fa38ac19,
-mDNSShared/dns_sd.h. To continue in scratch with that local file, run the following commands.
+mDNSShared/dns_sd.h. The next dangling SDK link is nw/conn_lib.h.
+Use mptcp_client/conn_lib.h from darling-network_cmds
+9a0a90e2021ecdde91986b91f65a236eda158023. Both previously failing
+network sources compiled with these two local headers.
 
 ```sh
 echo "34ea18530a898913651facd162e96dfd50408f795b14a2f811777cf83b97e6ea  $DNS_HEADER" | sha256sum -c -
+echo "b412b46311d78c8fc10bc27d8bdaeacbc45b1b10b84584aa446498ef0ab0339e  $CONN_HEADER" | sha256sum -c -
+mkdir -p "$OUT/zlib/nw"
+cp "$CONN_HEADER" "$OUT/zlib/nw/conn_lib.h"
 cp "$DNS_HEADER" "$OUT/zlib/dns_sd.h"
-ninja -C "$OUT/arm64" -j12 WebCore
+ninja -C "$OUT/arm64" -j8 WebCore
 ```
 
 The narrow include directory keeps SDK C headers behind libc++ wrappers.
