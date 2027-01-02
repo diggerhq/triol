@@ -875,8 +875,11 @@ files received via SCM_RIGHTS with pread and releases the references.
 Finish writing before sending the descriptor. Later writes are invisible.
 The display profile enables F01's display-pools feature. One file may
 use all 4096 blocks (2 MiB). The compositor still caps each snapshot at
-800 × 600 × 4 bytes. Other profiles keep the 512-block store. The 16 MiB allocation arena lasts one boot and never reclaims
-space. Use only short, trusted tests. X01 requests close after the first
+800 × 600 × 4 bytes. Other profiles keep the 512-block store. The display
+arena reuses released storage within a fixed 16 MiB payload. First-fit
+allocation rounds up to 128 bytes and uses a separate 512 KiB run table.
+Fragmentation and exhaustion remain possible. Use only short, trusted tests.
+X01 requests close after the first
 mapped frame. At exit the serial log gives the mapping flag and FNV-1a
 hash of the 800×600 BGRA output.
 
