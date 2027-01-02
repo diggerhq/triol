@@ -1,0 +1,7 @@
+_sandbox_apply
+_sandbox_compile_file
+_sandbox_compile_string
+_sandbox_create_params
+_sandbox_free_params
+_sandbox_free_profile
+_sandbox_set_param
