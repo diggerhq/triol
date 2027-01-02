@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "note": "Guest ApplicationServices accessibility checks in the no-grants profile.",
+  "records": [
+    {
+      "id": "u21-applicationservices-guest-trust",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex via OpenComputer, 2027-01-02",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "No prompt service or guest authorization store."
+      ],
+      "notes": "Original C, scripts and linker declarations. Symbol demand from research/v2-demand/matrix.tsv. ABI and prompt key spelling checked against darlinghq/darling 2e20fd3dfb6c93ffa52a38288c779be77bd256a0 ApplicationServices/HIServices AXUIElement.h and HIServices.c and U21 host declarations 9f44f722. No upstream implementation or SDK files included."
+    }
+  ]
+}
