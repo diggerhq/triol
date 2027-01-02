@@ -1,5 +1,6 @@
 /* Signed raw guest vproc clients. Request lengths include the fixed name
  * and four-byte packed fields. MIG passes the send size out of band. */
+static const char xpc_name[] = "com.apple.coreservices.launchservicesd";
 static const char service_name[] = "com.apple.coreservices.launchservicesd.mach";
 
 static unsigned service_call(unsigned dest, unsigned reply, unsigned id,
@@ -8,7 +9,7 @@ static unsigned service_call(unsigned dest, unsigned reply, unsigned id,
   for (unsigned i = 0; name[i] && i < 127; ++i) ((char *)(m + 8))[i] = name[i];
   if (id == 404) {
     m[41] = 0xabcdef; /* ignored unless SPECIFIC_INSTANCE is requested */
-    m[45] = 0x88; /* privileged server and strict lookup */
+    m[45] = name == xpc_name ? 0 : 0x88; /* privileged server and strict lookup */
   }
   unsigned kr = transfer(m,id == 402 ? 3 : 0x03000003,id == 402 ? 168 : 188,capacity,reply);
   if (kr) return kr;
@@ -27,8 +28,15 @@ static unsigned service_call(unsigned dest, unsigned reply, unsigned id,
   return 0;
 }
 
-static int service_child(void) {
+static int service_child(int dual) {
   unsigned bp = bootstrap(), reply = mach(-26,0,0), rx = 0;
+  unsigned xpc = 0;
+  if (dual) {
+    // launchservicesd resumes the named XPC listener first.
+    unsigned kr = service_call(bp,reply,402,xpc_name,72,&xpc);
+    if (kr == 1102) return 64;
+    if (kr || !xpc || service_call(bp,reply,402,xpc_name,72,&xpc) != 1103) return 65;
+  }
   if (!bp || !reply || service_call(bp,reply,402,"missing",72,&rx) != 1102 ||
       service_call(bp,reply,402,service_name,71,&rx) != 0x10004004 ||
       service_call(bp,reply,402,service_name,72,&rx) || !rx ||
@@ -36,11 +44,19 @@ static int service_child(void) {
   unsigned live = 0;
   if (service_call(bp,reply,404,service_name,108,&live) || live != rx ||
       mach(-18,mach(-28,0,0),live)) return 63;
+  if (dual) {
+    // createLoopback looks up the unsuffixed name with flags zero.
+    // Use a raw descriptor to verify routing, without emulating XPC.
+    unsigned loop = 0;
+    if (xpc == rx || service_call(bp,reply,404,xpc_name,108,&loop) || loop != xpc ||
+        send_right(loop,184,rx,20) || take_right(xpc,184,0,current_pid(),3) != rx ||
+        mach(-18,mach(-28,0,0),rx) || mach(-18,mach(-28,0,0),loop)) return 66;
+  }
   unsigned dest = take_right(rx,181,0,file_call(39,0,0,0,0),1);
   return dest && !send_right(dest,182,rx,20) ? 37 : 53;
 }
 
-static int registry_probe(void) {
+static int registry_probe(int dual) {
   unsigned bp = bootstrap(), reply = mach(-26,0,0), rx = mach(-26,0,0), endpoint = 0;
   if (!bp || !reply || !rx) return 54;
   // The very first lookup must work, even before the listener runs.
@@ -56,12 +72,13 @@ static int registry_probe(void) {
   long parent = current_pid(), child = file_call(2,0,0,0,0);
   if (child < 0) return 59;
   if (current_pid() != parent) {
-    const char *args[] = {"listener","L",0};
+    const char *args[] = {"listener",dual ? "Y" : "L",0};
     file_call(59,(u64)"/bin/c05prog",(u64)args,(u64)(args+2),0);
     return 60;
   }
   unsigned status = 0;
   if (file_call(7,child,(u64)&status,0,0) != child || status != 37*256) return status ? status>>8 : 61;
+  if (dual && service_call(bp,reply,404,xpc_name,108,&scratch) != 1102) return 67;
   if (take_right(rx,182,0,child,3) != ~0u ||
       send_right(endpoint,183,rx,20) != 0x10000003 ||
       service_call(bp,reply,404,service_name,108,&scratch) != 1102 ||
