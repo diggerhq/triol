@@ -1,0 +1,26 @@
+# name	points	(regular control size; hypotheses, no Mac capture yet)
+push_height	21
+push_pad	14
+push_min_width	32
+check_height	16
+check_box	14
+check_gap	6
+label_height	16
+label_pad	2
+field_height	21
+field_pad	2
+slider_height	21
+slider_knob	21
+slider_track	4
+popup_height	20
+popup_pad	10
+popup_arrows	22
+menu_item	22
+segment_height	22
+segment_pad	10
+stepper_width	15
+stepper_height	22
+bar_height	20
+spinner_size	32
+box_title	16
+box_margin	5

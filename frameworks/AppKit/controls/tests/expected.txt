@@ -1,0 +1,147 @@
+frame NSButton 20 280 42 21
+frame NSButton 120 280 56 21
+frame NSButton 20 250 48 16
+frame NSButton 20 220 48 16
+frame NSButton 100 220 55 16
+frame NSButton 200 280 56 21
+frame NSTextField 20 190 39 16
+frame NSTextField 80 188 120 21
+frame NSSlider 20 150 221 21
+frame NSPopUpButton 20 110 67 20
+frame NSSegmentedControl 20 70 137 22
+frame NSStepper 250 60 15 22
+frame NSImageView 300 100 32 32
+frame NSProgressIndicator 20 30 200 20
+frame NSProgressIndicator 300 20 32 32
+frame NSBox 260 150 200 110
+frame NSButton 10 10 42 21
+down 30 290
+  up 30 290
+action push: tag=1 state=0
+down 30 290
+  drag 30 330
+  up 30 330
+down 30 290
+  drag 30 330
+  drag 35 291
+  up 35 291
+action push: tag=1 state=0
+down 130 290
+up 130 290
+down 210 290
+  up 210 290
+action push: tag=13 state=1
+down 25 255
+  up 25 255
+action check: tag=2 state=-1
+down 25 255
+  up 25 255
+action check: tag=2 state=1
+down 25 255
+  up 25 255
+action check: tag=2 state=0
+down 25 225
+  up 25 225
+action radio: tag=3 state=1
+down 105 225
+  up 105 225
+action radio: tag=4 state=1
+down 25 195
+  up 25 195
+down 90 195
+  up 90 195
+key d
+key DEL
+key xy
+key RET
+action field: tag=6 string=abcxy
+down 30 160
+action slider: tag=7 value=0
+  drag 130 160
+action slider: tag=7 value=49.75
+  up 130 160
+action slider: tag=7 value=49.75
+down 30 120
+  drag 30 75
+  up 30 75
+action popup: tag=8 index=2 title=Blue
+down 30 120
+  up 30 120
+  down 30 160
+  up 30 160
+action popup: tag=8 index=0 title=Red
+down 30 120
+  up 30 120
+  down 300 300
+  up 300 300
+down 80 75
+  up 80 75
+action segment: tag=9 segment=1
+down 110 75
+  drag 30 75
+  up 30 75
+action segment: tag=9 segment=0
+down 255 78
+action stepper: tag=10 value=1
+  up 255 78
+down 255 78
+action stepper: tag=10 value=2
+  up 255 78
+down 255 78
+action stepper: tag=10 value=3
+  up 255 78
+down 255 78
+action stepper: tag=10 value=0
+  up 255 78
+down 255 63
+action stepper: tag=10 value=3
+  up 255 63
+down 310 110
+window mouseDown
+up 310 110
+down 50 40
+window mouseDown
+up 50 40
+down 280 170
+  up 280 170
+action chainAction: tag=14 target=window
+  draw NSButton bezel 0 0 42 21 face
+  draw NSButton text 0 0 42 21 ink OK
+  draw NSButton bezel 0 0 56 21 face
+  draw NSButton text 0 0 56 21 dim Stop
+  draw NSButton bezel 0 1 14 14 face
+  draw NSButton text 20 0 28 16 ink Wrap
+  draw NSButton bezel 0 1 14 14 face
+  draw NSButton text 20 0 28 16 ink Left
+  draw NSButton bezel 0 1 14 14 accent
+  draw NSButton dot 0 1 14 14 face
+  draw NSButton text 20 0 35 16 ink Right
+  draw NSButton bezel 0 0 56 21 accent
+  draw NSButton text 0 0 56 21 ink Bold
+  draw NSTextField text 0 0 39 16 ink Name:
+  draw NSTextField fill 0 0 120 21 field
+  draw NSTextField stroke 0 0 120 21 accent
+  draw NSTextField text 0 0 120 21 ink abcxy
+  draw NSSlider fill 10.5 8.5 200 4 track
+  draw NSSlider fill 10.5 8.5 99.5 4 accent
+  draw NSSlider knob 99.5 0 21 21 face
+  draw NSPopUpButton bezel 0 0 67 20 face
+  draw NSPopUpButton text 5 0 45 20 ink Red
+  draw NSPopUpButton arrows 45 0 22 20 ink
+  draw NSSegmentedControl bezel 0 0 41 22 accent
+  draw NSSegmentedControl text 0 0 41 22 ink One
+  draw NSSegmentedControl bezel 41 0 41 22 face
+  draw NSSegmentedControl text 41 0 41 22 ink Two
+  draw NSSegmentedControl bezel 82 0 55 22 face
+  draw NSSegmentedControl text 82 0 55 22 ink Three
+  draw NSStepper bezel 0 11 15 11 face
+  draw NSStepper bezel 0 0 15 11 face
+  draw NSStepper arrows 0 0 15 22 ink
+  draw NSImageView image 0 0 32 32 ink
+  draw NSProgressIndicator fill 0 0 200 20 track
+  draw NSProgressIndicator fill 0 0 80 20 accent
+  draw NSProgressIndicator knob 0 0 32 32 accent
+  draw NSBox stroke 0 0 200 94 track
+  draw NSBox text 0 94 200 16 ink Options
+  draw NSButton bezel 0 0 42 21 face
+  draw NSButton text 0 0 42 21 ink Go

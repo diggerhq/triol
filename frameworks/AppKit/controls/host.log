@@ -1,0 +1,7 @@
+# podman run --rm -v $PWD:/s -w /s debian:trixie-slim+clang+libobjc4 sh frameworks/AppKit/controls/check.sh
+# commit b25ba2d, 2027-01-01T11:13:12Z, clang 19.1.7, libobjc4 14.2.0-19
+T0 UNSUPPORTED 0 appkit_event
+T0 UNSUPPORTED 0 u03_tracking_eof
+T0 UNSUPPORTED 0 u03_tracking_event
+PASS U03 host replay; caught action-on-mouse-down mutant
+exit 0
