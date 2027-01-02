@@ -33,19 +33,24 @@ static long changes(long fd, void *in, u64 count, void *out, u64 capacity, u64 f
 }
 
 static int events_probe(void) {
-  struct event_qos add = {.ident=1, .filter=-10, .flags=0x21, .tag=0x123456789UL};
+  struct event_qos add = {.ident=1, .filter=-10, .flags=0x21, .tag=(u64)-8};
   struct event_qos trigger = {.ident=1, .filter=-10, .fflags=0x01000000};
-  struct event_qos bad = {.filter=-14, .flags=0x185, .qos=0x02000000, .tag=123, .fflags=0xf0000037};
+  struct event_qos bad = {.filter=-14, .flags=0x185, .qos=0x02000000, .tag=0x120109310UL, .fflags=0xf0000037};
   struct event_qos out[16];
+  // Signed listener traps 142 and 156. USER remains armed across the
+  // error-only MEMORYSTATUS request, whose udata must return intact.
+  if (changes(3,&add,1,0,0,0) || changes(3,&bad,1,out,16,3) != 1 ||
+      out[0].filter != -14 || out[0].ident || out[0].tag != bad.tag ||
+      out[0].flags != 0x4000 || out[0].data != 45) return 162;
   u64 avail = sizeof out;
   if (qos_call(3,0,0,0,0,(u64)out,1,0) != -14 ||
       qos_call(3,0,0,0,0,(u64)out,(u64)&avail,0) || avail != sizeof out) return 161;
-  if (changes(3,&add,1,0,0,0) || changes(4,&trigger,1,out,16,3)) return 148;
+  if (changes(4,&trigger,1,out,16,3)) return 148;
   if (changes(3,0,0,out,16,1) != 1 || out[0].ident != 1 ||
       out[0].tag != add.tag || out[0].filter != -10 ||
       changes(4,0,0,out,16,1)) return 149;
   if (changes(3,&bad,1,out,16,3) != 1 || out[0].flags != 0x4000 ||
-      out[0].tag != 123 || out[0].data != 45 || changes(3,&bad,1,0,0,0) != -45) return 150;
+      out[0].tag != bad.tag || out[0].data != 45 || changes(3,&bad,1,0,0,0) != -45) return 150;
   if (changes(-1,0,0,0,0,0) != -9 || changes(1,0,0,0,0,0) != -9 ||
       changes(3,(void*)1,1,0,0,0) != -14 || changes(3,&bad,1,(void*)1,1,3) != -14 ||
       changes(3,0,0,out,65,1) != -22 || changes(3,0,0,out,1,0) != -35) return 151;
@@ -82,7 +87,7 @@ static int kqueue_probe(void) {
       file_call(6,3,0,0,0) != -9 || new_queue() != 3) return 142;
   struct event_qos out;
   if (changes(3,0,0,&out,1,1) || changes(4,0,0,&out,1,1) != 1 ||
-      out.tag != 0x123456789UL) return 155;
+      out.tag != (u64)-8) return 155;
   for (int i=5; i<=10; ++i) if (new_queue() != i) return 143;
   if (new_queue() != -24 || file_call(90,1,4,0,0) != 4 ||
       new_queue() != 11 || new_queue() != -24) return 144;
