@@ -21,8 +21,12 @@ def check(
     count,
     main,
     main_source,
-    sources,
+    sources=None,
+    build=None,
+    client_flags=(),
     objc_imports=None,
+    extra_deps=None,
+    c_flags=(),
 ):
     cache, runtime, src, sdk, layout, tstart, kernel, out, thin = (
         Path(p).resolve() for p in paths
@@ -94,17 +98,32 @@ def check(
         headers,
         "-Xcc",
         "-fno-implicit-module-maps",
-        "-Xcc",
-        f"-fmodule-map-file={source}/module.modulemap",
     ]
-    inputs = sources(out)
-    for mode, path in [
-        ("-emit-module", f"{module}.swiftmodule"),
-        ("-emit-object", "Overlay.o"),
-    ]:
-        run(*flags, "-module-name", module, mode, *inputs, "-o", path)
+    module_map = source / "module.modulemap"
+    if module_map.exists():
+        flags.extend(["-Xcc", f"-fmodule-map-file={module_map}"])
+    clang = [
+        cache / "tc/usr/bin/clang",
+        "-target",
+        draw.TARGET,
+        "-isysroot",
+        headers,
+        "-O2",
+    ]
+    if build:
+        objects = build(out, run, flags, clang)
+    else:
+        inputs = sources(out)
+        for mode, path in [
+            ("-emit-module", f"{module}.swiftmodule"),
+            ("-emit-object", "Overlay.o"),
+        ]:
+            run(*flags, "-module-name", module, mode, *inputs, "-o", path)
+        objects = ["Overlay.o"]
     provider = out / Path(name).name
     deps = [OBJC, draw.CORE, SYSTEM] if objc_imports else [draw.CORE, OBJC, SYSTEM]
+    extra_deps = extra_deps or {}
+    deps = [*extra_deps, *deps]
     libs = [files[n] for n in deps]
     run(
         *ld,
@@ -115,13 +134,14 @@ def check(
         "1",
         "-install_name",
         name,
-        "Overlay.o",
+        *objects,
         *libs,
         "-o",
         provider,
     )
     run(
         *flags,
+        *client_flags,
         "-module-name",
         "Probe",
         "-I",
@@ -132,12 +152,8 @@ def check(
         "Probe.o",
     )
     run(
-        cache / "tc/usr/bin/clang",
-        "-target",
-        draw.TARGET,
-        "-isysroot",
-        headers,
-        "-O2",
+        *clang,
+        *c_flags,
         "-c",
         source / main_source,
         "-o",
@@ -163,8 +179,14 @@ def check(
         first = {n for n, o, w in bindings if o == 1}
         if path == provider:
             require("identity", info["id"], name)
+            for index, (owner, expected) in enumerate(extra_deps.items(), 1):
+                require(owner, {n for n, o, w in bindings if o == index}, expected)
             if objc_imports:
-                require("libobjc", first, objc_imports)
+                require(
+                    "libobjc",
+                    {n for n, o, w in bindings if loads[o - 1] == OBJC},
+                    objc_imports,
+                )
         else:
             require("client", first, demand)
     failure = s.run(

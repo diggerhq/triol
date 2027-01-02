@@ -45,6 +45,8 @@ def main():
     dispatch = "/usr/lib/swift/libswiftDispatch.dylib"
     objc = "/usr/lib/swift/libswiftObjectiveC.dylib"
     system = "/usr/lib/swift/libswiftSystem.dylib"
+    regex = "/usr/lib/swift/libswift_StringProcessing.dylib"
+    logger = "/usr/lib/swift/libswiftos.dylib"
     additions = [
         (
             darwin,
@@ -64,12 +66,22 @@ def main():
         (
             system,
             "27201752f6c287f43d721d713c81b34eaa700a4807a61b55c757fc4022e613ed",
-            "/usr/lib/swift/libswift_StringProcessing.dylib",
+            regex,
+        ),
+        (
+            regex,
+            "74baf3d432b0cd8a0aa73ce388e746e6d52fca8d430e93e11af618316464917e",
+            logger,
+        ),
+        (
+            logger,
+            "a2d66b0d66ba432c479a9dfe43c71f541ea58ef1afb7e3ee2bc71563def8953c",
+            "/usr/lib/swift/libswiftAppKit.dylib",
         ),
     ]
     if len(extra_images) > len(additions):
         raise ValueError(
-            "expected optional Darwin, Dispatch, ObjectiveC, System in order"
+            "expected optional Darwin, Dispatch, ObjectiveC, System, _StringProcessing, os in order"
         )
     cases = [({UN, CF}, UN), ({CF}, CF), (set(), darwin)]
     extra = {}
