@@ -142,6 +142,10 @@ extension Optional: View where Wrapped: View {
 
 public final class ImageRenderer<Content: View> {
     public var content: Content
+    private var fonts = FontFiles()
+    @_spi(Tirol) public func fontFiles(regular: String, bold: String) {
+        fonts = FontFiles(regular: regular, bold: bold)
+    }
     public init(content: Content) { self.content = content }
 
     #if os(macOS)
@@ -159,7 +163,10 @@ public final class ImageRenderer<Content: View> {
         let output = Content._makeView(view: .init(content), inputs: .init(environment: environment))
         var lines: [ImagePlane] = []
         guard let fit = LayoutResult.fit(output.node, width: width, height: height, text: { runs,_,_ in
-            guard let line = text?(runs) else { return nil }
+            let measured: ImagePlane?
+            if let text { measured = text(runs) }
+            else { measured = fonts.render(runs, in: environment.colorScheme) }
+            guard let line = measured else { return nil }
             lines.append(line)
             return (Double(line.width),Double(line.height))
         }),

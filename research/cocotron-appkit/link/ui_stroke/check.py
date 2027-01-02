@@ -67,7 +67,19 @@ def build(a):
     print("PASS 10 new strong, 448 strong and 4 weak total, 206 strong remaining")
 
 
-def native(a, extra, prepare=prepare, additional=None):
+def raster_source():
+    raster = Path(os.environ["UI_PAINT"]).resolve()
+    for name, sha in {
+        "module.modulemap": "94c6e619d414c3831f2eb1366ed4774368463753faecd4585178d033fe53f1ae",
+        "canvas.h": "ab9fbac9f8ab446c0acdd700c887a76d4d3f83b7aa789ca84f4f231c6139b7f0",
+        "raster.h": "ce77b7db14e74e3cb6d99ac4cd97ffc06f55b59104f1e62f6a821229a3473363",
+        "raster.c": "acf59c38d1cad14a9614bc7658b8936860498fda448545dbb64450136b54c4df",
+    }.items():
+        require(name, button.digest(raster / name), sha)
+    return raster
+
+
+def native(a, extra, prepare=prepare, additional=None, link_raster=False):
     old_client = a.work / "FillClient.swift"
     old_client.write_bytes((shapes.HERE / "Client.swift").read_bytes())
     baseline = shapes.HERE / "Raster.swift"
@@ -79,14 +91,7 @@ def native(a, extra, prepare=prepare, additional=None):
     controls = a.work / "Raster.swift"
     controls.write_bytes(baseline.read_bytes())
     subprocess.run(["patch", "-F0", controls, HERE / "raster.patch"], check=True)
-    raster = Path(os.environ["UI_PAINT"]).resolve()
-    for name, sha in {
-        "module.modulemap": "94c6e619d414c3831f2eb1366ed4774368463753faecd4585178d033fe53f1ae",
-        "canvas.h": "ab9fbac9f8ab446c0acdd700c887a76d4d3f83b7aa789ca84f4f231c6139b7f0",
-        "raster.h": "ce77b7db14e74e3cb6d99ac4cd97ffc06f55b59104f1e62f6a821229a3473363",
-        "raster.c": "acf59c38d1cad14a9614bc7658b8936860498fda448545dbb64450136b54c4df",
-    }.items():
-        require(name, button.digest(raster / name), sha)
+    raster = raster_source()
     obj = a.work / "raster.o"
     subprocess.run(
         [
@@ -133,6 +138,19 @@ def native(a, extra, prepare=prepare, additional=None):
             ),
         ],
         prepare,
+        library_flags=[
+            obj,
+            "-L",
+            lib,
+            "-lfreetype",
+            "-Xlinker",
+            "-rpath",
+            "-Xlinker",
+            lib,
+        ]
+        if link_raster
+        else [],
+        module_flags=["-I", raster] if link_raster else [],
     )
 
 
