@@ -1,0 +1,65 @@
+# U12 host check log, 2027-01-01T11:18:45Z, Linux x86_64, cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Python 3.12.3
+## plain
+64e189a35d73d6c1b0a990badb2db951d36845b9508eb9b0fca81fd89b91f11f  Assets.car
+742d04b3513ada0d2d870046e09dd0d03ec10ca8ec1cb4cf30e9b852ce7640bd  bad-comment.strings
+6dc4f2017f54a90de494bde42c3d0bed24db9c076e129360c0fc9e6ee3857e95  bad-odd.strings
+39a60e6ddf914ecb6fac28f176c89d8f6c725272e0d77cb07b76c9e9d2dfa776  bad-quote.strings
+ef9080591c19bba6cf3e34395b67598838e89f1bb54c89720890db7a6971d5f8  bad-root.strings
+49f47b6419c280a47402dd25be372e557df524757c5938c3bc6766d0d3bde28c  bad-semicolon.strings
+9b4ecfa5266742749a7343a477603113e1a895568fab13776b12c778baff36d5  binary.strings
+a966097764fd05c88bfcf68e6384fb2f594a451edd0d7f41d4887f2deb9824de  text-utf16.strings
+06045a0a9aeb9490083c2cab18e179c428d1c0d368cb2ba8aaf3488fc38f68ea  text-utf8.strings
+ab86959e2820a7aa342cf641f455d494ca1ea9355b2d12d23d36384ba8e9c85c  xml.strings
+5a9df02fcdba4f91ac97ddfbbc210fdee100c05ce5249de3024a3b6b0925f19b  Localizable.stringsdict
+a61ea8a16e4a4b45b09b84ddb4f50b0f10730136093623eb58739ceb67b10e0d  vectors.json
+catalog: 7 facets, 16 renditions, dark id 1
+positive catalog vectors: 25, mismatches 0
+negative control appearance-blind lookup: 8 mismatches (caught=yes)
+negative control one wrong pixel byte: 8 mismatches (caught=yes)
+damage: 6521 truncations rejected; 6521 byte flips -> 880 open errors, 5641 opened and looked up
+cycle.car rejected: corrupt
+badblock.car rejected: corrupt
+strings text-utf16.strings: 7 entries, mismatches 0
+strings text-utf8.strings: 7 entries, mismatches 0
+strings binary.strings: 7 entries, mismatches 0
+strings xml.strings: 7 entries, mismatches 0
+strings bad-semicolon.strings rejected: corrupt
+strings bad-quote.strings rejected: corrupt
+strings bad-comment.strings rejected: corrupt
+strings bad-root.strings rejected: corrupt
+strings bad-odd.strings rejected: corrupt
+plural vectors: 17, mismatches 0
+CLDR category vectors: 30, mismatches 0
+U12 host: PASS
+## ASan+UBSan
+64e189a35d73d6c1b0a990badb2db951d36845b9508eb9b0fca81fd89b91f11f  Assets.car
+742d04b3513ada0d2d870046e09dd0d03ec10ca8ec1cb4cf30e9b852ce7640bd  bad-comment.strings
+6dc4f2017f54a90de494bde42c3d0bed24db9c076e129360c0fc9e6ee3857e95  bad-odd.strings
+39a60e6ddf914ecb6fac28f176c89d8f6c725272e0d77cb07b76c9e9d2dfa776  bad-quote.strings
+ef9080591c19bba6cf3e34395b67598838e89f1bb54c89720890db7a6971d5f8  bad-root.strings
+49f47b6419c280a47402dd25be372e557df524757c5938c3bc6766d0d3bde28c  bad-semicolon.strings
+9b4ecfa5266742749a7343a477603113e1a895568fab13776b12c778baff36d5  binary.strings
+a966097764fd05c88bfcf68e6384fb2f594a451edd0d7f41d4887f2deb9824de  text-utf16.strings
+06045a0a9aeb9490083c2cab18e179c428d1c0d368cb2ba8aaf3488fc38f68ea  text-utf8.strings
+ab86959e2820a7aa342cf641f455d494ca1ea9355b2d12d23d36384ba8e9c85c  xml.strings
+5a9df02fcdba4f91ac97ddfbbc210fdee100c05ce5249de3024a3b6b0925f19b  Localizable.stringsdict
+a61ea8a16e4a4b45b09b84ddb4f50b0f10730136093623eb58739ceb67b10e0d  vectors.json
+catalog: 7 facets, 16 renditions, dark id 1
+positive catalog vectors: 25, mismatches 0
+negative control appearance-blind lookup: 8 mismatches (caught=yes)
+negative control one wrong pixel byte: 8 mismatches (caught=yes)
+damage: 6521 truncations rejected; 6521 byte flips -> 880 open errors, 5641 opened and looked up
+cycle.car rejected: corrupt
+badblock.car rejected: corrupt
+strings text-utf16.strings: 7 entries, mismatches 0
+strings text-utf8.strings: 7 entries, mismatches 0
+strings binary.strings: 7 entries, mismatches 0
+strings xml.strings: 7 entries, mismatches 0
+strings bad-semicolon.strings rejected: corrupt
+strings bad-quote.strings rejected: corrupt
+strings bad-comment.strings rejected: corrupt
+strings bad-root.strings rejected: corrupt
+strings bad-odd.strings rejected: corrupt
+plural vectors: 17, mismatches 0
+CLDR category vectors: 30, mismatches 0
+U12 host: PASS

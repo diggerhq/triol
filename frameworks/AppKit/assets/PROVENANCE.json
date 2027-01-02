@@ -1,0 +1,29 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u12-assets",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U12 worker"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5) via OpenComputer session cs_vcq62f65dd9g8vgh, U12, 2027-01-01; vectors.json written by tests/mkcar.py",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": [
+      "BOM/CAR layout (block index, vars, tree paths, CARHEADER, KEYFORMAT, FACETKEYS, APPEARANCEKEYS, CSI header, COLR, CELM, TLV 1007) and the rendition attribute and compression numbering are from public descriptions recalled by the model (Timac's 2018 write-up on the .car format; BSD/MIT-licensed readers such as AssetCatalogTinkerer), not re-read or pinned in this session. No code was read or copied. Each fact is provisional until checked against Mac-built catalogs.",
+      "Appearance ids, high-contrast/vibrant fallback, idiom/gamut/scale ranking order and the stringsdict zero rule are hypotheses pending reference captures.",
+      "Plural rules are CLDR 44 cardinal rules (Unicode License v3 data) restated as code for integer operands only."
+    ],
+    "notes": "Original C11 and Python. Test catalogs and string tables are synthetic, generated at test time from original pixel and colour values into a temp directory; no Apple-compiled Assets.car, SDK material, headers or artwork. Links Tirol N05 2703cb638802eeaeed6fe7cdbc12ae3ed106b0a6 (plist and JSON decoders). tests/appearance_stub.h stands in for U10."
+  }]
+}

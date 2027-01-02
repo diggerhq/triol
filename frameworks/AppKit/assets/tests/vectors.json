@@ -1,0 +1,680 @@
+{
+ "car_bad": [
+  "cycle.car",
+  "badblock.car"
+ ],
+ "catalog": [
+  {
+   "appearance": null,
+   "appearance_id": 0,
+   "bgra": "0b03079d100307aa150307b70b1407a4101408b1151409be",
+   "gamut": 0,
+   "height": 2,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Badge",
+   "rendition": "badge-light-1x.png",
+   "rscale": 1,
+   "scale": 1,
+   "status": "ok",
+   "width": 3
+  },
+  {
+   "appearance": "NSAppearanceNameAqua",
+   "appearance_id": 0,
+   "bgra": "16060eba1b060ec720060ed425060ee12a060eee2f060efb16170ec11b170fce201710db251711e82a1712f52f17138216280ec81b2810d5202812e2252814ef2a2816fc2f28188916390ecf1b3911dc203914e9253917f62a391a832f391d90",
+   "gamut": 0,
+   "height": 4,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Badge",
+   "rendition": "badge-light-2x.png",
+   "rscale": 2,
+   "scale": 2,
+   "status": "ok",
+   "width": 6
+  },
+  {
+   "appearance": "NSAppearanceNameDarkAqua",
+   "appearance_id": 1,
+   "bgra": "210915d7260915e42b0915f1211a15de261a16eb2b1a17f8",
+   "gamut": 0,
+   "height": 2,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Badge",
+   "rendition": "badge-dark-1x.png",
+   "rscale": 1,
+   "scale": 1,
+   "status": "ok",
+   "width": 3
+  },
+  {
+   "appearance": "NSAppearanceNameDarkAqua",
+   "appearance_id": 1,
+   "bgra": "2c0c1cf4310c1c81360c1c8e3b0c1c9b400c1ca8450c1cb52c1d1cfb311d1d88361d1e953b1d1fa2401d20af451d21bc2c2e1c82312e1e8f362e209c3b2e22a9402e24b6452e26c32c3f1c89313f1f96363f22a33b3f25b0403f28bd453f2bca",
+   "gamut": 0,
+   "height": 4,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Badge",
+   "rendition": "badge-dark-2x.png",
+   "rscale": 2,
+   "scale": 2,
+   "status": "ok",
+   "width": 6
+  },
+  {
+   "appearance": "NSAppearanceNameDarkAqua",
+   "appearance_id": 1,
+   "bgra": "2c0c1cf4310c1c81360c1c8e3b0c1c9b400c1ca8450c1cb52c1d1cfb311d1d88361d1e953b1d1fa2401d20af451d21bc2c2e1c82312e1e8f362e209c3b2e22a9402e24b6452e26c32c3f1c89313f1f96363f22a33b3f25b0403f28bd453f2bca",
+   "gamut": 0,
+   "height": 4,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Badge",
+   "rendition": "badge-dark-2x.png",
+   "rscale": 2,
+   "scale": 0,
+   "status": "ok",
+   "width": 6
+  },
+  {
+   "appearance": null,
+   "appearance_id": 0,
+   "bgra": "16060eba1b060ec720060ed425060ee12a060eee2f060efb16170ec11b170fce201710db251711e82a1712f52f17138216280ec81b2810d5202812e2252814ef2a2816fc2f28188916390ecf1b3911dc203914e9253917f62a391a832f391d90",
+   "gamut": 0,
+   "height": 4,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Badge",
+   "rendition": "badge-light-2x.png",
+   "rscale": 2,
+   "scale": 3,
+   "status": "ok",
+   "width": 6
+  },
+  {
+   "appearance": "NSAppearanceNameAccessibilityHighContrastDarkAqua",
+   "appearance_id": 1,
+   "bgra": "2c0c1cf4310c1c81360c1c8e3b0c1c9b400c1ca8450c1cb52c1d1cfb311d1d88361d1e953b1d1fa2401d20af451d21bc2c2e1c82312e1e8f362e209c3b2e22a9402e24b6452e26c32c3f1c89313f1f96363f22a33b3f25b0403f28bd453f2bca",
+   "gamut": 0,
+   "height": 4,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Badge",
+   "rendition": "badge-dark-2x.png",
+   "rscale": 2,
+   "scale": 2,
+   "status": "ok",
+   "width": 6
+  },
+  {
+   "appearance": "NSAppearanceNameVibrantDark",
+   "appearance_id": 1,
+   "bgra": "210915d7260915e42b0915f1211a15de261a16eb2b1a17f8",
+   "gamut": 0,
+   "height": 2,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Badge",
+   "rendition": "badge-dark-1x.png",
+   "rscale": 1,
+   "scale": 1,
+   "status": "ok",
+   "width": 3
+  },
+  {
+   "appearance": "NSAppearanceNameDarkAqua",
+   "appearance_id": 0,
+   "bgra": "370f23913c0f239e372023983c2024a5",
+   "gamut": 0,
+   "height": 2,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Logo",
+   "rendition": "logo-1x.png",
+   "rscale": 1,
+   "scale": 1,
+   "status": "ok",
+   "width": 2
+  },
+  {
+   "appearance": "NSAppearanceNameDarkAqua",
+   "appearance_id": 0,
+   "bgra": "42122aae47122abb4c122ac851122ad542232ab547232bc24c232ccf51232ddc42342abc47342cc94c342ed6513430e342452ac347452dd04c4530dd514533ea",
+   "gamut": 0,
+   "height": 4,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Logo",
+   "rendition": "logo-2x.png",
+   "rscale": 2,
+   "scale": 2,
+   "status": "ok",
+   "width": 4
+  },
+  {
+   "appearance": null,
+   "appearance_id": 0,
+   "bgra": "581838e85d1838f562183882582938ef5d2939fc62293a89",
+   "gamut": 0,
+   "height": 2,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Padded",
+   "rendition": "padded.png",
+   "rscale": 1,
+   "scale": 1,
+   "status": "ok",
+   "width": 3
+  },
+  {
+   "appearance": null,
+   "appearance_id": 0,
+   "bgra": "631b3f85681b3f92",
+   "gamut": 0,
+   "height": 1,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Idioms",
+   "rendition": "idioms-universal.png",
+   "rscale": 1,
+   "scale": 1,
+   "status": "ok",
+   "width": 2
+  },
+  {
+   "appearance": null,
+   "appearance_id": 0,
+   "bgra": "6e1e46a2731e46af",
+   "gamut": 0,
+   "height": 1,
+   "idiom": 1,
+   "kind": "image",
+   "name": "Idioms",
+   "rendition": "idioms-phone.png",
+   "rscale": 1,
+   "scale": 1,
+   "status": "ok",
+   "width": 2
+  },
+  {
+   "appearance": null,
+   "appearance_id": 0,
+   "bgra": "631b3f85681b3f92",
+   "gamut": 0,
+   "height": 1,
+   "idiom": 2,
+   "kind": "image",
+   "name": "Idioms",
+   "rendition": "idioms-universal.png",
+   "rscale": 1,
+   "scale": 1,
+   "status": "ok",
+   "width": 2
+  },
+  {
+   "appearance": null,
+   "colorspace": 0,
+   "components": [
+    0.0,
+    0.478,
+    1.0,
+    1.0
+   ],
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "color",
+   "name": "Accent",
+   "scale": 0,
+   "status": "ok"
+  },
+  {
+   "appearance": "NSAppearanceNameDarkAqua",
+   "colorspace": 0,
+   "components": [
+    0.039,
+    0.518,
+    1.0,
+    1.0
+   ],
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "color",
+   "name": "Accent",
+   "scale": 0,
+   "status": "ok"
+  },
+  {
+   "appearance": "NSAppearanceNameAccessibilityHighContrastDarkAqua",
+   "colorspace": 0,
+   "components": [
+    0.251,
+    0.612,
+    1.0,
+    1.0
+   ],
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "color",
+   "name": "Accent",
+   "scale": 0,
+   "status": "ok"
+  },
+  {
+   "appearance": null,
+   "colorspace": 2,
+   "components": [
+    0.0,
+    0.5,
+    0.98,
+    1.0
+   ],
+   "gamut": 1,
+   "idiom": 0,
+   "kind": "color",
+   "name": "Accent",
+   "scale": 0,
+   "status": "ok"
+  },
+  {
+   "appearance": "NSAppearanceNameDarkAqua",
+   "colorspace": 0,
+   "components": [
+    0.039,
+    0.518,
+    1.0,
+    1.0
+   ],
+   "gamut": 1,
+   "idiom": 0,
+   "kind": "color",
+   "name": "Accent",
+   "scale": 0,
+   "status": "ok"
+  },
+  {
+   "appearance": "NSAppearanceNameDarkAqua",
+   "colorspace": 1,
+   "components": [
+    0.2,
+    0.75
+   ],
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "color",
+   "name": "Ink",
+   "scale": 0,
+   "status": "ok"
+  },
+  {
+   "appearance": null,
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Packed",
+   "scale": 1,
+   "status": "unsupported",
+   "unsupported": "car_compress_4"
+  },
+  {
+   "appearance": null,
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Missing",
+   "scale": 1,
+   "status": "not_found",
+   "unsupported": null
+  },
+  {
+   "appearance": null,
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "color",
+   "name": "Missing",
+   "scale": 1,
+   "status": "not_found",
+   "unsupported": null
+  },
+  {
+   "appearance": null,
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "image",
+   "name": "Accent",
+   "scale": 1,
+   "status": "wrong_kind",
+   "unsupported": null
+  },
+  {
+   "appearance": null,
+   "gamut": 0,
+   "idiom": 0,
+   "kind": "color",
+   "name": "Badge",
+   "scale": 1,
+   "status": "wrong_kind",
+   "unsupported": null
+  }
+ ],
+ "categories": [
+  {
+   "category": "one",
+   "lang": "en",
+   "n": 1
+  },
+  {
+   "category": "other",
+   "lang": "en",
+   "n": 0
+  },
+  {
+   "category": "other",
+   "lang": "en",
+   "n": 2
+  },
+  {
+   "category": "one",
+   "lang": "fr",
+   "n": 0
+  },
+  {
+   "category": "one",
+   "lang": "fr",
+   "n": 1
+  },
+  {
+   "category": "other",
+   "lang": "fr",
+   "n": 2
+  },
+  {
+   "category": "many",
+   "lang": "fr",
+   "n": 1000000
+  },
+  {
+   "category": "many",
+   "lang": "es",
+   "n": 1000000
+  },
+  {
+   "category": "other",
+   "lang": "pt-PT",
+   "n": 0
+  },
+  {
+   "category": "one",
+   "lang": "pt",
+   "n": 0
+  },
+  {
+   "category": "one",
+   "lang": "ru",
+   "n": 1
+  },
+  {
+   "category": "few",
+   "lang": "ru",
+   "n": 2
+  },
+  {
+   "category": "many",
+   "lang": "ru",
+   "n": 5
+  },
+  {
+   "category": "many",
+   "lang": "ru",
+   "n": 11
+  },
+  {
+   "category": "many",
+   "lang": "ru",
+   "n": 12
+  },
+  {
+   "category": "one",
+   "lang": "ru",
+   "n": 101
+  },
+  {
+   "category": "many",
+   "lang": "ru",
+   "n": 111
+  },
+  {
+   "category": "one",
+   "lang": "pl",
+   "n": 1
+  },
+  {
+   "category": "few",
+   "lang": "pl",
+   "n": 22
+  },
+  {
+   "category": "many",
+   "lang": "pl",
+   "n": 21
+  },
+  {
+   "category": "few",
+   "lang": "cs",
+   "n": 3
+  },
+  {
+   "category": "other",
+   "lang": "cs",
+   "n": 5
+  },
+  {
+   "category": "zero",
+   "lang": "ar",
+   "n": 0
+  },
+  {
+   "category": "two",
+   "lang": "ar",
+   "n": 2
+  },
+  {
+   "category": "few",
+   "lang": "ar",
+   "n": 103
+  },
+  {
+   "category": "many",
+   "lang": "ar",
+   "n": 111
+  },
+  {
+   "category": "other",
+   "lang": "ar",
+   "n": 100
+  },
+  {
+   "category": "other",
+   "lang": "ja",
+   "n": 1
+  },
+  {
+   "category": "two",
+   "lang": "he",
+   "n": 2
+  },
+  {
+   "category": "one",
+   "lang": "en-GB",
+   "n": 1
+  }
+ ],
+ "plurals": [
+  {
+   "expect": "No files",
+   "key": "files_count",
+   "lang": "en",
+   "n": 0,
+   "status": "ok"
+  },
+  {
+   "expect": "1 file",
+   "key": "files_count",
+   "lang": "en",
+   "n": 1,
+   "status": "ok"
+  },
+  {
+   "expect": "2 files",
+   "key": "files_count",
+   "lang": "en",
+   "n": 2,
+   "status": "ok"
+  },
+  {
+   "expect": "1 file",
+   "key": "files_count",
+   "lang": "fr",
+   "n": 1,
+   "status": "ok"
+  },
+  {
+   "expect": "No files",
+   "key": "files_count",
+   "lang": "fr",
+   "n": 0,
+   "status": "ok"
+  },
+  {
+   "expect": "1 files",
+   "key": "files_count",
+   "lang": "ja",
+   "n": 1,
+   "status": "ok"
+  },
+  {
+   "expect": "У вас 1 яблоко",
+   "key": "apples",
+   "lang": "ru",
+   "n": 1,
+   "status": "ok"
+  },
+  {
+   "expect": "У вас 3 яблока",
+   "key": "apples",
+   "lang": "ru",
+   "n": 3,
+   "status": "ok"
+  },
+  {
+   "expect": "У вас 5 яблок",
+   "key": "apples",
+   "lang": "ru",
+   "n": 5,
+   "status": "ok"
+  },
+  {
+   "expect": "У вас 11 яблок",
+   "key": "apples",
+   "lang": "ru",
+   "n": 11,
+   "status": "ok"
+  },
+  {
+   "expect": "У вас 21 яблоко",
+   "key": "apples",
+   "lang": "ru",
+   "n": 21,
+   "status": "ok"
+  },
+  {
+   "expect": "У вас 22 яблока",
+   "key": "apples",
+   "lang": "ru",
+   "n": 22,
+   "status": "ok"
+  },
+  {
+   "expect": "strings_multi_arg",
+   "key": "two_vars",
+   "lang": "en",
+   "n": 1,
+   "status": "unsupported"
+  },
+  {
+   "expect": "strings_value_type",
+   "key": "float_val",
+   "lang": "en",
+   "n": 1,
+   "status": "unsupported"
+  },
+  {
+   "expect": "plural_lang",
+   "key": "files_count",
+   "lang": "xx",
+   "n": 1,
+   "status": "unsupported"
+  },
+  {
+   "expect": null,
+   "key": "escapes",
+   "lang": "en",
+   "n": 1,
+   "status": "wrong_kind"
+  },
+  {
+   "expect": null,
+   "key": "nope",
+   "lang": "en",
+   "n": 1,
+   "status": "not_found"
+  }
+ ],
+ "strings": {
+  "dup": "second",
+  "escapes": "tab\there\nline \"quoted\" back\\slash",
+  "greeting": "Hello, world",
+  "key only": "key only",
+  "octal": "AA",
+  "unicode": "café 😀",
+  "unquoted_key": "bare"
+ },
+ "strings_bad": [
+  "bad-semicolon.strings",
+  "bad-quote.strings",
+  "bad-comment.strings",
+  "bad-root.strings",
+  "bad-odd.strings"
+ ],
+ "strings_fallback": [
+  [
+   "absent",
+   "Default",
+   "Default"
+  ],
+  [
+   "absent",
+   "",
+   "absent"
+  ],
+  [
+   "files_count",
+   "",
+   "%#@files@"
+  ],
+  [
+   "greeting",
+   "",
+   "%#@g@"
+  ]
+ ],
+ "strings_tables": [
+  "text-utf16.strings",
+  "text-utf8.strings",
+  "binary.strings",
+  "xml.strings"
+ ],
+ "v": 0
+}
