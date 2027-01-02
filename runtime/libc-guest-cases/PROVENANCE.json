@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-l05-6-2-libc-guest-cases",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Codex via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Codex, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts", "model-generated"],
+    "status": "recorded",
+    "unknowns": [],
+    "notes": "Original grading and VFS adapters. Smoke layout follows Apache-2.0 L05-6. Consumes the pinned in-repo workers in scratch, including L05 via I01. No imported sources or binaries included."
+  }]
+}

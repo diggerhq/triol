@@ -1,0 +1,54 @@
+L05-6-2 · Linux x86_64 · Debian clang 19.1.7 · rustc 1.90.0 · QEMU 10.0.13 virt-8.2 TCG
+SHA-256
+63ea95c18e7c6e08e93d7791806ec6c9140ade38be9de660aaee8b3502f5701d  fixtures/native/cases.json
+b67b35354d592ec029d38def8a64ab22d6a022ddffbce6ee18936be025ccd809  runtime/libc-stdio/vectors.tsv
+a06f0dcd7ba46df34fb4a9a84f90331c8fada8fa12440d40829f0ca77c8c098f  runtime/libc-strings/vectors/conversions.tsv
+53a1d54c2ee6a1ce0f5340e1bac3e56a57665283a03b5bf7d48b8592e5bcfb8b  runtime/libc-strings/vectors/strings.tsv
+4ffec48347d31d703d3c1570f8d9024cb21c61948f4864384cdfb32b7e3a04b5  runtime/libc-strings/vectors/ctype.tsv
+5f358bbbed999ed5226c3a36da32ce118bac002eba7bedac1e3833c11d4327b7  runtime/libc-strings/vectors/sort.tsv
+9923d6536b03c1ffa62ed32757c5d06e07d8ff755fff853035a5f5e09fd9c8bb  runtime/libc/build/bld/src/external/libc/libsystem_c.dylib
+a2aed4ead3155327ea35b67ef9faeaff059d370f1c5a775ef8a5c991e032d16c  images/stdio
+ae07fbc1f585c2b14fcc0feff4a6f15dec99eaf376a2f9d9a05b31d492d6e879  images/strings
+2201911c7018a7b9c06691e078d5246b5ef5fb1de5287aec89a33467b12b0307  images/probe
+b21496b09ff68c4efa2968acd8969f79e1738e22eee13b1baeae10e0188fe4c1  images/mutant
+c31b880b1099b9e84baf3212813d2d87c7cbdc229cd389c175ecbb2b0fcd0d92  images/diagnostic
+53c5b5712cccaed1170792092bc2e3d23d3a26cf475c1ccb8fae8870b512c4c7  images/report.json
+
+check.sh --smoke (rc 0)
+Host grader controls passed
+raw empty-stdin-ignored 8 T0 EXIT 1 0
+raw normal-open-fixture 768 T0 EXIT 1 0
+raw normal-open-fixture 0 T0 EXIT 1 2
+
+Full run (staged per README, rc 1)
+gen: 789 exports: 446 bsd stubs (+70 aliases), 63 mach traps, 159/203 mig routines generated
+stdio 41 traps, omission rejected _libSystem_atfork_child
+mutant 41 traps, omission rejected _libSystem_atfork_child
+diagnostic 41 traps, omission rejected _libSystem_atfork_child
+strings 33 traps, omission rejected _libSystem_atfork_child
+probe 32 traps, omission rejected _libSystem_atfork_child
+   Compiling tirol-dynamic v0.1.0 (/w/integration/dynamic/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.47s
+startup stopped stdio/pf.trunc: ['T0 UNSUPPORTED 1 bsd_197']
+stdio {'pass': 0, 'fail': 0, 'unsupported': 1, 'blocked': 110, 'flaky': 0}
+strings {'pass': 0, 'fail': 0, 'unsupported': 0, 'blocked': 211, 'flaky': 0}
+probe {'pass': 0, 'fail': 0, 'unsupported': 0, 'blocked': 20, 'flaky': 0}
+mutant blocked
+missing blocked
+
+llvm-nm images/stdio (selected definitions)
+000000010000cfc4 T ___mmap
+000000010000b574 T ___pthread_init
+0000000100028640 T __os_alloc_once
+0000000100070058 S __os_alloc_once_table
+
+images/stdio-a-0.log (only libc boot)
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+T0 START 1
+T0 UNSUPPORTED 1 bsd_197
+T0 FAULT 1 BREAKPOINT
+T0 CLEAN 0 0
+T0 END
