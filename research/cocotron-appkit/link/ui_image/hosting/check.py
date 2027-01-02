@@ -163,12 +163,42 @@ def run(a):
     main = client(a, files)
     tools = build_tools(a.work)
     extra = {button.prior.LIB: a.layout / "SwiftUI"}
-    for name, path, sha in [
-        (
-            "/usr/lib/swift/libswiftCoreGraphics.dylib",
-            a.numeric / "libswiftCoreGraphics.dylib",
-            "1303f94d5f005fbb4f05763d3b48d9d60334bf77a75b9559c58f93fce9a15350",
+    graphics = "/usr/lib/swift/libswiftCoreGraphics.dylib"
+    numeric = a.numeric / Path(graphics).name
+    # Keep the original host-only receipt independently reproducible.
+    plans = {
+        "1303f94d5f005fbb4f05763d3b48d9d60334bf77a75b9559c58f93fce9a15350": (
+            301724,
+            4385,
+            69473896,
+            4241,
+            8647,
         ),
+        "9e1e5dfc24d515b99886d82b81677ea4478a98f375eef123155345c5c4d4d0f3": (
+            301763,
+            4386,
+            69496840,
+            4242,
+            8649,
+        ),
+    }
+    fixups, mapped, size, store, pages = plans[button.digest(numeric)]
+    framework = extra[button.prior.LIB].read_bytes()
+    loads = button.probe.macho.read(framework)["dylibs"]
+    require(
+        "numeric load",
+        [i for i, d in enumerate(loads, 1) if d["name"] == graphics],
+        [4],
+    )
+    descriptor = "_$s12CoreGraphics7CGFloatVMn"
+    require(
+        "numeric demand",
+        [(n, w) for n, o, w in button.probe.chained(framework) if o == 4],
+        [(descriptor, False)],
+    )
+    require("numeric provider", descriptor in button.prior.exports(numeric), True)
+    extra[graphics] = numeric
+    for name, path, sha in [
         (
             "/usr/lib/swift/libswift_Concurrency.dylib",
             a.runtime / "install/lib/swift/libswift_Concurrency.dylib",
@@ -195,7 +225,8 @@ def run(a):
         require(
             "plan",
             counts,
-            "images=109 inits=48 fixups=301724 cap=303104 unresolved_weak=0 mapped=4385 dyld=3 store_bytes=69473896 store_pages=4241 total_pages=8647",
+            f"images=109 inits=48 fixups={fixups} cap=303104 unresolved_weak=0 "
+            f"mapped={mapped} dyld=3 store_bytes={size} store_pages={store} total_pages={pages}",
         )
         unused = a.work / "unused"
         cmd = [
@@ -233,7 +264,7 @@ def run(a):
             (1, 'Memory { op: "store map", err: OutOfMemory }'),
         )
         result = sp.check_output([*cmd, "--extended-frames"], text=True).strip()
-        require("9216 frames", result, "OK 8647 109 301724 69473896 8351 570556929")
+        require("9216 frames", result, f"OK {pages} 109 {fixups} {size} 8351 570556929")
         require("no launch output", unused.exists(), False)
         print("PASS", slide, counts, result, flush=True)
 

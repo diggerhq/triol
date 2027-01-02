@@ -1,0 +1,57 @@
+# Swift CGFloat runtime for ARM64 hosting
+
+The independent label client links to SwiftUI. The tested SwiftUI image
+has exactly one direct import from libswiftCoreGraphics at ordinal 4,
+the nominal descriptor for CGFloat. This recipe builds a numeric provider
+for that dependency. It does not install or replace any SDK file.
+
+The original ui_font slice traps on an available SignedNumeric initializer.
+Linking Host.swift and Exact.swift against that Linux module reproduced
+a fatal error at CGFloat.swift line 153 on the first conversion, even for
+zero. The hosting client itself did not trigger that trap.
+
+Use the same pinned swift-corelibs-foundation source (bec43f65, Apache 2.0
+with Swift Runtime Library Exception) under the Darling tree. The recipe
+checks the source digest before extracting the frozen numeric type through
+Strideable and the vararg and Codable conformances. It delegates exact
+integer conversion to NativeType, returning nil on rounding, and checks
+Sendable at compile time. The original ui_font recipe is unchanged.
+
+## Reproduction
+
+From research/cocotron-appkit use the ui_draw signed layout manifest,
+stock tstart and stock display kernel, the L15 Swift cache and isolated
+runtime, Darling source root and strict SDK. Use a fresh output directory.
+The host needs Swift 6, ld64.lld, LLVM tools and qemu-system-aarch64.
+
+```sh
+python3 -IB link/cgfloat_runtime/check.py \
+  "$CACHE" "$RUNTIME" "$SRC" "$SDK" "$LAYOUT" "$TSTART" "$KERNEL" "$scratch/numeric"
+```
+
+The strict linker emits 160 exports and 195 strong bindings, 193 to
+SwiftCore and two to libSystem. The signed client requires the descriptor
+and generic exact initializer. Omitting the provider must fail on both.
+The Linux client and both guest layouts test the rounding boundary at
+2^53 and signed and unsigned extremes. The guest also checks nominal
+identity through array casts, negative zero, NaN and real CGRectInset and
+CGRectGetMaxX calls. C assertions and Swift IR check eight-byte scalar
+layout, double passing and a four-double rectangle. Both signed layouts
+printed `CGFloat passed` and exited zero with 124 EL0 traps each.
+
+For the [host-only label preflight](../ui_image/README.md#generic-label-preflight-on-the-host)
+replace only FONT_OUTPUT in the preflight command with "$scratch/numeric".
+The original framework remains unchanged. Both layouts passed with 109
+images, 48 initializers, 301,763 fixups, zero unresolved weak imports and
+8,649 pages including 4,242 store pages (69,496,840 bytes). The default
+8,192-frame control still fails mapping the store.
+
+## Scope
+
+Only the standalone geometry client and provider were added to the signed
+guest layouts. The diagnostic SwiftUI image still lacks 192 of 654 strong
+Ghostty imports. Its generic hosting behavior and graph ABI remain
+unverified in the guest. Ghostty also imports seven strong symbols directly
+from overlay ordinal 47 outside this numeric scope. These are CGColor.clear,
+CGContext.draw(_:in:byTiling:), Encodable and Decodable conformances for
+CGRect and CGSize, and Equatable for CGSize. No application was launched.
