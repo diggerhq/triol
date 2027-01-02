@@ -1,0 +1,23 @@
+--- a/Layout.swift
++++ b/Layout.swift
+@@ -25,4 +25,5 @@
+     case opacity(Double)
+     case hidden
++    case pointer(PointerRegion)
+     case hitTesting(Bool)
+     case position(Double, Double)
+@@ -65,4 +66,5 @@
+     var hitRegion: Region?
+     public var opacity = 1.0
++    var pointers: [PointerRegion] = []
+     public var hittable = true
+ }
+@@ -330,4 +332,8 @@
+                 part.leaves = []
+                 return part
++            case .pointer(let region):
++                guard var part = measure(width, height) else { return nil }
++                for i in part.leaves.indices { part.leaves[i].pointers.append(region) }
++                return part
+             case .hitTesting(let enabled):
+                 guard var part = measure(width, height) else { return nil }
