@@ -1,0 +1,38 @@
+{
+  "v": 0,
+  "releases": {
+    "Libc-1752.120.2": {
+      "source": "xcodescripts/libc.xcconfig",
+      "flags": ["-D__LIBC__", "-D__DARWIN_64_BIT_INO_T=1", "-D__DARWIN_NON_CANCELABLE=1", "-D__DARWIN_VERS_1050=1", "-D_FORTIFY_SOURCE=0", "-fdollars-in-identifiers"],
+      "targets": {
+        "FreeBSD": ["-include", "fbsdcompat/_fbsd_compat_.h"],
+        "NetBSD": ["-include", "nbsdcompat/_nbsd_compat_.h"],
+        "TRE": ["-DHAVE_CONFIG_H"]
+      }
+    },
+    "libplatform-375.120.2": {
+      "source": "xcodeconfig/libplatform.xcconfig",
+      "flags": ["-D_FORTIFY_SOURCE=0", "-DOSATOMIC_USE_INLINED=0", "-DOSATOMIC_DEPRECATED=0", "-DOSSPINLOCK_USE_INLINED=1", "-DOS_UNFAIR_LOCK_INLINE=0", "-fno-stack-protector", "-fdollars-in-identifiers"]
+    },
+    "libpthread-539.100.4": {
+      "source": "xcodescripts/pthread.xcconfig",
+      "flags": ["-D__LIBC__", "-D__POSIX_LIB__", "-D__DARWIN_64_BIT_INO_T=1", "-D__DARWIN_NON_CANCELABLE=1", "-D__DARWIN_VERS_1050=1", "-D_FORTIFY_SOURCE=0", "-D__PTHREAD_BUILDING_PTHREAD__=1", "-D__PTHREAD_EXPOSE_INTERNALS__", "-DOS_ATOMIC_CONFIG_MEMORY_ORDER_DEPENDENCY=1", "-fno-stack-protector", "-fno-stack-check", "-fno-builtin"]
+    },
+    "libmalloc-812.100.31": {
+      "source": "xcodeconfig/libmalloc_common.xcconfig",
+      "flags": ["-DOS_ATOMIC_CONFIG_MEMORY_ORDER_DEPENDENCY=1", "-DNDEBUG"]
+    },
+    "dyld-1378": {
+      "source": "configs/libdyld.xcconfig for the library, configs/dyld.xcconfig for loader glob",
+      "flags": [],
+      "targets": {"libdyld.dylib": ["-DBUILDING_LIBDYLD=1"]},
+      "glob": ["-DBUILDING_DYLD=1", "-DDYLD_VERSION=1378", "-D_LIBCPP_NO_EXCEPTIONS=1"]
+    },
+    "Libsystem-1356": {"source": "Libsystem.xcconfig", "flags": ["-DCURRENT_VARIANT_normal=1"]},
+    "launchd-842.92.1": {"source": "xcconfigs/common.xcconfig", "flags": ["-D__MigTypeCheck=1", "-Dmig_external=__private_extern__", "-D_DARWIN_USE_64_BIT_INODE=1"]},
+    "objc4-951.7": {"source": "objc.xcconfig", "flags": []},
+    "CF-1153.18": {"source": "I03 glob, no xcconfig", "flags": []},
+    "configd-1405.120.5": {"source": "I03 recipe, no common override", "flags": []},
+    "Security-61901.120.67": {"source": "OSX/config/lib.xcconfig", "flags": []}
+  }
+}
