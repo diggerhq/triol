@@ -13,7 +13,13 @@ use tirol_vfs::consts::{MAX_FILE, S_IFMT, S_IFREG};
 
 const PATH: &[u8] = b"/tmp/wayland-0";
 
+#[cfg(c05_launcher)]
+#[path = "control.rs"]
+mod control;
+
 pub struct Peer {
+    #[cfg(c05_launcher)]
+    control: control::Listener,
     // Slot zero owns the listener, then the accepted stream, then nothing.
     proc: Proc,
     pending: Vec<u8>,
@@ -25,6 +31,8 @@ impl Peer {
     pub fn new(bsd: &mut LocalBsd, files: &mut VfsFiles<'_, Guest>) -> Result<Self, ()> {
         let addr = Addr::Unix(UnixName::from_path(PATH).map_err(|_| ())?);
         let mut peer = Self {
+            #[cfg(c05_launcher)]
+            control: control::Listener::new(bsd)?,
             proc: Proc {
                 pid: 0,
                 fdt: Fdt::new(),
@@ -33,18 +41,32 @@ impl Peer {
             sent: 0,
             display: crate::display::Display::new(),
         };
+        let result = peer.listen(bsd, files, addr);
+        #[cfg(c05_launcher)]
+        if result.is_err() {
+            peer.control.close(bsd, files);
+        }
+        result.map(|_| peer)
+    }
+
+    fn listen(
+        &mut self,
+        bsd: &mut LocalBsd,
+        files: &mut VfsFiles<'_, Guest>,
+        addr: Addr,
+    ) -> Result<(), ()> {
         let listener = bsd.net.socket(AF_UNIX, SOCK_STREAM, 0).map_err(|_| ())?;
-        peer.install(bsd, listener)?;
+        self.install(bsd, listener)?;
         if bsd.net.bind(listener, &addr).is_err() {
-            bsd.exit(files, &mut peer.proc);
+            bsd.exit(files, &mut self.proc);
             return Err(());
         }
         if bsd.net.listen(listener, 1).is_err() {
             bsd.net.unlink_name(PATH);
-            bsd.exit(files, &mut peer.proc);
+            bsd.exit(files, &mut self.proc);
             return Err(());
         }
-        Ok(peer)
+        Ok(())
     }
 
     fn install(&mut self, bsd: &mut LocalBsd, socket: SockId) -> Result<(), ()> {
@@ -55,6 +77,17 @@ impl Peer {
     }
 
     pub fn pump(&mut self, bsd: &mut LocalBsd, files: &mut VfsFiles<'_, Guest>) -> Result<(), ()> {
+        #[cfg(c05_launcher)]
+        self.control.pump(bsd, files, &mut self.display.launcher);
+        let result = self.wayland(bsd, files);
+        #[cfg(c05_launcher)]
+        if result.is_err() {
+            self.control.close(bsd, files);
+        }
+        result
+    }
+
+    fn wayland(&mut self, bsd: &mut LocalBsd, files: &mut VfsFiles<'_, Guest>) -> Result<(), ()> {
         let Ok(entry) = self.proc.fdt.get(0) else {
             return Ok(());
         };
