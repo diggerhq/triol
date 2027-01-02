@@ -23,6 +23,8 @@ else
 fi
 out="${C05_OUT:-target/c05-run}"
 python3 -I tools/run.py --out "$out"
+rustc --edition 2021 --test harness/arena.rs -o "$out/test-arena"
+"$out/test-arena"
 python3 -I tools/tlv.py "$out"
 python3 -I tools/reexports.py "$out"
 python3 -I tools/capacity.py "$out"
