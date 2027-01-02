@@ -242,8 +242,7 @@ pub extern "C" fn c05_receive(ports: &mut Ports, args: &[u64; 7], hz: u64) -> u3
         }
         timer.advance(ticks());
     }
-    // mk_timer_expire_msg_t followed by a format-0 trailer. This kernel
-    // has no separate audit/session or MAC label state.
+    // mk_timer_expire_msg_t is sent by the kernel, never by the receiver.
     let trailer = if options == POLL { 8 } else { 68 };
     let size = 48 + trailer;
     if (args[3] as u32) < size {
@@ -255,6 +254,10 @@ pub extern "C" fn c05_receive(ports: &mut Ports, args: &[u64; 7], hz: u64) -> u3
     msg[3] = port;
     msg[13] = trailer;
     msg[14] = timer.sequence;
+    if trailer == 68 {
+        // KERNEL_SECURITY_TOKEN {0, 1}, KERNEL_AUDIT_TOKEN all zero.
+        msg[16] = 1;
+    }
     extern "C" {
         fn c05_copyout(dst: u64, src: *const u8, len: usize) -> u32;
     }

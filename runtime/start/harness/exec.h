@@ -107,6 +107,8 @@ static u32 replace_child(u64 *f) {
 
   /* Commit. Each exec bank has identical EL1 mappings and a separate
    * arena. Copy pristine frames so repeated launches cannot share writes. */
+  if (last_version == ~0u) return 35; /* EAGAIN before replacement */
+  pidversion = ++last_version;
   original.arena = arena_entries;
   original.tables = ntab;
   original.signing = signing_status;

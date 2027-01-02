@@ -242,6 +242,26 @@ With the initial thread enabled, the initial task leads its own process group.
 The no-argument getpgrp (81) returns the launch PID, inherited by a child.
 The default harness does not create children.
 
+The initial-thread profile assigns one immutable guest account (UID 501,
+GID 20). getuid/geteuid (24/25) and getgid/getegid (47/43) read the
+same identity as task_info (3405, TASK_AUDIT_TOKEN 15). This profile
+has no login session, credential changes or new filesystem permission
+checks. Its eight words are the unset audit ID, effective UID/GID, real
+UID/GID, active guest PID, default audit session ID and process version.
+EL1 allocates a boot-local version at launch, fork and successful exec.
+It preserves the version on process switches and refuses exhaustion
+before changing the process. The token describes the current task only.
+It provides neither an AX element reference nor a cross-task transport.
+
+Run `bash runtime/start/check.sh` from the root. Signed startup modes g
+and b check the launch PID (including 7301), children, parent restore,
+short counts, a 79-byte receive buffer and exact and oversized counts.
+The stream test checks exec and switches. The Unix timer test checks
+kernel sender identity. The existing lookup test exercises flavor 17.
+Interface facts from Darling XNU 45136fd1 (APSL 2.0), osfmk/mach/task_info.h
+and message.h, osfmk/kern/task.c, bsd/bsm/audit.h and bsd/kern/
+{kern_prot.c,kern_exec.c,syscalls.master}. Original implementation.
+
 Set `C05_SINGLE_CHILD=1` when running `harness/build.sh` to enable child-first
 scheduling on the initial-thread profile. On fork (2), EL1 saves
 the parent's trap frame, FP/SIMD, TLS, alternate stack flag, writable
@@ -801,8 +821,9 @@ and the CFRunLoop wait (0x07000806) with zero send size and notify name.
 An empty poll returns MACH_RCV_TIMED_OUT without writing the buffer.
 Invalid names return MACH_RCV_INVALID_NAME. The earliest timer on the
 right or in the set supplies a 48-byte expiration message with an 8-byte
-or 68-byte format-0 trailer. Audit and label fields are zero in this
-single-task profile. An undersized or unwritable buffer leaves it pending.
+or 68-byte format-0 trailer. The long trailer identifies the kernel sender
+with security words (0, 1), eight zero audit words and no label.
+An undersized or unwritable buffer leaves it pending.
 Delivery is synchronous. EL1 spins only for a wait within one second of
 the deadline. Longer waits, waits without a timer and ordinary queued
 traffic remain unsupported. This does not provide scheduler wakeups.
