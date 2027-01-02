@@ -1,0 +1,15 @@
+Q06Q BEGIN page=16384
+Q06Q CREATE kr=0x0 id=1 alloc=0x4000 bpr=256 tag=88 leaf=missing
+Q06Q FILL lock=0x0 seed=0 resolved=1 unlock=0x0 seed=1
+Q06Q LOOKUP_ID non_global kr=0xe00002f0
+Q06Q LOOKUP_PORT create=0x0 lookup=0x0 same_id=true alloc=0x4000 b_leaf=missing
+Q06Q HASH lock_ro=0x0 seed=1 a=0x93969a72b4d33325 b=0x93969a72b4d33325 kernel=0x93969a72b4d33325 identical=true same_frame=true
+Q06Q NEGATIVE write_read_only_locked kr=0xe00002e2 unchanged=true
+Q06Q NEGATIVE unlock_without_lock kr=0xe00002c2
+Q06Q WRITE unlock=0x0 seed=1 write=0x0 b_sees=0x5a5a5a5a
+T0 UNSUPPORTED 1 iosurface_set_purgeable
+Q06Q UNSUPPORTED set_purgeable kr=0xe00002c7
+Q06Q GLOBAL create=0x0 lookup=0x0 alloc=0x4000 planes=2 y_bpr=64 cbcr=32x16 bpe=2 offset=2048
+Q06Q RELEASE b=0x0/0x0 after_no_senders=2 surfaces=0 handles=0
+Q06Q TEARDOWN frames=0 tables=0 objects=0 entries=0 surfaces=0 exec_frames=0
+Q06Q END

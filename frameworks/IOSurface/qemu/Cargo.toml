@@ -1,0 +1,32 @@
+[package]
+name = "tirol-iosurface-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone probe kernel for frameworks/IOSurface only (adapted from kernel/machvm/qemu). Not the Tirol kernel.
+[[bin]]
+name = "tirol-iosurface-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-memory = { path = "../../../kernel/memory" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+tirol-traps = { path = "../../../kernel/traps" }
+tirol-mach = { path = "../../../kernel/mach" }
+tirol-machvm = { path = "../../../kernel/machvm" }
+tirol-iosurface = { path = ".." }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

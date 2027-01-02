@@ -1,0 +1,17 @@
+{
+  "v": 0,
+  "note": "Q06 host transcript (tests/vector.rs): layouts, cross-task identical bytes via a surface port, kIOReturnNotPermitted on a read-only-locked surface. Tirol-generated, not a Mac capture. Regenerate only with TIROL_WRITE_VECTOR=1 and say why in the PR.",
+  "steps": [
+    {"op": "create", "format": "0x42475241", "size": "64x64", "alloc": "0x4000", "bpr": 256, "planes": "[64, 256, 0, 0x4000]"},
+    {"op": "create", "format": "0x52476841", "size": "100x10", "alloc": "0x4000", "bpr": 832, "planes": "[100, 832, 0, 0x2080]"},
+    {"op": "create", "format": "0x34323076", "size": "1920x1080", "alloc": "0x2f8000", "bpr": 1920, "planes": "[1920, 1920, 0, 0x1fa400][960, 1920, 2073600, 0xfd200]"},
+    {"op": "A fill", "seed_before": 0, "seed_after": 1, "fnv": "0xc475a7b4a0e799d8"},
+    {"op": "B lookup by id (not global)", "kr": "0xe00002f0"},
+    {"op": "B lookup by port", "same_id": true, "same_frame": true, "fnv": "0xc475a7b4a0e799d8", "identical": true},
+    {"op": "write read-only locked", "kr": "0xe00002e2"},
+    {"op": "unlock without lock", "kr": "0xe00002c2"},
+    {"op": "set_purgeable", "kr": "0xe00002c7"},
+    {"op": "write unlocked", "kr": "0x0"},
+    {"op": "teardown", "surfaces": 0, "entries": 0, "objects": 0}
+  ]
+}

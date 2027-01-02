@@ -1,0 +1,44 @@
+{
+ "v": 0,
+ "note": "Q06 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-q06-iosurface",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer Q06 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer Q06 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "interface_sources": {
+    "note": "Read for interface facts only under A11 decision 2: IOReturn values (kIOReturnNoMemory, NoResources, BadArgument, Unsupported, VMError, InternalError, NotPermitted, NotFound) and their err_system(0x38)|sub_iokit_common encoding. No code or comment text was copied. File from the public apple-oss-distributions/xnu tag xnu-12377.121.6 (the A02 pin), fetched into a temp directory outside the repository. kIOSurfaceLockReadOnly/AvoidSync values, the kIOSurfaceIsGlobal property name and the CoreVideo pixel-format four-character codes are public Apple documentation facts; no SDK header was imported. Selector numbers, property keys and the wire layout are Tirol's own v0 choice, not Apple's private IOSurfaceRootUserClient ABI.",
+    "license": "APSL-2.0",
+    "files": {
+     "iokit/IOKit/IOReturn.h": "4767dd8a847d4b7dcff0b74c7a67013f0462f3ea6313e5a483f49fe046f93ab1"
+    }
+   },
+   "unknowns": [
+    "No Mac observation was made (A09 reference profile pending): row and plane alignment, lookup and unlock error codes, seed semantics and planar surface-level properties are assumptions listed in README.md.",
+    "No independence review of these interface facts exists yet (A11 open decision 2)."
+   ],
+   "notes": "no_std Rust IOSurface service over K02 (kernel/machvm) memory entries and F04 (kernel/mach) ports, by path; kernel/{memory,mmu} for K02's Env types. No external crates. tests/common/mod.rs is copied from kernel/machvm/tests/common (K02, same repository and licence) with an IOSurface wrapper added. qemu/ is adapted from kernel/machvm/qemu (K02, itself from B06 integration/raw and F02): link.ld, build.rs, run.py, src/entry.S, src/main.rs and the boot, memory and console parts of src/guest.rs; src/user.S and the scenario are new. qemu/expect/pass.txt is this guest's own QEMU TCG transcript, not Mac data."
+  }
+ ]
+}
