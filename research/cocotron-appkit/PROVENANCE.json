@@ -28,7 +28,7 @@
    "id": "cocotron-appkit-link",
    "location": "repo",
    "paths": [
-    "link/**", "tests/test_text_link.py"
+    "link/**", "tests/test_text_link.py", "tests/test_profiles.py"
    ],
    "kind": "source",
    "lane": "original-support",
@@ -48,7 +48,7 @@
    "sdk_access": "none",
    "redistribution": "owner-decision",
    "service_use": "Existing pinned N01-2 fetch and verified Ghostty archive cache. Local FreeType, Fontconfig and HarfBuzz headers. Strict text links consume local I02 Darling libraries.",
-   "notes": "Original diagnostic scripts and measurements. CoreGraphics uses local Cairo headers. Onyx2D uses local GIF, JPEG, TIFF, PNG, ICU, FreeType and Fontconfig headers. These are compile inputs only. No upstream sources or binaries included."
+   "notes": "Original diagnostic scripts and measurements. CoreGraphics uses local Cairo headers. Onyx2D uses local GIF, JPEG, TIFF, PNG, ICU, FreeType and Fontconfig headers. Header inputs only for those probes. The separate engines probe compiles scratch checkouts of github.com/freetype/freetype 526ec5c4 (FreeType License) and github.com/darlinghq/darling-harfbuzz bb9801b9 (Old MIT, see individual notices). Fontconfig 2.18.4 (see upstream COPYING and individual notices) is compiled in scratch from the freedesktop.org release pinned in link/fontconfig.py with local Expat headers. No upstream sources or binaries included."
   }
  ]
 }
