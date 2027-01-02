@@ -37,6 +37,17 @@ fi
 if [ $QEMU_RUN = 1 ]; then
     echo "== QEMU cases"
     python3 -I drivers/virtio-gpu/check.py "$C" --out "$OUT"
+    if [[ ",${M1_CASES:-mmio-2d,pci-2d,venus}," == *,venus,* ]]; then
+        echo "== negative control: same submission without GENERATE_REPLY"
+        cargo build $F --manifest-path $M --release --target $T --target-dir build/m01-no-reply --features no-version-reply
+        rm -f "$OUT/neg-no-reply/"{serial,qemu-trace}-venus.txt
+        if python3 -I drivers/virtio-gpu/check.py build/m01-no-reply/$T/release/tirol-virtio-gpu \
+            --cases venus --out "$OUT/neg-no-reply" > "$OUT/neg-no-reply.log" 2>&1; then
+            echo "CHECK FAIL: missing version reply accepted"; exit 1
+        fi
+        grep -Fx 'M1 FAIL venus_version Timeout' "$OUT/neg-no-reply/serial-venus.txt"
+        grep -Fx 'virtio_gpu_cmd_ctx_submit ctx 0x1, size 52' "$OUT/neg-no-reply/qemu-trace-venus.txt"
+    fi
     echo "== negative control: wrong-stride must fail the readback"
     if M1_CASES=mmio-2d,pci-2d python3 -I drivers/virtio-gpu/check.py build/m01-ws/$T/release/tirol-virtio-gpu \
         --out "$OUT/neg-wrong-stride" > "$OUT/neg-wrong-stride.log" 2>&1; then

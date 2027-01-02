@@ -22,6 +22,8 @@ tirol-virtio = { path = "../virtio" }
 # Negative control: the driver skips its stride check and the harness fills the scanout
 # backing with a padded stride. The host framebuffer readback must catch it.
 wrong-stride = []
+# Negative control for Venus reply validation.
+no-version-reply = []
 
 [profile.dev]
 panic = "abort"
