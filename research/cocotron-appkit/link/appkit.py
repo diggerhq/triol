@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.check import AK, UI, KEYS, appkit_sources, digest, measure, object_name, output, probe
+from link import imageio
 from link.onyx import CG, CT, O2, diagnostic, require, verify
 
 LAYOUT = "/System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout"
@@ -120,38 +121,57 @@ def run(a):
         providers[install] = exports(path)
 
     a.work.mkdir()
-    for install, inputs in build(a).items():
+    groups = build(a)
+    counts = dict(COUNTS)
+    if a.imageio:
+        providers[imageio.IO] = imageio.build(a, paths[O2], providers[O2])
+        paths[imageio.IO] = a.work/"ImageIO"
+        counts[imageio.IO] = len(imageio.NAMES)
+    for install, inputs in groups.items():
         version = {UI: ("1", "547.5"), QUARTZ: ("1.2", "1.11")}.get(install, ("1", "1"))
         deps = [paths[p] for p in ENGINES] if install in (UI, QUARTZ) else []
+        if a.imageio and install == QUARTZ:
+            deps.append(paths[imageio.IO])
         _, providers[install], binds = diagnostic(a.work, install, inputs, deps, version)
         paths[install] = a.work/Path(install).name
         summary = {UI: {-2: 153, 1: 38, 2: 17}, QUARTZ: {-2: 287, 1: 133, 2: 12, 3: 4},
                    LAYOUT: {-2: 72, -3: 312}, COLLECTION: {-2: 17}}
+        if a.imageio and install == QUARTZ:
+            summary[QUARTZ].update({-2: 282, 4: 5})
+            require("QuartzCore residual", digest(a.work/"QuartzCore.flat"),
+                    "7f30c83fd5ec3b4289c38d1521a5c28aaa3fbed5427fb7576ddb61e5098582fc")
+            (a.work/"QuartzCore.inputs").write_text(shlex.join(map(str, [*inputs, *deps])) + "\n")
+            require("QuartzCore image calls", {n for n, o, weak in binds if o == 4 and not weak},
+                    imageio.QUARTZ_NAMES)
         require(install, dict(Counter(o for _, o, _ in binds)), summary[install])
 
     deps = []
-    for p in COUNTS:
+    for p in counts:
         if p in REEXPORT:
             deps.append("-reexport_library")
         deps.append(paths[p])
     info, direct, binds = diagnostic(a.work, AK, objects, deps, ("45", "1499.11"))
     require("direct exports", direct, exports(baseline))
     check_client(required, weak, direct, providers)
-    verify(info, binds, demand, [(p, providers[p], count) for p, count in COUNTS.items()],
+    verify(info, binds, demand, [(p, providers[p], count) for p, count in counts.items()],
            weak_flat={"__LSOpenFileOnHost"}, reexports=REEXPORT)
     require("AppKit residual", digest(a.work/"AppKit.flat"),
+            "59b7a76752d478311907063a64b41e3657bf3f2bd0ad807d779fde3fcafc83a9" if a.imageio else
             "49bb8993d11cfe839ef4293e7a8b1b0bf0d59eeefc66f533597e2bb0ad906601")
     (a.work/"AppKit.inputs").write_text(shlex.join(map(str, [*objects, *deps])) + "\n")
     (a.work/"AppKit.bindings").write_text("".join(
         f"{n}\t{info['dylibs'][o-1]['name'] if o > 0 else 'flat'}\t{'weak' if w else 'strong'}\n"
         for n, o, w in sorted(binds)))
     print((a.work/"AppKit.errors").read_text().splitlines()[0])
-    print("Host only. Ghostty 84 direct + 2 via UIFoundation. AppKit 489 bound, 611 flat. Strict failed.")
+    bound = sum(counts.values())
+    print(f"Host only. Ghostty 84 direct + 2 via UIFoundation. AppKit {bound} bound,"
+          f" {len(binds)-bound} flat. Strict failed.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("src", "metal", "base", "engines", "thin", "work"):
         parser.add_argument(name, type=lambda p: Path(p).resolve())
+    parser.add_argument("--imageio", action="store_true")
     parser.add_argument("--jobs", type=int, default=4)
     run(parser.parse_args())
