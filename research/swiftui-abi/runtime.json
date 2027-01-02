@@ -1,0 +1,2827 @@
+{
+ "apps": [
+  "aerospace",
+  "amethyst",
+  "codeedit",
+  "fsnotes",
+  "ghostty",
+  "ice",
+  "iina",
+  "iterm2",
+  "maccy",
+  "markedit",
+  "meetingbar",
+  "monitorcontrol",
+  "netnewswire",
+  "rectangle",
+  "sequel-ace",
+  "stats",
+  "whisky",
+  "xcodes-app"
+ ],
+ "features": {
+  "Objective-C bridging": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_bridgeObjectRelease"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_bridgeObjectRelease_n"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_bridgeObjectRetain"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_bridgeObjectRetain_n"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_dynamicCastObjCClass"
+   },
+   {
+    "apps": [
+     "fsnotes",
+     "iina",
+     "iterm2",
+     "netnewswire",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_dynamicCastObjCClassUnconditional"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "maccy",
+     "monitorcontrol",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_dynamicCastObjCProtocolConditional"
+   },
+   {
+    "apps": [
+     "iina",
+     "iterm2"
+    ],
+    "symbol": "_swift_dynamicCastObjCProtocolUnconditional"
+   },
+   {
+    "apps": [
+     "iterm2"
+    ],
+    "symbol": "_swift_getObjCClassFromObject"
+   },
+   {
+    "apps": [
+     "amethyst"
+    ],
+    "symbol": "_swift_isUniquelyReferencedNonObjC"
+   },
+   {
+    "apps": [
+     "codeedit"
+    ],
+    "symbol": "_swift_isUniquelyReferencedNonObjC_nonNull"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "monitorcontrol",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_isUniquelyReferencedNonObjC_nonNull_bridgeObject"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_isUniquelyReferenced_nonNull_bridgeObject"
+   }
+  ],
+  "concurrency": [
+   {
+    "apps": [
+     "codeedit",
+     "ghostty",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_asyncLet_begin"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "ghostty",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_asyncLet_finish"
+   },
+   {
+    "apps": [
+     "ghostty"
+    ],
+    "symbol": "_swift_asyncLet_get"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_asyncLet_get_throwing"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "ice",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_async_extendedFramePointerFlags"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_continuation_await"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_continuation_init"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "markedit"
+    ],
+    "symbol": "_swift_continuation_resume"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iterm2",
+     "markedit",
+     "rectangle",
+     "whisky"
+    ],
+    "symbol": "_swift_continuation_throwingResume"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iterm2",
+     "markedit",
+     "rectangle",
+     "whisky"
+    ],
+    "symbol": "_swift_continuation_throwingResumeWithError"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_defaultActor_deallocate"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_defaultActor_destroy"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_defaultActor_initialize"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "codeedit",
+     "ice",
+     "iterm2",
+     "meetingbar"
+    ],
+    "symbol": "_swift_taskGroup_destroy"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "codeedit",
+     "ice",
+     "iterm2",
+     "meetingbar"
+    ],
+    "symbol": "_swift_taskGroup_initialize"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "ice",
+     "iterm2",
+     "meetingbar"
+    ],
+    "symbol": "_swift_taskGroup_wait_next_throwing"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "meetingbar",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_addCancellationHandler"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_alloc"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_create"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_dealloc"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "maccy",
+     "markedit"
+    ],
+    "symbol": "_swift_task_deinitOnExecutor"
+   },
+   {
+    "apps": [
+     "iterm2",
+     "meetingbar"
+    ],
+    "symbol": "_swift_task_future_wait_throwing"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "netnewswire"
+    ],
+    "symbol": "_swift_task_getMainExecutor"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "iterm2",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_isCancelled"
+   },
+   {
+    "apps": [
+     "iterm2"
+    ],
+    "symbol": "_swift_task_isCancelledWithFlags"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_isCurrentExecutor"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "iterm2",
+     "maccy",
+     "meetingbar"
+    ],
+    "symbol": "_swift_task_localValueGet"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "iterm2",
+     "maccy",
+     "meetingbar"
+    ],
+    "symbol": "_swift_task_localValuePop"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "iterm2",
+     "maccy",
+     "meetingbar"
+    ],
+    "symbol": "_swift_task_localValuePush"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "meetingbar",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_removeCancellationHandler"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_reportUnexpectedExecutor"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_task_switch"
+   }
+  ],
+  "dynamic casts and existentials": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_dynamicCast"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_dynamicCastClass"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "fsnotes",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_dynamicCastClassUnconditional"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_dynamicCastMetatype"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "sequel-ace",
+     "stats"
+    ],
+    "symbol": "_swift_dynamicCastUnknownClass"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "ice",
+     "iterm2",
+     "rectangle",
+     "stats"
+    ],
+    "symbol": "_swift_dynamicCastUnknownClassUnconditional"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "maccy",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getDynamicType"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "maccy"
+    ],
+    "symbol": "_swift_isClassType"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats"
+    ],
+    "symbol": "_swift_isEscapingClosureAtFileLocation"
+   }
+  ],
+  "enum payloads and value witnesses": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_arrayDestroy"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_arrayInitWithCopy"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_arrayInitWithTakeBackToFront"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_arrayInitWithTakeFrontToBack"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getEnumCaseMultiPayload"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getEnumTagSinglePayloadGeneric"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_storeEnumTagMultiPayload"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_storeEnumTagSinglePayloadGeneric"
+   }
+  ],
+  "errors": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_allocError"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "codeedit",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "markedit",
+     "meetingbar",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_deletedAsyncMethodErrorTu"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_deletedMethodError"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getErrorValue"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "iina",
+     "iterm2",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unexpectedError"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_willThrow"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_willThrowTypedImpl"
+   }
+  ],
+  "generic metadata and witness tables": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "monitorcontrol",
+     "rectangle",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_allocateGenericClassMetadata"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_allocateGenericValueMetadata"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_checkMetadataState"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_conformsToProtocol"
+   },
+   {
+    "apps": [
+     "markedit",
+     "netnewswire"
+    ],
+    "symbol": "_swift_conformsToProtocol2"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getAssociatedConformanceWitness"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getAssociatedTypeWitness"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "fsnotes",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_getExistentialTypeMetadata"
+   },
+   {
+    "apps": [
+     "maccy"
+    ],
+    "symbol": "_swift_getExtendedFunctionTypeMetadata"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getForeignTypeMetadata"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "maccy"
+    ],
+    "symbol": "_swift_getFunctionTypeMetadata"
+   },
+   {
+    "apps": [
+     "codeedit"
+    ],
+    "symbol": "_swift_getFunctionTypeMetadata0"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "iina"
+    ],
+    "symbol": "_swift_getFunctionTypeMetadata1"
+   },
+   {
+    "apps": [
+     "codeedit"
+    ],
+    "symbol": "_swift_getFunctionTypeMetadata2"
+   },
+   {
+    "apps": [
+     "iterm2"
+    ],
+    "symbol": "_swift_getFunctionTypeMetadata3"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getGenericMetadata"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "iterm2",
+     "netnewswire"
+    ],
+    "symbol": "_swift_getMetatypeMetadata"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getObjCClassFromMetadata"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getObjCClassMetadata"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getObjectType"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getSingletonMetadata"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "iterm2",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getTupleTypeLayout"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ice",
+     "iina",
+     "iterm2",
+     "markedit",
+     "meetingbar",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getTupleTypeLayout2"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iterm2",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getTupleTypeLayout3"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "ice",
+     "iina",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "sequel-ace",
+     "whisky"
+    ],
+    "symbol": "_swift_getTupleTypeMetadata"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getTupleTypeMetadata2"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "rectangle",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_getTupleTypeMetadata3"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getTypeByMangledNameInContext"
+   },
+   {
+    "apps": [
+     "ice",
+     "maccy",
+     "markedit",
+     "netnewswire",
+     "rectangle",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getTypeByMangledNameInContext2"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "monitorcontrol",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getTypeByMangledNameInContextInMetadataState"
+   },
+   {
+    "apps": [
+     "ice",
+     "maccy",
+     "markedit",
+     "netnewswire",
+     "rectangle",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getTypeByMangledNameInContextInMetadataState2"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getWitnessTable"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "monitorcontrol",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_initClassMetadata2"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "markedit",
+     "meetingbar",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_initEnumMetadataMultiPayload"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "iterm2",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_initEnumMetadataSingleCase"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_initEnumMetadataSinglePayload"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_initStructMetadata"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "markedit",
+     "netnewswire"
+    ],
+    "symbol": "_swift_runtimeSupportsNoncopyableTypes"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_updateClassMetadata2"
+   }
+  ],
+  "key paths": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getAtKeyPath"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getKeyPath"
+   },
+   {
+    "apps": [
+     "iterm2"
+    ],
+    "symbol": "_swift_modifyAtReferenceWritableKeyPath"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "ice",
+     "iterm2"
+    ],
+    "symbol": "_swift_readAtKeyPath"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "ice",
+     "iina",
+     "maccy"
+    ],
+    "symbol": "_swift_setAtReferenceWritableKeyPath"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "codeedit",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_setAtWritableKeyPath"
+   }
+  ],
+  "once and stdlib support": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_once"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "iterm2",
+     "maccy",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_stdlib_random"
+   }
+  ],
+  "opaque result types": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "monitorcontrol",
+     "sequel-ace",
+     "stats"
+    ],
+    "symbol": "_swift_getOpaqueTypeConformance"
+   },
+   {
+    "apps": [
+     "ice",
+     "maccy",
+     "markedit",
+     "netnewswire",
+     "rectangle",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getOpaqueTypeConformance2"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "maccy",
+     "meetingbar"
+    ],
+    "symbol": "_swift_getOpaqueTypeMetadata"
+   },
+   {
+    "apps": [
+     "ice",
+     "maccy",
+     "markedit",
+     "rectangle",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_getOpaqueTypeMetadata2"
+   }
+  ],
+  "reference counting and allocation": [
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "netnewswire",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_allocBox"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_allocObject"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_beginAccess"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "fsnotes",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_coroFrameAlloc"
+   },
+   {
+    "apps": [
+     "fsnotes",
+     "iterm2",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_deallocBox"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_deallocClassInstance"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_deallocObject"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_deallocPartialClassInstance"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "iterm2",
+     "whisky"
+    ],
+    "symbol": "_swift_deallocUninitializedObject"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_endAccess"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_errorRelease"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_errorRetain"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_initStackObject"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_initStaticObject"
+   },
+   {
+    "apps": [
+     "fsnotes",
+     "iterm2"
+    ],
+    "symbol": "_swift_isUniquelyReferenced"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "codeedit",
+     "fsnotes",
+     "iina",
+     "iterm2"
+    ],
+    "symbol": "_swift_isUniquelyReferenced_native"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "iterm2",
+     "markedit",
+     "netnewswire",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_isUniquelyReferenced_nonNull"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_isUniquelyReferenced_nonNull_native"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "monitorcontrol",
+     "sequel-ace",
+     "stats"
+    ],
+    "symbol": "_swift_isaMask"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_makeBoxUnique"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "iina",
+     "iterm2",
+     "netnewswire",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_projectBox"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_release"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_release_n"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_retain"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_retain_n"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_setDeallocating"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_slowAlloc"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_slowDealloc"
+   },
+   {
+    "apps": [
+     "codeedit",
+     "monitorcontrol",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_stdlib_isStackAllocationSafe"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unknownObjectRelease"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "iina",
+     "iterm2",
+     "markedit",
+     "monitorcontrol",
+     "netnewswire",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unknownObjectRelease_n"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "whisky",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unknownObjectRetain"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ice",
+     "iterm2",
+     "markedit",
+     "netnewswire",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unknownObjectRetain_n"
+   },
+   {
+    "apps": [
+     "iina"
+    ],
+    "symbol": "_swift_unknownObjectUnownedAssign"
+   },
+   {
+    "apps": [
+     "iina"
+    ],
+    "symbol": "_swift_unknownObjectUnownedCopyAssign"
+   },
+   {
+    "apps": [
+     "iina"
+    ],
+    "symbol": "_swift_unknownObjectUnownedCopyInit"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iina",
+     "iterm2",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_unknownObjectUnownedDestroy"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iina",
+     "iterm2",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_unknownObjectUnownedInit"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iina",
+     "iterm2",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_unknownObjectUnownedLoadStrong"
+   },
+   {
+    "apps": [
+     "iina"
+    ],
+    "symbol": "_swift_unknownObjectUnownedTakeAssign"
+   },
+   {
+    "apps": [
+     "iina"
+    ],
+    "symbol": "_swift_unknownObjectUnownedTakeInit"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unknownObjectWeakAssign"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "iterm2",
+     "meetingbar",
+     "netnewswire",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_unknownObjectWeakCopyAssign"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "iterm2",
+     "meetingbar",
+     "netnewswire",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_unknownObjectWeakCopyInit"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unknownObjectWeakDestroy"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unknownObjectWeakInit"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unknownObjectWeakLoadStrong"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "iterm2",
+     "meetingbar",
+     "netnewswire",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_unknownObjectWeakTakeAssign"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "iterm2",
+     "meetingbar",
+     "netnewswire",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_unknownObjectWeakTakeInit"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ice",
+     "iina",
+     "maccy",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unownedRelease"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ice",
+     "iina",
+     "maccy",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unownedRetain"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "fsnotes",
+     "ice",
+     "iina",
+     "maccy",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_unownedRetainStrong"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "meetingbar",
+     "netnewswire",
+     "sequel-ace",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_weakAssign"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iterm2",
+     "maccy",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_weakCopyAssign"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iterm2",
+     "maccy",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_weakCopyInit"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_weakDestroy"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_weakInit"
+   },
+   {
+    "apps": [
+     "aerospace",
+     "amethyst",
+     "codeedit",
+     "ghostty",
+     "ice",
+     "iina",
+     "iterm2",
+     "maccy",
+     "markedit",
+     "meetingbar",
+     "monitorcontrol",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace",
+     "stats",
+     "xcodes-app"
+    ],
+    "symbol": "_swift_weakLoadStrong"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iterm2",
+     "maccy",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_weakTakeAssign"
+   },
+   {
+    "apps": [
+     "amethyst",
+     "codeedit",
+     "iterm2",
+     "maccy",
+     "netnewswire",
+     "rectangle",
+     "sequel-ace"
+    ],
+    "symbol": "_swift_weakTakeInit"
+   }
+  ]
+ },
+ "note": "Swift runtime entry points (`_swift_*`) imported by images that bind SwiftUI",
+ "owner": "U14",
+ "v": 0
+}

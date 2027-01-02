@@ -1,0 +1,140 @@
+{
+ "v": 0,
+ "owner": "U14",
+ "note": "Ordered feature groups. A bind's key is `Owner[.member][:Protocol]`; the first group with a matching pattern owns it. Every bind must match one group. `ticket` is the ticket whose work text names the feature; `unassigned` means no v2 ticket names it yet (see README).",
+ "features": [
+  {
+   "id": "view-graph",
+   "ticket": "U15",
+   "about": "View protocol, result builders, identity and the view list machinery every body goes through",
+   "match": [
+    "^SwiftUI\\.View\\.(Body|body|_makeView|_makeViewList|_trait|_viewListCount|modifier|id|environment|transformEnvironment|transaction|environmentObject)(:|$)",
+    "^SwiftUI\\.(TupleView|_ConditionalContent|EmptyView|AnyView|Group|ForEach|ModifiedContent|ViewModifier|_ViewModifier_Content|EquatableView|IDView|_VariadicView\\w*|DynamicViewContent|_ViewTraitKey|\\w+TraitKey|_TraitWritingModifier|_TagTraitWritingModifier|SubscriptionView|Transaction|_TransactionModifier|Log|AnyLocation|_LayoutRoot|_SizeFittingRoot|ViewBuilder)(\\.|:|$)",
+    "^Swift\\.(Never|Optional):SwiftUI\\.(View|Gesture|ToolbarContent)$",
+    "^SwiftUI\\.(View|withTransaction)(:|$)"
+   ]
+  },
+  {
+   "id": "state",
+   "ticket": "U15",
+   "about": "Property wrappers, environment, preferences and observation",
+   "match": [
+    "^SwiftUI\\.(State|Binding|StateObject|ObservedObject|EnvironmentObject|Environment|EnvironmentKey|EnvironmentValues|_EnvironmentKey\\w*|AppStorage|Bindable|DynamicProperty|LazyState|PreferenceKey|_Preference\\w*|_BackgroundPreferenceModifier|FocusedValue|FocusedValues|FocusedValueKey|FocusedBinding|FocusedObject)(\\.|:|$)",
+    "^SwiftUI\\.View\\.(onPreferenceChange|onReceive|onChange|focusedValue)(:|$)",
+    "^Combine\\.ObservableObject\\."
+   ]
+  },
+  {
+   "id": "layout",
+   "ticket": "U15",
+   "about": "Stacks, grids, frames, padding, alignment, geometry and coordinate spaces",
+   "match": [
+    "^SwiftUI\\.(HStack|VStack|ZStack|HStackLayout|VStackLayout|_HStackLayout|_VStackLayout|_ZStackLayout|Spacer|Divider|Grid|GridRow|GridItem|GridLayout|LazyVGrid|LazyVStack|_Grid\\w*|GeometryReader|GeometryProxy|Alignment|HorizontalAlignment|VerticalAlignment|AlignmentID|_AlignmentWritingModifier|Edge|EdgeInsets|HorizontalEdge|VerticalEdge|Axis|AnyLayout|ViewThatFits|ViewDimensions|_FrameLayout|_FlexFrameLayout|_PaddingLayout|_FixedSizeLayout|_AspectRatioLayout|_PositionLayout|_SafeArea\\w*|SafeArea\\w*|_OffsetEffect|CoordinateSpace|CoordinateSpaceProtocol|NamedCoordinateSpace|LocalCoordinateSpace|GlobalCoordinateSpace|_CoordinateSpaceModifier|_GeometryActionModifier|UnitPoint|LayoutDirection|HorizontalDirection|VerticalDirection|ContentMarginPlacement|_InsetViewModifier|Anchor)(\\.|:|$)",
+    "^SwiftUI\\.View\\.(padding|frame|fixedSize|layoutPriority|alignmentGuide|offset|position|ignoresSafeArea|edgesIgnoringSafeArea|safeAreaInset|contentMargins|zIndex|coordinateSpace)(:|$)"
+   ]
+  },
+  {
+   "id": "appkit-hosting",
+   "ticket": "U15",
+   "about": "NSHostingView/Controller and NSView(Controller)Representable: the AppKit boundary",
+   "match": [
+    "^SwiftUI\\.(NSHosting\\w*|NSViewRepresentable\\w*|NSViewControllerRepresentable\\w*|ImageRenderer)(\\.|:|$)"
+   ]
+  },
+  {
+   "id": "commands",
+   "ticket": "U16",
+   "about": "Menu-bar commands: Commands, CommandGroup, CommandMenu",
+   "match": [
+    "^SwiftUI\\.(Commands|CommandGroup\\w*|CommandMenu|TupleCommandContent)(\\.|:|$)",
+    "^SwiftUI\\.Scene\\.(commands|commandsRemoved)(:|$)"
+   ]
+  },
+  {
+   "id": "app-scenes",
+   "ticket": "U15",
+   "about": "App, scenes, windows, menu bar extras and window/URL actions",
+   "match": [
+    "^SwiftUI\\.(App|Scene|SceneBuilder|_TupleScene|WindowGroup|Window|Settings|MenuBarExtra|\\w*WindowStyle|WindowResizability|\\w*WindowToolbarStyle|ScenePhase|OpenWindowAction|DismissWindowAction|OpenSettingsAction|OpenURLAction|NSApplicationDelegateAdaptor|Widget|WidgetBundle|WidgetConfiguration|TupleWidget|WindowBackgroundShapeStyle)(\\.|:|$)",
+    "^SwiftUI\\.View\\.(handlesExternalEvents|onOpenURL)(:|$)"
+   ]
+  },
+  {
+   "id": "text",
+   "ticket": "U16",
+   "about": "Text, fonts, localized strings and attributed-string attributes",
+   "match": [
+    "^SwiftUI\\.(Text|Font|LocalizedStringKey|TextAlignment|TextSelectability|EnabledTextSelectability|DisabledTextSelectability)(\\.|:|$)",
+    "^Foundation\\.AttributeScopes\\.SwiftUIAttributes\\.",
+    "^Swift\\.(Double|Int|UInt|UInt64):SwiftUI\\._FormatSpecifiable$",
+    "^SwiftUI\\.View\\.(font|fontWeight|bold|monospaced|monospacedDigit|lineLimit|truncationMode|strikethrough|textSelection)(:|$)"
+   ]
+  },
+  {
+   "id": "image-color-style",
+   "ticket": "unassigned",
+   "about": "Images, SF Symbols, colors, gradients, materials and shape styles",
+   "match": [
+    "^SwiftUI\\.(Image|AsyncImage|AsyncImagePhase|Color|ShapeStyle|AnyShapeStyle|\\w+ShapeStyle|ForegroundStyle|BackgroundStyle|Material|Glass|Gradient|AnyGradient|LinearGradient|RadialGradient|AngularGradient|SymbolRenderingMode|SymbolVariants|ColorScheme|ColorRenderingMode|_ForegroundStyleModifier2?|_BackgroundStyleModifier|_OverlayStyleModifier|_DiscreteSymbolEffectModifier|BackgroundProminence|HierarchicalShapeStyleModifier)(\\.|:|$)",
+    "^__C\\.NSColor(\\.|:|$)",
+    "^SwiftUI\\.View\\.(foregroundColor|foregroundStyle|symbolVariant|glassEffect)(:|$)"
+   ]
+  },
+  {
+   "id": "shapes-effects",
+   "ticket": "unassigned",
+   "about": "Shapes, paths, Canvas, backgrounds/overlays and visual effects",
+   "match": [
+    "^SwiftUI\\.(Shape|InsettableShape|Path|Rectangle|RoundedRectangle|UnevenRoundedRectangle|ConcentricRectangle|Circle|Capsule|RectangleCornerRadii|RoundedCornerStyle|StrokeStyle|_StrokedShape|_TrimmedShape|_ShapeView|StrokeShapeView|StrokeBorderShapeView|Canvas|GraphicsContext|_\\w+Effect|BlendMode|ShadowStyle|_BackgroundModifier|_OverlayModifier|_BackgroundShapeModifier|_InsettableBackgroundShapeModifier|_ContentShapeModifier|Angle|_HiddenModifier|ContainerBackgroundPlacement|Edge\\.Corner)(\\.|:|$)",
+    "^SwiftUI\\.View\\.(background|overlay|clipShape|clipped|cornerRadius|opacity|blur|blendMode|rotationEffect|scaleEffect|drawingGroup|contentShape|containerBackground|hidden)(:|$)"
+   ]
+  },
+  {
+   "id": "controls",
+   "ticket": "U16",
+   "about": "Buttons, toggles, pickers, text input, menus, progress, labels, forms and their styles",
+   "match": [
+    "^SwiftUI\\.(Button|ButtonStyle|ButtonStyleConfiguration|PrimitiveButtonStyle|PrimitiveButtonStyleConfiguration|\\w+ButtonStyle|ButtonRole|ButtonBorderShape|ButtonSizing|Toggle|ToggleStyle|ToggleStyleConfiguration|\\w+ToggleStyle|Picker|\\w+PickerStyle|Slider|Stepper|TextField|SecureField|TextEditor|\\w+TextFieldStyle|Menu|MenuButton|\\w+MenuStyle|Link|SettingsLink|ProgressView|\\w+ProgressViewStyle|ColorPicker|Label|LabelStyle|LabelStyleConfiguration|\\w+LabelStyle|LabeledContent|ControlGroup|ControlGroupStyle|ControlGroupStyleConfiguration|ControlSize|ControlActiveState|Form|FormStyle|GroupedFormStyle|GroupBox|GroupBoxStyle|GroupBoxStyleConfiguration|DisclosureGroup|Section|TextSelection|SearchFieldPlacement|ContentUnavailableView|BadgeProminence)(\\.|:|$)",
+    "^SwiftUI\\.View\\.(buttonStyle|buttonSizing|toggleStyle|pickerStyle|textFieldStyle|labelStyle|labelsHidden|menuStyle|menuIndicator|progressViewStyle|controlSize|controlGroupStyle|groupBoxStyle|formStyle|horizontalRadioGroupLayout|disableAutocorrection|badge|searchable)(:|$)"
+   ]
+  },
+  {
+   "id": "lists-navigation-presentation",
+   "ticket": "U16",
+   "about": "Lists, tables, outlines, scroll views, split views, navigation, toolbars, alerts, sheets and popovers",
+   "match": [
+    "^SwiftUI\\.(List|\\w+ListStyle|ListItemTint|Table|TableColumn|Tuple\\w*TableColumnContent|TableForEachContent|OutlineGroup|OutlineSubgroupChildren|ScrollView|ScrollViewReader|ScrollViewProxy|ScrollBounceBehavior|PinnedScrollableViews|NavigationSplitView|NavigationSplitViewVisibility|NavigationSplitViewStyle|\\w+NavigationSplitViewStyle|NavigationStack|NavigationLink|NavigationPath|TabView|HSplitView|VSplitView|AlternatingRowBackgroundBehavior|SidebarRowSize|Alert|PresentationMode|DismissAction|PopoverAttachmentAnchor|ToolbarItem|ToolbarItemGroup|ToolbarItemPlacement|ToolbarContentBuilder|TupleToolbarContent|ToolbarDefaultItemKind|ContextMenu|Visibility)(\\.|:|$)",
+    "^SwiftUI\\.View\\.(alert|confirmationDialog|sheet|popover|popoverCore|contextMenu|toolbar|navigation\\w*|listRow\\w*|listStyle|alternatingRowBackgrounds|scroll\\w*|defaultScrollAnchor|tabItem|interactiveDismissDisabled|dialogSuppressionToggle|fileImporter|fileDialogDefaultDirectory)(:|$)",
+    "^Swift\\.(MutableCollection\\.move|RangeReplaceableCollection\\.remove)$"
+   ]
+  },
+  {
+   "id": "input-focus-dragdrop",
+   "ticket": "unassigned",
+   "about": "Gestures, hover, keyboard, focus, lifecycle actions, tasks and drag and drop",
+   "match": [
+    "^SwiftUI\\.(Gesture|\\w*Gesture|GestureMask|GestureInputKinds|_ChangedGesture|_EndedGesture|_HoverRegionModifier|_AppearanceActionModifier|_TaskModifier2?|_TaskValueModifier2?|_ValueActionModifier|_AllowsHitTestingModifier|FocusState|KeyPress|KeyEquivalent|KeyboardShortcut|EventModifiers|MoveCommandDirection|SubmitTriggers|PointerStyle|DragConfiguration|DragSession|DropDelegate|DropInfo|DropOperation|DropProposal|DropSession)(\\.|:|$)",
+    "^SwiftUI\\.View\\.(gesture|highPriorityGesture|simultaneousGesture|onTapGesture|onLongPressGesture|onHover|onAppear|onDisappear|task|onKeyPress|onSubmit|onCopyCommand|onDeleteCommand|onExitCommand|onMoveCommand|focusable|focused|focusEffectDisabled|allowsHitTesting|pointerStyle|onDrag|onDrop|onDragSessionUpdated|onDropSessionUpdated|dragConfiguration|help|disabled|keyboardShortcut)(:|$)"
+   ]
+  },
+  {
+   "id": "animation",
+   "ticket": "unassigned",
+   "about": "Animations, transitions, animatable data, timelines and matched geometry",
+   "match": [
+    "^SwiftUI\\.(Animation|Animatable|AnimatableValues|VectorArithmetic|EmptyAnimatableData|AnyTransition|Transition|\\w+Transition|ContentTransition|_AnimationModifier|_AnimationView|AnimationCompletionCriteria|AnimationTimelineSchedule|TimelineView|EveryMinuteTimelineSchedule|Namespace|_MatchedGeometryEffect|MatchedGeometryProperties|withAnimation)(\\.|:|$)",
+    "^Swift\\.Double:SwiftUI\\.VectorArithmetic$",
+    "^SwiftUI\\.View\\.(animation|transition|matchedGeometryEffect)(:|$)"
+   ]
+  },
+  {
+   "id": "accessibility",
+   "ticket": "unassigned",
+   "about": "Accessibility elements, labels, traits and actions",
+   "match": [
+    "^SwiftUI\\.(Accessibility\\w*)(\\.|:|$)",
+    "^SwiftUI\\.View\\.(accessibility\\w*)(:|$)"
+   ]
+  }
+ ]
+}
