@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "apps": [
+    {"CFBundleIdentifier":"org.demo.Export","CFBundleName":"Export","CFBundleExecutable":"Export",
+     "UTExportedTypeDeclarations":[{"UTTypeIdentifier":"org.demo.note","UTTypeConformsTo":["public.plain-text"],"UTTypeTagSpecification":{"public.filename-extension":["note"]}}]},
+    {"CFBundleIdentifier":"org.demo.Skip","CFBundleName":"Skip","CFBundleExecutable":"Skip",
+     "CFBundleDocumentTypes":[{"CFBundleTypeRole":"None","LSItemContentTypes":["public.png"]},{"CFBundleTypeRole":"Editor","LSHandlerRank":"None","LSItemContentTypes":["public.png"]}]},
+    {"CFBundleIdentifier":"org.demo.Text","CFBundleName":"Text","CFBundleExecutable":"Text",
+     "CFBundleDocumentTypes":[{"CFBundleTypeRole":"Viewer","LSItemContentTypes":["public.text"]}]},
+    {"CFBundleIdentifier":"org.demo.Backup","CFBundleName":"Backup","CFBundleExecutable":"Backup",
+     "CFBundleDocumentTypes":[{"CFBundleTypeRole":"Viewer","LSHandlerRank":"Alternate","LSItemContentTypes":["org.demo.note"]}]},
+    {"CFBundleIdentifier":"org.demo.Write","CFBundleName":"Write","CFBundleExecutable":"Writer",
+     "CFBundleDocumentTypes":[{"CFBundleTypeRole":"Editor","LSHandlerRank":"Owner","LSItemContentTypes":["org.demo.note"],"CFBundleTypeExtensions":["png"]},{"CFBundleTypeRole":"Viewer","CFBundleTypeExtensions":["old"]}],
+     "CFBundleURLTypes":[{"CFBundleURLSchemes":["note","demo+write"]}]}
+  ],
+  "cases": [
+    [["My.NOTE"],0,"Writer My.NOTE"],
+    [["file:///a.note"],0,"Writer file:///a.note"],
+    [["a.txt","b.html"],0,"Text a.txt\nText b.html"],
+    [["a.old"],0,"Writer a.old"],
+    [["DEMO+Write://a.png"],0,"Writer DEMO+Write://a.png"],
+    [["-a","Export"],0,"Export -"],
+    [["-a","text.app","a.note"],0,"Text a.note"],
+    [["-a","/Applications/Write.app","a.png"],0,"Writer a.png"],
+    [["--","-a.note"],0,"Writer -a.note"],
+    [["a.png"],1,"","no matching application"],
+    [[".note"],1,"","no matching application"],
+    [["dir.note/a"],1,"","no matching application"],
+    [["other:a.note"],1,"","no matching application"],
+    [["-a","Absent","a.note"],1,"","no matching application"],
+    [["-a"],1,"","usage:"],
+    [[],1,"","usage:"],
+    [["-R"],1,"","T0 UNSUPPORTED 1 open_option"],
+    [["file://remote/a.note"],1,"","T0 UNSUPPORTED 1 ls_url"]
+  ]
+}

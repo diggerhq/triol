@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-y04-launchservices",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Codex via OpenComputer Y04"],
+    "generated": "yes",
+    "generated_by": "Codex Y04 worker, 2027-01-01, check.sh generates the host evidence",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "none",
+    "classes": [],
+    "status": "recorded",
+    "unknowns": ["Handler precedence and CLI behavior await reference comparison."],
+    "notes": "Original C and Python using public bundle key names and CLI conventions. Synthetic vectors, no SDK or upstream code."
+  }]
+}
