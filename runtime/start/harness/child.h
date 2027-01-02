@@ -66,16 +66,11 @@ static u64 stream_ino, receive_deadline;
 static u64 spawned;
 #endif
 #ifdef C05_CHILD_WORKER
-static int parent_worker;
 static int worker_image(void) {
-  return replaced || (parent_worker && !suspended.parent_pid);
-}
-// Call only after a successful bank-zero image commit.
-static void c05_parent_worker_exec(void) {
-  extern void c05_reset_workers(struct files *);
-  c05_reset_workers(&C05_FILES);
-  receive_deadline = 0;
-  parent_worker = 1;
+#ifdef C05_PARENT_EXEC
+  if (parent_image && !suspended.parent_pid) return 1;
+#endif
+  return replaced != 0;
 }
 #endif
 

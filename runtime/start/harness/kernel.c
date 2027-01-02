@@ -786,7 +786,21 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
 #ifdef C05_SINGLE_CHILD
-    if (thread_ready && child_call(nr, f)) return;
+#if defined(C05_CHILD_WORKER) && defined(C05_PARENT_EXEC)
+    const u64 *previous_image = parent_image;
+#endif
+    if (thread_ready && child_call(nr, f)) {
+#if defined(C05_CHILD_WORKER) && defined(C05_PARENT_EXEC)
+      // Only a committed bank-zero replacement changes parent_image.
+      // Failed exec, spawn and task exchanges preserve the current workers.
+      if (parent_image != previous_image) {
+        extern void c05_reset_workers(struct files *);
+        c05_reset_workers(&C05_FILES);
+        receive_deadline = 0;
+      }
+#endif
+      return;
+    }
 #ifdef C05_CHILD_WORKER
     if (thread_ready && worker_image() && (nr == 366 || nr == 368)) {
       extern u32 c05_child_registration(struct files *, u64, const u64 *, long *);

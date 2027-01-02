@@ -47,6 +47,11 @@ static int spawn_probe(const char *path, int execed) {
   long initial = current_pid();
   if (execed && (audit_version() != 4 || worker_round(0))) return 218;
   const char *args[] = {path, "--serve", "4", 0};
+  // Bank zero can only be replaced once. A rejected second exec must
+  // leave the registration and the parked worker available for reuse.
+  if (execed && (file_call(59, (u64)path, (u64)args, (u64)(args+3), 0) != -78 ||
+                 current_pid() != initial || audit_version() != 4 ||
+                 register_worker() != -22 || worker_round(1))) return 221;
   unsigned id = 0, status = 0;
   u64 out = (u64)&id;
   long bad = spawn_call(out, "/missing", 0, args);
@@ -59,7 +64,7 @@ static int spawn_probe(const char *path, int execed) {
   if (!service) return 213;
   long listener = execed ? initial + 1 : launch_stage("Z");
   if (listener <= 0 || file_call(7, listener, 0, 1, 0)) return 205;
-  if (execed && worker_round(1)) return 219;
+  if (execed && worker_round(2)) return 219;
   for (unsigned round = 0; round < 2; ++round) {
     if (round) args[1] = "--servex";
     register long r __asm__("x0"), w __asm__("x1"), nr __asm__("x16") = 42;
@@ -85,7 +90,7 @@ static int spawn_probe(const char *path, int execed) {
                   file_call(37, id, 15, 1, 0) != -3)) return 208;
     if (file_call(400, id, (u64)&status, 0, 0) != id ||
         status != (round ? 15 : 29*256) || file_call(7, id, 0, 0, 0) != -10) return 209;
-    if (current_pid() != initial || (execed && (audit_version() != 4 || worker_round(round+2))))
+    if (current_pid() != initial || (execed && (audit_version() != 4 || worker_round(round+3))))
       return 220;
   }
   return file_call(7, listener, (u64)&status, 0, 0) == listener && status == 37*256 ? 37 : 210;

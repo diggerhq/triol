@@ -1287,5 +1287,6 @@ tree with the peer catalog, parent exec and root Mach transaction, run
 `C05_TEST_PARENT_EXEC=1 python3 -I tools/child_worker.py "$C05_OUT"` to
 also park a service, replace bank zero, then spawn the same executable
 into bank two. Both layouts check the parent's PID, version and worker
-reuse after failed and successful launches. This tests the syscall path
+reuse after rejected exec (including duplicate registration), failed spawn
+and successful launches. This tests the syscall path
 without launching the AppKit probe.
