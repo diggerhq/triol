@@ -1,0 +1,116 @@
+{
+ "v": 0,
+ "what": "Hand-written layout facts for L03: which demanded install names are umbrellas, the sub-libraries they re-export and which exports each sub-library holds, framework bundle identifiers, and the trap convention. Everything not listed is a flat image holding its own demanded exports. Install names and demanded versions come from E01/E04 (observed); everything here is inferred from public descriptions of macOS and must be checked against a reference-profile dump (PENDING, needs the reference Mac).",
+ "basis": "inferred",
+ "sources": [
+  "research/v2-demand/matrix.tsv (E04): install names and symbols apps bind",
+  "E01 detail (research/v2-targets, detail_sha256 pinned per app): LC_LOAD_DYLIB current/compat versions",
+  "runtime/libsystem_kernel/facts/xnu-l04.json (L04): BSD, Mach trap and MIG routine names placed in libsystem_kernel",
+  "Public descriptions of macOS library structure (man dyld, Apple Developer documentation framework pages); no SDK, TBD or shared-cache content was read"
+ ],
+ "umbrellas": {
+  "/usr/lib/libSystem.B.dylib": {
+   "comment": "libSystem re-exports the /usr/lib/system libraries; apps bind two-level against the umbrella.",
+   "default": "/usr/lib/system/libsystem_c.dylib",
+   "subs": [
+    {"path": "/usr/lib/system/libdyld.dylib", "match": "^(_dl(open|sym|close|error|addr|open_preflight)$|__dyld_|_dyld_|dyld_stub_binder$|__NSGetExecutablePath$|_NSVersionOf|__tlv_)"},
+    {"path": "/usr/lib/system/libsystem_malloc.dylib", "match": "^_(malloc|calloc|realloc|reallocf|free|valloc|posix_memalign|aligned_alloc)$|^_malloc_"},
+    {"path": "/usr/lib/system/libsystem_pthread.dylib", "match": "^_pthread_|^___pthread_|^_sched_yield$"},
+    {"path": "/usr/lib/system/libdispatch.dylib", "match": "^_?_dispatch_|^_OBJC_CLASS_\\$_OS_dispatch_|^_OBJC_METACLASS_\\$_OS_dispatch_"},
+    {"path": "/usr/lib/system/libxpc.dylib", "match": "^_?_xpc_|^_OBJC_(META)?CLASS_\\$_OS_xpc_"},
+    {"path": "/usr/lib/system/libsystem_blocks.dylib", "match": "^__NSConcrete[A-Za-z]*Block$|^__Block_"},
+    {"path": "/usr/lib/system/libsystem_trace.dylib", "match": "^_?_os_(log|activity|signpost|trace)|^_OBJC_(META)?CLASS_\\$_OS_os_(log|activity)"},
+    {"path": "/usr/lib/system/libsystem_platform.dylib", "match": "^_(os_unfair_lock_|os_lock_|OSAtomic|OSSpinLock|sys_icache_invalidate|sys_dcache_flush|_?setjmp$|_?longjmp$|siglongjmp$|sigsetjmp$|getcontext$|setcontext$|makecontext$|swapcontext$|memset_pattern|bzero$|memset$|memcpy$|memmove$|memcmp$|memchr$|strlen$|strcpy$|strncmp$|ffs)|^__platform_"},
+    {"path": "/usr/lib/system/libsystem_m.dylib", "match": "^_(a?(sin|cos|tan)h?f?l?|atan2f?|exp(2|10|m1)?f?|log(2|10|1p)?f?|powf?|sqrtf?|cbrtf?|floorf?|ceilf?|fabsf?|fmodf?|roundf?|lroundf?|llroundf?|truncf?|rintf?|lrintf?|nearbyintf?|hypotf?|modff?|frexpf?|ldexpf?|fmaxf?|fminf?|fmaf?|copysignf?|nextafterf?|remainderf?|erfc?f?|l?gammaf?|tgammaf?|scalbnf?|logbf?|ilogbf?)$|^___(sincos|sincosf|sincospi|sincospif)_stret$|^___(exp10|exp10f|fpclassify[a-z]*|isnan[a-z]*|isinf[a-z]*|isfinite[a-z]*|isnormal[a-z]*|signbit[a-z]*|tanpi|sinpi|cospi)f?$"},
+    {"path": "/usr/lib/system/libcompiler_rt.dylib", "match": "^___(u?(div|mod)ti3|chkstk_darwin|clz[sdt]i2|ctz[sdt]i2|popcount[sdt]i2|fix(uns)?(s|d|t|x)f(d|t)i|float(un)?(d|t)i(s|d|t|x)f|muloti4|mulodi4|(ash|lsh)[rl]ti3|bswap[sd]i2|extendhfsf2|truncsfhf2|truncdfhf2)$"},
+    {"path": "/usr/lib/system/libunwind.dylib", "match": "^__Unwind_|^_unw_|^___unw_"},
+    {"path": "/usr/lib/system/libsystem_notify.dylib", "match": "^_notify_"},
+    {"path": "/usr/lib/system/libsystem_info.dylib", "match": "^_(get(pw|gr)(nam|uid|gid|ent)(_r)?|setpwent|endpwent|setgrent|endgrent|getaddrinfo|freeaddrinfo|getnameinfo|gai_strerror|gethostby(name|addr)2?(_r)?|getserv(byname|byport|ent)|getproto(byname|bynumber|ent)|if_(nametoindex|indextoname|nameindex|freenameindex)|getgrouplist|getlogin(_r)?|innetgr|mbr_[a-z_]+)$"},
+    {"path": "/usr/lib/system/libcommonCrypto.dylib", "match": "^_CC[A-Z_]|^_CCCrypt|^_CC_"},
+    {"path": "/usr/lib/system/libsystem_sandbox.dylib", "match": "^_sandbox_"},
+    {"path": "/usr/lib/system/libcopyfile.dylib", "match": "^_f?copyfile"},
+    {"path": "/usr/lib/system/libremovefile.dylib", "match": "^_removefile"},
+    {"path": "/usr/lib/system/libsystem_asl.dylib", "match": "^_asl_"},
+    {"path": "/usr/lib/system/libmacho.dylib", "match": "^_(getsect(ion)?data|getsegmentdata|getsectbyname(fromheader(_64)?)?|getsegbyname|get_end|get_etext|get_edata|getsectdatafromheader(_64)?|NXGetArchInfoFrom[A-Za-z]+|NXGetLocalArchInfo|macho_[a-z_]+)$"},
+    {"path": "/usr/lib/system/libsystem_kernel.dylib", "match": "^_(mach_[a-z_0-9]+|task_[a-z_0-9]+|thread_[a-z_0-9]+|host_[a-z_0-9]+|vm_[a-z_0-9]+|semaphore_[a-z_]+|clock_(sleep|get_time)_trap|swtch(_pri)?|__?kernelrpc_[a-z_0-9]+|__?(exit|error)|proc_[a-z_0-9]+|kevent(64|_qos)?|kqueue)$", "l04_names": true}
+   ]
+  },
+  "/usr/lib/libc++.1.dylib": {
+   "comment": "libc++ re-exports libc++abi (exception ABI, RTTI roots, operator new/delete).",
+   "default": "/usr/lib/libc++.1.dylib",
+   "subs": [
+    {"path": "/usr/lib/libc++abi.dylib", "match": "^___cxa_|^___gxx_personality_v0$|^___dynamic_cast$|^__ZTVN10__cxxabiv1|^__ZTISt9(exception|bad_alloc|type_info)|^__ZTSSt9|^__ZSt9terminatev$|^__ZSt1[3-5](get|set)_(terminate|new_handler|unexpected)|^__Zn[wa]m(St11align_val_t)?(RKSt9nothrow_t)?$|^__Zd[la]Pv"}
+   ]
+  },
+  "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices": {
+   "comment": "CoreServices is an umbrella of sub-frameworks.",
+   "default": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore",
+   "subs": [
+    {"path": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices", "match": "^_(LS|_LS|kLS|UT[A-Z]|kUT)"},
+    {"path": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents", "match": "^_FSEvent"},
+    {"path": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata", "match": "^_(MD|kMD)"},
+    {"path": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices", "match": "^_(SecKeychain|WS|kWS|CSIdentity|kCSIdentity|Power|IC[A-Z]|kIC)"},
+    {"path": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE", "match": "^_(AE|kAE)"},
+    {"path": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit", "match": "^_(SK|kSK)"},
+    {"path": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices", "match": "^_DCS"}
+   ]
+  },
+  "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices": {
+   "comment": "ApplicationServices is an umbrella; accessibility and process services live in HIServices.",
+   "default": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices",
+   "subs": [
+    {"path": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/ATS", "match": "^_ATS"},
+    {"path": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ColorSyncLegacy.framework/Versions/A/ColorSyncLegacy", "match": "^_CMProfile|^_CMGet"},
+    {"path": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore", "match": "^_PM|^_kPM"},
+    {"path": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/SpeechSynthesis", "match": "^_(Speak|SpeechChannel|NewSpeechChannel|DisposeSpeechChannel|StopSpeech|kSpeech)"}
+   ]
+  },
+  "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon": {
+   "comment": "Carbon is an umbrella; event, hot-key and input-source calls live in HIToolbox.",
+   "default": "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox",
+   "subs": [
+    {"path": "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/OpenScripting.framework/Versions/A/OpenScripting", "match": "^_(OSA|kOSA)"},
+    {"path": "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/SecurityHI.framework/Versions/A/SecurityHI", "match": "^_SecurityHI|^_KCAddItem"}
+   ]
+  },
+  "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate": {
+   "comment": "Accelerate re-exports vImage and vecLib; vecLib is itself an umbrella (nested re-export).",
+   "default": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib",
+   "subs": [
+    {"path": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage", "match": "^_vImage"}
+   ]
+  },
+  "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib": {
+   "comment": "Nested umbrella: vDSP and BLAS/LAPACK sub-libraries.",
+   "default": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib",
+   "subs": [
+    {"path": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib", "match": "^_vDSP_"},
+    {"path": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib", "match": "^_(cblas_|[sdcz](gemm|gemv|axpy|dot|scal|copy|nrm2|swap)_?$)"},
+    {"path": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib", "match": "^_[sdcz](ge|po|sy|he)[a-z]{2,4}_$"}
+   ]
+  }
+ },
+ "bundle_ids": {
+  "comment": "CFBundleIdentifier overrides; the default is com.apple.<Name>. Runtime lookups (NSBundle bundleWithIdentifier:) are not a load-time fact; checking these needs the reference profile.",
+  "IOKit": "com.apple.framework.IOKit",
+  "Security": "com.apple.security",
+  "CoreServices": "com.apple.CoreServices",
+  "SystemConfiguration": "com.apple.SystemConfiguration",
+  "ApplicationServices": "com.apple.ApplicationServices",
+  "Accelerate": "com.apple.Accelerate",
+  "AppKit": "com.apple.AppKit",
+  "Foundation": "com.apple.Foundation",
+  "CoreFoundation": "com.apple.CoreFoundation"
+ },
+ "trap": {
+  "comment": "Every stub runs the same original sequence: write 'tirol: unimplemented <symbol> (<install name>)\\n' to fd 2, then abort_with_payload(OS_REASON_DYLD=6, 0x7f, \"stub\") -- the call and code L02's dyld uses for unsupported mechanisms, which the kernel reports as 'T0 UNSUPPORTED <launch> dyld_stub' -- then exit(134) forever, then brk. No stub returns to its caller.",
+  "svc": "#0x80",
+  "write": 4,
+  "abort_with_payload": 521,
+  "exit": 1,
+  "namespace": 6,
+  "code": 127,
+  "payload": "stub",
+  "exit_status": 134
+ }
+}

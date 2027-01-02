@@ -1,0 +1,6326 @@
+{
+ "detail_sha256": {
+  "aerospace": "2cfefd386537f0b7dd0d900b72a3a476c736edd08b2ced9b33674ae30d908db3",
+  "alttab": "b4c9daf0cfdf61111dc1632994bc7460f5b84f437aec0200a7f99da9c991f50c",
+  "amethyst": "0108a97d97f66b99e7fdc0a71fe43bc9d902550657a132e61a0fd0b38e543780",
+  "codeedit": "e742476087c25339d835599e453559267405df3ff69f0d69a2112bf55919c756",
+  "finicky": "a04e211d2c4efe4c358952db8a7f82ad189ae781686bb0faac44f68b016ad4e3",
+  "fsnotes": "8b1e0d2e77249deb00d00fa5a635a20256c6f1f65ce7707a7ea62249033ec248",
+  "ghostty": "3f5e2bcf4fbe7cabb3174a0deb3fdd833c059189e46996e8063ce0fd46b06809",
+  "hammerspoon": "0c6210731ddfaf3d3c2916aacc4e8dfb5889554212bfc6d7b972080f7f2fe55a",
+  "hiddenbar": "61f3bc6406087a9092b83b755072a3f7af59ec395df0f29ac63757c813269162",
+  "ice": "453a065a8b1c792a6e92384c9c5fcd232b96a7f817d35b8b42821c5130a68b86",
+  "iina": "b31db573b071756ab621a59ee2951193494cf450525940064d244341fa3ac87c",
+  "iterm2": "c2e38335d9b96709618359d29ade31dc9f63ea28118b6e89d7f640f657e1b83d",
+  "keepingyouawake": "5fb640f6ab3912b3b4bcef72ba8c08a047b0ff49aeb762aecae54430009099b6",
+  "lulu": "30e30f05ab2216ff3e7bdf9306293b7fe2eeb7bd5cd1bba13553a59b8c4be0e5",
+  "maccy": "49cf45e629d9d621dd3b00c9b11691dd64715fe4b8848736a4dd6292a43b331a",
+  "macvim": "cca451a1ad7286acd0d46cfffcc2cf788942b3e37fe3ad2f91651e2c6357f56e",
+  "markedit": "c250b4b43dd63f7def8fa5528c76456ef3cf68589823a4d4e3d71bea208819d5",
+  "meetingbar": "88b16093b219ab83765dea89fe43190c83b838d63b00bdaa0a560f9107055967",
+  "monitorcontrol": "a05a1a42decfe18a890f51387c18fbbe9e522facc51bcf48cd77bc9eb28dcb04",
+  "netnewswire": "8cf623c7dce988d3d5c698d2dfed4e484795bfe2ce97acb3c775a6f3b90a4dc6",
+  "periphery": "5f264cec1275349d4200a6763641b879a8c60732a61a095089b900d69ede53dc",
+  "rectangle": "a449288c17242b6b29702ce155b42a91f7189f7ad37acf52dc16af62c9533529",
+  "sequel-ace": "36d9b38d8b6efddef201cb585cfc07bb2c870bfad6504176022fa23406a350c8",
+  "sourcery": "e3da1150421bc58880a6d7687fa604178f64081c253965aed16ec0e7cc9d9be8",
+  "stats": "c5dd92126de478780c4b206e121ce434c90165b43d9d8efd341f79c17353b7a2",
+  "swiftgen": "75b5047ca22861f2a25638ab6f3f78a853f90696c59b05f02f51dd4cde439283",
+  "swiftlint": "00509d66be87856c2ebcf8bb547bca341bf770e9f5f93f82c6e52f5ae540e20a",
+  "textmate": "5d05d9ec48ced2229dc1703e542f85c3c63650c1d2f4a3c5e5d6b8545416cbe1",
+  "vienna": "02c53778b4d3e73462cb89a54807e5cdda8516764829beb7204fe1756834edc2",
+  "whisky": "6377ff2e944ffcf802175eb0a8c917cac1cd8ea589dc982db11ad898b06487fa",
+  "xcbeautify": "4061ca5fad325bf84c872a964958fdab0daea813079c64cd04a0bc86ba50722a",
+  "xcodegen": "e3443b88e285a74555731e94c1ffa7340fac09f0a9c79fb6ae20b0627dc44ffb",
+  "xcodes-app": "d264454e352fe0ad4b6fe69eb00203ea34916f6c253fedd23ee230c3d5c9d7df",
+  "xcodes-cli": "a4fc99beff3cfefbaf5ad70419380fdeb9ed74967bd122c94f2f071cdbe265bd"
+ },
+ "libraries": {
+  "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation": {
+   "apps": [
+    "fsnotes",
+    "hammerspoon",
+    "iina",
+    "iterm2",
+    "monitorcontrol"
+   ],
+   "compat_by_app": {
+    "fsnotes": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "monitorcontrol": "1.0.0"
+   },
+   "compat_from": [
+    "fsnotes",
+    "hammerspoon",
+    "iina",
+    "iterm2",
+    "monitorcontrol"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/AVKit.framework/Versions/A/AVKit": {
+   "apps": [
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate": {
+   "apps": [
+    "hammerspoon",
+    "iina"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "iina": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "iina"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "4.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/AddressBook.framework/Versions/A/AddressBook": {
+   "apps": [
+    "textmate"
+   ],
+   "compat_by_app": {
+    "textmate": "1.0.0"
+   },
+   "compat_from": [
+    "textmate"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2452.2.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/AppIntents.framework/Versions/A/AppIntents": {
+   "apps": [
+    "ghostty",
+    "maccy",
+    "markedit",
+    "meetingbar"
+   ],
+   "compat_by_app": {
+    "ghostty": "0.0.0",
+    "maccy": "0.0.0",
+    "markedit": "0.0.0",
+    "meetingbar": "0.0.0"
+   },
+   "compat_from": [
+    "ghostty",
+    "maccy",
+    "markedit",
+    "meetingbar"
+   ],
+   "compat_min": "0.0.0",
+   "current_max": "301.1.16",
+   "weak_only_apps": [
+    "meetingbar"
+   ]
+  },
+  "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "45.0.0",
+    "alttab": "45.0.0",
+    "amethyst": "45.0.0",
+    "codeedit": "45.0.0",
+    "finicky": "45.0.0",
+    "fsnotes": "45.0.0",
+    "ghostty": "45.0.0",
+    "hammerspoon": "45.0.0",
+    "hiddenbar": "45.0.0",
+    "ice": "45.0.0",
+    "iina": "45.0.0",
+    "iterm2": "45.0.0",
+    "keepingyouawake": "45.0.0",
+    "lulu": "45.0.0",
+    "maccy": "45.0.0",
+    "macvim": "45.0.0",
+    "markedit": "45.0.0",
+    "meetingbar": "45.0.0",
+    "monitorcontrol": "45.0.0",
+    "netnewswire": "45.0.0",
+    "rectangle": "45.0.0",
+    "sequel-ace": "45.0.0",
+    "sourcery": "45.0.0",
+    "stats": "45.0.0",
+    "swiftgen": "45.0.0",
+    "textmate": "45.0.0",
+    "vienna": "45.0.0",
+    "whisky": "45.0.0",
+    "xcodes-app": "45.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "45.0.0",
+   "current_max": "2775.30.113",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "lulu": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "66.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox": {
+   "apps": [
+    "hammerspoon",
+    "iina",
+    "iterm2",
+    "textmate"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "textmate": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "iina",
+    "iterm2",
+    "textmate"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1000.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit": {
+   "apps": [
+    "hammerspoon",
+    "iina"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "iina": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "iina"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/AuthenticationServices": {
+   "apps": [
+    "meetingbar",
+    "netnewswire"
+   ],
+   "compat_by_app": {
+    "meetingbar": "1.0.0",
+    "netnewswire": "1.0.0"
+   },
+   "compat_from": [
+    "meetingbar",
+    "netnewswire"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "626.1.17",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork": {
+   "apps": [
+    "hammerspoon",
+    "iterm2",
+    "lulu",
+    "meetingbar",
+    "periphery",
+    "sequel-ace",
+    "stats",
+    "textmate"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "iterm2": "1.0.0",
+    "lulu": "1.0.0",
+    "meetingbar": "1.0.0",
+    "periphery": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "textmate": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "iterm2",
+    "lulu",
+    "meetingbar",
+    "periphery",
+    "sequel-ace",
+    "stats",
+    "textmate"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3896.255.71",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate"
+   ],
+   "compat_by_app": {
+    "aerospace": "2.0.0",
+    "alttab": "2.0.0",
+    "amethyst": "2.0.0",
+    "fsnotes": "2.0.0",
+    "ghostty": "2.0.0",
+    "hammerspoon": "2.0.0",
+    "hiddenbar": "2.0.0",
+    "ice": "2.0.0",
+    "iina": "2.0.0",
+    "iterm2": "2.0.0",
+    "maccy": "2.0.0",
+    "macvim": "2.0.0",
+    "markedit": "2.0.0",
+    "meetingbar": "2.0.0",
+    "monitorcontrol": "2.0.0",
+    "rectangle": "2.0.0",
+    "sequel-ace": "2.0.0",
+    "stats": "2.0.0",
+    "textmate": "2.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate"
+   ],
+   "compat_min": "2.0.0",
+   "current_max": "170.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Charts.framework/Versions/A/Charts": {
+   "apps": [
+    "iterm2",
+    "stats"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "8.2.10",
+   "weak_only_apps": [
+    "stats"
+   ]
+  },
+  "/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit": {
+   "apps": [
+    "netnewswire"
+   ],
+   "compat_by_app": {
+    "netnewswire": "1.0.0"
+   },
+   "compat_from": [
+    "netnewswire"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2730.20.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "finicky": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "24.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync": {
+   "apps": [
+    "alttab",
+    "ghostty",
+    "hammerspoon",
+    "iina",
+    "iterm2",
+    "monitorcontrol"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "monitorcontrol": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "ghostty",
+    "hammerspoon",
+    "iina",
+    "iterm2",
+    "monitorcontrol"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3929.2.3",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Combine.framework/Versions/A/Combine": {
+   "apps": [
+    "aerospace",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "meetingbar",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "swiftgen",
+    "swiftlint",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "ghostty": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "meetingbar": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "meetingbar",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "swiftgen",
+    "swiftlint",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3023.0.0",
+   "weak_only_apps": [
+    "periphery",
+    "sourcery",
+    "swiftgen",
+    "xcbeautify",
+    "xcodes-cli"
+   ]
+  },
+  "/System/Library/Frameworks/Contacts.framework/Versions/A/Contacts": {
+   "apps": [
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "iterm2": "0.0.0"
+   },
+   "compat_from": [
+    "iterm2"
+   ],
+   "compat_min": "0.0.0",
+   "current_max": "3844.100.1",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "hammerspoon",
+    "hiddenbar",
+    "iina",
+    "monitorcontrol",
+    "stats"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "iina": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "hammerspoon",
+    "hiddenbar",
+    "iina",
+    "monitorcontrol",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth": {
+   "apps": [
+    "stats"
+   ],
+   "compat_by_app": {
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2702.6.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreData.framework/Versions/A/CoreData": {
+   "apps": [
+    "alttab",
+    "hammerspoon",
+    "iterm2",
+    "sequel-ace"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "iterm2": "1.0.0",
+    "sequel-ace": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "hammerspoon",
+    "iterm2",
+    "sequel-ace"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1635.3.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay": {
+   "apps": [
+    "iina",
+    "monitorcontrol"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0",
+    "monitorcontrol": "1.0.0"
+   },
+   "compat_from": [
+    "iina",
+    "monitorcontrol"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "150.0.0",
+    "alttab": "150.0.0",
+    "amethyst": "150.0.0",
+    "codeedit": "150.0.0",
+    "finicky": "150.0.0",
+    "fsnotes": "150.0.0",
+    "ghostty": "150.0.0",
+    "hammerspoon": "150.0.0",
+    "hiddenbar": "150.0.0",
+    "ice": "150.0.0",
+    "iina": "150.0.0",
+    "iterm2": "150.0.0",
+    "keepingyouawake": "150.0.0",
+    "lulu": "150.0.0",
+    "maccy": "150.0.0",
+    "macvim": "150.0.0",
+    "markedit": "150.0.0",
+    "meetingbar": "150.0.0",
+    "monitorcontrol": "150.0.0",
+    "netnewswire": "150.0.0",
+    "periphery": "150.0.0",
+    "rectangle": "150.0.0",
+    "sequel-ace": "150.0.0",
+    "sourcery": "150.0.0",
+    "stats": "150.0.0",
+    "swiftgen": "150.0.0",
+    "swiftlint": "150.0.0",
+    "textmate": "150.0.0",
+    "vienna": "150.0.0",
+    "whisky": "150.0.0",
+    "xcbeautify": "150.0.0",
+    "xcodegen": "150.0.0",
+    "xcodes-app": "150.0.0",
+    "xcodes-cli": "150.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "150.0.0",
+   "current_max": "5027.2.9",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "64.0.0",
+    "alttab": "64.0.0",
+    "amethyst": "64.0.0",
+    "codeedit": "64.0.0",
+    "fsnotes": "64.0.0",
+    "ghostty": "64.0.0",
+    "hammerspoon": "64.0.0",
+    "hiddenbar": "64.0.0",
+    "ice": "64.0.0",
+    "iina": "64.0.0",
+    "iterm2": "64.0.0",
+    "keepingyouawake": "64.0.0",
+    "maccy": "64.0.0",
+    "macvim": "64.0.0",
+    "markedit": "64.0.0",
+    "meetingbar": "64.0.0",
+    "monitorcontrol": "64.0.0",
+    "netnewswire": "64.0.0",
+    "rectangle": "64.0.0",
+    "sequel-ace": "64.0.0",
+    "stats": "64.0.0",
+    "textmate": "64.0.0",
+    "vienna": "64.0.0",
+    "whisky": "64.0.0",
+    "xcodes-app": "64.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "64.0.0",
+   "current_max": "2050.2.3",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage": {
+   "apps": [
+    "iina",
+    "iterm2",
+    "markedit"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.1",
+    "iterm2": "1.0.1",
+    "markedit": "1.0.1"
+   },
+   "compat_from": [
+    "iina",
+    "iterm2",
+    "markedit"
+   ],
+   "compat_min": "1.0.1",
+   "current_max": "7.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation": {
+   "apps": [
+    "hammerspoon",
+    "iterm2",
+    "stats"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "iterm2": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "iterm2",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3188.0.11",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI": {
+   "apps": [
+    "hammerspoon"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "69.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia": {
+   "apps": [
+    "fsnotes",
+    "hammerspoon",
+    "iina",
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "fsnotes": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "fsnotes",
+    "hammerspoon",
+    "iina",
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3395.8.1",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO": {
+   "apps": [
+    "hammerspoon",
+    "hiddenbar"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "0.0.0",
+    "hiddenbar": "0.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "hiddenbar"
+   ],
+   "compat_min": "0.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "finicky": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "lulu": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1226.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreSpotlight.framework/Versions/A/CoreSpotlight": {
+   "apps": [
+    "netnewswire"
+   ],
+   "compat_by_app": {
+    "netnewswire": "1.0.0"
+   },
+   "compat_from": [
+    "netnewswire"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2465.2.13",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreTelephony.framework/Versions/A/CoreTelephony": {
+   "apps": [
+    "alttab",
+    "sequel-ace"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "sequel-ace": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "sequel-ace"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText": {
+   "apps": [
+    "alttab",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "iina",
+    "iterm2",
+    "macvim",
+    "markedit",
+    "swiftgen",
+    "textmate",
+    "vienna"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "codeedit": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "macvim": "1.0.0",
+    "markedit": "1.0.0",
+    "swiftgen": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "iina",
+    "iterm2",
+    "macvim",
+    "markedit",
+    "swiftgen",
+    "textmate",
+    "vienna"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "910.2.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreTransferable.framework/Versions/A/CoreTransferable": {
+   "apps": [
+    "ghostty"
+   ],
+   "compat_by_app": {
+    "ghostty": "1.0.0"
+   },
+   "compat_from": [
+    "ghostty"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo": {
+   "apps": [
+    "alttab",
+    "ghostty",
+    "iina",
+    "iterm2",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.2.0",
+    "ghostty": "1.2.0",
+    "iina": "1.2.0",
+    "iterm2": "1.2.0",
+    "xcodes-app": "1.2.0"
+   },
+   "compat_from": [
+    "alttab",
+    "ghostty",
+    "iina",
+    "iterm2",
+    "xcodes-app"
+   ],
+   "compat_min": "1.2.0",
+   "current_max": "780.2.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN": {
+   "apps": [
+    "hammerspoon",
+    "stats"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit": {
+   "apps": [
+    "alttab",
+    "codeedit",
+    "iina",
+    "iterm2",
+    "markedit",
+    "netnewswire",
+    "periphery",
+    "sequel-ace",
+    "sourcery",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "codeedit": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "markedit": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "codeedit",
+    "iina",
+    "iterm2",
+    "markedit",
+    "netnewswire",
+    "periphery",
+    "sequel-ace",
+    "sourcery",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": [
+    "sourcery"
+   ]
+  },
+  "/System/Library/Frameworks/DeveloperToolsSupport.framework/Versions/A/DeveloperToolsSupport": {
+   "apps": [
+    "ice"
+   ],
+   "compat_by_app": {
+    "ice": "1.0.0"
+   },
+   "compat_from": [
+    "ice"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "22.10.5",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/DeviceCheck.framework/Versions/A/DeviceCheck": {
+   "apps": [
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration": {
+   "apps": [
+    "iina",
+    "stats"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "iina",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/EventKit.framework/Versions/A/EventKit": {
+   "apps": [
+    "meetingbar"
+   ],
+   "compat_by_app": {
+    "meetingbar": "1.0.0"
+   },
+   "compat_from": [
+    "meetingbar"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1976.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/ExtensionKit.framework/Versions/A/ExtensionKit": {
+   "apps": [
+    "codeedit"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "97.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/FinderSync.framework/Versions/A/FinderSync": {
+   "apps": [
+    "codeedit"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1732.6.3",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "300.0.0",
+    "alttab": "300.0.0",
+    "amethyst": "300.0.0",
+    "codeedit": "300.0.0",
+    "finicky": "300.0.0",
+    "fsnotes": "300.0.0",
+    "ghostty": "300.0.0",
+    "hammerspoon": "300.0.0",
+    "hiddenbar": "300.0.0",
+    "ice": "300.0.0",
+    "iina": "300.0.0",
+    "iterm2": "300.0.0",
+    "keepingyouawake": "300.0.0",
+    "lulu": "300.0.0",
+    "maccy": "300.0.0",
+    "macvim": "300.0.0",
+    "markedit": "300.0.0",
+    "meetingbar": "300.0.0",
+    "monitorcontrol": "300.0.0",
+    "netnewswire": "300.0.0",
+    "periphery": "300.0.0",
+    "rectangle": "300.0.0",
+    "sequel-ace": "300.0.0",
+    "sourcery": "300.0.0",
+    "stats": "300.0.0",
+    "swiftgen": "300.0.0",
+    "swiftlint": "300.0.0",
+    "textmate": "300.0.0",
+    "vienna": "300.0.0",
+    "whisky": "300.0.0",
+    "xcbeautify": "300.0.0",
+    "xcodegen": "300.0.0",
+    "xcodes-app": "300.0.0",
+    "xcodes-cli": "300.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "300.0.0",
+   "current_max": "5027.2.9",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/FoundationModels.framework/Versions/A/FoundationModels": {
+   "apps": [
+    "iterm2",
+    "markedit"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0",
+    "markedit": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2",
+    "markedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2.1.14",
+   "weak_only_apps": [
+    "iterm2"
+   ]
+  },
+  "/System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth": {
+   "apps": [
+    "hammerspoon",
+    "stats"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "finicky": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "275.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface": {
+   "apps": [
+    "ghostty",
+    "iina"
+   ],
+   "compat_by_app": {
+    "ghostty": "1.0.0",
+    "iina": "1.0.0"
+   },
+   "compat_from": [
+    "ghostty",
+    "iina"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO": {
+   "apps": [
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "hammerspoon",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "monitorcontrol",
+    "netnewswire",
+    "whisky"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "whisky": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "hammerspoon",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "monitorcontrol",
+    "netnewswire",
+    "whisky"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Intents.framework/Versions/A/Intents": {
+   "apps": [
+    "hammerspoon"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/JavaScriptCore": {
+   "apps": [
+    "amethyst",
+    "iina",
+    "iterm2",
+    "markedit",
+    "sourcery"
+   ],
+   "compat_by_app": {
+    "amethyst": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "markedit": "1.0.0",
+    "sourcery": "1.0.0"
+   },
+   "compat_from": [
+    "amethyst",
+    "iina",
+    "iterm2",
+    "markedit",
+    "sourcery"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "625.2.8",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication": {
+   "apps": [
+    "fsnotes",
+    "iterm2",
+    "stats",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "fsnotes": "1.0.0",
+    "iterm2": "1.0.0",
+    "stats": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "fsnotes",
+    "iterm2",
+    "stats",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2319.60.22",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/MediaPlayer.framework/Versions/A/MediaPlayer": {
+   "apps": [
+    "iina"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0"
+   },
+   "compat_from": [
+    "iina"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Metal.framework/Versions/A/Metal": {
+   "apps": [
+    "ghostty",
+    "iina",
+    "iterm2",
+    "stats",
+    "whisky"
+   ],
+   "compat_by_app": {
+    "ghostty": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "stats": "1.0.0",
+    "whisky": "1.0.0"
+   },
+   "compat_from": [
+    "ghostty",
+    "iina",
+    "iterm2",
+    "stats",
+    "whisky"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "384.7.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit": {
+   "apps": [
+    "ghostty",
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "ghostty": "1.0.0",
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "ghostty",
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "174.4.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/MetricKit.framework/Versions/A/MetricKit": {
+   "apps": [
+    "hammerspoon"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/NaturalLanguage.framework/Versions/A/NaturalLanguage": {
+   "apps": [
+    "markedit"
+   ],
+   "compat_by_app": {
+    "markedit": "1.0.0"
+   },
+   "compat_from": [
+    "markedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "114.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Network.framework/Versions/A/Network": {
+   "apps": [
+    "iterm2",
+    "lulu",
+    "netnewswire"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0",
+    "lulu": "1.0.0",
+    "netnewswire": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2",
+    "lulu",
+    "netnewswire"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "6681.61.1",
+   "weak_only_apps": [
+    "iterm2"
+   ]
+  },
+  "/System/Library/Frameworks/NetworkExtension.framework/Versions/A/NetworkExtension": {
+   "apps": [
+    "lulu"
+   ],
+   "compat_by_app": {
+    "lulu": "1.0.0"
+   },
+   "compat_from": [
+    "lulu"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/OSAKit.framework/Versions/A/OSAKit": {
+   "apps": [
+    "hammerspoon",
+    "textmate"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "textmate": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "textmate"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "114.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory": {
+   "apps": [
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL": {
+   "apps": [
+    "iina"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0"
+   },
+   "compat_from": [
+    "iina"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/PDFKit.framework/Versions/A/PDFKit": {
+   "apps": [
+    "codeedit",
+    "markedit"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0",
+    "markedit": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit",
+    "markedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1537.1.4",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz": {
+   "apps": [
+    "iterm2",
+    "sequel-ace",
+    "textmate",
+    "whisky"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "textmate": "1.0.0",
+    "whisky": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2",
+    "sequel-ace",
+    "textmate",
+    "whisky"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore": {
+   "apps": [
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "iina",
+    "iterm2",
+    "maccy",
+    "macvim",
+    "markedit",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "stats",
+    "textmate",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.2.0",
+    "codeedit": "1.2.0",
+    "fsnotes": "1.2.0",
+    "ghostty": "1.2.0",
+    "iina": "1.2.0",
+    "iterm2": "1.2.0",
+    "maccy": "1.2.0",
+    "macvim": "1.2.0",
+    "markedit": "1.2.0",
+    "monitorcontrol": "1.2.0",
+    "netnewswire": "1.2.0",
+    "rectangle": "1.2.0",
+    "stats": "1.2.0",
+    "textmate": "1.2.0",
+    "vienna": "1.2.0",
+    "xcodes-app": "1.2.0"
+   },
+   "compat_from": [
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "iina",
+    "iterm2",
+    "maccy",
+    "macvim",
+    "markedit",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "stats",
+    "textmate",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_min": "1.2.0",
+   "current_max": "1223.20.11",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/QuickLook.framework/Versions/A/QuickLook": {
+   "apps": [
+    "macvim"
+   ],
+   "compat_by_app": {
+    "macvim": "1.0.0"
+   },
+   "compat_from": [
+    "macvim"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing": {
+   "apps": [
+    "iina",
+    "whisky"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0",
+    "whisky": "1.0.0"
+   },
+   "compat_from": [
+    "iina",
+    "whisky"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/QuickLookUI.framework/Versions/A/QuickLookUI": {
+   "apps": [
+    "codeedit",
+    "iterm2",
+    "sequel-ace"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0",
+    "iterm2": "1.0.0",
+    "sequel-ace": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit",
+    "iterm2",
+    "sequel-ace"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": [
+    "sequel-ace"
+   ]
+  },
+  "/System/Library/Frameworks/SafariServices.framework/Versions/A/SafariServices": {
+   "apps": [
+    "iina",
+    "netnewswire"
+   ],
+   "compat_by_app": {
+    "iina": "535.0.0",
+    "netnewswire": "535.0.0"
+   },
+   "compat_from": [
+    "iina",
+    "netnewswire"
+   ],
+   "compat_min": "535.0.0",
+   "current_max": "626.1.17",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/ScreenCaptureKit.framework/Versions/A/ScreenCaptureKit": {
+   "apps": [
+    "alttab",
+    "ice",
+    "iterm2",
+    "rectangle"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "ice": "1.0.0",
+    "iterm2": "1.0.0",
+    "rectangle": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "ice",
+    "iterm2",
+    "rectangle"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": [
+    "alttab"
+   ]
+  },
+  "/System/Library/Frameworks/ScriptingBridge.framework/Versions/A/ScriptingBridge": {
+   "apps": [
+    "hammerspoon"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Security.framework/Versions/A/Security": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "finicky": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "lulu": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "62460.61.3",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "stats": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3298.60.20",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/StoreKit.framework/Versions/A/StoreKit": {
+   "apps": [
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "compat_by_app": {
+    "meetingbar": "1.0.0",
+    "sequel-ace": "1.0.0"
+   },
+   "compat_from": [
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "379.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData": {
+   "apps": [
+    "maccy"
+   ],
+   "compat_by_app": {
+    "maccy": "0.0.0"
+   },
+   "compat_from": [
+    "maccy"
+   ],
+   "compat_min": "0.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI": {
+   "apps": [
+    "aerospace",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "8.2.11",
+   "weak_only_apps": [
+    "monitorcontrol"
+   ]
+  },
+  "/System/Library/Frameworks/Symbols.framework/Versions/A/Symbols": {
+   "apps": [
+    "codeedit",
+    "iina",
+    "whisky"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0",
+    "iina": "1.0.0",
+    "whisky": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit",
+    "iina",
+    "whisky"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "207.0.0",
+   "weak_only_apps": [
+    "codeedit",
+    "iina"
+   ]
+  },
+  "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "lulu": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1453.61.1",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/SystemExtensions.framework/Versions/A/SystemExtensions": {
+   "apps": [
+    "lulu"
+   ],
+   "compat_by_app": {
+    "lulu": "1.0.0"
+   },
+   "compat_from": [
+    "lulu"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Translation.framework/Versions/A/Translation": {
+   "apps": [
+    "markedit"
+   ],
+   "compat_by_app": {
+    "markedit": "0.0.0"
+   },
+   "compat_from": [
+    "markedit"
+   ],
+   "compat_min": "0.0.0",
+   "current_max": "396.0.1",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers": {
+   "apps": [
+    "codeedit",
+    "hammerspoon",
+    "ice",
+    "iterm2",
+    "keepingyouawake",
+    "sequel-ace",
+    "vienna",
+    "whisky"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "ice": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit",
+    "hammerspoon",
+    "ice",
+    "iterm2",
+    "keepingyouawake",
+    "sequel-ace",
+    "vienna",
+    "whisky"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "709.0.0",
+   "weak_only_apps": [
+    "codeedit",
+    "hammerspoon",
+    "ice",
+    "keepingyouawake",
+    "vienna",
+    "whisky"
+   ]
+  },
+  "/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications": {
+   "apps": [
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "ice",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "meetingbar",
+    "netnewswire",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "ice": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "meetingbar": "1.0.0",
+    "netnewswire": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "ice",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "meetingbar",
+    "netnewswire",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": [
+    "keepingyouawake",
+    "textmate",
+    "vienna"
+   ]
+  },
+  "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox": {
+   "apps": [
+    "iina",
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0",
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "iina",
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3385.14.5",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/Vision.framework/Versions/A/Vision": {
+   "apps": [
+    "maccy"
+   ],
+   "compat_by_app": {
+    "maccy": "1.0.0"
+   },
+   "compat_from": [
+    "maccy"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "10.0.44",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/VisionKit.framework/Versions/A/VisionKit": {
+   "apps": [
+    "iina"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0"
+   },
+   "compat_from": [
+    "iina"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": [
+    "iina"
+   ]
+  },
+  "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "markedit",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "finicky": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "markedit": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "markedit",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "626.1.17",
+   "weak_only_apps": []
+  },
+  "/System/Library/Frameworks/WidgetKit.framework/Versions/A/WidgetKit": {
+   "apps": [
+    "stats"
+   ],
+   "compat_by_app": {
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "749.3.14",
+   "weak_only_apps": []
+  },
+  "/System/Library/PrivateFrameworks/DisplayServices.framework/Versions/A/DisplayServices": {
+   "apps": [
+    "monitorcontrol"
+   ],
+   "compat_by_app": {
+    "monitorcontrol": "1.0.0"
+   },
+   "compat_from": [
+    "monitorcontrol"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/PrivateFrameworks/NetworkStatistics.framework/Versions/A/NetworkStatistics": {
+   "apps": [
+    "lulu"
+   ],
+   "compat_by_app": {
+    "lulu": "1.0.0"
+   },
+   "compat_from": [
+    "lulu"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/PrivateFrameworks/OSD.framework/Versions/A/OSD": {
+   "apps": [
+    "monitorcontrol"
+   ],
+   "compat_by_app": {
+    "monitorcontrol": "1.0.0"
+   },
+   "compat_from": [
+    "monitorcontrol"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "47.0.0",
+   "weak_only_apps": []
+  },
+  "/System/Library/PrivateFrameworks/PIP.framework/Versions/A/PIP": {
+   "apps": [
+    "iina"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0"
+   },
+   "compat_from": [
+    "iina"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "178.1.3",
+   "weak_only_apps": []
+  },
+  "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight": {
+   "apps": [
+    "alttab",
+    "amethyst"
+   ],
+   "compat_by_app": {
+    "alttab": "64.0.0",
+    "amethyst": "64.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst"
+   ],
+   "compat_min": "64.0.0",
+   "current_max": "600.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libEndpointSecurity.dylib": {
+   "apps": [
+    "lulu"
+   ],
+   "compat_by_app": {
+    "lulu": "1.0.0"
+   },
+   "compat_from": [
+    "lulu"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "589.120.4",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libIOReport.dylib": {
+   "apps": [
+    "stats"
+   ],
+   "compat_by_app": {
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libSystem.B.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "finicky": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "lulu": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1359.40.3",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libaprutil-1.0.dylib": {
+   "apps": [
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "iterm2": "4.0.0"
+   },
+   "compat_from": [
+    "iterm2"
+   ],
+   "compat_min": "4.0.0",
+   "current_max": "4.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libbsm.0.dylib": {
+   "apps": [
+    "lulu"
+   ],
+   "compat_by_app": {
+    "lulu": "1.0.0"
+   },
+   "compat_from": [
+    "lulu"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libbz2.1.0.dylib": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.8",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libc++.1.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2200.32.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libcharset.1.dylib": {
+   "apps": [
+    "iina"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0"
+   },
+   "compat_from": [
+    "iina"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libcompression.dylib": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "vienna",
+    "whisky",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "vienna",
+    "whisky",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libcurl.4.dylib": {
+   "apps": [
+    "textmate"
+   ],
+   "compat_by_app": {
+    "textmate": "7.0.0"
+   },
+   "compat_from": [
+    "textmate"
+   ],
+   "compat_min": "7.0.0",
+   "current_max": "9.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libedit.3.dylib": {
+   "apps": [
+    "hammerspoon"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "2.0.0"
+   },
+   "compat_from": [
+    "hammerspoon"
+   ],
+   "compat_min": "2.0.0",
+   "current_max": "3.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libexpat.1.dylib": {
+   "apps": [
+    "iina"
+   ],
+   "compat_by_app": {
+    "iina": "7.0.0"
+   },
+   "compat_from": [
+    "iina"
+   ],
+   "compat_min": "7.0.0",
+   "current_max": "8.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libiconv.2.dylib": {
+   "apps": [
+    "fsnotes",
+    "iina",
+    "iterm2",
+    "textmate",
+    "whisky"
+   ],
+   "compat_by_app": {
+    "fsnotes": "7.0.0",
+    "iina": "7.0.0",
+    "iterm2": "7.0.0",
+    "textmate": "7.0.0",
+    "whisky": "7.0.0"
+   },
+   "compat_from": [
+    "fsnotes",
+    "iina",
+    "iterm2",
+    "textmate",
+    "whisky"
+   ],
+   "compat_min": "7.0.0",
+   "current_max": "7.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libicucore.A.dylib": {
+   "apps": [
+    "hammerspoon",
+    "iterm2",
+    "macvim",
+    "sequel-ace"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0",
+    "iterm2": "1.0.0",
+    "macvim": "1.0.0",
+    "sequel-ace": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon",
+    "iterm2",
+    "macvim",
+    "sequel-ace"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "78.1.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libncurses.5.4.dylib": {
+   "apps": [
+    "iterm2",
+    "macvim"
+   ],
+   "compat_by_app": {
+    "iterm2": "5.4.0",
+    "macvim": "5.4.0"
+   },
+   "compat_from": [
+    "iterm2",
+    "macvim"
+   ],
+   "compat_min": "5.4.0",
+   "current_max": "5.4.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libobjc.A.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "finicky": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "lulu": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "finicky",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "lulu",
+    "maccy",
+    "macvim",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "textmate",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "228.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libresolv.9.dylib": {
+   "apps": [
+    "finicky",
+    "periphery",
+    "sequel-ace"
+   ],
+   "compat_by_app": {
+    "finicky": "1.0.0",
+    "periphery": "1.0.0",
+    "sequel-ace": "1.0.0"
+   },
+   "compat_from": [
+    "finicky",
+    "periphery",
+    "sequel-ace"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libsandbox.1.dylib": {
+   "apps": [
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libsqlite3.dylib": {
+   "apps": [
+    "alttab",
+    "codeedit",
+    "hammerspoon",
+    "iterm2",
+    "netnewswire",
+    "sequel-ace",
+    "textmate",
+    "vienna"
+   ],
+   "compat_by_app": {
+    "alttab": "9.0.0",
+    "codeedit": "9.0.0",
+    "hammerspoon": "9.0.0",
+    "iterm2": "9.0.0",
+    "netnewswire": "9.0.0",
+    "sequel-ace": "9.0.0",
+    "textmate": "9.0.0",
+    "vienna": "9.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "codeedit",
+    "hammerspoon",
+    "iterm2",
+    "netnewswire",
+    "sequel-ace",
+    "textmate",
+    "vienna"
+   ],
+   "compat_min": "9.0.0",
+   "current_max": "408.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libxar.1.dylib": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "keepingyouawake": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "keepingyouawake",
+    "maccy",
+    "macvim",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.3.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libxml2.2.dylib": {
+   "apps": [
+    "fsnotes",
+    "hammerspoon",
+    "swiftgen",
+    "vienna"
+   ],
+   "compat_by_app": {
+    "fsnotes": "10.0.0",
+    "hammerspoon": "10.0.0",
+    "swiftgen": "10.0.0",
+    "vienna": "10.0.0"
+   },
+   "compat_from": [
+    "fsnotes",
+    "hammerspoon",
+    "swiftgen",
+    "vienna"
+   ],
+   "compat_min": "10.0.0",
+   "current_max": "10.9.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/libz.1.dylib": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "iina",
+    "iterm2",
+    "maccy",
+    "macvim",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "textmate",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "macvim": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "textmate": "1.0.0",
+    "vienna": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "iina",
+    "iterm2",
+    "maccy",
+    "macvim",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "textmate",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.2.12",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftAVFoundation.dylib": {
+   "apps": [
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "monitorcontrol",
+    "rectangle"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "rectangle": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "monitorcontrol",
+    "rectangle"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2485.8.1",
+   "weak_only_apps": [
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "ice",
+    "iina",
+    "maccy",
+    "monitorcontrol",
+    "rectangle"
+   ]
+  },
+  "/usr/lib/swift/libswiftAccelerate.dylib": {
+   "apps": [
+    "maccy"
+   ],
+   "compat_by_app": {
+    "maccy": "1.0.0"
+   },
+   "compat_from": [
+    "maccy"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "82.0.0",
+   "weak_only_apps": [
+    "maccy"
+   ]
+  },
+  "/usr/lib/swift/libswiftAppKit.dylib": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "iina",
+    "iterm2",
+    "meetingbar",
+    "monitorcontrol",
+    "sequel-ace"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "sequel-ace": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "iina",
+    "iterm2",
+    "meetingbar",
+    "monitorcontrol",
+    "sequel-ace"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "103.10.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftCloudKit.dylib": {
+   "apps": [
+    "meetingbar"
+   ],
+   "compat_by_app": {
+    "meetingbar": "1.0.0"
+   },
+   "compat_from": [
+    "meetingbar"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "962.0.0",
+   "weak_only_apps": [
+    "meetingbar"
+   ]
+  },
+  "/usr/lib/swift/libswiftCompression.dylib": {
+   "apps": [
+    "codeedit",
+    "fsnotes",
+    "iterm2",
+    "maccy",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit",
+    "fsnotes",
+    "iterm2",
+    "maccy",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "18.0.0",
+   "weak_only_apps": [
+    "codeedit",
+    "fsnotes",
+    "iterm2",
+    "maccy",
+    "xcodes-app",
+    "xcodes-cli"
+   ]
+  },
+  "/usr/lib/swift/libswiftCore.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "0.0.0",
+    "amethyst": "0.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "0.0.0",
+    "ghostty": "0.0.0",
+    "hammerspoon": "0.0.0",
+    "hiddenbar": "0.0.0",
+    "ice": "1.0.0",
+    "iina": "0.0.0",
+    "iterm2": "0.0.0",
+    "maccy": "0.0.0",
+    "markedit": "0.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "0.0.0",
+    "netnewswire": "0.0.0",
+    "periphery": "0.0.0",
+    "rectangle": "0.0.0",
+    "sequel-ace": "0.0.0",
+    "sourcery": "1.0.0",
+    "stats": "0.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "0.0.0",
+    "vienna": "0.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "0.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "0.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "codeedit",
+    "ice",
+    "meetingbar",
+    "sourcery",
+    "swiftgen",
+    "whisky",
+    "xcbeautify",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1200.2.41",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftCoreAudio.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "482.255.10",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats"
+   ]
+  },
+  "/usr/lib/swift/libswiftCoreData.dylib": {
+   "apps": [
+    "meetingbar",
+    "stats"
+   ],
+   "compat_by_app": {
+    "meetingbar": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "meetingbar",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1635.3.0",
+   "weak_only_apps": [
+    "meetingbar"
+   ]
+  },
+  "/usr/lib/swift/libswiftCoreFoundation.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "120.100.0",
+   "weak_only_apps": [
+    "hammerspoon",
+    "meetingbar",
+    "monitorcontrol",
+    "periphery",
+    "sourcery",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-cli"
+   ]
+  },
+  "/usr/lib/swift/libswiftCoreGraphics.dylib": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "meetingbar",
+    "monitorcontrol",
+    "rectangle",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "rectangle": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "vienna": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "meetingbar",
+    "monitorcontrol",
+    "rectangle",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "120.100.0",
+   "weak_only_apps": [
+    "swiftgen"
+   ]
+  },
+  "/usr/lib/swift/libswiftCoreImage.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3.0.0",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ]
+  },
+  "/usr/lib/swift/libswiftCoreLocation.dylib": {
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "netnewswire",
+    "stats"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0",
+    "ghostty": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "netnewswire": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit",
+    "ghostty",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "netnewswire",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "57.0.0",
+   "weak_only_apps": [
+    "codeedit",
+    "ghostty",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "netnewswire",
+    "stats"
+   ]
+  },
+  "/usr/lib/swift/libswiftCoreMIDI.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "monitorcontrol",
+    "rectangle"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "rectangle": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "monitorcontrol",
+    "rectangle"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "6.0.0",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "codeedit",
+    "fsnotes",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "monitorcontrol",
+    "rectangle"
+   ]
+  },
+  "/usr/lib/swift/libswiftCoreMedia.dylib": {
+   "apps": [
+    "alttab",
+    "codeedit",
+    "ice",
+    "iterm2",
+    "monitorcontrol"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "codeedit": "1.0.0",
+    "ice": "1.0.0",
+    "iterm2": "1.0.0",
+    "monitorcontrol": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "codeedit",
+    "ice",
+    "iterm2",
+    "monitorcontrol"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "3395.8.1",
+   "weak_only_apps": [
+    "codeedit",
+    "ice",
+    "monitorcontrol"
+   ]
+  },
+  "/usr/lib/swift/libswiftCoreMediaIO.dylib": {
+   "apps": [
+    "hiddenbar"
+   ],
+   "compat_by_app": {
+    "hiddenbar": "1.0.0"
+   },
+   "compat_from": [
+    "hiddenbar"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "5634.60.5",
+   "weak_only_apps": [
+    "hiddenbar"
+   ]
+  },
+  "/usr/lib/swift/libswiftDarwin.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "428.60.2",
+   "weak_only_apps": [
+    "hammerspoon",
+    "meetingbar",
+    "vienna"
+   ]
+  },
+  "/usr/lib/swift/libswiftDataDetection.dylib": {
+   "apps": [
+    "codeedit"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "801.2.0",
+   "weak_only_apps": [
+    "codeedit"
+   ]
+  },
+  "/usr/lib/swift/libswiftDispatch.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1605.60.5",
+   "weak_only_apps": [
+    "xcodes-cli"
+   ]
+  },
+  "/usr/lib/swift/libswiftExtensionFoundation.dylib": {
+   "apps": [
+    "codeedit"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "97.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftExtensionKit.dylib": {
+   "apps": [
+    "codeedit"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "97.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftFoundation.dylib": {
+   "apps": [
+    "alttab",
+    "amethyst",
+    "fsnotes",
+    "iina",
+    "meetingbar",
+    "monitorcontrol",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "fsnotes": "1.0.0",
+    "iina": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "vienna": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "alttab",
+    "amethyst",
+    "fsnotes",
+    "iina",
+    "meetingbar",
+    "monitorcontrol",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "20.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftIOKit.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ]
+  },
+  "/usr/lib/swift/libswiftIntents.dylib": {
+   "apps": [
+    "netnewswire",
+    "stats"
+   ],
+   "compat_by_app": {
+    "netnewswire": "1.0.0",
+    "stats": "1.0.0"
+   },
+   "compat_from": [
+    "netnewswire",
+    "stats"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "12.0.0",
+   "weak_only_apps": [
+    "netnewswire",
+    "stats"
+   ]
+  },
+  "/usr/lib/swift/libswiftMapKit.dylib": {
+   "apps": [
+    "codeedit"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "6.0.0",
+   "weak_only_apps": [
+    "codeedit"
+   ]
+  },
+  "/usr/lib/swift/libswiftMetal.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "384.7.0",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ]
+  },
+  "/usr/lib/swift/libswiftMetalKit.dylib": {
+   "apps": [
+    "ghostty",
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "ghostty": "1.0.0",
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "ghostty",
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.2.0",
+   "weak_only_apps": [
+    "ghostty",
+    "iterm2"
+   ]
+  },
+  "/usr/lib/swift/libswiftMetricKit.dylib": {
+   "apps": [
+    "hammerspoon"
+   ],
+   "compat_by_app": {
+    "hammerspoon": "1.0.0"
+   },
+   "compat_from": [
+    "hammerspoon"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "7.0.0",
+   "weak_only_apps": [
+    "hammerspoon"
+   ]
+  },
+  "/usr/lib/swift/libswiftModelIO.dylib": {
+   "apps": [
+    "ghostty",
+    "iterm2"
+   ],
+   "compat_by_app": {
+    "ghostty": "1.0.0",
+    "iterm2": "1.0.0"
+   },
+   "compat_from": [
+    "ghostty",
+    "iterm2"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": [
+    "ghostty",
+    "iterm2"
+   ]
+  },
+  "/usr/lib/swift/libswiftNaturalLanguage.dylib": {
+   "apps": [
+    "markedit"
+   ],
+   "compat_by_app": {
+    "markedit": "1.0.0"
+   },
+   "compat_from": [
+    "markedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "4.3.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftNetwork.dylib": {
+   "apps": [
+    "aerospace",
+    "iina",
+    "iterm2",
+    "meetingbar",
+    "sequel-ace",
+    "vienna"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "meetingbar": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "vienna": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "iina",
+    "iterm2",
+    "meetingbar",
+    "sequel-ace",
+    "vienna"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "6681.61.1",
+   "weak_only_apps": [
+    "vienna"
+   ]
+  },
+  "/usr/lib/swift/libswiftOSLog.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "10.0.0",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ]
+  },
+  "/usr/lib/swift/libswiftObjectiveC.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "973.2.0",
+   "weak_only_apps": [
+    "aerospace",
+    "hammerspoon"
+   ]
+  },
+  "/usr/lib/swift/libswiftObservation.dylib": {
+   "apps": [
+    "maccy",
+    "markedit",
+    "netnewswire",
+    "rectangle"
+   ],
+   "compat_by_app": {
+    "maccy": "0.0.0",
+    "markedit": "0.0.0",
+    "netnewswire": "0.0.0",
+    "rectangle": "0.0.0"
+   },
+   "compat_from": [
+    "maccy",
+    "markedit",
+    "netnewswire",
+    "rectangle"
+   ],
+   "compat_min": "0.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftQuartzCore.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "5.0.0",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ]
+  },
+  "/usr/lib/swift/libswiftQuickLookUI.dylib": {
+   "apps": [
+    "codeedit",
+    "iterm2",
+    "markedit",
+    "sequel-ace"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0",
+    "iterm2": "1.0.0",
+    "markedit": "1.0.0",
+    "sequel-ace": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit",
+    "iterm2",
+    "markedit",
+    "sequel-ace"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1114.1.11",
+   "weak_only_apps": [
+    "codeedit",
+    "iterm2",
+    "markedit",
+    "sequel-ace"
+   ]
+  },
+  "/usr/lib/swift/libswiftRegexBuilder.dylib": {
+   "apps": [
+    "codeedit"
+   ],
+   "compat_by_app": {
+    "codeedit": "1.0.0"
+   },
+   "compat_from": [
+    "codeedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftSafariServices.dylib": {
+   "apps": [
+    "iina",
+    "netnewswire"
+   ],
+   "compat_by_app": {
+    "iina": "1.0.0",
+    "netnewswire": "1.0.0"
+   },
+   "compat_from": [
+    "iina",
+    "netnewswire"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "2.0.0",
+   "weak_only_apps": [
+    "iina",
+    "netnewswire"
+   ]
+  },
+  "/usr/lib/swift/libswiftSpatial.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1.0.0",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ]
+  },
+  "/usr/lib/swift/libswiftSynchronization.dylib": {
+   "apps": [
+    "markedit",
+    "netnewswire",
+    "periphery"
+   ],
+   "compat_by_app": {
+    "markedit": "0.0.0",
+    "netnewswire": "0.0.0",
+    "periphery": "0.0.0"
+   },
+   "compat_from": [
+    "markedit",
+    "netnewswire",
+    "periphery"
+   ],
+   "compat_min": "0.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftSystem.dylib": {
+   "apps": [
+    "ghostty"
+   ],
+   "compat_by_app": {
+    "ghostty": "1.0.0"
+   },
+   "compat_from": [
+    "ghostty"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "5027.0.67",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "917.2.5",
+   "weak_only_apps": [
+    "aerospace",
+    "amethyst",
+    "hammerspoon",
+    "monitorcontrol",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "vienna"
+   ]
+  },
+  "/usr/lib/swift/libswiftWebKit.dylib": {
+   "apps": [
+    "iterm2",
+    "sequel-ace",
+    "vienna"
+   ],
+   "compat_by_app": {
+    "iterm2": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "vienna": "1.0.0"
+   },
+   "compat_from": [
+    "iterm2",
+    "sequel-ace",
+    "vienna"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "625.1.29",
+   "weak_only_apps": [
+    "vienna"
+   ]
+  },
+  "/usr/lib/swift/libswiftXPC.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "167.0.2",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ]
+  },
+  "/usr/lib/swift/libswift_Builtin_float.dylib": {
+   "apps": [
+    "markedit",
+    "netnewswire",
+    "periphery"
+   ],
+   "compat_by_app": {
+    "markedit": "0.0.0",
+    "netnewswire": "0.0.0",
+    "periphery": "0.0.0"
+   },
+   "compat_from": [
+    "markedit",
+    "netnewswire",
+    "periphery"
+   ],
+   "compat_min": "0.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": [
+    "markedit",
+    "netnewswire",
+    "periphery"
+   ]
+  },
+  "/usr/lib/swift/libswift_Concurrency.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "swiftlint",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "0.0.0",
+    "amethyst": "0.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "0.0.0",
+    "ghostty": "0.0.0",
+    "ice": "1.0.0",
+    "iina": "0.0.0",
+    "iterm2": "0.0.0",
+    "maccy": "0.0.0",
+    "markedit": "0.0.0",
+    "meetingbar": "0.0.0",
+    "netnewswire": "0.0.0",
+    "periphery": "0.0.0",
+    "rectangle": "0.0.0",
+    "sequel-ace": "0.0.0",
+    "stats": "0.0.0",
+    "swiftlint": "0.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "0.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "0.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "codeedit",
+    "ice",
+    "whisky",
+    "xcbeautify",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "5.8.0",
+   "weak_only_apps": [
+    "periphery",
+    "xcbeautify"
+   ]
+  },
+  "/usr/lib/swift/libswift_DarwinFoundation1.dylib": {
+   "apps": [
+    "markedit"
+   ],
+   "compat_by_app": {
+    "markedit": "1.0.0"
+   },
+   "compat_from": [
+    "markedit"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "428.40.1",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswift_StringProcessing.dylib": {
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "markedit",
+    "netnewswire",
+    "periphery",
+    "swiftlint",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "codeedit": "1.0.0",
+    "ghostty": "0.0.0",
+    "ice": "1.0.0",
+    "markedit": "0.0.0",
+    "netnewswire": "0.0.0",
+    "periphery": "1.0.0",
+    "swiftlint": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "0.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "codeedit",
+    "ice",
+    "periphery",
+    "swiftlint",
+    "whisky",
+    "xcbeautify",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "0.0.0",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswift_errno.dylib": {
+   "apps": [
+    "periphery"
+   ],
+   "compat_by_app": {
+    "periphery": "1.0.0"
+   },
+   "compat_from": [
+    "periphery"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "377.120.8",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswift_signal.dylib": {
+   "apps": [
+    "periphery"
+   ],
+   "compat_by_app": {
+    "periphery": "1.0.0"
+   },
+   "compat_from": [
+    "periphery"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "377.120.8",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswift_stdio.dylib": {
+   "apps": [
+    "periphery"
+   ],
+   "compat_by_app": {
+    "periphery": "1.0.0"
+   },
+   "compat_from": [
+    "periphery"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "377.120.8",
+   "weak_only_apps": []
+  },
+  "/usr/lib/swift/libswiftos.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "periphery": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "sourcery": "1.0.0",
+    "stats": "1.0.0",
+    "swiftgen": "1.0.0",
+    "swiftlint": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcbeautify": "1.0.0",
+    "xcodegen": "1.0.0",
+    "xcodes-app": "1.0.0",
+    "xcodes-cli": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "periphery",
+    "rectangle",
+    "sequel-ace",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "swiftlint",
+    "vienna",
+    "whisky",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "1090.60.2",
+   "weak_only_apps": [
+    "alttab",
+    "amethyst",
+    "fsnotes",
+    "hammerspoon",
+    "sourcery",
+    "stats",
+    "swiftgen",
+    "xcbeautify",
+    "xcodegen"
+   ]
+  },
+  "/usr/lib/swift/libswiftsimd.dylib": {
+   "apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_by_app": {
+    "aerospace": "1.0.0",
+    "alttab": "1.0.0",
+    "amethyst": "1.0.0",
+    "codeedit": "1.0.0",
+    "fsnotes": "1.0.0",
+    "ghostty": "1.0.0",
+    "hammerspoon": "1.0.0",
+    "hiddenbar": "1.0.0",
+    "ice": "1.0.0",
+    "iina": "1.0.0",
+    "iterm2": "1.0.0",
+    "maccy": "1.0.0",
+    "markedit": "1.0.0",
+    "meetingbar": "1.0.0",
+    "monitorcontrol": "1.0.0",
+    "netnewswire": "1.0.0",
+    "rectangle": "1.0.0",
+    "sequel-ace": "1.0.0",
+    "stats": "1.0.0",
+    "vienna": "1.0.0",
+    "whisky": "1.0.0",
+    "xcodes-app": "1.0.0"
+   },
+   "compat_from": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ],
+   "compat_min": "1.0.0",
+   "current_max": "25.0.0",
+   "weak_only_apps": [
+    "aerospace",
+    "alttab",
+    "amethyst",
+    "codeedit",
+    "fsnotes",
+    "ghostty",
+    "hammerspoon",
+    "hiddenbar",
+    "ice",
+    "iina",
+    "iterm2",
+    "maccy",
+    "markedit",
+    "meetingbar",
+    "monitorcontrol",
+    "netnewswire",
+    "rectangle",
+    "sequel-ace",
+    "stats",
+    "vienna",
+    "whisky",
+    "xcodes-app"
+   ]
+  }
+ },
+ "v": 0,
+ "what": "Per system install name: highest compatibility version any corpus image demands (compat_min, what L03 must provide at least), highest current version linked against, apps that load it. Generated by tools/versions.py from E01 detail."
+}

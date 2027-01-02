@@ -1,0 +1,3177 @@
+{
+ "images": [
+  {
+   "bundle": {
+    "identifier": "com.apple.AVFoundation",
+    "name": "AVFoundation",
+    "root": "/System/Library/Frameworks/AVFoundation.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "2.0.0",
+   "exports": 45,
+   "exports_sha256": "f4698291c4464fcd1e6344a75278919e2566a5c5b45a62ec42ada1e0bb83dc00",
+   "install_name": "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 24,
+    "data": 21
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.AVKit",
+    "name": "AVKit",
+    "root": "/System/Library/Frameworks/AVKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 2,
+   "exports_sha256": "13ed4b773433114b4e5e7de9d9ed78c7a76b470a85b24c78a1eef715728c6d2f",
+   "install_name": "/System/Library/Frameworks/AVKit.framework/Versions/A/AVKit",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Accelerate",
+    "name": "Accelerate",
+    "root": "/System/Library/Frameworks/Accelerate.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "4.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate",
+   "reexports": [
+    "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage",
+    "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib"
+   ],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.vImage",
+    "name": "vImage",
+    "root": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "4.0.0",
+   "exports": 1,
+   "exports_sha256": "f354da8d6e4178d29a168c72f82eda4db40e21d33cf1255c9b734f0dbde9fd9c",
+   "install_name": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "4.0.0",
+   "exports": 23,
+   "exports_sha256": "ba4d90a166f6d3ed54682cb28c5877422f9a1ec70fd984205343b80ed44c45c5",
+   "install_name": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 23
+   },
+   "umbrella": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "4.0.0",
+   "exports": 9,
+   "exports_sha256": "f789599a775b859a00b6b8214e6daccd8c2638f42b776005b1f4bb32ed3377fd",
+   "install_name": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 9
+   },
+   "umbrella": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.vecLib",
+    "name": "vecLib",
+    "root": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "4.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib",
+   "reexports": [
+    "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib",
+    "/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib"
+   ],
+   "stub_kinds": {},
+   "umbrella": "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.AddressBook",
+    "name": "AddressBook",
+    "root": "/System/Library/Frameworks/AddressBook.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "2452.2.0",
+   "exports": 2,
+   "exports_sha256": "6e595c3a895d9a2e41b5ee08781669f1d2fff7b1c53277e1a6d2ff6b72ba3954",
+   "install_name": "/System/Library/Frameworks/AddressBook.framework/Versions/A/AddressBook",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.AppIntents",
+    "name": "AppIntents",
+    "root": "/System/Library/Frameworks/AppIntents.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "301.1.16",
+   "exports": 240,
+   "exports_sha256": "a642b6cae1abbd1745e6653f769cab608fc47647bd0f6d705739fab5ff5890dd",
+   "install_name": "/System/Library/Frameworks/AppIntents.framework/Versions/A/AppIntents",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 144,
+    "data": 96
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.AppKit",
+    "name": "AppKit",
+    "root": "/System/Library/Frameworks/AppKit.framework",
+    "version": "C"
+   },
+   "compat": "45.0.0",
+   "current": "2775.30.113",
+   "exports": 921,
+   "exports_sha256": "d119518d3d2112a967502ad81874ea2d5b9b0fee0058b1c4337c0db469c8564c",
+   "install_name": "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 374,
+    "data": 547
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.ApplicationServices",
+    "name": "ApplicationServices",
+    "root": "/System/Library/Frameworks/ApplicationServices.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "66.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices",
+   "reexports": [
+    "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices"
+   ],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.HIServices",
+    "name": "HIServices",
+    "root": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "66.0.0",
+   "exports": 73,
+   "exports_sha256": "ca72b6c960d699e67e7ac5e36c5b325935eb791cf473757f232cd473d64b2cce",
+   "install_name": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 53,
+    "data": 20
+   },
+   "umbrella": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.AudioToolbox",
+    "name": "AudioToolbox",
+    "root": "/System/Library/Frameworks/AudioToolbox.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1000.0.0",
+   "exports": 87,
+   "exports_sha256": "6c955cd49bbec7ca00151971dbef338ec51aebba935680be0ef83d09b6030786",
+   "install_name": "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 87
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.AudioUnit",
+    "name": "AudioUnit",
+    "root": "/System/Library/Frameworks/AudioUnit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 13,
+   "exports_sha256": "25f9d30541add233937500519715fd60cac0bac65ab1cc77fffcc8d1206517cb",
+   "install_name": "/System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 13
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.AuthenticationServices",
+    "name": "AuthenticationServices",
+    "root": "/System/Library/Frameworks/AuthenticationServices.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "626.1.17",
+   "exports": 2,
+   "exports_sha256": "f8384485fedd29135aeb688a4ac18c34d777d1e7f3b5f9ec200c1f4fc06ead02",
+   "install_name": "/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/AuthenticationServices",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1,
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CFNetwork",
+    "name": "CFNetwork",
+    "root": "/System/Library/Frameworks/CFNetwork.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "3896.255.71",
+   "exports": 88,
+   "exports_sha256": "e3af6a350e46fc783ee6a33bbd20aee2d3e2b5e5322bc56c4aa6d79ef6e7ef6a",
+   "install_name": "/System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 37,
+    "data": 51
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Carbon",
+    "name": "Carbon",
+    "root": "/System/Library/Frameworks/Carbon.framework",
+    "version": "A"
+   },
+   "compat": "2.0.0",
+   "current": "170.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon",
+   "reexports": [
+    "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox"
+   ],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.HIToolbox",
+    "name": "HIToolbox",
+    "root": "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "170.0.0",
+   "exports": 44,
+   "exports_sha256": "aa76cf1acc587578111c1a6d8debb9498f46c9c69d9d2b92af17a6d4cf884ef3",
+   "install_name": "/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 27,
+    "data": 17
+   },
+   "umbrella": "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Charts",
+    "name": "Charts",
+    "root": "/System/Library/Frameworks/Charts.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "8.2.10",
+   "exports": 80,
+   "exports_sha256": "05967bcdf193213d2c16a75086baab7f1ceb6caeea96506179f0205f7d9e4f5d",
+   "install_name": "/System/Library/Frameworks/Charts.framework/Versions/A/Charts",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 48,
+    "data": 32
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CloudKit",
+    "name": "CloudKit",
+    "root": "/System/Library/Frameworks/CloudKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "2730.20.0",
+   "exports": 52,
+   "exports_sha256": "eecbd9e4adeacb130902a64996cf14d2b5908619991ecf79bd65b74e9b9fe6e6",
+   "install_name": "/System/Library/Frameworks/CloudKit.framework/Versions/A/CloudKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 30,
+    "data": 22
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Cocoa",
+    "name": "Cocoa",
+    "root": "/System/Library/Frameworks/Cocoa.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "24.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.ColorSync",
+    "name": "ColorSync",
+    "root": "/System/Library/Frameworks/ColorSync.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "3929.2.3",
+   "exports": 3,
+   "exports_sha256": "d59dd2127865a3525c0ef51e4d46eab58c3439a20fa5da9555c97459bc94cfc1",
+   "install_name": "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2,
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Combine",
+    "name": "Combine",
+    "root": "/System/Library/Frameworks/Combine.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "3023.0.0",
+   "exports": 213,
+   "exports_sha256": "f2c2b2be7a4dbf000952f3c42be00eafe6ee7a9f010dc123d325789d40319ab6",
+   "install_name": "/System/Library/Frameworks/Combine.framework/Versions/A/Combine",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 104,
+    "data": 109
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Contacts",
+    "name": "Contacts",
+    "root": "/System/Library/Frameworks/Contacts.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "3844.100.1",
+   "exports": 10,
+   "exports_sha256": "5b2afc1fa5e9d727f25daf5eeedc5ee7a67534e952f948cbf9539d9278c9fb45",
+   "install_name": "/System/Library/Frameworks/Contacts.framework/Versions/A/Contacts",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 6,
+    "data": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreAudio",
+    "name": "CoreAudio",
+    "root": "/System/Library/Frameworks/CoreAudio.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 15,
+   "exports_sha256": "879926f0fe87670941c83db4b405e5cc32c2f5fefb2c4d54696bbbfd41ca9078",
+   "install_name": "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 15
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreBluetooth",
+    "name": "CoreBluetooth",
+    "root": "/System/Library/Frameworks/CoreBluetooth.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "2702.6.0",
+   "exports": 6,
+   "exports_sha256": "503667086d1da68c7b1c917d3b76b3acb5ecd2db76463c0798c662e3f943d39d",
+   "install_name": "/System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1,
+    "data": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreData",
+    "name": "CoreData",
+    "root": "/System/Library/Frameworks/CoreData.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1635.3.0",
+   "exports": 14,
+   "exports_sha256": "056b0142d07a1e7331ace0635de989e21c9760d68b21b91c9f1f8fd2535e6b7c",
+   "install_name": "/System/Library/Frameworks/CoreData.framework/Versions/A/CoreData",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 14
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreDisplay",
+    "name": "CoreDisplay",
+    "root": "/System/Library/Frameworks/CoreDisplay.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 1,
+   "exports_sha256": "d2e100c40154cbf022e2604cfa74dc032ca8de5fe0ecb6a3e55f737330557bd6",
+   "install_name": "/System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreFoundation",
+    "name": "CoreFoundation",
+    "root": "/System/Library/Frameworks/CoreFoundation.framework",
+    "version": "A"
+   },
+   "compat": "150.0.0",
+   "current": "5027.2.9",
+   "exports": 425,
+   "exports_sha256": "82b5c061d12f02475a77657c14834dd17be3692a805e60bbe363e0737f376d03",
+   "install_name": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 279,
+    "data": 146
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreGraphics",
+    "name": "CoreGraphics",
+    "root": "/System/Library/Frameworks/CoreGraphics.framework",
+    "version": "A"
+   },
+   "compat": "64.0.0",
+   "current": "2050.2.3",
+   "exports": 358,
+   "exports_sha256": "4526fa206f4c97e245caa7715239c3701c99b723065ef41c1f66fe9f48b49020",
+   "install_name": "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 330,
+    "data": 28
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreImage",
+    "name": "CoreImage",
+    "root": "/System/Library/Frameworks/CoreImage.framework",
+    "version": "A"
+   },
+   "compat": "1.0.1",
+   "current": "7.0.0",
+   "exports": 15,
+   "exports_sha256": "d4341006ee63d14fab5255413e31c61718988adb83565573d8589c241783cf00",
+   "install_name": "/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 15
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreLocation",
+    "name": "CoreLocation",
+    "root": "/System/Library/Frameworks/CoreLocation.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "3188.0.11",
+   "exports": 7,
+   "exports_sha256": "61f590725f510d6c603a1579757bd746d2483adfbff1cd821552232eef3567ae",
+   "install_name": "/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 7
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreMIDI",
+    "name": "CoreMIDI",
+    "root": "/System/Library/Frameworks/CoreMIDI.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "69.0.0",
+   "exports": 39,
+   "exports_sha256": "6698d2e01f8a7ad64fa61afac9822057ad04014794cd326c1610ddbef7dcd91e",
+   "install_name": "/System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 32,
+    "data": 7
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreMedia",
+    "name": "CoreMedia",
+    "root": "/System/Library/Frameworks/CoreMedia.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "3395.8.1",
+   "exports": 36,
+   "exports_sha256": "da5b8c2ec73975462d8c95a7d9505d1ad5e8308572436709b5c69dd37320a024",
+   "install_name": "/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 28,
+    "data": 8
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreMediaIO",
+    "name": "CoreMediaIO",
+    "root": "/System/Library/Frameworks/CoreMediaIO.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 6,
+   "exports_sha256": "cdc3cc59ddc215e3610139f2d6c00e0257aa30515567a889c4c8b395a9e92739",
+   "install_name": "/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/CoreMediaIO",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 6
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreServices",
+    "name": "CoreServices",
+    "root": "/System/Library/Frameworks/CoreServices.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1226.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices",
+   "reexports": [
+    "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices",
+    "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents",
+    "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata",
+    "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE",
+    "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit",
+    "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore"
+   ],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.AE",
+    "name": "AE",
+    "root": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1226.0.0",
+   "exports": 15,
+   "exports_sha256": "ee604cb7db3ad702c6fb8b9155d5b2bd71f3396547cb2ecddf7edfcd55f18eab",
+   "install_name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 15
+   },
+   "umbrella": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CarbonCore",
+    "name": "CarbonCore",
+    "root": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1226.0.0",
+   "exports": 20,
+   "exports_sha256": "63053ca0df85062623e2f52f784f58c3b64adec99284f2a0419257234e28dc89",
+   "install_name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 20
+   },
+   "umbrella": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.FSEvents",
+    "name": "FSEvents",
+    "root": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1226.0.0",
+   "exports": 14,
+   "exports_sha256": "4fd20fe586a9afe0ed9da4cf46d59c57cf2edd8e0a714d63eca466446235b900",
+   "install_name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 14
+   },
+   "umbrella": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.LaunchServices",
+    "name": "LaunchServices",
+    "root": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1226.0.0",
+   "exports": 60,
+   "exports_sha256": "463e9baaf7422874263c6fdebdd9ffc636e4f3d106cdc2746d0bfc0b57c81f2e",
+   "install_name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 24,
+    "data": 36
+   },
+   "umbrella": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Metadata",
+    "name": "Metadata",
+    "root": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1226.0.0",
+   "exports": 16,
+   "exports_sha256": "ba119cce9da0b664fd670dc678ae227a9e95bcad0cd8dfa43ebd6a1a4f61d013",
+   "install_name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 5,
+    "data": 11
+   },
+   "umbrella": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.SearchKit",
+    "name": "SearchKit",
+    "root": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1226.0.0",
+   "exports": 29,
+   "exports_sha256": "0336ef568884cd71c3935ce12035d6d706e7c6e1b32492a6fc29d430ad16510d",
+   "install_name": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 26,
+    "data": 3
+   },
+   "umbrella": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreSpotlight",
+    "name": "CoreSpotlight",
+    "root": "/System/Library/Frameworks/CoreSpotlight.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "2465.2.13",
+   "exports": 3,
+   "exports_sha256": "d01004e525c3515160ef1db6aa904189f7c9066feb3376d84e98bbc456a7906e",
+   "install_name": "/System/Library/Frameworks/CoreSpotlight.framework/Versions/A/CoreSpotlight",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreTelephony",
+    "name": "CoreTelephony",
+    "root": "/System/Library/Frameworks/CoreTelephony.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/System/Library/Frameworks/CoreTelephony.framework/Versions/A/CoreTelephony",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreText",
+    "name": "CoreText",
+    "root": "/System/Library/Frameworks/CoreText.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "910.2.0",
+   "exports": 121,
+   "exports_sha256": "2174604cdfaf09fe1ab905a63e37c22f57db8c3d72eb70300092a73f35b0afd1",
+   "install_name": "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 85,
+    "data": 36
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreTransferable",
+    "name": "CoreTransferable",
+    "root": "/System/Library/Frameworks/CoreTransferable.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 10,
+   "exports_sha256": "60a8e2fac786185294ff8674caa564fff3e2df9da04cc789e9cafe56ef634be6",
+   "install_name": "/System/Library/Frameworks/CoreTransferable.framework/Versions/A/CoreTransferable",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 5,
+    "data": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreVideo",
+    "name": "CoreVideo",
+    "root": "/System/Library/Frameworks/CoreVideo.framework",
+    "version": "A"
+   },
+   "compat": "1.2.0",
+   "current": "780.2.0",
+   "exports": 86,
+   "exports_sha256": "4acfed1a2a384fa0a2ecbb04e0e9b774ce13795f6059ea36ad79a350ae1393d7",
+   "install_name": "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 43,
+    "data": 43
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CoreWLAN",
+    "name": "CoreWLAN",
+    "root": "/System/Library/Frameworks/CoreWLAN.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 13,
+   "exports_sha256": "bc2ba1c4907ea432e78d010ffa944bf749b6dac1d397ed97812600a8b5cf1e00",
+   "install_name": "/System/Library/Frameworks/CoreWLAN.framework/Versions/A/CoreWLAN",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 10,
+    "data": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.CryptoKit",
+    "name": "CryptoKit",
+    "root": "/System/Library/Frameworks/CryptoKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 72,
+   "exports_sha256": "c43128719c3a0eaa8998a8f3718bceb37067e598682177b8ab31e9d34dc4e36d",
+   "install_name": "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 51,
+    "data": 21
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.DeveloperToolsSupport",
+    "name": "DeveloperToolsSupport",
+    "root": "/System/Library/Frameworks/DeveloperToolsSupport.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "22.10.5",
+   "exports": 7,
+   "exports_sha256": "cf3f6e6347b1e7751d0744e6d5fd1a64bff769cf840093e18bbcc9c614b21102",
+   "install_name": "/System/Library/Frameworks/DeveloperToolsSupport.framework/Versions/A/DeveloperToolsSupport",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 5,
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.DeviceCheck",
+    "name": "DeviceCheck",
+    "root": "/System/Library/Frameworks/DeviceCheck.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 1,
+   "exports_sha256": "f27c0ed95a46dde8fb112a154cb2f67d6d9961a7203b1d1162c260fe576b53c4",
+   "install_name": "/System/Library/Frameworks/DeviceCheck.framework/Versions/A/DeviceCheck",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.DiskArbitration",
+    "name": "DiskArbitration",
+    "root": "/System/Library/Frameworks/DiskArbitration.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 16,
+   "exports_sha256": "205457d45777fd1f1aac2bb0e734f7f07794f4e897995e4db9c2126bbc900c60",
+   "install_name": "/System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 6,
+    "data": 10
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.EventKit",
+    "name": "EventKit",
+    "root": "/System/Library/Frameworks/EventKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1976.0.0",
+   "exports": 6,
+   "exports_sha256": "b970b472f8478c2cfa41024468e19799eca27c7163775e06e878ccb414ed296e",
+   "install_name": "/System/Library/Frameworks/EventKit.framework/Versions/A/EventKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1,
+    "data": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.ExtensionKit",
+    "name": "ExtensionKit",
+    "root": "/System/Library/Frameworks/ExtensionKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "97.0.0",
+   "exports": 2,
+   "exports_sha256": "1ca43de2ffc4d89b32727f2c8082c8cf4ff3eb89aebbc235bab36ebfdf243302",
+   "install_name": "/System/Library/Frameworks/ExtensionKit.framework/Versions/A/ExtensionKit",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.FinderSync",
+    "name": "FinderSync",
+    "root": "/System/Library/Frameworks/FinderSync.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1732.6.3",
+   "exports": 3,
+   "exports_sha256": "bb5a4c1a239801f914c0a728e15055a439e596093fb613889fd7b84a81032453",
+   "install_name": "/System/Library/Frameworks/FinderSync.framework/Versions/A/FinderSync",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Foundation",
+    "name": "Foundation",
+    "root": "/System/Library/Frameworks/Foundation.framework",
+    "version": "C"
+   },
+   "compat": "300.0.0",
+   "current": "5027.2.9",
+   "exports": 1721,
+   "exports_sha256": "40b6d8bdbfc6ab1721a4637fb2efe8c22e22420c528544bba6edc6bcea384393",
+   "install_name": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1088,
+    "data": 633
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.FoundationModels",
+    "name": "FoundationModels",
+    "root": "/System/Library/Frameworks/FoundationModels.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "2.1.14",
+   "exports": 96,
+   "exports_sha256": "b224f84746c500d81f12b756ddc7f5db1a64a7cddd88d2489da75f3e0fbf01d2",
+   "install_name": "/System/Library/Frameworks/FoundationModels.framework/Versions/A/FoundationModels",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 56,
+    "data": 40
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.IOBluetooth",
+    "name": "IOBluetooth",
+    "root": "/System/Library/Frameworks/IOBluetooth.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 1,
+   "exports_sha256": "3c05c9728ae0bd784845eaad40a0bbcde1c07cc7f8a496e3e1556638d5edaa9b",
+   "install_name": "/System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.framework.IOKit",
+    "name": "IOKit",
+    "root": "/System/Library/Frameworks/IOKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "275.0.0",
+   "exports": 120,
+   "exports_sha256": "5d74acd6b34822394c13efaf6a1322345f4b1d80734e3c7c132440463f114d1b",
+   "install_name": "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 118,
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.IOSurface",
+    "name": "IOSurface",
+    "root": "/System/Library/Frameworks/IOSurface.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 12,
+   "exports_sha256": "d35d5a9c972925b7c79f646f6a013e1c15b793b89a8b7b8fc9368273b75aa764",
+   "install_name": "/System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 7,
+    "data": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.ImageIO",
+    "name": "ImageIO",
+    "root": "/System/Library/Frameworks/ImageIO.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 24,
+   "exports_sha256": "bbedd9e4f5c72447388aa556d2b491d5c7cf6b7d65dbdaa6332d53f9ad580c93",
+   "install_name": "/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 12,
+    "data": 12
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Intents",
+    "name": "Intents",
+    "root": "/System/Library/Frameworks/Intents.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 6,
+   "exports_sha256": "87fc275d6f5b20d403239149e0056d68573aab3595c1240a217997fdc14300ff",
+   "install_name": "/System/Library/Frameworks/Intents.framework/Versions/A/Intents",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 6
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.JavaScriptCore",
+    "name": "JavaScriptCore",
+    "root": "/System/Library/Frameworks/JavaScriptCore.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "625.2.8",
+   "exports": 5,
+   "exports_sha256": "5f2683246163e42de577ababaaa368c0f431003aed6e91af814dfeb13c34f194",
+   "install_name": "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/JavaScriptCore",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1,
+    "data": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.LocalAuthentication",
+    "name": "LocalAuthentication",
+    "root": "/System/Library/Frameworks/LocalAuthentication.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "2319.60.22",
+   "exports": 1,
+   "exports_sha256": "600aadc1b3a9948ea19acb8879dcee0e0bddf9259f51b29b80a08650bddf5a5a",
+   "install_name": "/System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.MediaPlayer",
+    "name": "MediaPlayer",
+    "root": "/System/Library/Frameworks/MediaPlayer.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 21,
+   "exports_sha256": "60e7a2cfef43fa03cf85ea9797d732673dd9007c4ecc7432d8d09d6239648cab",
+   "install_name": "/System/Library/Frameworks/MediaPlayer.framework/Versions/A/MediaPlayer",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 14,
+    "data": 7
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Metal",
+    "name": "Metal",
+    "root": "/System/Library/Frameworks/Metal.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "384.7.0",
+   "exports": 9,
+   "exports_sha256": "628690fa7c1b35a87d583e970d38be6ebae9e6c8a0c33959c2fadf259d8480b0",
+   "install_name": "/System/Library/Frameworks/Metal.framework/Versions/A/Metal",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2,
+    "data": 7
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.MetalKit",
+    "name": "MetalKit",
+    "root": "/System/Library/Frameworks/MetalKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "174.4.0",
+   "exports": 4,
+   "exports_sha256": "786888182edca8ffa0244e3abf95b9d799b4f66f373ee8744bbf686c511a646c",
+   "install_name": "/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1,
+    "data": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.MetricKit",
+    "name": "MetricKit",
+    "root": "/System/Library/Frameworks/MetricKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 6,
+   "exports_sha256": "d4fceed114172ebc343a2891757ac53a2c7cd22d32c0ab4514c9fc53427708d1",
+   "install_name": "/System/Library/Frameworks/MetricKit.framework/Versions/A/MetricKit",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 6
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.NaturalLanguage",
+    "name": "NaturalLanguage",
+    "root": "/System/Library/Frameworks/NaturalLanguage.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "114.0.0",
+   "exports": 2,
+   "exports_sha256": "7d95753fd2feba05d50784ecab76dd4278b3f18c317d9be72d74fce66ed5a649",
+   "install_name": "/System/Library/Frameworks/NaturalLanguage.framework/Versions/A/NaturalLanguage",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Network",
+    "name": "Network",
+    "root": "/System/Library/Frameworks/Network.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "6681.61.1",
+   "exports": 20,
+   "exports_sha256": "813e6b11350bf3d05c6edcdb3315b8632833d842c6d8b15b523eeecea20a90d5",
+   "install_name": "/System/Library/Frameworks/Network.framework/Versions/A/Network",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 16,
+    "data": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.NetworkExtension",
+    "name": "NetworkExtension",
+    "root": "/System/Library/Frameworks/NetworkExtension.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 9,
+   "exports_sha256": "af97542a981e03d17d628a4e2dc1ff23cb10e4bf6e74e78668f17f150fe4b81e",
+   "install_name": "/System/Library/Frameworks/NetworkExtension.framework/Versions/A/NetworkExtension",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 9
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.OSAKit",
+    "name": "OSAKit",
+    "root": "/System/Library/Frameworks/OSAKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "114.0.0",
+   "exports": 2,
+   "exports_sha256": "a9eed91b6753124615f19140844d18757be9f54d495fb0016486332f160febcd",
+   "install_name": "/System/Library/Frameworks/OSAKit.framework/Versions/A/OSAKit",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.OpenDirectory",
+    "name": "OpenDirectory",
+    "root": "/System/Library/Frameworks/OpenDirectory.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 7,
+   "exports_sha256": "237b6c04fec5b23221534e7229a51200143f716b6687db84b1f4eeafb63b6170",
+   "install_name": "/System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 7
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.OpenGL",
+    "name": "OpenGL",
+    "root": "/System/Library/Frameworks/OpenGL.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 19,
+   "exports_sha256": "b1703c0f2948ea3cb45256d15f3c9b0362945780e8647c5b281b0d652f717f8e",
+   "install_name": "/System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 19
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.PDFKit",
+    "name": "PDFKit",
+    "root": "/System/Library/Frameworks/PDFKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1537.1.4",
+   "exports": 2,
+   "exports_sha256": "5c058b50edd0bffa1d038902927142f2dbaa60df57b0dec7baf9723c2a660b72",
+   "install_name": "/System/Library/Frameworks/PDFKit.framework/Versions/A/PDFKit",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Quartz",
+    "name": "Quartz",
+    "root": "/System/Library/Frameworks/Quartz.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 8,
+   "exports_sha256": "7de09eb39304b39b114fa431aa607d17c72fe4382d7f6b02cda959d9d68263d7",
+   "install_name": "/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 7,
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.QuartzCore",
+    "name": "QuartzCore",
+    "root": "/System/Library/Frameworks/QuartzCore.framework",
+    "version": "A"
+   },
+   "compat": "1.2.0",
+   "current": "1223.20.11",
+   "exports": 63,
+   "exports_sha256": "d36265afb37820b4f4b45aea717bc37ccd7ae85578c65b29160521696e85ec42",
+   "install_name": "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 11,
+    "data": 52
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.QuickLook",
+    "name": "QuickLook",
+    "root": "/System/Library/Frameworks/QuickLook.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 9,
+   "exports_sha256": "516569c47c5bb42b38826745d0151ff6f041f1b0c751f7b9aca9fecc9c05ad6a",
+   "install_name": "/System/Library/Frameworks/QuickLook.framework/Versions/A/QuickLook",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 5,
+    "data": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.QuickLookThumbnailing",
+    "name": "QuickLookThumbnailing",
+    "root": "/System/Library/Frameworks/QuickLookThumbnailing.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 5,
+   "exports_sha256": "7fe40673a8e37d3b2cb729a5aa64bff7eeaa9f307a7ae5620624f790c31905cb",
+   "install_name": "/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.QuickLookUI",
+    "name": "QuickLookUI",
+    "root": "/System/Library/Frameworks/QuickLookUI.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 2,
+   "exports_sha256": "276c62b771995f7fa3977b7ee1366d35d0eb5f49bbc2bc74bd6baeb07a987dba",
+   "install_name": "/System/Library/Frameworks/QuickLookUI.framework/Versions/A/QuickLookUI",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.SafariServices",
+    "name": "SafariServices",
+    "root": "/System/Library/Frameworks/SafariServices.framework",
+    "version": "A"
+   },
+   "compat": "535.0.0",
+   "current": "626.1.17",
+   "exports": 3,
+   "exports_sha256": "ea20fb99c2e664fab44b1634943f77e676a96fc19b37b542b1b3614096863b51",
+   "install_name": "/System/Library/Frameworks/SafariServices.framework/Versions/A/SafariServices",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.ScreenCaptureKit",
+    "name": "ScreenCaptureKit",
+    "root": "/System/Library/Frameworks/ScreenCaptureKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 8,
+   "exports_sha256": "defd28418f72fd3d5ec72fc77908ff2b1c03490b61a47ad29e1860772ff1940e",
+   "install_name": "/System/Library/Frameworks/ScreenCaptureKit.framework/Versions/A/ScreenCaptureKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1,
+    "data": 7
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.ScriptingBridge",
+    "name": "ScriptingBridge",
+    "root": "/System/Library/Frameworks/ScriptingBridge.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 1,
+   "exports_sha256": "5faae418658658aa05b938f2e27a3099c105258e75f2276dec9577e815b9fe03",
+   "install_name": "/System/Library/Frameworks/ScriptingBridge.framework/Versions/A/ScriptingBridge",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.security",
+    "name": "Security",
+    "root": "/System/Library/Frameworks/Security.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "62460.61.3",
+   "exports": 363,
+   "exports_sha256": "b2a0feffc1f161711ae13fcff188b441bb8c2f2db9ccaf852ff69fabe4a7e4f6",
+   "install_name": "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 122,
+    "data": 241
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.ServiceManagement",
+    "name": "ServiceManagement",
+    "root": "/System/Library/Frameworks/ServiceManagement.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "3298.60.20",
+   "exports": 8,
+   "exports_sha256": "cf63405f03e79f1babd6cc32b5774db47383e455fac2800f59d64a3481793a0d",
+   "install_name": "/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 5,
+    "data": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.StoreKit",
+    "name": "StoreKit",
+    "root": "/System/Library/Frameworks/StoreKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "379.0.0",
+   "exports": 70,
+   "exports_sha256": "dac347b0d1e9a2f50142bbea92cbf2af8e137492a9e683abb14a438bd15c8d60",
+   "install_name": "/System/Library/Frameworks/StoreKit.framework/Versions/A/StoreKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 53,
+    "data": 17
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.SwiftData",
+    "name": "SwiftData",
+    "root": "/System/Library/Frameworks/SwiftData.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 59,
+   "exports_sha256": "bf94005422e4f78e481eee7a9cd308cfa1923a9ff3d017f2fe61d5ac02f29231",
+   "install_name": "/System/Library/Frameworks/SwiftData.framework/Versions/A/SwiftData",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 44,
+    "data": 15
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.SwiftUI",
+    "name": "SwiftUI",
+    "root": "/System/Library/Frameworks/SwiftUI.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "8.2.11",
+   "exports": 2289,
+   "exports_sha256": "9a6128a1ff0ddb26acfeab5d83be45d6ff9e30f6c70ba1bec7cdcec2eccbd2ed",
+   "install_name": "/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1493,
+    "data": 796
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Symbols",
+    "name": "Symbols",
+    "root": "/System/Library/Frameworks/Symbols.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "207.0.0",
+   "exports": 14,
+   "exports_sha256": "7d620eb43a5b2df00023c9db4a8c1e7128504a4d25018881ba3f0da363cae311",
+   "install_name": "/System/Library/Frameworks/Symbols.framework/Versions/A/Symbols",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 12,
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.SystemConfiguration",
+    "name": "SystemConfiguration",
+    "root": "/System/Library/Frameworks/SystemConfiguration.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1453.61.1",
+   "exports": 36,
+   "exports_sha256": "b1eb4de67de78c37262c6665638e6cc3584bc20fea666c1e1c1115a21e3a9ad8",
+   "install_name": "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 31,
+    "data": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.SystemExtensions",
+    "name": "SystemExtensions",
+    "root": "/System/Library/Frameworks/SystemExtensions.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 2,
+   "exports_sha256": "ce98029d8df2a5b51be62b4e268a94177f21d52faa3c36280d8e11e2cb1f6fe0",
+   "install_name": "/System/Library/Frameworks/SystemExtensions.framework/Versions/A/SystemExtensions",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Translation",
+    "name": "Translation",
+    "root": "/System/Library/Frameworks/Translation.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "396.0.1",
+   "exports": 6,
+   "exports_sha256": "4006ebcc29abb354d527b0c52bc35917b32de45d67df95a9babd469913278dea",
+   "install_name": "/System/Library/Frameworks/Translation.framework/Versions/A/Translation",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 4,
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.UniformTypeIdentifiers",
+    "name": "UniformTypeIdentifiers",
+    "root": "/System/Library/Frameworks/UniformTypeIdentifiers.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "709.0.0",
+   "exports": 24,
+   "exports_sha256": "4df74349c12568d409c664fb2d6071df64132c3e47ab936c3b7250965978116d",
+   "install_name": "/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 23,
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.UserNotifications",
+    "name": "UserNotifications",
+    "root": "/System/Library/Frameworks/UserNotifications.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 13,
+   "exports_sha256": "2a2dcf96b281197f44f0f594417ce539bcece7907a717dd9ee84341a2440fee4",
+   "install_name": "/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2,
+    "data": 11
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.VideoToolbox",
+    "name": "VideoToolbox",
+    "root": "/System/Library/Frameworks/VideoToolbox.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "3385.14.5",
+   "exports": 57,
+   "exports_sha256": "abb413fe6d72999b8b99fadbeb4134fdfaa7a7cea0db3e0178e77670ebd3066f",
+   "install_name": "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 20,
+    "data": 37
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.Vision",
+    "name": "Vision",
+    "root": "/System/Library/Frameworks/Vision.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "10.0.44",
+   "exports": 5,
+   "exports_sha256": "fbb411f9a1f5e0ed35c0a5d65747a810d9cd0c9a20bdc241bf4aa2e3a4cef142",
+   "install_name": "/System/Library/Frameworks/Vision.framework/Versions/A/Vision",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.VisionKit",
+    "name": "VisionKit",
+    "root": "/System/Library/Frameworks/VisionKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 40,
+   "exports_sha256": "61d3353072b17c8ffd7dede6b4a4f6d0fc0b8b66252421b94de5d515cc623050",
+   "install_name": "/System/Library/Frameworks/VisionKit.framework/Versions/A/VisionKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 23,
+    "data": 17
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.WebKit",
+    "name": "WebKit",
+    "root": "/System/Library/Frameworks/WebKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "626.1.17",
+   "exports": 29,
+   "exports_sha256": "41cb0c732a178c39fac75a38ed8d22dceefc6a9ac3af5407c77524b9288594ab",
+   "install_name": "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 6,
+    "data": 23
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.WidgetKit",
+    "name": "WidgetKit",
+    "root": "/System/Library/Frameworks/WidgetKit.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "749.3.14",
+   "exports": 38,
+   "exports_sha256": "acbbd7c40836cc0cb42e1b2af23b23792968dd54abebda3a265feeeab73cf626",
+   "install_name": "/System/Library/Frameworks/WidgetKit.framework/Versions/A/WidgetKit",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 24,
+    "data": 14
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.DisplayServices",
+    "name": "DisplayServices",
+    "root": "/System/Library/PrivateFrameworks/DisplayServices.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 2,
+   "exports_sha256": "ca8903a22cc79ca0331da4bfeb1bf807b649dfcfcdf9eac1deda88ac5fe3a753",
+   "install_name": "/System/Library/PrivateFrameworks/DisplayServices.framework/Versions/A/DisplayServices",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.NetworkStatistics",
+    "name": "NetworkStatistics",
+    "root": "/System/Library/PrivateFrameworks/NetworkStatistics.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 18,
+   "exports_sha256": "80283833d475c9664de01719cd97fc3ef1cb189e33a346f8e72d7178d637f07c",
+   "install_name": "/System/Library/PrivateFrameworks/NetworkStatistics.framework/Versions/A/NetworkStatistics",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 9,
+    "data": 9
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.OSD",
+    "name": "OSD",
+    "root": "/System/Library/PrivateFrameworks/OSD.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "47.0.0",
+   "exports": 1,
+   "exports_sha256": "42daecfd79deaba63a6dccfdfbcefffd889c3283b558df275a332ee8c1279443",
+   "install_name": "/System/Library/PrivateFrameworks/OSD.framework/Versions/A/OSD",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.PIP",
+    "name": "PIP",
+    "root": "/System/Library/PrivateFrameworks/PIP.framework",
+    "version": "A"
+   },
+   "compat": "1.0.0",
+   "current": "178.1.3",
+   "exports": 2,
+   "exports_sha256": "b42043784b2041df3a546befd4c82a8a11b6e13ed996f46ef829c4b2846ec2ab",
+   "install_name": "/System/Library/PrivateFrameworks/PIP.framework/Versions/A/PIP",
+   "reexports": [],
+   "stub_kinds": {
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": {
+    "identifier": "com.apple.SkyLight",
+    "name": "SkyLight",
+    "root": "/System/Library/PrivateFrameworks/SkyLight.framework",
+    "version": "A"
+   },
+   "compat": "64.0.0",
+   "current": "600.0.0",
+   "exports": 17,
+   "exports_sha256": "a870f0a3246042af43fd8f1bd0880b7d6be763d1b9958771b8a44603af37bb17",
+   "install_name": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 17
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "589.120.4",
+   "exports": 4,
+   "exports_sha256": "34a2177e710fad1327709515b35972072c49616add100303547bcb24d2d79789",
+   "install_name": "/usr/lib/libEndpointSecurity.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 13,
+   "exports_sha256": "681029232dee572f9087f34eedb71f9683103279d9c52e55a9b0f8a118e53754",
+   "install_name": "/usr/lib/libIOReport.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 13
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/libSystem.B.dylib",
+   "reexports": [
+    "/usr/lib/system/libdyld.dylib",
+    "/usr/lib/system/libsystem_malloc.dylib",
+    "/usr/lib/system/libsystem_pthread.dylib",
+    "/usr/lib/system/libdispatch.dylib",
+    "/usr/lib/system/libxpc.dylib",
+    "/usr/lib/system/libsystem_blocks.dylib",
+    "/usr/lib/system/libsystem_trace.dylib",
+    "/usr/lib/system/libsystem_platform.dylib",
+    "/usr/lib/system/libsystem_m.dylib",
+    "/usr/lib/system/libcompiler_rt.dylib",
+    "/usr/lib/system/libunwind.dylib",
+    "/usr/lib/system/libsystem_notify.dylib",
+    "/usr/lib/system/libsystem_info.dylib",
+    "/usr/lib/system/libcommonCrypto.dylib",
+    "/usr/lib/system/libcopyfile.dylib",
+    "/usr/lib/system/libsystem_asl.dylib",
+    "/usr/lib/system/libmacho.dylib",
+    "/usr/lib/system/libsystem_kernel.dylib",
+    "/usr/lib/system/libsystem_c.dylib"
+   ],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "4.0.0",
+   "current": "4.0.0",
+   "exports": 4,
+   "exports_sha256": "d10eb88435b06bd8dcf24a5145aa2f07763dc3c30cbea98b0026701b5dd3d6f3",
+   "install_name": "/usr/lib/libaprutil-1.0.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 3,
+   "exports_sha256": "04e56a2e5308ecdddff24607b1ac60cf9a27e205c4e2b97d2aaa69a19528d45b",
+   "install_name": "/usr/lib/libbsm.0.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.8",
+   "exports": 12,
+   "exports_sha256": "7204619b36b4a3089fdabd9c73041bbf916ca0a8873c1a270b7f80ff90feb16d",
+   "install_name": "/usr/lib/libbz2.1.0.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 12
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "2200.32.0",
+   "exports": 225,
+   "exports_sha256": "9b6efee444ec1efb3f67d76d677a3b5ade598e700fc92d973852cfd4214843d9",
+   "install_name": "/usr/lib/libc++.1.dylib",
+   "reexports": [
+    "/usr/lib/libc++abi.dylib"
+   ],
+   "stub_kinds": {
+    "code": 197,
+    "data": 28
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "2200.32.0",
+   "exports": 39,
+   "exports_sha256": "4ba2cd58aa3ac2d6c760f150e41a0fc4e80177e207f587ac89527e510abfe3c8",
+   "install_name": "/usr/lib/libc++abi.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 31,
+    "data": 8
+   },
+   "umbrella": "/usr/lib/libc++.1.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/libcharset.1.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 5,
+   "exports_sha256": "61186be9d18a9885c6891454714969b74833da5a40c7d7e15f0f058783d9d778",
+   "install_name": "/usr/lib/libcompression.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "7.0.0",
+   "current": "9.0.0",
+   "exports": 1,
+   "exports_sha256": "783dee328e1de25096564f90a6c3e10c133adc047306a564d30ad6a5767a95f4",
+   "install_name": "/usr/lib/libcurl.4.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "2.0.0",
+   "current": "3.0.0",
+   "exports": 9,
+   "exports_sha256": "e09e86cd4f71e79dba657e5afa77581dfce11d968712625ce536e4222b35698a",
+   "install_name": "/usr/lib/libedit.3.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 9
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "7.0.0",
+   "current": "8.0.0",
+   "exports": 11,
+   "exports_sha256": "9740d60aba08cc82ad79ba0f263654fea795b9fbeb96e5a04eadc0e1dbb205ee",
+   "install_name": "/usr/lib/libexpat.1.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 11
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "7.0.0",
+   "current": "7.0.0",
+   "exports": 3,
+   "exports_sha256": "c5803602eb46e82fff9dec7eac3cf922de988a4a370d033c235299117f08aa4d",
+   "install_name": "/usr/lib/libiconv.2.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "78.1.0",
+   "exports": 14,
+   "exports_sha256": "1afdde990f1bebd55282fc6669e6b5aa83febc7949d11c1f1d6a0925caad7d26",
+   "install_name": "/usr/lib/libicucore.A.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 14
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "5.4.0",
+   "current": "5.4.0",
+   "exports": 18,
+   "exports_sha256": "1218a6ef91362b3db747d3fb03d502c1bc7f7b47f95db029db2ff29c303e4d8f",
+   "install_name": "/usr/lib/libncurses.5.4.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 18
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "228.0.0",
+   "exports": 110,
+   "exports_sha256": "e4850a08569280bc30c90001947dd33a1fdce8ea2f4831dee2c243efab9a00c4",
+   "install_name": "/usr/lib/libobjc.A.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 106,
+    "data": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 6,
+   "exports_sha256": "60cf7959359d9d2fc8f7d501b9624be7f8cf32629d2b1542bead1a88655476ff",
+   "install_name": "/usr/lib/libresolv.9.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 6
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 4,
+   "exports_sha256": "90736b21b5d9c4dd8c88d8d2de08bd6d7e78cf7fa219fa3236f8e55e22c33a9e",
+   "install_name": "/usr/lib/libsandbox.1.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "9.0.0",
+   "current": "408.0.0",
+   "exports": 107,
+   "exports_sha256": "dd1d44730c46a9eee9984c66ff0a692e2ddbf9f6ae9738ff667946fd38196620",
+   "install_name": "/usr/lib/libsqlite3.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 107
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.3.0",
+   "exports": 20,
+   "exports_sha256": "0482a8d656d48d60cf4787ece5c4141de097bd465a0aebd8bc193087ac6ac31b",
+   "install_name": "/usr/lib/libxar.1.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 20
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "10.0.0",
+   "current": "10.9.0",
+   "exports": 43,
+   "exports_sha256": "19fa7c39f38ddc2afbc15babda340b8e70434338bef8d2259fdac3ab1f0df9d4",
+   "install_name": "/usr/lib/libxml2.2.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 43
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.2.12",
+   "exports": 30,
+   "exports_sha256": "f46f24089478bfcc99fe39aa2cbb27662acea10fce5cab3f8950a0ebe0016958",
+   "install_name": "/usr/lib/libz.1.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 30
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "2485.8.1",
+   "exports": 10,
+   "exports_sha256": "a76b4f65386a4ff1a558b086ffb238c4dc595128c2b67e6c8d7153d9eefb4497",
+   "install_name": "/usr/lib/swift/libswiftAVFoundation.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 7,
+    "data": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "82.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftAccelerate.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "103.10.0",
+   "exports": 82,
+   "exports_sha256": "ecbfac7543b1985e143e02945eb1034dfb6faa3816f68cc29b74844e9b2fb608",
+   "install_name": "/usr/lib/swift/libswiftAppKit.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 69,
+    "data": 13
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "962.0.0",
+   "exports": 1,
+   "exports_sha256": "6b8769a0e8fd7849fa9e71fa72a41bcf4d105c1fe66136df19e4b230bddd10e9",
+   "install_name": "/usr/lib/swift/libswiftCloudKit.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "18.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftCompression.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1200.2.41",
+   "exports": 2606,
+   "exports_sha256": "e8c9e3a0d979b585481448b144f3ec55cf9bcc0934456e6fa230ccf294024dbf",
+   "install_name": "/usr/lib/swift/libswiftCore.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1664,
+    "data": 942
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "482.255.10",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftCoreAudio.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1635.3.0",
+   "exports": 2,
+   "exports_sha256": "0294d2d2801f203aa33c43f8f533bdf81943d5c453dbd2efbf8192cec567978d",
+   "install_name": "/usr/lib/swift/libswiftCoreData.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "120.100.0",
+   "exports": 14,
+   "exports_sha256": "c9ae50f97940384954096f1dc3cf4de468d199193b28a841be1ebc2bedf17d48",
+   "install_name": "/usr/lib/swift/libswiftCoreFoundation.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 5,
+    "data": 9
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "120.100.0",
+   "exports": 48,
+   "exports_sha256": "8fd304a7ddb3ea9ffcaf0415a4752cb26deb2535fada05c234955f6d3a977032",
+   "install_name": "/usr/lib/swift/libswiftCoreGraphics.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 35,
+    "data": 13
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "3.0.0",
+   "exports": 1,
+   "exports_sha256": "c9b660f0d156994075afaa4c29798c43889300d258815e841549cd0dc9bfc1cc",
+   "install_name": "/usr/lib/swift/libswiftCoreImage.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "57.0.0",
+   "exports": 1,
+   "exports_sha256": "dd07e9e481e700db74da425011db6c1fa8a04ce6e15cc72ad96c3a014688f504",
+   "install_name": "/usr/lib/swift/libswiftCoreLocation.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "6.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftCoreMIDI.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "3395.8.1",
+   "exports": 4,
+   "exports_sha256": "37c77408dfb67f42ff50a6520fdbc62705b72f091c6409995dafc4b3dfe6ae71",
+   "install_name": "/usr/lib/swift/libswiftCoreMedia.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "5634.60.5",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftCoreMediaIO.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "428.60.2",
+   "exports": 36,
+   "exports_sha256": "d9c798fa9f4fa35eebcdd780251c7b59380c76d47419c124be396ee40dd4dd61",
+   "install_name": "/usr/lib/swift/libswiftDarwin.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 36
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "801.2.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftDataDetection.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1605.60.5",
+   "exports": 162,
+   "exports_sha256": "72d7f4bc2f275c98e4aed17534362a49001cd696ef38ca3a200e6acee5184496",
+   "install_name": "/usr/lib/swift/libswiftDispatch.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 136,
+    "data": 26
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "97.0.0",
+   "exports": 28,
+   "exports_sha256": "aee69b1f0f4c79c6eea6d28417c5d9e1e9f6ce0a8e65de23a53b2d097611cdf3",
+   "install_name": "/usr/lib/swift/libswiftExtensionFoundation.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 18,
+    "data": 10
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "97.0.0",
+   "exports": 21,
+   "exports_sha256": "d338a3014fdb31aae42508e40b090f09bc1b4befe49772f34cb49b782c69f2f7",
+   "install_name": "/usr/lib/swift/libswiftExtensionKit.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 11,
+    "data": 10
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "20.0.0",
+   "exports": 698,
+   "exports_sha256": "c4aa8bb145410dff7acb5c12c347818f089c41a6c44ca19c82ad739563e08bd6",
+   "install_name": "/usr/lib/swift/libswiftFoundation.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 577,
+    "data": 121
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 4,
+   "exports_sha256": "1904e83ea3a1b2962c674c6032679c44cb2ab86cda20858d68a7d64bfbfcb7b6",
+   "install_name": "/usr/lib/swift/libswiftIOKit.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "12.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftIntents.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "6.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftMapKit.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "384.7.0",
+   "exports": 1,
+   "exports_sha256": "58305c8b54aa8035ee58c57c488f0820ab57920b1c66b15d99bc0aaad870b821",
+   "install_name": "/usr/lib/swift/libswiftMetal.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.2.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftMetalKit.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "7.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftMetricKit.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftModelIO.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "4.3.0",
+   "exports": 2,
+   "exports_sha256": "8b32bf60c3c4fdd63cb4a7d2d5af1305e80029f8db6617de5e8210960baaf8bf",
+   "install_name": "/usr/lib/swift/libswiftNaturalLanguage.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "6681.61.1",
+   "exports": 139,
+   "exports_sha256": "b4efd23297297c5f65186fbf1d16992d2bacec6fd28404874275a0ad1685a8be",
+   "install_name": "/usr/lib/swift/libswiftNetwork.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 119,
+    "data": 20
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "10.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftOSLog.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "973.2.0",
+   "exports": 17,
+   "exports_sha256": "01fe052705e0f420910ece6266ab4129c5acfab0b4a68bb3d0422ef3f81c6ed1",
+   "install_name": "/usr/lib/swift/libswiftObjectiveC.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 10,
+    "data": 7
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 9,
+   "exports_sha256": "c07cf73b064929859063c6fb4ac090cd2015bbe501c9661e0ac62386e0d773d3",
+   "install_name": "/usr/lib/swift/libswiftObservation.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 7,
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "5.0.0",
+   "exports": 2,
+   "exports_sha256": "ff49de53469173d5b35d6bf2da412a9ff890d0805537ad368c665ffd11cda47f",
+   "install_name": "/usr/lib/swift/libswiftQuartzCore.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1114.1.11",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftQuickLookUI.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 34,
+   "exports_sha256": "4a6908386b37ccc7617c87a7e231ab43d0ebe3e3ec372da6746119102f7a2b9e",
+   "install_name": "/usr/lib/swift/libswiftRegexBuilder.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 20,
+    "data": 14
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "2.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftSafariServices.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftSpatial.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 4,
+   "exports_sha256": "697242316274ca59c15f536e01fc5bc999cd0d9fd4523e22e4840880753f014d",
+   "install_name": "/usr/lib/swift/libswiftSynchronization.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2,
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "5027.0.67",
+   "exports": 3,
+   "exports_sha256": "9ba72f5cf7b036344293b4b498410447efbed5abf88345770130910e9942d844",
+   "install_name": "/usr/lib/swift/libswiftSystem.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 3
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "917.2.5",
+   "exports": 51,
+   "exports_sha256": "6596b02e24366e6ae6aa0ddb638182d84cf2cb76f6627816a2d0460d61306673",
+   "install_name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 49,
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "625.1.29",
+   "exports": 8,
+   "exports_sha256": "b4ef9893ac1db2f68541021f74b311b8544079e5a3c7aa13b097299732983c51",
+   "install_name": "/usr/lib/swift/libswiftWebKit.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 6,
+    "data": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "167.0.2",
+   "exports": 1,
+   "exports_sha256": "602833295d28d0712738ea88650180c70855971311b76fc7f756734054a6fdaf",
+   "install_name": "/usr/lib/swift/libswiftXPC.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswift_Builtin_float.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "5.8.0",
+   "exports": 247,
+   "exports_sha256": "fc763230ee230e7371e36eaae2e50d112fa2871fd764a7ca1316b683a189579c",
+   "install_name": "/usr/lib/swift/libswift_Concurrency.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 172,
+    "data": 75
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "428.40.1",
+   "exports": 1,
+   "exports_sha256": "3d9b6fe8a8b6297a2bc04abb71c766f83972352bedc2d18a689eaeccca9ddc1a",
+   "install_name": "/usr/lib/swift/libswift_DarwinFoundation1.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "0.0.0",
+   "exports": 42,
+   "exports_sha256": "516ddcf9fa41f227c227437bac3951b38b3bcda961fa819c19937bf692b1fd09",
+   "install_name": "/usr/lib/swift/libswift_StringProcessing.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 37,
+    "data": 5
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "377.120.8",
+   "exports": 1,
+   "exports_sha256": "3d9b6fe8a8b6297a2bc04abb71c766f83972352bedc2d18a689eaeccca9ddc1a",
+   "install_name": "/usr/lib/swift/libswift_errno.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "377.120.8",
+   "exports": 1,
+   "exports_sha256": "5dc1c2c39d03160431271403d201408325a0f37ab70ee334b50f732fb728bf4f",
+   "install_name": "/usr/lib/swift/libswift_signal.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "377.120.8",
+   "exports": 2,
+   "exports_sha256": "f5aa379e4b33d73a58a3840a7b5eaa8f85055003c2a871ee911856eff32928b5",
+   "install_name": "/usr/lib/swift/libswift_stdio.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1090.60.2",
+   "exports": 40,
+   "exports_sha256": "beb5a3421341508bf142e0e5fd84234bdd8a2fc53b3e734923fe83c39bff6c95",
+   "install_name": "/usr/lib/swift/libswiftos.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 36,
+    "data": 4
+   },
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "25.0.0",
+   "exports": 0,
+   "exports_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "install_name": "/usr/lib/swift/libswiftsimd.dylib",
+   "reexports": [],
+   "stub_kinds": {},
+   "umbrella": null
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 43,
+   "exports_sha256": "38556de88773aeb9c1c4009dfccbb6920b65250afa3cd5ca4792cdd4b0eb3b1c",
+   "install_name": "/usr/lib/system/libcommonCrypto.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 43
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 4,
+   "exports_sha256": "f50094e6ddbdca9d6a0cd50bf83744fab6b26574e19bfb90bc56c0193e6d2b14",
+   "install_name": "/usr/lib/system/libcompiler_rt.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 4
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 2,
+   "exports_sha256": "75bac7cfe940886fb6d23f6a0f7fedf5b7caaede3f49f80071245ecadf6f2093",
+   "install_name": "/usr/lib/system/libcopyfile.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 2
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 74,
+   "exports_sha256": "e4290c21a30829437e95b86b4be4dae3afc88949e8985f98738cb093240e0a5b",
+   "install_name": "/usr/lib/system/libdispatch.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 61,
+    "data": 13
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 15,
+   "exports_sha256": "cfd0911e192c159943426697e99ad9e83aab7e918136e8fb80708a3c5c22d5b8",
+   "install_name": "/usr/lib/system/libdyld.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 15
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 8,
+   "exports_sha256": "7b5703cc64cd720c473722ee17ffa66e8a3f88f471a75d50976c4c2dbb5b6991",
+   "install_name": "/usr/lib/system/libmacho.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 8
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 11,
+   "exports_sha256": "53b7e7a6909980b73a18b0f60c1a5c339db3b289d3c228874ad6554bc946f38c",
+   "install_name": "/usr/lib/system/libsystem_asl.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 11
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 6,
+   "exports_sha256": "b6a0246502362f024959c991b11c5f93823227b48389fbd0d799389a5963fabc",
+   "install_name": "/usr/lib/system/libsystem_blocks.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 4,
+    "data": 2
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 405,
+   "exports_sha256": "b643c5d95dd5332e1efb2c846000afc917629ab6afa1262dd77df0e1f067f8c6",
+   "install_name": "/usr/lib/system/libsystem_c.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 395,
+    "data": 10
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 22,
+   "exports_sha256": "e4ae320b15fcc9be3cbf62a81ef9ba069536f45fb68b57680271e0be62d46b88",
+   "install_name": "/usr/lib/system/libsystem_info.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 22
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 208,
+   "exports_sha256": "f0d01f987cffd211ba263ff95be8d0d6548ce52395ba89ea7cce3ad5ee115cf8",
+   "install_name": "/usr/lib/system/libsystem_kernel.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 205,
+    "data": 3
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 64,
+   "exports_sha256": "847effa3c063adabd8bd3d1bc0bf7dbd9204e905ec25f95c105c5f69dc8f529f",
+   "install_name": "/usr/lib/system/libsystem_m.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 64
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 17,
+   "exports_sha256": "72360cdcc3ea6eb16a211dffa24e7847fbefd8d50122f953b389b03af09606b5",
+   "install_name": "/usr/lib/system/libsystem_malloc.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 17
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 3,
+   "exports_sha256": "4d88dfbc0a9410109e420d063e05afa1c36aa6003fc1d1effe98910dcffce4af",
+   "install_name": "/usr/lib/system/libsystem_notify.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 3
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 27,
+   "exports_sha256": "a433f2df3608de2a1b717042c77b1dceae56855702948558427cae350970cb0f",
+   "install_name": "/usr/lib/system/libsystem_platform.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 27
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 61,
+   "exports_sha256": "11deaba23ccc89d6fcd51cfb820268576bba4f969adb89954236d95b09f94394",
+   "install_name": "/usr/lib/system/libsystem_pthread.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 61
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 12,
+   "exports_sha256": "d4ef1052c39b726d677ac77aae5339c3010adc94f8a3a03d5841d7d258012337",
+   "install_name": "/usr/lib/system/libsystem_trace.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 10,
+    "data": 2
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 7,
+   "exports_sha256": "60eb31f78631b25a385b7f9c9b52375467218ba9ce7fcb18beac6036f62d1f54",
+   "install_name": "/usr/lib/system/libunwind.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 7
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  },
+  {
+   "bundle": null,
+   "compat": "1.0.0",
+   "current": "1359.40.3",
+   "exports": 1,
+   "exports_sha256": "17f380993a3705fe9102895286548e17faaaecc8a1858c105fa65cd44102e9d1",
+   "install_name": "/usr/lib/system/libxpc.dylib",
+   "reexports": [],
+   "stub_kinds": {
+    "code": 1
+   },
+   "umbrella": "/usr/lib/libSystem.B.dylib"
+  }
+ ],
+ "inputs_sha256": {
+  "research/v2-demand/matrix.tsv": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c",
+  "runtime/layout/facts/structure.json": "2009950e2c46e6980406f0db0bcb4f1feacaec4943bd235d983578be01dd2090",
+  "runtime/layout/vectors/versions.json": "4f7c2f5060c0fcf276554623610f66a386536d24df368e9c8fbc82f51311cdc6",
+  "runtime/libsystem_kernel/facts/xnu-l04.json": "ea1d8a0ecec1a07b0fbcdd9023eb5394ca6d79a5e7b518fdaaab9976abee1fb3"
+ },
+ "skipped_pseudo_libraries": {
+  "@dynamic-lookup": 112,
+  "@weak-lookup": 122
+ },
+ "totals": {
+  "exports": 14597,
+  "frameworks": 102,
+  "images": 198,
+  "umbrellas": 7
+ },
+ "v": 0,
+ "what": "Summary of the L03 layout plan (tools/layout.py plan). Full export lists are rebuilt from E04 into OUT/plan.json."
+}
