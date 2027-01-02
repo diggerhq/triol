@@ -392,6 +392,32 @@ impl Ipc {
         Ok(())
     }
 
+    /// Replace a stopped task while keeping its IPC names and queues.
+    /// Reserve the new task port and thread send right before moving any
+    /// entries. The old task port must die even for senders in other spaces.
+    pub fn exec_task(&mut self, old: TaskId, owner: TaskId, thread: u32) -> Option<(TaskId, u32)> {
+        self.space(old)?;
+        if old == owner || self.waiters[old.0 as usize].is_some() {
+            return None;
+        }
+        self.queued(owner, thread)?;
+        let next = self.create_task()?;
+        let Some(send) = self.insert_send(owner, thread, old) else {
+            self.destroy_task(next);
+            return None;
+        };
+        let entries = core::mem::replace(
+            &mut self.spaces[old.0 as usize].entries,
+            [ENTRY0; MAX_NAMES],
+        );
+        for e in entries.iter().filter(|e| e.recv) {
+            self.ports[e.port as usize].recv = Recv::Task(next.0);
+        }
+        self.spaces[next.0 as usize].entries = entries;
+        self.destroy_task(old);
+        Some((next, send))
+    }
+
     /// Snapshot the current local receive names, including their generations.
     pub fn set_members(
         &self,
