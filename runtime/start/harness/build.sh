@@ -16,6 +16,10 @@ if [ -n "${C05_BOOTSTRAP_SERVICE:-}" ]; then
   C05_SINGLE_CHILD=1
   KF="$KF -DC05_BOOTSTRAP"
 fi
+if [ "${C05_LARGE_CHILD:-0}" = 1 ]; then
+  C05_SINGLE_CHILD=1
+  KF="$KF -DC05_LARGE_CHILD"
+fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then KF="$KF -DC05_SINGLE_CHILD"; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then KF="$KF -DC05_EXT2"; fi
 if [ "${C05_DISPLAY_INPUT:-0}" = 1 ]; then

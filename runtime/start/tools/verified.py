@@ -271,6 +271,78 @@ def wide_store(out, lib, opts, lookup=False):
                 print("PASS rejected duplicate Objective-C image", count - 1, label)
 
 
+def large_exec(out, inputs, opts, pack, dual):
+    # Match the listener footprint with a signed fixture and enlarged stack.
+    # Keep the parent small, and move the high child stack below the TSD.
+    listener = out / "large-listener"
+    pipe = out / "large-pipe"
+    for profile, env in [(listener, [
+            "C05_BOOTSTRAP_SERVICE=com.apple.coreservices.launchservicesd.mach",
+            "C05_BOOTSTRAP_SECOND_SERVICE=com.apple.coreservices.launchservicesd"]),
+            (pipe, ["C05_SAMPLE_FILES=1"])]:
+        profile.mkdir()
+        subprocess.run(["env", "C05_LARGE_CHILD=1", *env, "sh",
+                        root / "harness/build.sh", profile], check=True)
+
+    for label, slides in run["SLIDES"].items():
+        parent = out / ("bootstrap-X" + label)
+        stream = out / ("stream-" + label)
+        catalog = out / ("large-catalog-" + label)
+        wide = dict(slides, stack_top=min(slides["stack_top"], 0x7ffff0000000))
+        base = struct.unpack_from("<Q", (parent / "launch.bin").read_bytes(), 40)[0]
+
+        def check(kernel, status, launch=parent):
+            serial = run["qemu"](str(launch), str(kernel / "kernel.elf"), 30, catalog=catalog)
+            if (f"C05 K EXIT status={status} via=libSystem" not in serial
+                    or "el1_traps=0" not in serial):
+                raise RuntimeError((label, kernel, status, serial[-1000:]))
+
+        def refuse(path, large):
+            try:
+                pack(catalog, [path], large_child=large)
+            except ValueError as error:
+                if str(error) == "expected verified C05 launch":
+                    return
+                raise
+            raise RuntimeError(("unexpected exec acceptance", path, large))
+
+        pack(catalog, [parent])
+        check(listener, 60)  # v1 catalog cannot select v2 offsets
+        for count in (4627, 5120, 5121):
+            with tempfile.TemporaryDirectory(dir=out) as tmp:
+                path = Path(tmp) / "child"
+                stack = (16 + count - base) * 0x4000
+                rc, info, err = run["tstart"](str(path), inputs, wide,
+                    extra=opts + ["--large-store", "--stack-size", hex(stack)],
+                    args=[run["MAIN"], "X"])
+                if rc or info["pages"] != count:
+                    raise RuntimeError((count, info, err))
+                refuse(path, False)
+                if count > 5120:
+                    refuse(path, True)
+                    continue
+                pack(catalog, [path], large_child=True)
+                if catalog.stat().st_size != 0x4000 + 0x20000 + count * 0x4000:
+                    raise RuntimeError("wrong large exec layout")
+                check(dual, 60)
+                check(listener, 37)
+                if count == 5120:
+                    check(pipe, 37, stream)  # two live, independent banks
+                    # Corrupt only the packed copy. Exec must return before
+                    # committing even if a packer check was bypassed.
+                    for slot, value in [(5, 5121), (15, 0), (6, 4)]:
+                        with catalog.open("r+b") as f:
+                            f.seek(0x4000 + 8 * slot)
+                            original = f.read(8)
+                            f.seek(-8, 1)
+                            f.write(struct.pack("<Q", value))
+                        check(listener, 60)
+                        with catalog.open("r+b") as f:
+                            f.seek(0x4000 + 8 * slot)
+                            f.write(original)
+        print("PASS large signed exec 4627/5120, both banks, version, overflow and signing refusals", label)
+
+
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)
     subprocess.run(["clang", root / "fixtures/export.c", "-o", out / "prefix"], check=True)
@@ -759,6 +831,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 if "ec=0x24 iss=0x6 " not in serial or "far=0xfffffc100 " not in serial:
                     raise RuntimeError(("missing commpage", serial[-500:]))
                 print("PASS absent commpage translation fault", label)
+    large_exec(out, inputs, opts, pack, dual)
     slides = dict(slides, handoff=0xfffffc000)
     reject("commpage-overlap", inputs, opts, "commpage nesting overlap")
     slides = dict(slides, handoff=0x7fffffe00000)

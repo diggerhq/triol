@@ -1,7 +1,6 @@
 """Bundle trusted --verify-signatures tstart outputs for the C05 child harness."""
 from pathlib import Path
 import struct
-import sys
 
 PAGE = 0x4000
 BASE = 0x50000000
@@ -9,14 +8,15 @@ LIMIT = 0x5e800000 - BASE  # reserve 24 MiB for the second live exec
 MAGIC = b"C05EXEC1"
 
 
-def snapshot(folder):
+def snapshot(folder, *, large_child=False):
     # These are trusted boot inputs, like launch.bin itself. Keep only the
     # mapped frames and derive the lookup key from the main handoff.
     desc = (folder / "launch.bin").read_bytes()
     ram = (folder / "ram.bin").read_bytes()
     d = struct.unpack(f"<{len(desc)//8}Q", desc)
-    if (desc[:8] != b"TLAUNCH0" or d[6] != 6 or not d[15] or d[4] or
-            not 0 < d[5] <= 1536 or len(d) != 16 + 3*d[5] or d[13] != len(ram)):
+    max_pages, max_tables = (5120, 144) if large_child else (1536, 48)
+    if (len(d) < 16 or desc[:8] != b"TLAUNCH0" or d[6] != 6 or not d[15] or d[4] or
+            not 0 < d[5] <= max_pages or len(d) != 16 + 3*d[5] or d[13] != len(ram)):
         raise ValueError("expected verified C05 launch")
     pages = {}
     frames = bytearray()
@@ -34,7 +34,7 @@ def snapshot(folder):
         leaves.add(va >> 25)
         pages[va] = (perm, len(frames))
         frames.extend(ram[off:off+PAGE])
-    if len(tables) + len(leaves) > 48 or pages[d[3]][0] != 1 or pages[d[1] & -PAGE][0] != 5:
+    if len(tables) + len(leaves) > max_tables or pages[d[3]][0] != 1 or pages[d[1] & -PAGE][0] != 5:
         raise ValueError("invalid mappings")
     h = pages[d[3]][1]
     pos, size = struct.unpack_from("<II", frames, h+88)
@@ -57,26 +57,36 @@ def snapshot(folder):
     return bytes(path), desc, frames
 
 
-def pack(out, folders):
+def pack(out, folders, *, large_child=False):
+    # v2 reserves the top 160 MiB for two independent 80 MiB exec banks.
+    magic = b"C05EXEC2" if large_child else MAGIC
+    limit = 0x56000000 - BASE if large_child else LIMIT
+    header = 0x20000 if large_child else 0x10000
     if not 1 <= len(folders) <= 8:
         raise ValueError("expected 1 to 8 launches")
     seen = set()
     with out.open("wb") as f:
-        f.write(struct.pack("<8sQ", MAGIC, len(folders)))
+        f.write(struct.pack("<8sQ", magic, len(folders)))
         offset = PAGE
         for i, folder in enumerate(folders):
-            path, desc, frames = snapshot(folder)
-            if path in seen or offset + 0x10000 + len(frames) > LIMIT:
+            path, desc, frames = snapshot(folder, large_child=large_child)
+            if path in seen or offset + header + len(frames) > limit:
                 raise ValueError("duplicate path or oversized bundle")
             seen.add(path)
             f.seek(16 + 1040*i)
             f.write(struct.pack("<QQ1024s", offset, len(path), path))
             f.seek(offset)
             f.write(desc)
-            f.seek(offset + 0x10000)
+            f.seek(offset + header)
             f.write(frames)
-            offset += 0x10000 + len(frames)
+            offset += header + len(frames)
 
 
 if __name__ == "__main__":
-    pack(Path(sys.argv[1]), [Path(arg) for arg in sys.argv[2:]])
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--large-child", action="store_true")
+    parser.add_argument("out", type=Path)
+    parser.add_argument("folders", type=Path, nargs="+")
+    args = parser.parse_args()
+    pack(args.out, args.folders, large_child=args.large_child)
