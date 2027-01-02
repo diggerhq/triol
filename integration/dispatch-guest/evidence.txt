@@ -1,0 +1,36 @@
+
+test dispatch_after_on_the_workq ... ok
+test mach_source_wakes_a_blocked_kevent64 ... ok
+test timer_source_on_a_workloop ... ok
+test mach_recv_source_direct_receive ... ok
+test one_request_per_queue_and_repost ... ok
+test read_source_on_the_workq ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+K04 host mutant: dispatch_after_on_the_workq FAILED: a workqueue thread at the deadline
+PASS {"dest": "third_party/libdispatch", "files": 281, "licenses": {"Apache-2.0": 281}, "tree_sha256": "3e0d12b2ef7f061dfebde770dcfa71e92fe07492c3596093d05a9f76ff62e6d2"}
+PASS dylib data and function kinds: {}
+dispatch 86d99d5887ebddabafa394971c397d4779d06501
+libpthread af357169d3d8585817ec390da8c3783804ee28ca
+C05 fixture prepared
+_dispatch_time references _r02_unsupported
+_dispatch_after references _r02_unsupported
+bsdtests blocked on crt_externs.h
+dispatch_test blocked on sys/poll.h
+dispatch_after dcedda8cef925248fd968092c9b996cfb36a271801b9bb1f246f3c703a8219f6
+'stdio.h' file not found
+strict link missing: __Block_object_assign __Block_object_dispose __NSConcreteStackBlock __test_long_less_than _dispatch_test_start _sleep _strrchr _test_stop
+{"v":0,"status":"unsupported","reason":"flat_lookup_ordinal","detail":"Load(Plan(PlanError { image: \"/bin/dispatch_after\", kind: Unsupported(FlatLookup), detail: \"__Block_object_dispose\" }))"}
+dispatch_timer 423fc586bcd467e6e484043e7de62905fa5fdcde1d5b332e259bc35e5f81b203
+'stdlib.h' file not found
+strict link missing: __Block_object_assign __Block_object_dispose __NSConcreteStackBlock ___stderrp __test_long __test_long_less_than __test_ptr __test_ptr_notnull _dispatch_source_cancel _dispatch_source_set_cancel_handler _dispatch_source_set_event_handler _dispatch_test_start _fprintf _strrchr _test_stop
+{"v":0,"status":"unsupported","reason":"flat_lookup_ordinal","detail":"Load(Plan(PlanError { image: \"/bin/dispatch_timer\", kind: Unsupported(FlatLookup), detail: \"__Block_object_dispose\" }))"}
+dispatch_read e32bb07aab857ad422c46efd7e1dbd550899c698210496090f3dc935e712c44a
+'sys/types.h' file not found
+strict link missing: __NSConcreteStackBlock ___assert_rtn ___stderrp __dispatch_source_type_read __test_double_less_than_or_equal __test_errno __test_long __test_ptr __test_ptr_notnull __test_sizet __test_skip _dispatch_source_cancel _dispatch_source_get_data _dispatch_source_set_cancel_handler _dispatch_source_set_event_handler _dispatch_test_check_evfilt_read_for_fd _dispatch_test_fd_close _dispatch_test_fd_lseek _dispatch_test_fd_open _dispatch_test_fd_read _dispatch_test_get_large_file _dispatch_test_release_large_file _dispatch_test_start _fcntl _fprintf _free _perror _printf _strrchr _test_stop
+{"v":0,"status":"unsupported","reason":"flat_lookup_ordinal","detail":"Load(Plan(PlanError { image: \"/bin/dispatch_read\", kind: Unsupported(FlatLookup), detail: \"_dispatch_source_set_cancel_handler\" }))"}
+dispatch_deadname 9c06fb84cad2cec8a53cca849e378d366b6540341e383dd6590a222639562b92
+'dispatch/private.h' file not found
+strict link missing: __NSConcreteGlobalBlock __NSConcreteStackBlock ___assert_rtn ___stack_chk_fail ___stack_chk_guard __dispatch_source_type_mach_recv __dispatch_source_type_mach_send __test_long __test_mach_error __test_ptr_notnull _bzero _dispatch_mig_server _dispatch_source_cancel _dispatch_source_get_handle _dispatch_source_set_cancel_handler _dispatch_source_set_event_handler _dispatch_test_start _mach_msg_receive _mach_msg_send _mach_port_allocate _mach_port_deallocate _mach_port_insert_right _mach_port_mod_refs _mach_task_self_ _strrchr _test_stop _usleep
+{"v":0,"status":"unsupported","reason":"flat_lookup_ordinal","detail":"Load(Plan(PlanError { image: \"/bin/dispatch_deadname\", kind: Unsupported(FlatLookup), detail: \"_usleep\" }))"}
+BLOCKED: no upstream QEMU launches; guest mutant untested

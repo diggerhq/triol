@@ -1,0 +1,9 @@
+{
+  "name": "darling-libdispatch",
+  "type": "git",
+  "url": "https://github.com/darlinghq/darling-libdispatch",
+  "revision": "23f70bf520ed11f567093fb18b57aeac9b63b567",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 open-source licence policy, K04-2",
+  "authors": ["Apple Inc.", "The Swift Project Authors", "Darling developers"],
+  "class": "permissive-oss-source"
+}
