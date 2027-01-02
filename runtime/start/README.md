@@ -601,6 +601,10 @@ the store before exposing `__dyld_get_all_image_infos` and
 `__dyld_process_is_restricted`. The latter reports C05's store-only
 search policy. Environment variables cannot redirect library loading.
 This does not imply SIP, a credential transition or entitlement support.
+The exact lookups `__dyld_image_count` and `__dyld_get_image_name` enumerate
+the validated program images in handoff order, starting with the main
+executable. The interpreter and unused store entries are excluded. Paths
+remain valid for the launch lifetime. Out-of-range indices return null.
 The version 16 list describes this fixed launch, with platform from
 the main executable, zero timestamps for in-memory files and no shared
 cache. Calls to `__dyld_get_shared_cache_range` return null and leave the

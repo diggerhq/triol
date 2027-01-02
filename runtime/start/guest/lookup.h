@@ -47,6 +47,13 @@ static struct {
   const char *path;
 } image_files[MAX_IMAGES];
 
+// Enumerate only the validated program closure, in handoff order.
+static u32 image_count(void) { return bound_count; }
+
+static const char *image_name(u32 index) {
+  return index < bound_count ? image_files[index].path : 0;
+}
+
 // Every program image stays loaded. C05 never grants write access to
 // originally read-only pages. Consult the immutable TST0 load commands,
 // not the caller's pointer or the public image list.
@@ -252,6 +259,10 @@ static int lookup(const char *name, void **result) {
     return 0;
   if (matches(name, "__dyld_get_all_image_infos"))
     *result = (void *)all_images;
+  else if (matches(name, "__dyld_image_count"))
+    *result = (void *)image_count;
+  else if (matches(name, "__dyld_get_image_name"))
+    *result = (void *)image_name;
   else if (matches(name, "__dyld_darling_fork_prepare"))
     *result = (void *)fork_prepare;
   else if (matches(name, "__dyld_fork_child"))
