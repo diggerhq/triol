@@ -13,14 +13,15 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
-field = HERE.parent / "ui_field" if "--field" in sys.argv else None
+controls = HERE.parent / "ui_controls" if "--controls" in sys.argv else None
+field = HERE.parent / "ui_field" if controls or "--field" in sys.argv else None
 items = HERE.parent / "ui_items" if field or "--items" in sys.argv else None
 layer = HERE.parent / "ui_layering" if items or "--layering" in sys.argv else None
 access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.argv else None
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in ("--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -113,6 +114,10 @@ if field:
     extra.append(field / "Field.swift")
 
 
+if controls:
+    extra.append(controls / "Controls.swift")
+
+
 originals = {}
 
 
@@ -201,10 +206,15 @@ def clients(raster, obj, lib):
         result.append(("items", ["-parse-as-library", items / "Host.swift"]))
     if field:
         result.append(("field", ["-parse-as-library", field / "Host.swift"]))
+    if controls:
+        result.append(("controls", ["-parse-as-library", controls / "Host.swift"]))
     return result
 
 
-if field:
+if controls:
+    # Fixup counts come from the ARM64 link, which only the SDK replay runs.
+    coverage, fixups = (654, 124, 586, 4), None
+elif field:
     coverage, fixups = (654, 112, 574, 4), (366, {"rebase": 3250, "bind": 539})
 elif items:
     coverage, fixups = (654, 99, 561, 4), (366, {"rebase": 3131, "bind": 536})
@@ -235,6 +245,7 @@ framework, group, *_ = button.check_group(
     layer=layer,
     items=items,
     field=field,
+    controls=controls,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,

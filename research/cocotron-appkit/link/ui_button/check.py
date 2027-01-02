@@ -200,6 +200,7 @@ def check_group(
     layer=None,
     items=None,
     field=None,
+    controls=None,
 ):
     work = a.work
     work.mkdir()
@@ -242,6 +243,7 @@ def check_group(
         *([layer / "LayerDemand.swift"] if layer else []),
         *([items / "ItemsDemand.swift"] if items else []),
         *([field / "FieldDemand.swift"] if field else []),
+        *([controls / "ControlsDemand.swift"] if controls else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -271,6 +273,8 @@ def check_group(
         group |= layout.read(items / "imports.txt")
     if field:
         group |= layout.read(field / "imports.txt")
+    if controls:
+        group |= layout.read(controls / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -349,6 +353,12 @@ def check_group(
         # Ghostty names TextField<Text> by mangled name; the consumer's stored field calls its accessor.
         support = {"_$s7SwiftUI9TextFieldVMa"}
         require("field support outside measured imports", support & (strong | weak), set())
+        names |= support
+        demand |= support
+    if controls:
+        # The consumer stores each control, so it calls their metadata accessors.
+        support = {"_$s7SwiftUI6ToggleVMa", "_$s7SwiftUI4LinkVMa", "_$s7SwiftUI12ProgressViewVMa"}
+        require("controls support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
     layout.write_names(work / "exports", names)
