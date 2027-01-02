@@ -9,26 +9,40 @@ import subprocess as sp
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("work", type=Path)
+parser.add_argument("--air", action="store_true", help="use isolated 192-export AIR experiment")
 mode = parser.add_mutually_exclusive_group(required=True)
 mode.add_argument("--measure", action="store_true")
 mode.add_argument("--sdk", type=Path)
 mode.add_argument("--test-imports", action="store_true")
 args = parser.parse_args()
 work = args.work.resolve()
+if args.air:
+    work = work/"air"
 out = work/("sizing-only" if args.measure else "strict")
 out.mkdir(exist_ok=True)
 install = "/usr/lib/libLLVM-21.dylib"
-exports = (here/"exports.txt").read_text().splitlines()
+export_file = (work if args.air else here)/"exports.txt"
+exports = export_file.read_text().splitlines()
+client_names = (here/"air/client.txt").read_text().splitlines() if args.air else exports
+constructors = (here/"constructors.txt").read_text().splitlines()
 imports = (here/"undefined.txt").read_text().splitlines()
+if args.air:
+    imports = sorted(imports + (here/"air/extra-imports.txt").read_text().splitlines())
+    constructors += (here/"air/extra-inits.txt").read_text().splitlines()
+    if hashlib.sha256(export_file.read_bytes()).hexdigest() != "b5c61845515441f8fa3262a73a8152a40ebf7713254550fe21d7cdde1d6afebd":
+        raise SystemExit("AIR export list changed")
 common = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
           "-adhoc_codesign", "-no_uuid", "-Z", "-ignore_auto_link", "--error-limit=0"]
 client = common + ["-fixup_chains", "-undefined", "error", work/"probe.o"]
 provider = common + ["-no_fixup_chains", "-dylib", "-install_name", install,
                      "-compatibility_version", "1", "-current_version", "21.1.8",
-                     "-dead_strip", "-x", "-exported_symbols_list", here/"exports.txt"]
+                     "-dead_strip", "-x", "-exported_symbols_list", export_file]
 for name in exports:
     provider.extend(["-u", name])
-provider.append(work/"reader.a")
+if args.air:
+    provider.extend([work.parent/"reader.a", work/"extra.a"])
+else:
+    provider.append(work/"reader.a")
 
 
 def check(ok, why):
@@ -100,8 +114,9 @@ if args.test_imports:
     raise SystemExit(0)
 
 
-check((work/"exports.txt").read_bytes() == (here/"exports.txt").read_bytes(), "client changed")
-run(client + ["-o", out/"absent-client"], "omit-reader", exports)
+if not args.air:
+    check((work/"exports.txt").read_bytes() == (here/"exports.txt").read_bytes(), "client changed")
+run(client + ["-o", out/"absent-client"], "omit-reader", client_names)
 run(provider + ["-undefined", "error", "-o", out/"absent-provider"], "omit-sdk", imports)
 image = out/Path(install).name
 if args.measure:
@@ -143,8 +158,8 @@ for size, offset in re.findall(
 inits = len(rows)
 sources = [row.strip().split("__GLOBAL__sub_I_")[1] for row in rows]
 (out/"initializers.txt").write_text("".join(rows))
-check(sources == (here/"constructors.txt").read_text().splitlines(), "initializer order changed")
-check(inits == 21 and len(sizes) == 4, "unexpected initializer or segment layout")
+check(sources == constructors, "initializer order changed")
+check(inits == (28 if args.air else 21) and len(sizes) == 4, "unexpected initializer or segment layout")
 run(client + [image, "-o", out/"probe"], "client")
 print(out.name, "bytes", image.stat().st_size, "VM", sum(sizes),
       "pages", sum((s+16383)//16384 for s in sizes), "initializers", inits,

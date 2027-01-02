@@ -1,0 +1,7 @@
+MemoryProfileInfo.cpp
+ModuleSummaryAnalysis.cpp
+BitcodeWriter.cpp
+IRSymtab.cpp
+MCSymbol.cpp
+MCAsmInfo.cpp
+MCAsmParser.cpp
