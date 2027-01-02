@@ -21,7 +21,7 @@ internal import Glibc
     public init(degrees: Double) { radians = degrees / 180 * .pi }
 }
 
-public struct Gradient: Equatable {
+@frozen public struct Gradient: Equatable {
     private let colors: [Color]
     public init(colors: [Color]) { self.colors = colors }
 
@@ -119,20 +119,22 @@ public struct RadialGradient {
 public struct AngularGradient {
     private let gradient: Gradient
     private let center: UnitPoint
-    private let angle: Angle
+    private let startAngle, endAngle: Angle
 
     public init(gradient: Gradient, center: UnitPoint, angle: Angle = Angle(radians: 0)) {
         self.gradient = gradient
         self.center = center
-        self.angle = angle
+        startAngle = angle
+        endAngle = Angle(radians: angle.radians + 2 * .pi)
     }
 
     @_spi(Tirol) public func sample(_ p: GradientSample) -> Color.Components? {
         let (x, y) = p.offset(from: center)
-        guard x.isFinite, y.isFinite, angle.radians.isFinite else { return nil }
+        let span = endAngle.radians - startAngle.radians
+        guard x.isFinite, y.isFinite, span.isFinite, span > 0 else { return nil }
         if x == 0 && y == 0 { return gradient.sample(0, in: p.scheme) }
         // Screen coordinates increase downward. Zero points right.
-        let turn = (atan2(y, x) - angle.radians) / (2 * Double.pi)
+        let turn = (atan2(y, x) - startAngle.radians) / span
         return gradient.sample(turn - turn.rounded(.down), in: p.scheme)
     }
 }

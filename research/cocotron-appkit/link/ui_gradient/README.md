@@ -28,11 +28,27 @@ The ARM64 compiler emits only Gradient.o using Swift primary-file mode.
 The link reuses the unchanged Color and Font object plus prior objects
 and providers, checking hashes against the #712 manifest. Link Gradient.o
 first for the recorded fixup layout. Two runs produced SHA-256
-`93bbbd654843d7dbdbf0e9ca870abd5c129b128a238e0288fbbc36e6de3f9831`.
-The signed image exports 220 of 654 strong names, with 187 bind sites,
-586 rebases and 152 strong imports. Only libSystem atan2 and hypot are
-new. Omitting Gradient.o must fail on exactly the nine measured names.
+`0053f3a67932f11b18a6d8b4e69becbea4f22d65e7bef03788225418ff510715`.
+The signed image exports 220 of 654 strong names, with 188 bind sites,
+577 rebases and 153 strong imports. New bindings are libSystem atan2
+and hypot plus the Swift bridge object value witness table. Omitting Gradient.o must fail on exactly the nine measured names.
 Inspect inputs.json, trace.json, bindings.json, exports and remaining.
+
+## Constructor ABI
+
+In the pinned ARM64 slice, 0x100100128 saves the array result in x20
+then passes it in x0 to LinearGradient at 0x100100158. The radial call
+at 0x10006f144 uses the pointer directly. The previous resilient Gradient
+returned indirectly and the outer constructors dereferenced x0 again.
+Freezing the single-array Gradient makes the constructor return x0
+unchanged. The outer values stay resilient and write through x8.
+
+The angular caller at 0x10006f0d4 supplies d2 and reads five words
+through offset 32. We store the center and a start and end angle one
+turn apart. The field interpretation is a local choice. The previous
+32-byte layout left the last word unwritten. The compiler IR check
+rejects both the original indirect argument and that short layout.
+Inspect Gradient.ll for the direct pointer and four double stores.
 
 ## Sampling choices
 

@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -32,6 +33,30 @@ def native(work, numeric, sources):
                    cwd=local, check=True)
     subprocess.run([*swift, "-lSwiftUI", HERE / "Client.swift", "-o", "client"], cwd=local, check=True)
     subprocess.run([local / "client"], env=dict(os.environ, LD_LIBRARY_PATH=str(local)), check=True)
+
+
+def check_abi(ir, names):
+    # The pinned caller forwards the array pointer in x0. The outer
+    # constructors take it directly and write five words through x8.
+    for name in sorted(n for n in names if n.endswith("tcfC")):
+        body = ir.split('@"' + name[1:] + '"(', 1)
+        if len(body) != 2:
+            raise ValueError(f"missing constructor {name}")
+        result = body[0].splitlines()[-1]
+        signature, code = body[1].split("\n", 1)
+        code = code.split("\n}", 1)[0]
+        if "8GradientV6colors" in name:
+            require("direct array result", result, "define swiftcc ptr ")
+            require("array identity", "ret ptr %0" in code, True)
+            continue
+        require(name, result, "define swiftcc void ")
+        require("indirect outer result", "sret(" in signature, True)
+        count = 3 if "AngularGradient" in name else 4
+        args = ", ptr %1" + "".join(f", double %{i}" for i in range(2, 2 + count))
+        require("direct gradient argument", args + ")" in signature, True)
+        require("gradient at offset zero", "store ptr %1, ptr %0" in code, True)
+        require("double offsets", re.findall(r"ptr %0, i64 (\d+)", code), ["8", "16", "24", "32"])
+        require("stored doubles", code.count("store double"), 4)
 
 
 def run(cache, runtime, sdk, src, thin, values, environment, numeric, base, animation, color, prior, work):
@@ -63,7 +88,7 @@ def run(cache, runtime, sdk, src, thin, values, environment, numeric, base, anim
     frameworks = darling / "System/Library/Frameworks"
     res = runtime / "res"
     obj = work / "Gradient.o"
-    subprocess.run([
+    swift = [
         cache / "tc/usr/bin/swiftc", "-frontend", "-swift-version", "6", "-target",
         "arm64-apple-macosx27.0", "-resource-dir", res, "-sdk", darling,
         "-disable-readonly-static-objects", "-module-cache-path", "cache",
@@ -73,9 +98,12 @@ def run(cache, runtime, sdk, src, thin, values, environment, numeric, base, anim
         "-Xcc", "-fno-implicit-module-maps", "-Xcc", "-DTARGET_OS_WASI=0",
         "-Xcc", f"-fmodule-map-file={res}/shims/module.modulemap",
         "-Xcc", f"-fmodule-map-file={color}/module.modulemap",
-        "-emit-loaded-module-trace-path", "trace.json", "-emit-object",
-        "-primary-file", SOURCE, *sources, "-o", obj.name],
-        cwd=work, check=True, env=dict(os.environ, LD_LIBRARY_PATH=str(cache / "hostlibs")))
+        "-primary-file", SOURCE, *sources]
+    env = dict(os.environ, LD_LIBRARY_PATH=str(cache / "hostlibs"))
+    subprocess.run([*swift, "-emit-ir", "-o", "Gradient.ll"], cwd=work, check=True, env=env)
+    check_abi((work / "Gradient.ll").read_text(), names)
+    subprocess.run([*swift, "-emit-loaded-module-trace-path", "trace.json", "-emit-object",
+                    "-o", obj.name], cwd=work, check=True, env=env)
     trace = json.loads((work / "trace.json").read_text())
     expected = {(lib / f"{m}.swiftmodule/arm64-apple-macos.swiftmodule").resolve()
                 for m in ("Swift", "_Concurrency")}
@@ -101,17 +129,18 @@ def run(cache, runtime, sdk, src, thin, values, environment, numeric, base, anim
     require("exports", exports(image), previous | names)
     bindings = probe.chained(data)
     old = probe.chained((prior / "SwiftUI").read_bytes())
-    require("binding delta", Counter(bindings), Counter([*old, ("_atan2", 3, False), ("_hypot", 3, False)]))
-    require("strong imports", sum(o > 0 and not w for _, o, w in bindings), 152)
+    require("binding delta", Counter(bindings), Counter([*old, ("_$sBbWV", 1, False),
+                                                      ("_atan2", 3, False), ("_hypot", 3, False)]))
+    require("strong imports", sum(o > 0 and not w for _, o, w in bindings), 153)
     rows = [s.split() for s in output("llvm-objdump", "--macho", "--dyld-info", image)
             if s.startswith("__")]
-    require("fixups", Counter(r[4] for r in rows), {"bind": 187, "rebase": 586})
+    require("fixups", Counter(r[4] for r in rows), {"bind": 188, "rebase": 577})
     require("bound names", {r[-1] for r in rows if r[4] == "bind"}, {n for n, _, _ in bindings})
     (work / "inputs.json").write_text(json.dumps(
         {p.name: digest(p) for p in [thin, SOURCE, obj, *sources, *objects, *providers]}, indent=2) + "\n")
     write_names(work / "remaining", strong - previous - names)
     (work / "bindings.json").write_text(json.dumps(bindings, indent=2) + "\n")
-    print("PASS", digest(image), "220 exports, 152 strong imports, 434 remaining")
+    print("PASS", digest(image), "220 exports, 153 strong imports, 434 remaining")
 
 
 if __name__ == "__main__":
