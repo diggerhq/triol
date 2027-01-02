@@ -329,6 +329,8 @@ int main(int argc, char **argv) {
     case 'P': return lookup_probe();
 #endif
 #ifdef TEST_CHILD_WORKER
+    case 'T': return kqueue_probe();
+    case 'U': return queue_exec_probe();
     case 'I': case 'K': {
       int err = worker_round(0);
       if (err) return err;

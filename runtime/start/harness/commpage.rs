@@ -11,6 +11,8 @@ use tirol_mach::{Ipc, TaskId};
 #[cfg(feature = "ext2")]
 mod disk;
 mod files;
+#[cfg(feature = "child-kqueue")]
+mod child_queue;
 #[cfg(any(feature = "unix", feature = "child-worker"))]
 mod pthread;
 #[cfg(feature = "child-worker")]
@@ -305,6 +307,8 @@ pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u
 // One private F01 table per QEMU boot. EL1 lends it exclusively to each
 // synchronous trap. No descriptor or backing node survives power-off.
 pub struct Files {
+    #[cfg(feature = "child-kqueue")]
+    queues: child_queue::Queues,
     #[cfg(feature = "child-worker")]
     workers: child_worker::Local,
     #[cfg(feature = "unix")]
@@ -317,6 +321,8 @@ pub struct Files {
 
 #[no_mangle]
 pub static mut C05_FILES: Files = Files {
+    #[cfg(feature = "child-kqueue")]
+    queues: child_queue::new(),
     #[cfg(feature = "child-worker")]
     workers: child_worker::Local::EMPTY,
     #[cfg(feature = "unix")]

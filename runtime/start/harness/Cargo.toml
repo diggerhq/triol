@@ -40,6 +40,7 @@ codegen-units = 1
 
 [features]
 child-worker = ["single-child", "dep:tirol-signals", "dep:tirol-pthread", "dep:tirol-traps", "dep:tirol-kevent-ext"]
+child-kqueue = ["single-child", "dep:tirol-kevent-ext"]
 worker = ["unix", "dep:tirol-traps"]
 display-input = ["display"]
 display = ["dep:tirol-bootscreen", "unix", "dep:tirol-compositor", "tirol-vfs/display-pools"]
