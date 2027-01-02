@@ -204,3 +204,30 @@ layouts resumed after four 10 ms deadlines and observed three callbacks
 with the failure flag clear. The lifecycle remains incomplete. Darwin
 psynch_cvwait, psynch_mutexwait and psynch_mutexdrop returned ENOSYS.
 The uninstrumented runs hit a pthread wake trap or the 18 s host bound.
+
+### Public semaphore timeout
+
+The L04 build also produces `obj/timed.dylib` with the same 962 exports
+as `reply.dylib`. The public arm64 caller passes the two 32-bit fields of
+mach_timespec_t together in x1. The raw -38 trap takes w1 seconds and w2
+nanoseconds. The variant unpacks only the public wrapper. The raw trap,
+the four previous dylibs and their pins remain unchanged.
+
+Use the L04 build above. Set START to an absolute runtime/start path at
+#752 commit 2de99d8d in a separate checkout, with C05 dependencies installed.
+
+    (cd "$START" && bash check.sh)
+    python3 -IB research/cocotron-appkit/link/timedwait.py "$START" "$out/obj" "$START/target/c05-run/build/kernel.elf"
+
+The same signed caller leaves 13 in w2. The original image returns 11
+from the client because invalid nanoseconds consumed a permit. The new
+one rejects the interval, preserves the permit, checks a zero poll and
+a two-second refusal, and waits at least five milliseconds on an empty
+semaphore. Both layouts must exit 37 with the new provider. This tests
+the wrapper only. It does not exercise delayed Dispatch callbacks.
+
+The register packing follows a local ARM64 Dispatch trace and the public
+interfaces in apple-oss-distributions/xnu xnu-12377.121.6 (APSL-2.0),
+osfmk/mach/semaphore.h (SHA-256 7fed6106a3e3a677a617b1e2e35f083b97d3067b8c80146aa3e5d83bdc41190d),
+clock_types.h and mach_traps.h (digests in runtime/start/PROVENANCE.json
+at #752). Original implementation and tests. No upstream code copied.
