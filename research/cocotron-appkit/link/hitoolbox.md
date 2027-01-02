@@ -131,3 +131,25 @@ region and rectangle bindings. HIToolbox, QD and CarbonCore still have
 141, 11 and 24 flat imports respectively. All three strict links fail.
 Keep these diagnostics on the host. This checks neither drawing nor
 region behavior.
+
+## Classic-screen menu diagnostic
+
+After the queue LTO command above, run with a fresh output directory.
+
+```sh
+python3 -IB link/menu.py "$scratch/src" "$scratch/work" "$scratch/engines" \
+  "$scratch/relink" "$thin" "$scratch/queue/queue" "$scratch/menu"
+```
+
+The script first builds the ordinary event diagnostic. It then edits a
+scratch copy of the hash-pinned MenuTracking.m. The classic screen bitmap
+path stays intact. Without a classic screen, menu window creation returns
+NULL. The native OpenGL presentation and cleanup paths are omitted.
+This variant cannot display native Carbon menu windows.
+
+The 19 AppKit names and 13 signed queue names overlap by six. The new
+HIToolbox exports their union of 26. Its removed imports are 30 GL/CGL
+calls, eleven CoreGraphics window helpers and objc_msgSend. The isolated
+image retains 122 flat imports. AppKit must relink byte for byte.
+The signed queue executable is an input only. Its separate provider
+and guest test stay unchanged. Keep both diagnostic images on the host.
