@@ -1,0 +1,389 @@
+--- a/Accessibility.swift
++++ b/Accessibility.swift
+@@ -91,6 +91,8 @@
+         case .group(let children): return children.flatMap(\.accessibleElements)
+         case .layout(let rule, let children):
+             if case .hidden = rule { return [] }
++            // A mask only shapes pixels; its view is not content.
++            if case .effect(.mask) = rule { return children.prefix(1).flatMap(\.accessibleElements) }
+             if case .accessibility(let attachment, let environment) = rule {
+                 if attachment.hidden { return [] }
+                 let nodes = attachment.siblings ?? children
+--- a/Image.swift
++++ b/Image.swift
+@@ -5,6 +5,7 @@
+ import ColorKit
+ #else
+ import class Foundation.Bundle
++internal import Glibc
+ #endif
+ 
+ // Top-down, straight RGBA8 at one pixel per point.
+@@ -173,47 +174,328 @@
+         }),
+               fit.width > 0, fit.height > 0, fit.width <= 4096, fit.height <= 4096 else { return nil }
+         let w = Int(fit.width.rounded(.up)), h = Int(fit.height.rounded(.up))
+-        var bytes = [UInt8](repeating: 0, count: w*h*4)
+-        func byte(_ x: Double) -> UInt8 { UInt8(min(1,max(0,x))*255 + 0.5) }
+-        for leaf in fit.leaves {
+-            let node: _ViewOutputs.Node
+-            if case .text(let runs) = leaf.node {
+-                guard let plane = line(runs) else { return nil }
+-                node = .layout(.bitmap(.init(plane: plane, resize: nil)), [])
+-            } else { node = leaf.node }
+-            for j in 0..<h {
+-                for i in 0..<w {
+-                    let u = Double(i) + 0.5 - leaf.x, v = Double(j) + 0.5 - leaf.y
+-                    guard u >= 0, v >= 0, u < leaf.width, v < leaf.height,
+-                          leaf.visible(localX: u, localY: v) else { continue }
+-                    let rgba: (Double,Double,Double,Double)
+-                    switch node {
+-                    case .layout(.bitmap(let image), _):
+-                        guard let k = image.index(u,v,leaf.width,leaf.height) else { return nil }
+-                        let p = image.plane.bytes
+-                        rgba = (Double(p[k])/255, Double(p[k+1])/255, Double(p[k+2])/255, Double(p[k+3])/255)
+-                    case .color(let c): rgba = (c.red,c.green,c.blue,c.opacity)
+-                    case .layout(.shape(let paint), _):
+-                        guard let c = paint.sample(x: u,y: v,width: leaf.width,height: leaf.height) else { return nil }
+-                        rgba = (c.red,c.green,c.blue,c.opacity)
+-                    default: return nil
+-                    }
+-                    let k = (j*w+i)*4
+-                    let (r,g,b,a) = (rgba.0, rgba.1, rgba.2, rgba.3 * leaf.opacity)
+-                    guard r.isFinite,g.isFinite,b.isFinite,a.isFinite else { return nil }
+-                    if a == 0 { continue }
+-                    let old = Double(bytes[k+3])/255 * (1-a)
+-                    let alpha = a + old
+-                    func mix(_ channel: Double, _ dst: UInt8) -> UInt8 {
+-                        byte((channel*a + Double(dst)/255*old)/alpha)
+-                    }
+-                    bytes[k] = mix(r,bytes[k])
+-                    bytes[k+1] = mix(g,bytes[k+1])
+-                    bytes[k+2] = mix(b,bytes[k+2])
+-                    bytes[k+3] = byte(alpha)
++        var canvas = Canvas(ox: 0, oy: 0, w: w, h: h)
++        guard paint(fit.leaves, into: &canvas, line: line) else { return nil }
++        return ImagePlane(width: w, height: h, bytes: canvas.bytes)
++    }
++}
++
++// A straight-alpha RGBA8 plane. Pixel (i, j) is centered at
++// (ox + i + 0.5, oy + j + 0.5) in the coordinates of the leaves painted into it.
++private struct Canvas {
++    let ox, oy: Double
++    let w, h: Int
++    var bytes: [UInt8]
++    init(ox: Double, oy: Double, w: Int, h: Int) {
++        self.ox = ox; self.oy = oy; self.w = w; self.h = h
++        bytes = [UInt8](repeating: 0, count: w*h*4)
++    }
++}
++
++private func byte(_ x: Double) -> UInt8 { UInt8(min(1,max(0,x))*255 + 0.5) }
++
++// Straight-alpha source-over of one color into a canvas pixel.
++private func over(_ bytes: inout [UInt8], _ k: Int, _ r: Double, _ g: Double, _ b: Double, _ a: Double) {
++    let old = Double(bytes[k+3])/255 * (1-a)
++    let alpha = a + old
++    func mix(_ channel: Double, _ dst: UInt8) -> UInt8 {
++        byte((channel*a + Double(dst)/255*old)/alpha)
++    }
++    bytes[k] = mix(r,bytes[k])
++    bytes[k+1] = mix(g,bytes[k+1])
++    bytes[k+2] = mix(b,bytes[k+2])
++    bytes[k+3] = byte(alpha)
++}
++
++private func paint(_ leaves: [Placement], into canvas: inout Canvas,
++                   line: ([Text.Run]) -> ImagePlane?) -> Bool {
++    for leaf in leaves {
++        if case .layout(.composite(let layer), _) = leaf.node {
++            guard composite(layer, leaf, into: &canvas, line: line) else { return false }
++            continue
++        }
++        let node: _ViewOutputs.Node
++        if case .text(let runs) = leaf.node {
++            guard let plane = line(runs) else { return false }
++            node = .layout(.bitmap(.init(plane: plane, resize: nil)), [])
++        } else { node = leaf.node }
++        for j in 0..<canvas.h {
++            for i in 0..<canvas.w {
++                let u = canvas.ox + Double(i) + 0.5 - leaf.x, v = canvas.oy + Double(j) + 0.5 - leaf.y
++                guard u >= 0, v >= 0, u < leaf.width, v < leaf.height,
++                      leaf.visible(localX: u, localY: v) else { continue }
++                let rgba: (Double,Double,Double,Double)
++                switch node {
++                case .layout(.bitmap(let image), _):
++                    guard let k = image.index(u,v,leaf.width,leaf.height) else { return false }
++                    let p = image.plane.bytes
++                    rgba = (Double(p[k])/255, Double(p[k+1])/255, Double(p[k+2])/255, Double(p[k+3])/255)
++                case .color(let c): rgba = (c.red,c.green,c.blue,c.opacity)
++                case .layout(.shape(let paint), _):
++                    guard let c = paint.sample(x: u,y: v,width: leaf.width,height: leaf.height) else { return false }
++                    rgba = (c.red,c.green,c.blue,c.opacity)
++                default: return false
+                 }
++                let k = (j*canvas.w+i)*4
++                let (r,g,b,a) = (rgba.0, rgba.1, rgba.2, rgba.3 * leaf.opacity)
++                guard r.isFinite,g.isFinite,b.isFinite,a.isFinite else { return false }
++                if a == 0 { continue }
++                over(&canvas.bytes, k, r, g, b, a)
++            }
++        }
++    }
++    return true
++}
++
++// Layer-space bounds a layer can paint: its leaves, plus what blur, shadow and
++// rotation carry beyond them.
++private typealias Bounds = (x0: Double, y0: Double, x1: Double, y1: Double)
++
++private func union(_ a: Bounds?, _ b: Bounds?) -> Bounds? {
++    guard let a else { return b }
++    guard let b else { return a }
++    return (min(a.x0,b.x0), min(a.y0,b.y0), max(a.x1,b.x1), max(a.y1,b.y1))
++}
++
++private func extent(_ leaves: [Placement]) -> Bounds? {
++    var result: Bounds?
++    for leaf in leaves {
++        var part: Bounds? = (leaf.x, leaf.y, leaf.x + leaf.width, leaf.y + leaf.height)
++        if case .layout(.composite(let layer), _) = leaf.node, let inner = reach(layer, leaf) {
++            part = union(part, (inner.x0 + leaf.x, inner.y0 + leaf.y, inner.x1 + leaf.x, inner.y1 + leaf.y))
++        }
++        result = union(result, part)
++    }
++    return result
++}
++
++private func kernel(_ radius: Double) -> [Double] {
++    let sigma = radius / 2
++    guard sigma > 0 else { return [1] }
++    let k = Int((3*sigma).rounded(.up))
++    let raw = (-k...k).map { exp(-Double($0*$0) / (2*sigma*sigma)) }
++    let total = raw.reduce(0, +)
++    return raw.map { $0 / total }
++}
++
++private func reach(_ layer: CompositeLeaf, _ leaf: Placement) -> Bounds? {
++    guard let content = union(extent(layer.content), (0, 0, leaf.width, leaf.height)) else { return nil }
++    switch layer.effect {
++    case .group, .blend, .mask: return content
++    case .blur(let radius, let opaque):
++        if opaque { return content }
++        let k = Double(kernel(radius).count / 2)
++        return (content.x0 - k, content.y0 - k, content.x1 + k, content.y1 + k)
++    case .shadow(_, _, let radius, let dx, let dy):
++        let k = Double(kernel(radius).count / 2)
++        return union(content, (content.x0 + dx - k, content.y0 + dy - k, content.x1 + dx + k, content.y1 + dy + k))
++    case .rotation(let angle, let ax, let ay):
++        let px = ax * leaf.width, py = ay * leaf.height, c = cos(angle), s = sin(angle)
++        var turned: Bounds?
++        for (x, y) in [(content.x0, content.y0), (content.x1, content.y0), (content.x0, content.y1), (content.x1, content.y1)] {
++            let tx = px + c*(x-px) - s*(y-py), ty = py + s*(x-px) + c*(y-py)
++            turned = union(turned, (tx, ty, tx, ty))
++        }
++        return union(content, turned)
++    }
++}
++
++// Premultiplied layer pixels.
++private typealias Pixel = (r: Double, g: Double, b: Double, a: Double)
++
++private func pixels(_ canvas: Canvas) -> [Pixel] {
++    (0..<canvas.w*canvas.h).map { n in
++        let k = n*4, a = Double(canvas.bytes[k+3])/255
++        return (Double(canvas.bytes[k])/255*a, Double(canvas.bytes[k+1])/255*a, Double(canvas.bytes[k+2])/255*a, a)
++    }
++}
++
++// Separable gaussian over premultiplied pixels. Inside `rows`/`cols` only;
++// samples clamp to those ranges when `clamp`, and read as clear beyond them otherwise.
++private func blur(_ p: [Pixel], _ w: Int, _ h: Int, _ radius: Double,
++                  cols: Range<Int>, rows: Range<Int>, clamp: Bool) -> [Pixel] {
++    let weights = kernel(radius), k = weights.count / 2
++    guard k > 0, !cols.isEmpty, !rows.isEmpty else { return p }
++    func pass(_ src: [Pixel], horizontal: Bool) -> [Pixel] {
++        var out = [Pixel](repeating: (0,0,0,0), count: w*h)
++        for j in 0..<h { for i in 0..<w {
++            var sum: Pixel = (0,0,0,0)
++            for t in -k...k {
++                var x = i, y = j
++                if horizontal { x += t } else { y += t }
++                if clamp {
++                    guard cols.contains(i), rows.contains(j) else { continue }
++                    x = min(max(x, cols.lowerBound), cols.upperBound - 1)
++                    y = min(max(y, rows.lowerBound), rows.upperBound - 1)
++                } else if x < 0 || y < 0 || x >= w || y >= h { continue }
++                let q = src[y*w+x], f = weights[t+k]
++                sum = (sum.r + q.r*f, sum.g + q.g*f, sum.b + q.b*f, sum.a + q.a*f)
+             }
++            out[j*w+i] = sum
++        }}
++        return out
++    }
++    return pass(pass(p, horizontal: true), horizontal: false)
++}
++
++private func composite(_ layer: CompositeLeaf, _ leaf: Placement, into canvas: inout Canvas,
++                       line: ([Text.Run]) -> ImagePlane?) -> Bool {
++    guard let bounds = reach(layer, leaf) else { return true }
++    // The offscreen grid shares the parent's pixel centers.
++    let bx = canvas.ox - leaf.x, by = canvas.oy - leaf.y
++    let f0 = (bounds.x0 - bx).rounded(.down), f1 = (bounds.x1 - bx).rounded(.up)
++    let g0 = (bounds.y0 - by).rounded(.down), g1 = (bounds.y1 - by).rounded(.up)
++    guard f0.isFinite, f1.isFinite, g0.isFinite, g1.isFinite,
++          f1 - f0 <= 8192, g1 - g0 <= 8192, (f1 - f0) * (g1 - g0) <= 4096*4096 else { return false }
++    let i0 = Int(f0), j0 = Int(g0), w = Int(f1) - i0, h = Int(g1) - j0
++    guard w > 0, h > 0 else { return true }
++    var layerCanvas = Canvas(ox: bx + f0, oy: by + g0, w: w, h: h)
++    guard paint(layer.content, into: &layerCanvas, line: line) else { return false }
++    var source = pixels(layerCanvas)
++    // Pixels whose centers lie in the layer's own rect.
++    func span(_ origin: Double, _ length: Double, _ count: Int) -> Range<Int> {
++        let lo = max(0, Int((-origin - 0.5).rounded(.up))), hi = min(count, Int((length - origin - 0.5).rounded(.up)))
++        return lo..<max(lo, hi)
++    }
++    let cols = span(layerCanvas.ox, leaf.width, w), rows = span(layerCanvas.oy, leaf.height, h)
++    var mode = BlendMode.normal
++    switch layer.effect {
++    case .group: break
++    case .blend(let chosen): mode = chosen
++    case .mask:
++        var shape = Canvas(ox: layerCanvas.ox, oy: layerCanvas.oy, w: w, h: h)
++        guard paint(layer.mask, into: &shape, line: line) else { return false }
++        for n in source.indices {
++            let m = Double(shape.bytes[n*4+3])/255, q = source[n]
++            source[n] = (q.r*m, q.g*m, q.b*m, q.a*m)
++        }
++    case .blur(let radius, let opaque):
++        source = blur(source, w, h, radius, cols: opaque ? cols : 0..<w, rows: opaque ? rows : 0..<h, clamp: opaque)
++    case .rotation(let angle, let ax, let ay):
++        let px = ax * leaf.width, py = ay * leaf.height, c = cos(angle), s = sin(angle)
++        var turned = [Pixel](repeating: (0,0,0,0), count: w*h)
++        for j in 0..<h { for i in 0..<w {
++            let dx = layerCanvas.ox + Double(i) + 0.5 - px, dy = layerCanvas.oy + Double(j) + 0.5 - py
++            let sx = px + c*dx + s*dy - layerCanvas.ox, sy = py - s*dx + c*dy - layerCanvas.oy
++            guard sx >= 0, sy >= 0, sx < Double(w), sy < Double(h) else { continue }
++            turned[j*w+i] = source[Int(sy)*w + Int(sx)]
++        }}
++        source = turned
++    case .shadow(_, _, let radius, let dx, let dy):
++        guard let color = layer.shadow else { return false }
++        let alpha = blur(source.map { (0, 0, 0, $0.a) }, w, h, radius, cols: 0..<w, rows: 0..<h, clamp: false)
++        let a = color.opacity
++        for j in 0..<h { for i in 0..<w {
++            // Nearest shadow sample at this pixel minus the offset.
++            let si = Int((Double(i) + 0.5 - dx).rounded(.down)), sj = Int((Double(j) + 0.5 - dy).rounded(.down))
++            let sa = si >= 0 && sj >= 0 && si < w && sj < h ? alpha[sj*w+si].a * a : 0
++            let q = source[j*w+i], rest = 1 - q.a
++            source[j*w+i] = (q.r + color.red*sa*rest, q.g + color.green*sa*rest, q.b + color.blue*sa*rest, q.a + sa*rest)
++        }}
++    }
++    for j in 0..<h {
++        for i in 0..<w {
++            let pi = i + i0, pj = j + j0
++            guard pi >= 0, pj >= 0, pi < canvas.w, pj < canvas.h else { continue }
++            let u = layerCanvas.ox + Double(i) + 0.5, v = layerCanvas.oy + Double(j) + 0.5
++            guard leaf.visible(localX: u, localY: v) else { continue }
++            let q = source[j*w+i], o = leaf.opacity
++            let s: Pixel = (q.r*o, q.g*o, q.b*o, q.a*o)
++            guard s.r.isFinite, s.g.isFinite, s.b.isFinite, s.a.isFinite else { return false }
++            if s.a <= 0 { continue }
++            let k = (pj*canvas.w+pi)*4
++            if mode == .normal {
++                over(&canvas.bytes, k, s.r/s.a, s.g/s.a, s.b/s.a, min(1, s.a))
++                continue
++            }
++            let da = Double(canvas.bytes[k+3])/255
++            let d: Pixel = (Double(canvas.bytes[k])/255*da, Double(canvas.bytes[k+1])/255*da,
++                            Double(canvas.bytes[k+2])/255*da, da)
++            let r = blend(mode, s, d)
++            guard r.a > 0 else { canvas.bytes.replaceSubrange(k..<k+4, with: [0,0,0,0]); continue }
++            canvas.bytes[k] = byte(r.r/r.a)
++            canvas.bytes[k+1] = byte(r.g/r.a)
++            canvas.bytes[k+2] = byte(r.b/r.a)
++            canvas.bytes[k+3] = byte(r.a)
+         }
+-        return ImagePlane(width: w, height: h, bytes: bytes)
+     }
++    return true
++}
++
++// Compositing and blending, W3C formulas, premultiplied in and out.
++private func blend(_ mode: BlendMode, _ s: Pixel, _ d: Pixel) -> Pixel {
++    switch mode {
++    case .sourceAtop:
++        return (s.r*d.a + d.r*(1-s.a), s.g*d.a + d.g*(1-s.a), s.b*d.a + d.b*(1-s.a), d.a)
++    case .destinationOver:
++        return (d.r + s.r*(1-d.a), d.g + s.g*(1-d.a), d.b + s.b*(1-d.a), d.a + s.a*(1-d.a))
++    case .destinationOut:
++        return (d.r*(1-s.a), d.g*(1-s.a), d.b*(1-s.a), d.a*(1-s.a))
++    case .plusLighter:
++        return (min(1, s.r+d.r), min(1, s.g+d.g), min(1, s.b+d.b), min(1, s.a+d.a))
++    case .plusDarker:
++        let a = min(1, s.a+d.a)
++        func c(_ sc: Double, _ dc: Double) -> Double { max(0, a - (s.a - sc) - (d.a - dc)) }
++        return (c(s.r,d.r), c(s.g,d.g), c(s.b,d.b), a)
++    default: break
++    }
++    let a = s.a + d.a*(1-s.a)
++    let cs = (s.r/s.a, s.g/s.a, s.b/s.a)
++    let cb = d.a > 0 ? (d.r/d.a, d.g/d.a, d.b/d.a) : (0.0, 0.0, 0.0)
++    let mixed: (Double, Double, Double)
++    switch mode {
++    case .hue: mixed = lum(sat(cs, saturation(cb)), luminosity(cb))
++    case .saturation: mixed = lum(sat(cb, saturation(cs)), luminosity(cb))
++    case .color: mixed = lum(cs, luminosity(cb))
++    case .luminosity: mixed = lum(cb, luminosity(cs))
++    default: mixed = (separable(mode, cb.0, cs.0), separable(mode, cb.1, cs.1), separable(mode, cb.2, cs.2))
++    }
++    func out(_ sc: Double, _ dc: Double, _ m: Double) -> Double {
++        sc*(1-d.a) + dc*(1-s.a) + s.a*d.a*m
++    }
++    return (out(s.r, d.r, mixed.0), out(s.g, d.g, mixed.1), out(s.b, d.b, mixed.2), a)
++}
++
++private func separable(_ mode: BlendMode, _ b: Double, _ s: Double) -> Double {
++    switch mode {
++    case .multiply: return b*s
++    case .screen: return b + s - b*s
++    case .overlay: return separable(.hardLight, s, b)
++    case .darken: return min(b, s)
++    case .lighten: return max(b, s)
++    case .colorDodge: return b == 0 ? 0 : s >= 1 ? 1 : min(1, b/(1-s))
++    case .colorBurn: return b >= 1 ? 1 : s <= 0 ? 0 : 1 - min(1, (1-b)/s)
++    case .hardLight: return s <= 0.5 ? b*2*s : separable(.screen, b, 2*s-1)
++    case .softLight:
++        if s <= 0.5 { return b - (1-2*s)*b*(1-b) }
++        let d = b <= 0.25 ? ((16*b-12)*b+4)*b : b.squareRoot()
++        return b + (2*s-1)*(d-b)
++    case .difference: return abs(b - s)
++    case .exclusion: return b + s - 2*b*s
++    default: return s
++    }
++}
++
++private func luminosity(_ c: (Double, Double, Double)) -> Double { 0.3*c.0 + 0.59*c.1 + 0.11*c.2 }
++
++private func lum(_ c: (Double, Double, Double), _ l: Double) -> (Double, Double, Double) {
++    let d = l - luminosity(c)
++    let r = c.0 + d, g = c.1 + d, b = c.2 + d
++    let L = luminosity((r, g, b)), n = min(r, g, b), x = max(r, g, b)
++    func clip(_ v: Double) -> Double {
++        var v = v
++        if n < 0 { v = L + (v - L)*L/(L - n) }
++        if x > 1 { v = L + (v - L)*(1 - L)/(x - L) }
++        return v
++    }
++    return (clip(r), clip(g), clip(b))
++}
++
++private func saturation(_ c: (Double, Double, Double)) -> Double { max(c.0, c.1, c.2) - min(c.0, c.1, c.2) }
++
++private func sat(_ c: (Double, Double, Double), _ s: Double) -> (Double, Double, Double) {
++    let hi = max(c.0, c.1, c.2), lo = min(c.0, c.1, c.2)
++    guard hi > lo else { return (0, 0, 0) }
++    func f(_ v: Double) -> Double { (v - lo)*s/(hi - lo) }
++    return (f(c.0), f(c.1), f(c.2))
+ }

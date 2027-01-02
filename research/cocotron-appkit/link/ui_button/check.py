@@ -201,6 +201,7 @@ def check_group(
     items=None,
     field=None,
     controls=None,
+    effects=None,
 ):
     work = a.work
     work.mkdir()
@@ -244,6 +245,7 @@ def check_group(
         *([items / "ItemsDemand.swift"] if items else []),
         *([field / "FieldDemand.swift"] if field else []),
         *([controls / "ControlsDemand.swift"] if controls else []),
+        *([effects / "CompositingDemand.swift"] if effects else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -275,6 +277,8 @@ def check_group(
         group |= layout.read(field / "imports.txt")
     if controls:
         group |= layout.read(controls / "imports.txt")
+    if effects:
+        group |= layout.read(effects / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -366,6 +370,19 @@ def check_group(
         require("Ghostty URL metadata", sorted((o, w) for n, o, w in probe.chained(data) if n == url), [(4, False)])
         support = {"_$s7SwiftUI6ToggleVMa", "_$s7SwiftUI4LinkVMa", "_$s7SwiftUI12ProgressViewVMa", url}
         require("controls support outside measured imports", support & (strong | weak), set())
+        names |= support
+        demand |= support
+    if effects:
+        # The consumer stores each effect. Frozen effects with known layout
+        # bind direct metadata; the generic mask and the resilient BlendMode
+        # field need accessors.
+        support = {
+            "_$s7SwiftUI11_MaskEffectVMa",
+            "_$s7SwiftUI13_ShadowEffectVN",
+            "_$s7SwiftUI15_RotationEffectVN",
+            "_$s7SwiftUI16_BlendModeEffectVMa",
+        }
+        require("effects support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
     layout.write_names(work / "exports", names)

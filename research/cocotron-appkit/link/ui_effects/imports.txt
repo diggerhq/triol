@@ -1,0 +1,9 @@
+_$s7SwiftUI11_BlurEffectVMn
+_$s7SwiftUI11_MaskEffectVMn
+_$s7SwiftUI11_MaskEffectVyxGAA12ViewModifierAAMc
+_$s7SwiftUI13_ShadowEffectVAA12ViewModifierAAWP
+_$s7SwiftUI13_ShadowEffectVMn
+_$s7SwiftUI15_RotationEffectVAA12ViewModifierAAWP
+_$s7SwiftUI15_RotationEffectVMn
+_$s7SwiftUI16_BlendModeEffectVMn
+_$s7SwiftUI23_CompositingGroupEffectVMn

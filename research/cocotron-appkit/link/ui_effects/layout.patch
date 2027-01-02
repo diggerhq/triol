@@ -1,0 +1,79 @@
+--- a/Layout.swift
++++ b/Layout.swift
+@@ -32,6 +32,28 @@
+     case divider
+     case zIndex(Double)
+     case trait
++    case effect(CompositeEffect)
++    case composite(CompositeLeaf)
++}
++
++// An effect paints its subtree as one offscreen layer. Shadow colors resolve in
++// the content's color scheme; rotation anchors are unit points of the extent.
++public enum CompositeEffect {
++    case group
++    case blend(BlendMode)
++    case blur(Double, opaque: Bool)
++    case rotation(Double, Double, Double)
++    case shadow(Color, ColorScheme, Double, Double, Double)
++    case mask
++}
++
++// The laid-out layer: content leaves, and for a mask the mask's leaves, both in
++// the layer's own coordinates.
++public struct CompositeLeaf {
++    let effect: CompositeEffect
++    let shadow: Color.Components?
++    let content: [Placement]
++    let mask: [Placement]
+ }
+ 
+ @_spi(Tirol) public struct Placement {
+@@ -202,6 +224,38 @@
+                             leaves: behind ? back + content.leaves : content.leaves + back,
+                             preferences: preferences, targets: content.targets + extra.translated(x, y))
+             }
++            if case .effect(let effect) = rule {
++                // The layer keeps the content's extent, preferences and targets;
++                // effects never change layout or hit testing.
++                guard let first = children.first,
++                      let content = fit(first, width: width, height: height, text: text) else { return nil }
++                var mask: [Placement] = []
++                var shadow: Color.Components?
++                switch effect {
++                case .mask:
++                    guard children.count == 2,
++                          let part = fit(children[1], width: content.width, height: content.height, text: text)
++                    else { return nil }
++                    mask = part.placed(Alignment.center.dx(content.width - part.width),
++                                       Alignment.center.dy(content.height - part.height))
++                case .blur(let radius, _):
++                    guard children.count == 1, radius.isFinite else { return nil }
++                case .rotation(let angle, let x, let y):
++                    guard children.count == 1, angle.isFinite, x.isFinite, y.isFinite else { return nil }
++                case .shadow(let color, let scheme, let radius, let x, let y):
++                    guard children.count == 1, radius.isFinite, x.isFinite, y.isFinite,
++                          let resolved = color.resolved(in: scheme) else { return nil }
++                    shadow = resolved
++                case .group, .blend:
++                    guard children.count == 1 else { return nil }
++                }
++                let layer = CompositeLeaf(effect: effect, shadow: shadow, content: content.leaves, mask: mask)
++                return Self(width: content.width, height: content.height,
++                            leaves: [Placement(node: .layout(.composite(layer), []), x: 0, y: 0,
++                                               width: content.width, height: content.height)],
++                            preferences: content.preferences, targets: content.targets)
++            }
++            if case .composite = rule { return leaf(width ?? 0, height ?? 0) }
+             guard children.count == 1, let child = children.first else { return nil }
+             func measure(_ w: Double?, _ h: Double?) -> Self? { fit(child, width: w, height: h, text: text) }
+             func box(_ part: Self, _ w: Double, _ h: Double, _ alignment: Alignment) -> Self? {
+@@ -304,7 +358,7 @@
+                 guard !value.isNaN else { return nil }
+                 return measure(width, height)
+             case .trait: return measure(width, height)
+-            case .stack, .reader, .shape, .bitmap, .decoration, .spacer, .divider: return nil
++            case .stack, .reader, .shape, .bitmap, .decoration, .spacer, .divider, .effect, .composite: return nil
+             }
+         }
+     }
