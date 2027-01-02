@@ -542,7 +542,7 @@ static void fini(const char *what) {
 #include "child.h"
 #endif
 
-extern u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
+extern __attribute__((weak)) u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
 static u32 sysctl_call(const u64 *f) {
   int mib[12] = {0};
   u32 count = (u32)f[1];
@@ -647,7 +647,7 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
-    if (thread_ready && nr == 202) {
+    if (thread_ready && c05_sysctl && nr == 202) {
       f[0] = sysctl_call(f);
       if (f[0]) f[32] |= 1ul << 29;
       return;

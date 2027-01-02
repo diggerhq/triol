@@ -316,7 +316,7 @@ reading a context. A read-only sigaltstack (53) query reports this bit and
 SS_DISABLE. Installing an alternate stack or restoring a signal frame
 returns ENOSYS. The harness does not deliver signals.
 
-Standalone and single-child launches route numeric sysctl (202) to F02's guest
+All C05 harness profiles route numeric sysctl (202) to F02's guest
 platform table. The harness checks the MIB and length pointers with
 the active EL0 mappings. CTL_HW/HW_PAGESIZE returns a four-byte integer
 (16384). Size-only queries, short buffers and denied writes use F02
