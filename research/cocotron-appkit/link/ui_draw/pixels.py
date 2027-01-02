@@ -177,6 +177,12 @@ def scanout(dest, kernel, *, key=None):
                             raise ValueError("window did not request input")
                         output.extend(chunk)
                     sender.sendall(key)
+                    # QEMU may block on per-byte UART writes before PSCI shutdown.
+                    while b"key done\n" not in output:
+                        chunk = sender.recv(4096)
+                        if not chunk or len(output) > 65536:
+                            raise ValueError("serial output did not finish")
+                        output.extend(chunk)
                 while True:
                     event = json.loads(events.readline())
                     if "error" in event:

@@ -13,6 +13,10 @@ sys.path.insert(0, str(HERE.parents[1]))
 from link.ui_draw import check as draw
 from link.ui_image import check as image
 
+editor = "--editor" in sys.argv
+if editor:
+    sys.argv.remove("--editor")
+scene = HERE.parent / "ui_editor" if editor else HERE
 layout, runtime, src, sdk, tstart, kernel, cache, repeat, typed, out = (
     Path(v).resolve() for v in sys.argv[1:]
 )
@@ -72,10 +76,14 @@ draw.clients(
     a,
     paths,
     Path(paths[draw.APP]),
-    sources=[HERE / "Keys.swift", HERE / "Scene.swift"],
+    sources=[
+        HERE / "Keys.swift",
+        scene / "Scene.swift",
+        *([scene / "Editing.swift"] if editor else []),
+    ],
     flags_extra=extra,
     link_extra=[provider],
-    driver=HERE / "Driver.m",
+    driver=scene / "Driver.m",
 )
 loads = [
     d["name"] for d in draw.probe.macho.read((out / "draw").read_bytes())["dylibs"]
@@ -91,8 +99,12 @@ draw.require(
 )
 pins[lib] = {"s1": "0x110000000", "s2": "0x733400000"}
 paths[lib] = str(provider)
-before = "6cf0f0bcdf97d255"
-after = "75db6fb8d2cd74a5"
+add, letter = "6cf0f0bcdf97d255", "75db6fb8d2cd74a5"
+pixels = {
+    letter: "8ba021ec91e6ad1f53330ce1f8973293fd3176e3b855fd75ef05de4bdc5ca0f4",
+    add: "3f5497cffe68f1c9d28ea491d8eaabcd4108eef6d8b4273edfe24fb1a9dd7d0f",
+}
+before, after = (letter, add) if editor else (add, letter)
 
 
 def replay(case):
@@ -101,26 +113,26 @@ def replay(case):
     cmd = draw.launch_command(a, pins, paths, slide, dest, out / "draw", repeat, cancel)
     with dest.with_suffix(".log").open("w") as log:
         subprocess.run(cmd, stdout=log, check=True)
-    for key in [b"q"] if cancel else [b"q", b"x", b"Q"]:
-        fired = key == b"q" and not cancel
+    cases = [b"q"] if cancel else [b"q", b"x", b"Q"]
+    if editor:
+        cases = [b"\x08" if cancel else b"\x08Add"]
+    for key in cases:
+        name = "edit" if editor else key.decode()
+        fired = (editor or key == b"q") and not cancel
         draw.scanout(dest, kernel, key=key)
         serial = dest / "ramfb.log"
         text = serial.read_text()
-        serial.rename(dest / (key.decode() + ".log"))
+        serial.rename(dest / (name + ".log"))
         ppm = dest / "screen.ppm"
-        expected = (
-            "8ba021ec91e6ad1f53330ce1f8973293fd3176e3b855fd75ef05de4bdc5ca0f4"
-            if fired
-            else "3f5497cffe68f1c9d28ea491d8eaabcd4108eef6d8b4273edfe24fb1a9dd7d0f"
-        )
-        draw.require("QMP pixels", draw.digest(ppm), expected)
-        ppm.rename(dest / (key.decode() + ".ppm"))
+        draw.require("QMP pixels", draw.digest(ppm), pixels[after if fired else before])
+        ppm.rename(dest / (name + ".ppm"))
         draw.require(
             "key order",
             re.findall(r"^(key .+|focus changed|Swift\.draw)$", text, re.MULTILINE),
             [
                 "Swift.draw",
                 "key ready",
+                *(["key down", "key up"] * (len(key) - 1)),
                 "key down",
                 *(["focus changed", "Swift.draw"] if cancel else []),
                 "key up",
@@ -129,7 +141,7 @@ def replay(case):
             ],
         )
         draw.require(
-            "input", re.findall(r"^input (.)$", text, re.MULTILINE), [key.decode()]
+            "input", re.findall(r"^input (.)$", text, re.MULTILINE), list(key.decode())
         )
         draw.require(
             "submissions",

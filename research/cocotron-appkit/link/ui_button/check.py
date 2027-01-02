@@ -194,6 +194,7 @@ def check_group(
     libraries=(),
     external=(),
     keyboard=None,
+    editor=None,
 ):
     work = a.work
     work.mkdir()
@@ -231,6 +232,7 @@ def check_group(
         "-emit-object",
         here / "Client.swift",
         *([keyboard / "Commands.swift"] if keyboard else []),
+        *([editor / "Consumer.swift"] if editor else []),
         "-o",
         "Client.o",
     )
@@ -247,6 +249,8 @@ def check_group(
     group = layout.read(here / "imports.txt")
     if keyboard:
         group |= layout.read(keyboard / "imports.txt")
+    if editor:
+        group |= layout.read(editor / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",

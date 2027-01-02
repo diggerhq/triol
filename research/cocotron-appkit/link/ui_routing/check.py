@@ -13,6 +13,11 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
+editor = HERE.parent / "ui_editor" if "--editor" in sys.argv else None
+if editor:
+    sys.argv.remove("--editor")
+    if "--keyboard" not in sys.argv:
+        sys.argv.append("--keyboard")
 keyboard = HERE.parent / "ui_keyboard" if "--keyboard" in sys.argv else None
 if keyboard:
     sys.argv.remove("--keyboard")
@@ -82,10 +87,16 @@ if keyboard:
     extra.extend([keyboard / "Keys.swift", keyboard / "Keyboard.swift"])
 
 
+if editor:
+    extra.extend([editor / "Editing.swift", editor / "TextEditor.swift"])
+
+
 def clients(raster, obj, lib):
     result = [("routing", ["-parse-as-library", HERE / "Host.swift"])]
     if keyboard:
         result.append(("keyboard", ["-parse-as-library", keyboard / "Host.swift"]))
+    if editor:
+        result.append(("editor", ["-parse-as-library", editor / "Host.swift"]))
     return result
 
 
@@ -95,13 +106,20 @@ framework, group, *_ = button.check_group(
     HERE,
     extra,
     "c24fb0c05961481f17bdfe663675f48516be744ada4c98420f292e26b3480d61",
-    (654, 31, 493, 4) if keyboard else (654, 17, 479, 4),
-    (349, {"rebase": 2643, "bind": 492})
+    (654, 35, 497, 4)
+    if editor
+    else (654, 31, 493, 4)
+    if keyboard
+    else (654, 17, 479, 4),
+    (356, {"rebase": 2690, "bind": 506})
+    if editor
+    else (349, {"rebase": 2643, "bind": 492})
     if keyboard
     else (340, {"rebase": 2543, "bind": 462}),
     image.prepare,
     flags_extra=flags,
     keyboard=keyboard,
+    editor=editor,
     linked_objects=[host / "raster.o", host / "Present.o", host / "URL.o"],
     libraries=[
         (image.FT, "50eb8c5878b0497f71e3b9a7e4210da292a57abc9904cecedbd4cd63098b0c1f"),
@@ -181,7 +199,9 @@ require(
 )
 image.stroke.native(a, extra, image.prepare, clients, link_raster=True)
 print(
-    "PASS 14 keyboard additions, 493 strong total, 161 remaining"
+    "PASS 4 editor additions, 497 strong total, 157 remaining"
+    if editor
+    else "PASS 14 keyboard additions, 493 strong total, 161 remaining"
     if keyboard
     else "PASS 17 strong additions, 479 strong total, 175 remaining"
 )
