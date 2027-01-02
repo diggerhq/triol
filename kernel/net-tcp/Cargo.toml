@@ -1,0 +1,25 @@
+[package]
+name = "tirol-tcp"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+tirol-net = { path = "build/kernel/net" }
+tirol-network = { path = "build/kernel/net/build/f10/network" }
+
+[[bin]]
+name = "echo"
+path = "guest.rs"
+test = false
+required-features = ["guest"]
+
+[features]
+guest = []
+
+[profile.release]
+panic = "abort"
+
+[workspace]
+exclude = ["build"]

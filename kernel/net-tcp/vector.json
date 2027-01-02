@@ -1,0 +1,14 @@
+{
+  "v": 0,
+  "seeds_inclusive": [1, 100],
+  "prng": "xorshift64(13,7,17)",
+  "drop_percent": 5,
+  "swap_percent_when_two_queued": 50,
+  "bytes_per_direction": 1048576,
+  "expected_endpoints": ["Closed", "Closed"],
+  "echo_hex": "5469726f6c004b30362d31ff21",
+  "refused": 61,
+  "reset": 54,
+  "timeout": 60,
+  "write_after_reset": {"errno": 32, "signal": 13}
+}
