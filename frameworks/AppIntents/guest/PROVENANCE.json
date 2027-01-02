@@ -1,6 +1,6 @@
 {
   "v": 0,
-  "note": "AppIntents foreground policy and experimental projected value.",
+  "note": "AppIntents policy, projection, identity and entity query experiments.",
   "records": [
     {
       "id": "tirol-appintents-default",
@@ -30,9 +30,10 @@
       "unknowns": [
         "No native comparison of the default policy.",
         "Projected object identity has not been compared on a native Mac.",
-        "Explicit identifier witnesses only. No default fallback or native comparison."
+        "Explicit identifier witnesses only. No default fallback or native comparison.",
+        "AppEntity protocol layouts and resolver defaults have no native comparison. Foundation is an external dependency."
       ],
-      "notes": "Original Swift, C, Python, shell and documentation using the in-tree runtime/start harness. Interface facts from research/v2-demand/matrix.tsv, the Ghostty 1.4.0 ARM64 image pinned by integration/ghostty, LLVM disassembly, Swift demangling and https://developer.apple.com/documentation/appintents/appintent/openappwhenrun. No SDK or external implementation included. Original ARM64 assembly and linker declaration based on the pinned Ghostty call sites, Swift 6.4.2 compilation of an original generic class and https://developer.apple.com/documentation/appintents/intentparameter/projectedvalue. Reference counter is test-only. Original protocol experiment based on https://developer.apple.com/documentation/appintents/persistentlyidentifiable and Swift ABI observations from compiling tests/Protocol.swift with Swift 6.4.2. No Apple implementation or SDK input."
+      "notes": "Original Swift, C, Python, shell and documentation using the in-tree runtime/start harness. Interface facts from research/v2-demand/matrix.tsv, the Ghostty 1.4.0 ARM64 image pinned by integration/ghostty, LLVM disassembly, Swift demangling and https://developer.apple.com/documentation/appintents/appintent/openappwhenrun. No SDK or external implementation included. Original ARM64 assembly and linker declaration based on the pinned Ghostty call sites, Swift 6.4.2 compilation of an original generic class and https://developer.apple.com/documentation/appintents/intentparameter/projectedvalue. Reference counter is test-only. Original protocol experiment based on https://developer.apple.com/documentation/appintents/persistentlyidentifiable and Swift ABI observations from compiling tests/Protocol.swift with Swift 6.4.2. No Apple implementation or SDK input. Original Swift and shell for entities based on in-tree demand names, Swift demangling, independent Swift compiler observations and public interface facts at https://developer.apple.com/documentation/appintents/appentity and https://developer.apple.com/documentation/appintents/entityquery. Compile-only Foundation declarations. Resource.swift is a test fixture only."
     }
   ]
 }

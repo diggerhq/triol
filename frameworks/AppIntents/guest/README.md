@@ -60,3 +60,31 @@ can have a nonzero fallback pointer in the requirement record. This experiment
 provides none. The separate default identifier getter is unresolved. There
 is no claim of native metadata parity, automatic conformance registration,
 Swift String construction or execution of Ghostty.
+
+## Opt-in AppEntity experiment
+
+Run `./entity-check.sh` with Swift 6.4.2 on Linux. This builds a separate
+library-evolution module and an independent generic client. It tests default
+query dispatch, identifier conversion, optional unwrapping, suggested results,
+missing and repeated identifiers, localized display titles and thrown errors.
+The test links its own nonempty resource type only after checking that omission
+fails. The declaration in FoundationInterface.swift is compile-only. No
+Foundation implementation is supplied by the provider.
+
+Run `./entity-arm64.sh CACHE CONCURRENCY_OUT NEW_DIRECTORY` with runtime/swift's
+L15 cache and Darwin concurrency build. It emits a relocatable ARM64 object,
+lists unresolved imports and checks the exact intersection with the Ghostty
+AppIntents demand matrix. In particular, AppEntityMp is Swift-generated and
+the three external Foundation metadata references must remain unresolved.
+For a strength breakdown, intersect `matches` with column five of
+`integration/ghostty/check.sh --swift-imports` where ordinal is 7 and column
+four is required. The host intersection includes 70 required and 3 weak names.
+
+This experiment leaves build.sh unchanged. Do not combine Entity.o with
+Identity.o, which defines overlapping persistent identifier metadata. A
+strict link requires a real Foundation provider and Swift runtime. The model
+covers explicit persistent identifiers, text-only display values and queries
+with explicit result types. It omits image payloads, execution policies,
+automatic discovery and intent execution. Empty resolver defaults and the
+associated type constraints are compatibility assumptions. Matching names
+does not prove native witness layout or guest dispatch.
