@@ -37,5 +37,15 @@ for CarbonCore/Files.h. The separate --sdk root supplies the linker's
 the signed library tree produced seven exports and 41 bindings split
 across CoreGraphics (4), CoreFoundation (7), libobjc (2) and libSystem
 (28). The linker warned that libdyld targets 26.4 while this link targets
-14. Both verified host layouts next required Metal. This measurement
-does not establish client execution.
+14. The scratch SDK run completed the standalone client link and import
+checks with nine imports, including the seven CoreVideo calls.
+
+The signed lifecycle client with a 16 KiB page-zero segment ran on both
+standard C05 layouts with the #694 kernel. Both exited 83 before the first
+callback. The trace showed bsdthread_create (360) returning ENOSYS (78),
+pthread_create returning EAGAIN (35) and CVDisplayLinkStart returning
+kCVReturnError (-6660).
+
+Separately, host startup checks for unchanged Ghostty and Sparkle with the
+CoreVideo provider stopped at missing Metal (ordinal 19) on both layouts.
+These checks do not launch Ghostty.
