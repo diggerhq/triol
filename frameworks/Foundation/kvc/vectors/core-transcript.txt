@@ -1,0 +1,92 @@
+== kvc
+name=Ada age=36 height=1.65 admin=1 color=getColor
+setNil: NSInvalidArgumentException: [<Person> setNilValueForKey]: could not set nil as the value for the key age.
+undefined: NSUndefinedKeyException: [<Person> valueForUndefinedKey:]: this class is not key value coding-compliant for the key salary.
+manager.name=Grace
+team.name=(     Ada,     Grace H.,     Alan,     Barbara )
+@count=4
+@sum.age=178
+@avg.age=44.5
+@max.age=60
+@min.age=35
+@min.name=Ada
+@max.name=Grace H.
+@avg.height=0.45
+@distinctUnionOfObjects.dept=(     eng,     ops )
+@unionOfObjects.dept=(     eng,     ops,     eng,     eng )
+== kvo
+isa=NSKVONotifying_Person class=Person
+  kvo age ctx=c1 old=36 new=37
+  kvo age ctx=c1 old=37 new=38
+  kvo height ctx=c2 prior old=0 new=-
+  kvo height ctx=c2 old=0 new=1.7
+  kvo name ctx=c3 old=- new=Ada
+  kvo manager.name ctx=c4 old=Grace new=Grace H.
+  kvo manager.name ctx=c4 old=Grace H. new=Alan
+  kvo manager.name ctx=c4 old=Alan new=Alan T.
+fullName notifications: o1=1 o2=1
+  kvo fullName ctx=c5 old=Ada Lovelace new=Augusta Lovelace
+  kvo fullName ctx=c6 old=- new=Augusta Lovelace
+  kvo quiet ctx=c7 old=- new=2
+observations=7
+remove unregistered: NSRangeException: Cannot remove an observer for the key path "age" because it is not registered as an observer.
+observations=0 cycle_live_delta=0
+== predicate
+name == 'Ada' => name == "Ada" = YES
+name = "Ada" AND age > 30 => name == "Ada" AND age > 30 = YES
+age >= 40 OR name BEGINSWITH[c] 'a' => age >= 40 OR name BEGINSWITH[c] "a" = YES
+NOT (age < 18 OR age > 65) => NOT (age < 18 OR age > 65) = YES
+NOT name == 'Bob' => NOT name == "Bob" = YES
+age <> 36 => age != 36 = NO
+age =< 36 && age => 36 => age <= 36 AND age >= 36 = YES
+name ENDSWITH 'da' => name ENDSWITH "da" = YES
+name CONTAINS[cd] 'D' => name CONTAINS[cd] "D" = YES
+name LIKE 'A?a' => name LIKE "A?a" = YES
+name LIKE[c] 'a*' => name LIKE[c] "a*" = YES
+age IN {18, 36, 50} => age IN {18, 36, 50} = YES
+age BETWEEN {30, 40} => age BETWEEN {30, 40} = YES
+ANY tags == 'poetry' => ANY tags == "poetry" = YES
+ALL tags CONTAINS 't' => ALL tags CONTAINS "t" = YES
+NONE tags BEGINSWITH 'z' => NONE tags BEGINSWITH "z" = YES
+tags CONTAINS 'math' => tags CONTAINS "math" = YES
+manager == nil => manager == nil = YES
+manager != NULL => manager != nil = NO
+height > 1.5 AND height < 1.7 => height > 1.5 AND height < 1.7 = YES
+age + 4 == 40 => age + 4 == 40 = YES
+age * 2 - 2 == 70 => age * 2 - 2 == 70 = YES
+(age + 4) * 2 == 80 => (age + 4) * 2 == 80 = YES
+TRUEPREDICATE => TRUEPREDICATE = YES
+FALSEPREDICATE OR age == 36 => FALSEPREDICATE OR age == 36 = YES
+a == 1 OR (b == 2 AND c == 3) => a == 1 OR (b == 2 AND c == 3) = NO
+(a == 1 OR b == 2) AND (c == 3 OR name == 'Ada') => (a == 1 OR b == 2) AND (c == 3 OR name == "Ada") = NO
+name ==[cd] 'ÁDA' => name ==[cd] "ÁDA" = YES
+'dev' IN 'developer' => "dev" IN "developer" = YES
+name IN {'Ada', 'Grace'} AND NOT age BETWEEN {40, 50} => name IN {"Ada", "Grace"} AND NOT age BETWEEN {40, 50} = YES
+age == -36 OR age == 0x24 => age == -36 OR age == 36 = YES
+admin == YES OR admin == FALSE => admin == 1 OR admin == 0 = YES
+@count == 1 OR name == => parse error
+args => name == "Ada" AND age > 30 AND dept != "x\"y" = YES
+filtered=(     Ada,     Alan )
+parse error: NSInvalidArgumentException: Unable to parse the format string "%@ == 1"
+unsupported: nspredicate_matches
+expr 2 + 3 * 4 => 2 + 3 * 4 = 14
+expr (2 + 3) * 4 => (2 + 3) * 4 = 20
+expr 2 ** 10 => 2 ** 10 = 1024
+expr 10 / 4 => 10 / 4 = 2.5
+expr age - 1 => age - 1 = 35
+expr -(age + 1) => -(age + 1) = -37
+expr 8 - (2 - 1) => 8 - (2 - 1) = 7
+expr {1, 'a', SELF} => {1, "a", SELF} = (     1,     a,     <Person> )
+== attributed
+init "Hello, world" len=12 runs=1: [0,12){NSFont=Helvetica 12}
+bold "Hello, world" len=12 runs=2: [0,5){NSBold=1 NSFont=Helvetica 12} [5,12){NSFont=Helvetica 12}
+bold all "Hello, world" len=12 runs=1: [0,12){NSBold=1 NSFont=Helvetica 12}
+edit "Hello, world" len=12 runs=4: [0,3){NSBold=1 NSFont=Helvetica 12} [3,7){NSFont=Helvetica 12} [7,9){NSColor=red NSFont=Helvetica 12} [9,12){NSBold=1 NSColor=red NSFont=Helvetica 12}
+longest NSFont at 4: Helvetica 12 [0,12)
+enumerate NSBold: [0,3)=1 [3,9)=nil [9,12)=1
+replace "Hello, Tirol 👋" len=15 runs=3: [0,3){NSBold=1 NSFont=Helvetica 12} [3,7){NSFont=Helvetica 12} [7,15){NSColor=red NSFont=Helvetica 12}
+insert "¡Hello, Tirol 👋" len=16 runs=3: [0,4){NSBold=1 NSFont=Helvetica 12} [4,8){NSFont=Helvetica 12} [8,16){NSColor=red NSFont=Helvetica 12}
+clear "¡Hello, Tirol 👋" len=16 runs=1: [0,16){}
+range: NSRangeException: Out of bounds
+live_delta=0
+checks=121 failures=0

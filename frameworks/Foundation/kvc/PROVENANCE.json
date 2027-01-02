@@ -1,0 +1,41 @@
+{
+ "v": 0,
+ "note": "N06 sidecar for frameworks/Foundation/kvc/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "location": "repo",
+   "authors": [
+    "Claude via OpenComputer N06 worker thread"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "status": "recorded",
+   "id": "tirol-n06-kvc-kvo-predicate-format",
+   "paths": [
+    "include/**",
+    "src/**",
+    "tests/**",
+    "vectors/**",
+    "*.sh",
+    "*.md",
+    ".gitignore",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_xf74hmcnr828r0bz for ticket N06 (worker/N06), 2027-01-01",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; built and run on the OpenComputer Linux host only",
+   "sdk_access": "none",
+   "classes": [
+    "model-generated"
+   ],
+   "unknowns": [],
+   "notes": "Original C11 written from Apple's public Foundation documentation (KVC accessor search order, KVO options and isa-swizzled NSKVONotifying_ subclass, NSPredicate format syntax, NSAttributedString run semantics, NSDateFormatter and NSNumberFormatter styles) and public CLDR facts. No code imported or ported: swift-corelibs-foundation and GNUstep were not copied and no external source entered this subtree. src/fmt_icu.c calls ICU's public C API only; ICU is linked from the host as the stand-in for R04 runtime/icu and is not committed. tests/stub_rt.c is a test-only stand-in for the objc runtime and N02 value classes. vectors/*.txt are this code's own test transcripts, not Mac captures."
+  }
+ ]
+}

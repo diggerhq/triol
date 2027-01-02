@@ -1,0 +1,4 @@
+# build products stay out of Git; check.sh builds under $TMPDIR
+/build/
+*.o
+a.out
