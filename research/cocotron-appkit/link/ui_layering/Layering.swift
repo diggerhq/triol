@@ -2,6 +2,7 @@
 import CoreGraphics
 #if os(macOS)
 import HostingKit
+import ColorKit
 #else
 import struct Foundation.CGPoint
 import struct Foundation.CGSize
