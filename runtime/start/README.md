@@ -748,8 +748,17 @@ and checks the output address before allocating a name. RPC 3211 snapshots the c
 members into one fresh arena page, or returns a null address for an empty
 set. The caller releases the array with vm_deallocate. The RPC fixture
 checks a short reply, extracts every returned member, frees the snapshot
-and checks the empty set on both slides. Receiving through a set and
-guarded ports remain unsupported.
+and checks the empty set on both slides. The Unix probe inserts guarded ports created with
+flags 0x31 through RPC 3226. Stale names 2 and 8 return KERN_INVALID_NAME.
+
+In the single-child profile the existing mach_msg poll and timed receive
+forms also accept task-local sets. Each attempt scans the current member
+snapshot in name-slot order for the first nonempty queue. The returned
+header identifies that member. The signed # case in tools/child_worker.py
+receives an audited peer reply through a set, removes and reinserts a
+member with queued data, and checks short buffers and copyout faults.
+No fairness across simultaneously ready ports is guaranteed. Kevent
+registrations still require individual receive rights.
 
 CoreFoundation first creates a send right on its run-loop receive name.
 Trap -21 accepts MAKE_SEND for that same local name in the caller's task.
@@ -1028,8 +1037,14 @@ cancels and returns the prior unexpired deadline or zero (-94), and
 destroys the timer (-92). Leeway (-95) remains unsupported. Each timer
 keeps one pending expiration. Cancellation preserves a due notification
 and repeated expirations coalesce until successful delivery. The child
-profile tracks deadlines and pending state on rearm and cancel. Child
-expiry delivery and scheduler wakeups are outside this implementation.
+profile accepts CF polling (0x07000906) and waiting (0x07000806) on direct
+rights and sets. Queued messages take priority over timer notifications.
+The 68-byte AV trailer carries the sender audit token and receive context.
+An empty poll leaves memory untouched. Short LARGE receives report the body
+size. Timed retries preserve the caller deadline, rechecking membership
+and expiry after handoff. With no runnable peer, a CF wait requires an
+armed timer within one second. The signed # fixture checks direct 0xc00
+polls, guarded membership, deadline ordering and copyout rollback.
 
 In the Unix profile, receive-only mach_msg (-31) accepts zero-time polls (0x102, 0x07000906)
 and the CFRunLoop wait (0x07000806) with zero send size and notify name.
@@ -1364,16 +1379,18 @@ per initialized exec scheduler can park using outcome 2. K04 resumes
 the original waiter with the saved queue key and auxiliary capacity.
 Local peer progress or a task switch can cause a readiness check. An
 empty check leaves the waiter pending. Changelists are never replayed.
-The cooperative scheduler returns EAGAIN if no process can run, the
-scheduler is absent or another retry already occupies the slot.
+If no other process can run or the worker scheduler is absent, an enabled
+Mach timer on this queue can wake the call within one second. EL1 waits
+until its absolute deadline and K04 retries the saved call. Otherwise
+the adapter returns EAGAIN, including when another retry owns the slot.
 Workq queues and MEMORYSTATUS remain unsupported.
 
 An ordinary Mach receive right can report readiness with zero fflags.
 The data field identifies the receiving port. Direct receive accepts
 LARGE, LARGE_IDENTITY and a format-0 AV trailer, with or without
 STRICT_REPLY (0x0700020e or 0x0700000e). This profile has no voucher
-rights, installed MAC labels or nonzero port contexts. It extends the
-real kernel audit trailer to 68 bytes with zero context, ALLOW and
+rights or installed MAC labels. It extends the kernel audit trailer
+to 68 bytes with the guarded receive context (zero by default), ALLOW and
 no sender label. Nonzero xflags, ext buffers, other receive options and
 send-only rights return ENOTSUP. Absent names return ENOENT. The usual
 EV_ERROR reporting applies when an output slot is available. Port sets,
@@ -1386,7 +1403,10 @@ sleeps in 410 and main exits via 361. A separate launcher sends an AX
 check-in, receives a reply through the transferred right, then sends a
 second message. Tests cover a non-repeatable deletion, sender PID and
 sequence, short and invalid buffers, exact capacity, rearming, and one
-ordinary receive after a readiness event. This is a guest wire test.
+ordinary receive after a readiness event. The worker then wakes on a
+Mach timer while the parent waits in wait4. The parent checks timer
+cancellation, readiness without consumption, and rollback of an auxiliary
+receive before successful delivery in exactly 116 bytes. This is a guest wire test.
 The full launchservicesd listener requires separate SDK replay.
 
 Interface references are XNU xnu-12377.121.6

@@ -509,6 +509,20 @@ impl<const Q: usize, const K: usize, const W: usize> Engine<Q, K, W> {
         }
     }
 
+    /// Only enabled, live interests can wake this particular queue.
+    pub fn watches_port(&self, target: Target, name: u32) -> bool {
+        let Some(q) = self.kq_of(target) else {
+            return false;
+        };
+        self.knotes.iter().flatten().any(|k| {
+            k.kq == q
+                && k.filter == abi::EVFILT_MACHPORT
+                && k.ident == u64::from(name)
+                && k.enabled
+                && !k.vanished
+        })
+    }
+
     /// Reconcile only one queue against its owner's receive namespace.
     /// Two guest tasks may both own a receive name with the same value.
     pub fn refresh_queue(&mut self, target: Target, ports: &dyn Ports, wake: &mut dyn FnMut(Wake)) {

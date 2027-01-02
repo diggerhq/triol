@@ -180,8 +180,7 @@ pub extern "C" fn c05_runloop(
 #[no_mangle]
 pub extern "C" fn c05_receive(ports: &mut Ports, args: &[u64; 7], hz: u64) -> u32 {
     use tirol_mach::abi::{
-        PORT_SEND, RCV_INVALID_DATA, RCV_INVALID_NAME, RCV_MSG, RCV_TIMED_OUT, RCV_TIMEOUT,
-        RCV_TOO_LARGE, SEND_INVALID_HEADER,
+        RCV_INVALID_NAME, RCV_MSG, RCV_TIMED_OUT, RCV_TIMEOUT, SEND_INVALID_HEADER,
     };
     const POLL: u32 = RCV_MSG | RCV_TIMEOUT;
     const CF_WAIT: u32 = RCV_MSG | 0x0700_0804;
@@ -216,21 +215,7 @@ pub extern "C" fn c05_receive(ports: &mut Ports, args: &[u64; 7], hz: u64) -> u3
         }
     }
     let now = ticks();
-    let candidate = ports
-        .runloop
-        .iter_mut()
-        .flatten()
-        .filter_map(|(port, kind)| {
-            let Kind::Timer(timer) = kind else {
-                return None;
-            };
-            if !members.contains(port) {
-                return None;
-            }
-            timer.advance(now);
-            Some((timer.pending.or(timer.armed)?, *port, timer))
-        })
-        .min_by_key(|x| x.0);
+    let candidate = try_timer(&mut ports.runloop, members, now);
     let Some((deadline, port, timer)) = candidate else {
         return if wait {
             SEND_INVALID_HEADER
@@ -252,31 +237,68 @@ pub extern "C" fn c05_receive(ports: &mut Ports, args: &[u64; 7], hz: u64) -> u3
         }
         timer.advance(ticks());
     }
-    // mk_timer_expire_msg_t is sent by the kernel, never by the receiver.
-    let trailer = if options == POLL { 8 } else { 68 };
-    let size = 48 + trailer;
-    if (args[3] as u32) < size {
-        return RCV_TOO_LARGE;
+    timer.deliver(
+        port,
+        args[0],
+        args[3] as u32,
+        if options == POLL { 8 } else { 68 },
+    )
+}
+
+pub(super) fn try_timer<'a>(
+    names: &'a mut Names,
+    members: &[u32],
+    now: u64,
+) -> Option<(u64, u32, &'a mut Timer)> {
+    names
+        .iter_mut()
+        .flatten()
+        .filter_map(|(port, kind)| {
+            let Kind::Timer(timer) = kind else {
+                return None;
+            };
+            if !members.contains(port) {
+                return None;
+            }
+            timer.advance(now);
+            Some((timer.pending.or(timer.armed)?, *port, timer))
+        })
+        .min_by_key(|x| x.0)
+}
+
+impl Timer {
+    #[cfg(feature = "child-kqueue")]
+    pub(super) fn deadline(&self) -> Option<u64> {
+        self.pending.or(self.armed)
     }
-    let mut msg = [0u32; 29];
-    msg[0] = u32::from(PORT_SEND) << 8;
-    msg[1] = 48;
-    msg[3] = port;
-    msg[13] = trailer;
-    msg[14] = timer.sequence;
-    if trailer == 68 {
-        // KERNEL_SECURITY_TOKEN {0, 1}, KERNEL_AUDIT_TOKEN all zero.
-        msg[16] = 1;
+
+    pub(super) fn deliver(&mut self, port: u32, dst: u64, capacity: u32, trailer: u32) -> u32 {
+        use tirol_mach::abi::{PORT_SEND, RCV_INVALID_DATA, RCV_TOO_LARGE};
+        let size = 48 + trailer;
+        if capacity < size {
+            return RCV_TOO_LARGE;
+        }
+        // mk_timer_expire_msg_t is sent by the kernel.
+        let mut msg = [0u32; 29];
+        msg[0] = u32::from(PORT_SEND) << 8;
+        msg[1] = 48;
+        msg[3] = port;
+        msg[13] = trailer;
+        if trailer >= 52 {
+            msg[14] = self.sequence;
+            // KERNEL_SECURITY_TOKEN {0, 1}, KERNEL_AUDIT_TOKEN all zero.
+            msg[16] = 1;
+        }
+        extern "C" {
+            fn c05_copyout(dst: u64, src: *const u8, len: usize) -> u32;
+        }
+        // SAFETY: size is 56, 100 or 116 bytes, within msg. C validates the entire
+        // guest range before copying synchronously and retains no reference.
+        if unsafe { c05_copyout(dst, msg.as_ptr().cast(), size as usize) } != 0 {
+            return RCV_INVALID_DATA;
+        }
+        self.pending = None;
+        self.sequence = self.sequence.wrapping_add(1);
+        KERN_SUCCESS
     }
-    extern "C" {
-        fn c05_copyout(dst: u64, src: *const u8, len: usize) -> u32;
-    }
-    // SAFETY: size is 56 or 116 bytes, within msg. C validates the entire
-    // guest range before copying synchronously and retains no reference.
-    if unsafe { c05_copyout(args[0], msg.as_ptr().cast(), size as usize) } != 0 {
-        return RCV_INVALID_DATA;
-    }
-    timer.pending = None;
-    timer.sequence = timer.sequence.wrapping_add(1);
-    KERN_SUCCESS
 }

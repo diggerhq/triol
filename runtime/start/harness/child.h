@@ -235,6 +235,16 @@ static void yield_deferred(u64 *f, int signal_wait) {
   if (signal_wait) die("signal wait without runnable task");
 #ifdef C05_CHILD_KQUEUE
   if (f[16] == 374) {
+    // No runnable peer remains. Retry the saved K04 call only on a
+    // deadline watched by this queue, with the original changelist spent.
+    extern u64 c05_event_timer(struct files *, struct ports *);
+    u64 due = c05_event_timer(&C05_FILES, &C05_PORTS);
+    u64 now = ticks_now();
+    if (due && (due <= now || due - now <= hz)) {
+      while (ticks_now() < due) __asm__ volatile("yield");
+      f[31] -= 4;
+      return;
+    }
     extern void c05_cancel_event(struct files *);
     c05_cancel_event(&C05_FILES);
   }
@@ -244,17 +254,20 @@ static void yield_deferred(u64 *f, int signal_wait) {
 }
 #endif
 
-static int yield_receive(u64 *f, u32 ms) {
+static int yield_receive(u64 *f, u32 ms, u64 timer) {
   if (!hz || hz > 0xfffffffful || (!replaced && suspended.parent_pid)) {
     f[0] = 0x10000010;
     return 1;
   }
   u64 now = ticks_now();
-  if (!receive_deadline) receive_deadline = now + (hz * ms + 999) / 1000;
+  // The caller deadline travels with the frame. A timer may be cancelled
+  // or rearmed by another thread, so compute a fresh wake on each retry.
+  if (!receive_deadline) receive_deadline = ms ? now + (hz * ms + 999) / 1000 : ~0ul;
+  u64 wake = timer && timer < receive_deadline ? timer : receive_deadline;
   if (now >= receive_deadline) return 0;
 #ifdef C05_CHILD_WORKER
   extern u32 c05_retry_peer(struct files *, u64);
-  if (replaced && c05_retry_peer(&C05_FILES, receive_deadline)) {
+  if (replaced && c05_retry_peer(&C05_FILES, wake)) {
     f[31] -= 4;
     return 1; // c05_reschedule hands the CPU to the other local thread.
   }
@@ -286,7 +299,17 @@ static int yield_receive(u64 *f, u32 ms) {
     f[0] = 0x10000010;
     return 1;
   }
-  while (ticks_now() < receive_deadline) __asm__ volatile("yield");
+  // Bound synchronous EL1 work when no other task can run.
+  if (!ms && (!timer || (wake > now && wake - now > hz))) {
+    receive_deadline = 0;
+    f[0] = 0x10000010;
+    return 1;
+  }
+  while (ticks_now() < wake) __asm__ volatile("yield");
+  if (timer && timer <= receive_deadline) {
+    f[31] -= 4;
+    return 1;
+  }
   return 0;
 }
 

@@ -187,15 +187,19 @@ pub extern "C" fn c05_task_name(ports: &mut Ports, caller: u32, pid: i32, out: &
 // Attempt one delivery. C owns timed receive scheduling and retries
 // the trap in the original address space. No borrowed buffers survive.
 #[no_mangle]
-pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7]) -> u32 {
+pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7], wake: &mut u64) -> u32 {
     const SEND: u32 = SEND_MSG | SEND_TIMEOUT;
     const POLL: u32 = RCV_MSG | RCV_TIMEOUT;
     const AUDIT: u32 = POLL | (3 << 24);
     const LARGE: u32 = POLL | 4;
     const AUDIT_LARGE: u32 = AUDIT | 4;
+    const CF_WAIT: u32 = 0x07000806;
+    const CF_POLL: u32 = CF_WAIT | RCV_TIMEOUT;
     let options = args[1] as u32;
     let timeout = args[5] as u32;
-    if (timeout != 0 && (!matches!(options, SEND | LARGE | AUDIT_LARGE | AUDIT) || timeout > 1500))
+    if (options != CF_WAIT
+        && timeout != 0
+        && (!matches!(options, SEND | LARGE | AUDIT_LARGE | AUDIT | CF_POLL) || timeout > 1500))
         || args[6] as u32 != 0
     {
         return SEND_INVALID_HEADER;
@@ -239,34 +243,79 @@ pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7]) -> u32 {
                 ports.ipc.send_audited(task, &m, token)
             })
         }
-        POLL | AUDIT | LARGE | AUDIT_LARGE if args[2] as u32 == 0 => {
+        POLL | AUDIT | LARGE | AUDIT_LARGE | CF_WAIT | CF_POLL if args[2] as u32 == 0 => {
+            let av = matches!(options, CF_WAIT | CF_POLL);
+            // Re-resolve the caller's membership after every timed handoff.
+            // EL0 is stopped until F04 completes or rolls back this copyout.
+            let target = args[4] as u32;
+            let mut members = [0; tirol_mach::MAX_NAMES];
+            let count = if ports.ipc.queued(task, target).is_some() {
+                members[0] = target;
+                1
+            } else if let Ok(n) = ports.ipc.set_members(task, target, &mut members) {
+                n
+            } else {
+                return RCV_INVALID_NAME;
+            };
+            let members = &members[..count];
+            let capacity = args[3] as u32;
+            let Some(name) = members
+                .iter()
+                .copied()
+                .find(|&port| ports.ipc.queued(task, port).is_some_and(|depth| depth != 0))
+            else {
+                let now = super::runloop::ticks();
+                let Some((when, port, timer)) =
+                    super::runloop::try_timer(&mut ports.runloop, members, now)
+                else {
+                    return RCV_TIMED_OUT;
+                };
+                if when > now {
+                    *wake = when;
+                    return RCV_TIMED_OUT;
+                }
+                let trailer = if av {
+                    68
+                } else if matches!(options, AUDIT | AUDIT_LARGE) {
+                    52
+                } else {
+                    8
+                };
+                let rc = timer.deliver(port, args[0], capacity, trailer);
+                if rc == RCV_TOO_LARGE && options & 4 != 0 {
+                    return large_error(args[0], capacity, 48);
+                }
+                return rc;
+            };
+            let context = guard(&ports.runloop, name);
             let mut write = |bytes: &[u8]| {
-                // SAFETY: C checks the whole EL0 range and copies synchronously.
+                if av {
+                    return write_av(args[0], bytes, context);
+                }
+                // SAFETY: synchronous copy into a checked guest range.
                 unsafe { c05_copyout(args[0], bytes.as_ptr(), bytes.len()) == 0 }
             };
-            let name = args[4] as u32;
-            let capacity = args[3] as u32;
-            if matches!(options, LARGE | AUDIT_LARGE) {
+            if av || matches!(options, LARGE | AUDIT_LARGE) {
                 let mut required = 0u32;
                 let rc = if options == LARGE {
                     ports
                         .ipc
                         .receive_large(task, name, capacity, &mut required, &mut write)
                 } else {
-                    ports
-                        .ipc
-                        .receive_audited_large(task, name, capacity, &mut required, &mut write)
+                    ports.ipc.receive_audited_large(
+                        task,
+                        name,
+                        if av {
+                            capacity.saturating_sub(16)
+                        } else {
+                            capacity
+                        },
+                        &mut required,
+                        &mut write,
+                    )
                 };
-                if matches!(rc, Err(MsgErr::Ret(RCV_TOO_LARGE))) && capacity >= 16 {
-                    // XNU writes only msgh_size when the buffer reaches
-                    // offsetof(msgh_reserved). Leave the other words intact.
-                    let Some(addr) = args[0].checked_add(4) else {
-                        return RCV_INVALID_DATA;
-                    };
-                    // SAFETY: C checks the EL0 destination before copying.
-                    if unsafe { c05_copyout(addr, required.to_le_bytes().as_ptr(), 4) } != 0 {
-                        return RCV_INVALID_DATA;
-                    }
+                if matches!(rc, Err(MsgErr::Ret(RCV_TOO_LARGE))) {
+                    return large_error(args[0], capacity, required);
                 }
                 rc
             } else if options == AUDIT {
@@ -284,4 +333,39 @@ pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7]) -> u32 {
         Err(MsgErr::Wait(_)) => RCV_TIMED_OUT,
         Err(MsgErr::Unsupported(_)) => SEND_INVALID_HEADER,
     }
+}
+
+fn large_error(dst: u64, capacity: u32, required: u32) -> u32 {
+    if capacity >= 16 {
+        let Some(addr) = dst.checked_add(4) else {
+            return RCV_INVALID_DATA;
+        };
+        // SAFETY: C checks the size word before writing.
+        if unsafe { c05_copyout(addr, required.to_le_bytes().as_ptr(), 4) } != 0 {
+            return RCV_INVALID_DATA;
+        }
+    }
+    RCV_TOO_LARGE
+}
+
+pub(super) fn guard(names: &super::runloop::Names, name: u32) -> u64 {
+    names
+        .iter()
+        .flatten()
+        .find_map(|&(n, kind)| match kind {
+            super::runloop::Kind::Guarded(context) if n == name => Some(context),
+            _ => None,
+        })
+        .unwrap_or(0)
+}
+
+pub(super) fn write_av(dst: u64, bytes: &[u8], context: u64) -> bool {
+    // ARM64 packed format-0 trailer extends audit with context, policy and label.
+    let mut buf = [0u8; msg::MAX_SEND + 68];
+    let off = bytes.len() - 52;
+    buf[..bytes.len()].copy_from_slice(bytes);
+    buf[off + 4..off + 8].copy_from_slice(&68u32.to_le_bytes());
+    buf[off + 52..off + 60].copy_from_slice(&context.to_le_bytes());
+    // SAFETY: C checks the entire guest range synchronously.
+    unsafe { c05_copyout(dst, buf.as_ptr(), off + 68) == 0 }
 }
