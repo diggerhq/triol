@@ -1,5 +1,18 @@
 // Built into the scratch CGS translation unit for the C05 capture harness.
 #import <CoreGraphics/CGSScreen.h>
+#ifdef TIROL_LAUNCHER
+#include "launcher.h"
+// CGS caches the screen object. Query current policy on every getter.
+__attribute__((visibility("hidden")))
+@interface TirolLauncherScreen : CGSScreen
+@end
+@implementation TirolLauncherScreen
+- (CGRect)freeArea {
+    struct tirol_points area = tirol_work_area(0);
+    return CGRectMake(area.x, area.y, area.w, area.h);
+}
+@end
+#endif
 
 __attribute__((visibility("hidden")))
 @interface TirolCGSConnection : CGSConnection
@@ -8,7 +21,11 @@ __attribute__((visibility("hidden")))
 @implementation TirolCGSConnection
 + (BOOL)isAvailable { return YES; }
 - (NSArray<CGSScreen *> *)buildScreens {
+#ifdef TIROL_LAUNCHER
+    CGSScreen *screen = [[[TirolLauncherScreen alloc] init] autorelease];
+#else
     CGSScreen *screen = [[[CGSScreen alloc] init] autorelease];
+#endif
     if (!screen) return nil;
     screen.displayID = 1;
     screen.name = @"Tirol";

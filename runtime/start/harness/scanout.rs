@@ -28,7 +28,7 @@ struct Request {
     address: u64,
 }
 
-// Called only at exit. The display owns this fixed-size arena allocation
+// Launcher mode publishes early with permanent storage. Otherwise the display owns the frame
 // until shutdown. QEMU virt TCG provides coherent DMA to identity-mapped RAM.
 pub fn publish(pixels: &[u8]) -> Result<bool, ()> {
     if word(FW_CFG_SIGNATURE) != *b"QEMU" {

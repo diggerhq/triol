@@ -63,6 +63,8 @@ impl Memory for Snapshots {
 }
 
 pub struct Display {
+    #[cfg(c05_launcher)]
+    pub(crate) launcher: launcher::Service,
     server: Server<Snapshots>,
     client: ClientId,
     input: Vec<u8>,
@@ -77,6 +79,8 @@ impl Display {
         let mut server = Server::new(scene, Snapshots([const { None }; RIGHTS]));
         let client = server.add_client();
         let mut display = Self {
+            #[cfg(c05_launcher)]
+            launcher: launcher::Service::new(),
             server,
             client,
             input: Vec::with_capacity(MAX_MESSAGE),
@@ -89,6 +93,9 @@ impl Display {
     }
 
     pub fn pixels(&self) -> &[u8] {
+        #[cfg(c05_launcher)]
+        return self.launcher.pixels();
+        #[cfg(not(c05_launcher))]
         &self.pixels
     }
 
@@ -138,6 +145,8 @@ impl Display {
                 (WIDTH * 4) as i32,
             );
             self.server.render(&mut fb, self.frame_ms);
+            #[cfg(c05_launcher)]
+            self.launcher.compose(&self.pixels);
             self.frame_ms = self.frame_ms.wrapping_add(16);
             if !self.mapped {
                 self.mapped = self.server.request_close_mapped(self.client) != 0;
@@ -228,3 +237,7 @@ mod tests {
         assert!(d.feed(&[0], vec![vec![0]]).is_err());
     }
 }
+
+#[cfg(c05_launcher)]
+#[path = "launcher.rs"]
+pub(crate) mod launcher;

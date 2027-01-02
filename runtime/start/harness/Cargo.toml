@@ -47,3 +47,6 @@ sample-files = []
 serial-stdin = []
 single-child = []
 unix = ["dep:tirol-pthread", "dep:tirol-kevent-ext", "dep:tirol-events", "dep:tirol-net", "dep:tirol-network"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(c05_launcher)'] }

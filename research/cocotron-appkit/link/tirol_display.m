@@ -118,11 +118,20 @@
 }
 - (int)presentationStatus { return _sent ? _result : -1; }
 @end
-// C05 has no desktop panels or CG display server to query for free space.
+#ifdef TIROL_LAUNCHER
+#include "launcher.h"
+#endif
 @interface TirolScreen : NSScreen
 @end
 @implementation TirolScreen
-- (NSRect)visibleFrame { return [self frame]; }
+- (NSRect)visibleFrame {
+#ifdef TIROL_LAUNCHER
+    struct tirol_points area = tirol_work_area(1);
+    return NSMakeRect(area.x, area.y, area.w, area.h);
+#else
+    return [self frame];
+#endif
+}
 @end
 
 enum { OutputScale = 2, ScreenWidth = 800 / OutputScale, ScreenHeight = 600 / OutputScale };
