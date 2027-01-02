@@ -63,6 +63,8 @@
 - (void)makeKey { _key = YES; }
 - (void)makeMain { _main = YES; }
 - (void)hideWindow { _visible = _key = _main = NO; }
+// This single-frame backend has no minimized state. Hiding orders the window out.
+- (BOOL)isMiniaturized { return NO; }
 - (BOOL)isVisible { return _visible; }
 - (BOOL)isKeyWindow { return _key; }
 - (BOOL)isMainWindow { return _main; }

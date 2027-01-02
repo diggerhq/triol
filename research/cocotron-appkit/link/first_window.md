@@ -74,6 +74,9 @@ and 49 means the scale or backing conversion was wrong. The host checks
 alone cannot verify these values.
 
 TirolWindow accepts one integral frame up to 800 by 600 at scale one.
+NSWindow queries isMiniaturized when updating the platform title. This
+one-frame backend has no minimization support and reports NO even when
+ordered out. The inherited CGWindow query raises an abstract-method exception.
 It stores title and focus state locally. The first visible flush sends
 premultiplied BGRA as XRGB over black. presentationStatus returns -1 before
 submission, zero on acknowledgement or a sender error. Inspect the screen
