@@ -314,6 +314,19 @@ if controls:
     dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
     require("strict URL provider", dylibs[url[0][0] - 1]["name"],
             button.probe.macho.read(framework.read_bytes())["id"])
+if timeline:
+    # Timeline content closures take Date. Like URL, the strict client has no
+    # Foundation and resolves Date's accessor and descriptor to SwiftUI.
+    dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
+    date = sorted((n, dylibs[o - 1]["name"], w) for n, o, w in bindings if n.startswith("_$s10Foundation4DateV"))
+    swiftui = button.probe.macho.read(framework.read_bytes())["id"]
+    require("strict Date binds", date,
+            [("_$s10Foundation4DateVMa", swiftui, False), ("_$s10Foundation4DateVMn", swiftui, False)])
+    nodate = subprocess.run([*ld, "-dylib", a.work / "Client.o", framework.parent / "NoDate", *providers[1:],
+                             "-o", a.work / "nodate"], capture_output=True, text=True, check=False)
+    require("strict client without Date exports",
+            nodate.returncode != 0 and "_$s10Foundation4DateVMn" in nodate.stderr
+            and "_$s10Foundation4DateVMa" in nodate.stderr, True)
 failure = subprocess.run(
     [*cmd[:-1], "-o", a.work / "missing"], capture_output=True, text=True, check=False
 )

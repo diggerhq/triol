@@ -23,7 +23,10 @@ The source-built Darwin client's Foundation is the `URL.swift` stand-in from
 `ui_routing`. With `--timeline`, that stand-in also compiles `Date.swift`: a
 narrow `Date` in seconds since the reference date, read from
 `CFAbsoluteTimeGetCurrent`. The Linux build uses the real Foundation and
-leaves `Date.swift` out.
+leaves `Date.swift` out. The strict client has no Foundation, so SwiftUI
+exports the stand-in's `Date` accessor and descriptor, as it does URL's.
+The check requires that both bind to SwiftUI. It also checks that the strict
+link fails against an image with the same exports minus Date.
 
 **Linux checks** (`Host.swift`):
 - animation steps, the frame floor, low frequency and pause

@@ -392,11 +392,18 @@ def check_group(
     if timeline:
         # The consumer builds both timelines: the view's accessor, and the
         # every-minute schedule's metadata and conformance for the init.
+        # Its content closures take Date. Ghostty binds Date's accessor and
+        # descriptor strongly from Foundation (ordinal 4); as with URL, the
+        # strict client finds them in the stand-in linked into SwiftUI.
+        date = {"_$s10Foundation4DateVMa", "_$s10Foundation4DateVMn"}
+        require("Ghostty Date metadata",
+                sorted((n, o, w) for n, o, w in probe.chained(data) if n in date),
+                sorted((n, 4, False) for n in date))
         support = {
             "_$s7SwiftUI12TimelineViewVMa",
             "_$s7SwiftUI27EveryMinuteTimelineScheduleVAA0eF0AAMc",
             "_$s7SwiftUI27EveryMinuteTimelineScheduleVN",
-        }
+        } | date
         require("timeline support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
@@ -451,6 +458,14 @@ def check_group(
         image,
     )
     require("exports", prior.exports(image), names)
+    if timeline:
+        # Negative control for the strict client: the same image without the
+        # stand-in's Date exports.
+        layout.write_names(work / "exports-nodate", names - date)
+        run(*ld, "-dylib", "-install_name", prior.LIB, "-compatibility_version", "1",
+            "-current_version", "1", *objects, *providers[:9], "Full.o", *providers[9:],
+            "-exported_symbols_list", "exports-nodate", "-o", work / "NoDate")
+        require("exports without Date", prior.exports(work / "NoDate"), names - date)
     meta = probe.macho.read(image.read_bytes())
     require(
         "image",
