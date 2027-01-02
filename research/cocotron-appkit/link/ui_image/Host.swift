@@ -53,6 +53,13 @@ private func pixel(_ image: ImagePlane, _ x: Int, _ y: Int) -> [UInt8] {
         let label = Label(title: { Text(String("Add")) }, icon: { plus })
         let renderer = ImageRenderer(content: label)
         let line = renderer.raster()!
+        renderer.content = Label(title: { Text(String("I")) }, icon: { plus })
+        let short = renderer.raster(width: 336, height: 224)!
+        precondition(short.width < line.width && short.height == line.height)
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("short.rgba")
+        try Data([UInt8(short.width),UInt8(short.height)] + short.bytes).write(to: file)
+        renderer.content = label
+        precondition(renderer.raster(width: 336, height: 224)?.bytes == line.bytes)
         let capture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("label.rgba")
         let expected = Array(try Data(contentsOf: capture))
         precondition([UInt8(line.width), UInt8(line.height)] + line.bytes == expected)

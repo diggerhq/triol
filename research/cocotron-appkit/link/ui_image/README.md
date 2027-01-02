@@ -2,8 +2,8 @@
 
 The strict ARM64 replay adds the 14 strong names in imports.txt at ordinal
 22, reaching 462/654 strong plus four weak exports. 192 strong names remain.
-The signed partial image has 314 positive nonweak imports, 427 bind sites
-and 2,427 rebases. The independent client requires all 14 references and
+The signed partial image has 330 positive nonweak imports, 443 bind sites
+and 2,434 rebases. The independent client requires all 14 references and
 links with the full object for SPI access. Omitting AppKit must lose NSImage,
 NSBitmapImageRep and NSDeviceRGBColorSpace. Their framework ordinal is 5.
 NSBundle binds to Foundation at ordinal 6. Nine FT functions bind directly
@@ -59,6 +59,50 @@ Missing regular or bold files invalidate the entire affected label.
 A separate grid checks stretch, tile, corner preservation, compressed
 caps, unsupported insets and straight-alpha compositing. The earlier host
 pixel, gesture, preference, button and layout tests also run.
+
+## NSHostingView and signed presentation
+
+The pinned #722 root setter updates storage and sets needsDisplay. The
+replay inserts draw.swift.inc into that verified class in scratch. AppKit
+draws the current root with its environment and full bounds proposal.
+TirolPresent copies straight RGBA into premultiplied storage, clips to
+bounds and draws the CGImage at the top left in either coordinate system.
+The nonopaque host relies on AppKit to repaint the underlying view.
+Unsupported content produces no image. The strict checker verifies the
+drawRect thunk, independent root setter demand and CoreGraphics bindings
+at ordinal 12, including a separate omission control.
+
+Run after the checks above. Set DRAW_OUTPUT to the successful ui_draw
+replay directory with the two-submit AppKit. Use a fresh kernel output.
+
+```sh
+git fetch origin refs/pull/674/head
+C05_REPEAT=1 bash link/ui_image/font_kernel.sh "$scratch/two"
+python3 -IB link/ui_image/presentation/replay.py \
+  "$LAYOUT" "$RUNTIME" "$SRC" "$SDK" \
+  "$k/stock/runtime/start/target/debug/tstart" "$scratch/two/seeded/kernel.elf" \
+  "$CACHE" "$DRAW_OUTPUT/repeat/AppKit" "$scratch/out" "$scratch/redraw"
+```
+
+The guest runs a standalone Swift NSView drawing on white. It builds the
+label from the real plus bitmap and GlyphLine, then uses the same
+TirolPresent as the strict host build. The root is a string. Its didSet
+invalidates the view and NSWindow.displayIfNeeded dispatches the redraw.
+A probe-only Objective-C subclass supplies isFlipped because the L15
+Swift compiler cannot emit the Objective-C Bool override without the
+Foundation bridge. NSHostingView retains the default NSView orientation.
+
+For both layouts the normal view changes Add to I and the flipped view
+changes I to Add. Expected surface hashes are 6cf0f0bcdf97d255 for Add
+and 75db6fb8d2cd74a5 for I. Each boot checks both submissions, callback
+order, exit 37 and every final 800×600 QMP pixel against the host labels.
+An extra flush before invalidation consumes the second submission in
+the stale controls. They must retain the initial pixels despite the
+second callback. The two-submit experiment uses #674 in scratch only.
+
+The signed test exercises the shared presentation function and real
+AppKit invalidation. Executing generic NSHostingView, mounting native
+children and drawing the application in the guest remain unverified.
 
 ## Limits
 

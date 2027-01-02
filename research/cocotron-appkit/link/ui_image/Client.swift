@@ -15,4 +15,7 @@ public func convert(_ source: NSImage, bundle: NSBundle?, key: LocalizedStringKe
     return [ImageRenderer(content: optional).nsImage, ImageRenderer(content: sized).nsImage, ImageRenderer(content: named).nsImage,
             ImageRenderer(content: symbol).nsImage, ImageRenderer(content: label).nsImage]
 }
+public func change(_ host: NSHostingView<Label<Text, Image>>) {
+    host.rootView = Label(title: { Text(String("I")) }, icon: { Image(systemName: "plus") })
+}
 #endif
