@@ -16,10 +16,11 @@ SDK overlay use OUT/libsystem_kernel.dylib as usr/lib/system/libsystem_kernel.dy
 Keep every other input including libSystem.B.dylib (07ec9871) unchanged.
 Avoid writing through symlinks. The umbrella already reexports this install name.
 
-For a dynamic binding control, use the entry_owner client from 120ee658:
+For a dynamic binding control, use the entry_owner client from 88258583:
 
 ```sh
-git show 120ee658:runtime/start/harness/entry_owner/client.c > "$OUT/client.c"
+git fetch origin 88258583bf7ba97e7cc50fad01a122762154df75
+git show 88258583:runtime/start/harness/entry_owner/client.c > "$OUT/client.c"
 clang -DL04 -ffreestanding -fno-stack-protector -O2 --target=arm64-apple-macos14 \
   -c "$OUT/client.c" -o "$OUT/client.o"
 ld64.lld -arch arm64 -platform_version macos 14 27 -Z -syslibroot "$SDK" \
@@ -29,14 +30,29 @@ llvm-nm -m "$OUT/client" | grep '_mach_memory_entry_ownership (from libSystem)'
 ```
 
 The same link with the combined timing image alone fails only on
-_mach_memory_entry_ownership. Both signed slides of 04050f7b exit 46 on
-stock. With C05_ENTRY_OWNER=1 at 120ee658 both reach client.c line 116
-and exit 216. The static probe assumes one task reference. The dynamic
-trace has two task_self calls before main and a third in main. Separate
-diagnostics counted three references at startup and after both rounds.
+_mach_memory_entry_ownership. Both links warn about libdyld's newer
+minimum version. All imports in the successful client bind to libSystem.
+
+## Signed dynamic replay
+
+Build the base C05 kernel at 88258583 with and without C05_ENTRY_OWNER=1.
+Use the ui_draw slides with the Foundation closure and 754e1ec5 kernel
+library. Reuse the same signed launch and RAM inputs across the two
+kernels for each slide. The revised probe uses message 3223 to compare
+task send references before and after both ownership rounds, accounting
+for references acquired before main.
+
+| Case | Both slides | EL0 / EL1 traps |
+| --- | --- | --- |
+| Enabled | entry passed, exit 37 | 122 / 0 |
+| Stock | allocation rejected, exit 46 | 82 / 0 |
+| Enabled, recompile with -DLEAK_COPY | reference mismatch, exit 91 | 119 / 0 |
+
+The client SHA256 was
+`a9305824f5fc1d9a32387c5c01795a77321c58cbbf31224a4c4c889077b13a5e`.
+The leak control adds a task reference and must fail before printing success.
 
 Strict WebCore replay with the same 1,113 objects and #791 provider lost only
 mach_memory_entry_ownership. IOSurfaceSetOwnershipIdentity and the
-NSAccessibilityRemoteUIElement class remain unresolved. This is client
-link evidence only. The one-task server and IOSurface accounting require
-separate validation.
+NSAccessibilityRemoteUIElement class remain unresolved. The one-task test does
+not exercise IOSurface accounting or cross-task ownership.
