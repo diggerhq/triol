@@ -23,8 +23,8 @@ EDITS = {
 }
 
 
-def rebuild(a, name, headers, profile):
-    orig = a.src/"darling-cocotron/AppKit"/(name + ".m")
+def source_text(orig):
+    name = orig.stem
     sha, ranges = EDITS[name]
     require(name, digest(orig), sha)
     lines = orig.read_text().splitlines(keepends=True)
@@ -36,8 +36,13 @@ def rebuild(a, name, headers, profile):
                           (7049, "glContexts"), (7061, "[NSOpenGLContext _contextsAttachedToWindow: self]")]:
             require("GL argument", lines[line-1].count(arg + ", "), 1)
             lines[line-1] = lines[line-1].replace(arg + ", ", "")
+    return "".join(lines)
+
+
+def rebuild(a, name, headers, profile):
+    orig = a.src/"darling-cocotron/AppKit"/(name + ".m")
     temp = a.work/orig.name
-    temp.write_text("".join(lines))
+    temp.write_text(source_text(orig))
     app = name == "NSApplication"
     obj = a.work/("constructor.o" if app else object_name("AppKit/NSWindow.m"))
     flags = ["-iquote", str(orig.parent), f"-ffile-prefix-map={a.src}=/tirol-src",

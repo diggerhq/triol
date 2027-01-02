@@ -6,12 +6,20 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.appkit import COLLECTION, KEYS, LAYOUT, UI, check_client
 from link.onyx import CG, verify
-from link.tirol_display import select, check_bindings
+from link.tirol_display import select, check_bindings, guard_registration
 from link.layout import ALLOCATORS, check_delta
 from link.imageio import native_heif
 
 
 class AppKit(unittest.TestCase):
+    def test_missing_application_bundle(self):
+        test = '    if ([[path pathExtension] caseInsensitiveCompare: @"app"] != NSOrderedSame)'
+        body = test + "\n        return;\n    registerURL(path);"
+        self.assertEqual(guard_registration(body), "    if (!path) return;\n" + body)
+        for changed in ("", body + body, body.replace("NSOrderedSame", "0")):
+            with self.assertRaises(ValueError):
+                guard_registration(changed)
+
     def test_optional_elf_backend(self):
         load = "    pthread_once(&backend_once, loadBackend);"
         fixture = "\n".join(["#include <elfcalls.h>", "extern struct elf_calls *_elfcalls;",

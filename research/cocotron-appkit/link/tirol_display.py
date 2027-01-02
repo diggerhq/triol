@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from link import nongl
 from link.appkit import exports
 from link.check import AK, HERE, digest, measure, object_name, output, probe
 from link.onyx import CG, diagnostic, require
@@ -16,6 +17,31 @@ def select(text):
     old = "processDisplay = [[NSDisplay alloc] init];"
     require("singleton allocation", text.count(old), 1)
     return '#import "tirol_display.h"\n' + text.replace(old, old.replace("NSDisplay", "TirolDisplay"))
+
+
+def guard_registration(text):
+    # Messaging nil returns zero, which also means NSOrderedSame. A bare
+    # executable may have no bundle path to convert into a registration URL.
+    test = '    if ([[path pathExtension] caseInsensitiveCompare: @"app"] != NSOrderedSame)'
+    require("application bundle check", text.count(test), 1)
+    return text.replace(test, "    if (!path) return;\n" + test)
+
+
+def build_application(src, work, profile, flags):
+    source = src/"darling-cocotron/AppKit/NSApplication.m"
+    # Strip GL pacing before inserting a line, since the non-GL edits use
+    # pinned line numbers. Both constructors retain normal registration.
+    cpu = work/"cpu"
+    cpu.mkdir()
+    stripped = nongl.source_text(source)
+    for target, text in [(work, source.read_text()), (cpu, stripped)]:
+        temp = target/source.name
+        temp.write_text(guard_registration(text))
+        obj = target/"constructor.o"
+        cmd = measure.command(str(src), str(work), profile, None, "clang", str(temp),
+                              str(obj), ["-DDARLING", *flags])
+        subprocess.run(cmd, check=True)
+    return work/"constructor.o"
 
 
 def check_bindings(old, new, providers):
@@ -42,6 +68,7 @@ def run(src, app, work):
     flags += [f"-ffile-prefix-map={work}=/tirol-work", f"-ffile-prefix-map={src}=/tirol-src",
               f"-ffile-prefix-map={HERE}=/tirol-appkit"]
     flags += measure.header_map(str(src), str(work), profile)
+    application = build_application(src, work, profile, flags)
     display = work/object_name(rel)
     backend = work/"tirol_display.o"
     sender = work/"xrgb.o"
@@ -59,6 +86,9 @@ def run(src, app, work):
     inputs = shlex.split((app/"AppKit.inputs").read_text())
     require("input flags", [p for p in inputs if not Path(p).is_absolute()],
             ["-reexport_library"] * 3)
+    constructors = [i for i, path in enumerate(inputs) if Path(path).name == application.name]
+    require("one original application", len(constructors), 1)
+    inputs[constructors[0]] = str(application)
     indices = [i for i, path in enumerate(inputs) if Path(path).name == display.name]
     require("one original display", len(indices), 1)
     i = indices[0]

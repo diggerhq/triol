@@ -42,7 +42,16 @@ link/appkit.py (including its original AppKit.inputs and build objects).
 python3 -IB link/tirol_display.py "$scratch/src" "$scratch/combined" "$scratch/display"
 ```
 
-The script changes only the singleton allocation in a scratch NSDisplay.m,
+The script rebuilds the pinned NSApplication.m constructor variant in scratch.
+For a standalone executable, the main bundle path can be nil. Comparing
+its extension then returns zero, the same value as NSOrderedSame. Skip
+registration in that case so CoreFoundation never receives a null path.
+For a present path the existing extension check and LSRegisterURL call
+remain intact. The combined link uses `display/constructor.o`. In the strict CPU link
+replace `nongl/constructor.o` with `display/cpu/constructor.o`. That object
+retains the [non-GL edits](nongl.md) and adds the same nil check.
+
+The script also changes the singleton allocation in a scratch NSDisplay.m,
 preserving the denied-connection check, lock and subclass initialization.
 It relinks the diagnostic with the hidden backend and C05 sender and checks
 the export set, dependencies, local methods and every import. The only
