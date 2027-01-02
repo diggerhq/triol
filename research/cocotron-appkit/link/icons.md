@@ -83,3 +83,23 @@ including two weak package hooks. It still needs file manager calls,
 database access and service communication. The host-open helpers remain
 unresolved. No host bridge is built or invoked. These diagnostic images
 must stay outside the guest. No file opening or registration was tested.
+
+## File references and forks
+
+Use the same inputs as --open with a fresh output directory.
+
+```sh
+python3 -IB link/icons.py --files "$scratch/src" "$scratch/work" "$scratch/files"
+```
+
+This includes --open and adds Darling CarbonCore's FileManager.cpp and
+Files.cpp. AppKit 79dc7d93 binds FSRefMakePath from MacWorkspace and
+retains 5,444 exports with 1,026 flat imports. LaunchServices 7a6e9f35
+binds the same function plus FSPathMakeRef, FSGetCatalogInfo and five
+fork calls. Its isolated flat count falls from 218 to 210. Removing
+CarbonCore from its link fails the LaunchServices residual check.
+
+CarbonCore 0cde706b itself has 81 flat imports. Among them are
+sys_handle_to_name, sys_name_to_handle, CloseResFile and ResError.
+This host diagnostic does not provide Darling's file handle backend.
+No path conversion or fork I/O was run. Keep all images out of the guest.
