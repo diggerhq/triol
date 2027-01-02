@@ -1,0 +1,9 @@
+{
+  "v": 0,
+  "source": "ticket expectation, pending I06 capture",
+  "stdout": "Hello, Tirol!\n2 words, 3 boots\n",
+  "stderr": "",
+  "exit": 0,
+  "boots": 3,
+  "remove_export": "_swift_retain"
+}
