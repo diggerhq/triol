@@ -1,4 +1,4 @@
-"""Host-only ARM64 PNG, zlib and JPEG bindings from the Onyx2D objects."""
+"""Host-only ARM64 PNG, zlib, GIF and JPEG bindings from the Onyx2D objects."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -79,6 +79,12 @@ def provider(a, name, units, checksum, deps, providers, extra):
     return image, exports
 
 
+def consumer_objects(onyx, jpeg, gif):
+    # Preserve the original link slots regardless of scratch directory names.
+    replacements = {ENC + ".o": jpeg, DEC + ".o": jpeg, "O2ImageSource_GIF.m.o": gif}
+    return [replacements.get(p.name, onyx)/p.name for p in sorted(onyx.glob("*.o"))]
+
+
 def run(a):
     a.work.mkdir()
     flat = a.onyx/"Onyx2D.flat"
@@ -93,8 +99,7 @@ def run(a):
     require("PNG names", demand & pe, {n for n in demand if n.startswith("_png_")})
     jpeg = a.jpeg/(Path(JPEG).name + (".strict" if a.sdk else ""))
     gif = a.gif/(Path(GIF).name + (".strict" if a.sdk else ""))
-    replacements = {ENC + ".o": a.jpeg, DEC + ".o": a.jpeg, "O2ImageSource_GIF.m.o": a.gif}
-    oo = sorted(replacements.get(p.name, a.onyx)/p.name for p in a.onyx.glob("*.o"))
+    oo = consumer_objects(a.onyx, a.jpeg, a.gif)
     require("Onyx2D objects", len(oo), 101)
     info, _, binds = link(a.work, O2, oo, [jpeg, png, z, gif], ("1", "1"))
     verify(info, binds, demand, [(JPEG, {n for n in demand if n.startswith("_jpeg_")}, 17),

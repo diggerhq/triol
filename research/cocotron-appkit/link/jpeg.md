@@ -55,3 +55,20 @@ name. The PNG and zlib diagnostics have 30 and 18 flat imports
 respectively. Pass the same optional `--sdk` to all three scripts to require
 strict provider links against a local I02 tree with the pinned libz.1 (5f691017). Onyx2D itself still
 requires dynamic lookup. Keep these artifacts out of the guest store.
+
+### Reproducing the link order
+
+Sort the 101 original Onyx2D objects by filename before substituting the
+two JPEG objects and the GIF reader in place. Sorting after substitution
+groups the objects by scratch directory and changes their link addresses.
+The offline regression reverses the directory order and checks each slot.
+
+With LLVM 21.1.8, reversing the Onyx2D, JPEG and GIF directory order gave
+byte-identical Onyx2D outputs for each build. The standalone JPEG and GIF
+checks already used this order.
+
+| Provider selection | Onyx2D SHA-256 |
+|---|---|
+| JPEG alone | `cc49775f2e23cd2aa3c68c0b16ba9459b921e8ffe25d84babe1220e5785ee348` |
+| GIF alone | `8e037efd9a496e5d704399754cc99962e5108bc2da914deea0f339975778d3b6` |
+| Combined with diagnostic zlib | `40adfb1abd0a9e894193b66c26c7ce6729db211b84e67f5df19c4500c1efb880` |
