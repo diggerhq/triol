@@ -7,6 +7,7 @@ w=${1:?fresh absolute path}
 [[ "$w" == /* ]] || { echo "Expected an absolute output path" >&2; exit 2; }
 mkdir -- "$w"
 cp research/cocotron-appkit/link/getcpu.S "$w/"
+cp research/cocotron-appkit/link/nanosleep{,_test}.c "$w/"
 cp research/cocotron-appkit/link/pgroup{,_test}.c "$w/"
 cp research/cocotron-appkit/link/layout_support{,_test}.c "$w/"
 cp research/cocotron-appkit/link/spawn_dir{.h,_test.c} "$w/"
@@ -73,3 +74,13 @@ test "$(wc -l <exports-reply)" = 962
 ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-reply -o reply.dylib "${objs[@]/mig.c.o/mig-dir.o}" pgroup.o reply.o
 llvm-nm -gjU reply.dylib | sort | diff -u exports-reply -
 echo "fec2d7872c47947949425e99e35ad0abc90376805788f8354747f2826d2468a7  reply.dylib" | sha256sum -c -
+
+# Preserve all reference images. Only the sleep variant replaces selector 60002.
+cc -O2 -Wall -Werror -ffunction-sections -Wl,--gc-sections ../nanosleep_test.c -o sleep-test
+./sleep-test
+"${cc[@]}" -DDROP_SLEEP -D___linux_syscall=_tirol_linux_refusal -c ../compat.S -o compat-sleep.o
+"${cc[@]}" -O2 -ffreestanding -fno-stack-protector -ffixed-x18 -mgeneral-regs-only -c ../nanosleep.c -o nanosleep.o
+sleep_objs=("${objs[@]/mig.c.o/mig-dir.o}")
+ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-reply -o sleep.dylib "${sleep_objs[@]/compat.o/compat-sleep.o}" pgroup.o reply.o nanosleep.o
+llvm-nm -gjU sleep.dylib | sort | diff -u exports-reply -
+echo "3041c626ed3f0a9a4830d799d3455d85138cada44a83ea5e8f4d0d88d5ace901  sleep.dylib" | sha256sum -c -
