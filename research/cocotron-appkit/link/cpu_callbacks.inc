@@ -14,10 +14,12 @@
     }
     // Transfer ownership out of the lock. A dropped frame still completes
     // the request, with the presentation timestamp left at zero.
+    [self retain];
     @try {
         if (success) [self publishSnapshot];
         for (MTLDrawablePresentedHandler handler in callbacks) handler(self);
     } @finally {
         [callbacks release];
+        [self release];
     }
 }

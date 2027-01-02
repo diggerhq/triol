@@ -2,6 +2,7 @@
 #import <Foundation/Foundation.h>
 #include <assert.h>
 
+static int destroyed;
 @class NotificationTest;
 typedef void (^MTLDrawablePresentedHandler)(NotificationTest *);
 @interface NotificationTest : NSObject {
@@ -17,6 +18,7 @@ typedef void (^MTLDrawablePresentedHandler)(NotificationTest *);
     return self;
 }
 - (void)dealloc {
+    ++destroyed;
     [_handlers release];
     [super dealloc];
 }
@@ -42,5 +44,15 @@ int main(void) {
             assert([target published] == success);
             [target release];
         }
+        int before = destroyed;
+        NotificationTest *last = [NotificationTest new];
+        __block BOOL delivered = NO;
+        [last addPresentedHandler:^(NotificationTest *item) { [item release]; }];
+        [last addPresentedHandler:^(NotificationTest *item) {
+            assert(destroyed == before);
+            delivered = [item published];
+        }];
+        [last _tirolPresentAfterCompletion:YES];
+        assert(delivered && destroyed == before + 1);
     }
 }
