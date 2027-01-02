@@ -9,6 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from link.ui_image import check as image
+from link.ui_routing import shims
 
 button = image.button
 require = button.require
@@ -16,7 +17,7 @@ uti = Path(os.environ["UTI_OUTPUT"]).resolve()
 # FOUNDATION_OUTPUT is the OUT of #857's shared build (OUT/Foundation and
 # OUT/Foundation.swiftmodule). FOUNDATION_INCLUDES lists, with the path
 # separator, the Clang module directories that module needs, such as
-# swift_url/underlying and swift_date/interop. When set, SwiftUI compiles and
+# swift_url (TirolURLInterop) and swift_date/interop. When set, SwiftUI compiles and
 # links against that Foundation and no stand-in is built.
 shared = Path(os.environ["FOUNDATION_OUTPUT"]).resolve() if os.environ.get("FOUNDATION_OUTPUT") else None
 includes = [Path(d).resolve() for d in os.environ.get("FOUNDATION_INCLUDES", "").split(os.pathsep) if d]
@@ -75,7 +76,9 @@ flags = [
 if shared:
     require("shared Foundation module", (shared / "Foundation.swiftmodule").exists(), True)
     flags.extend(["-I", shared])
-    for directory in includes:
+    # The interop modules redeclare NSString, NSURL and the rest for #857's
+    # minimal sysroot; here they are rebuilt on the SDK's Foundation (shims.py).
+    for directory in shims.build(includes, host / "shims"):
         flags.extend(["-I", directory, "-Xcc", f"-fmodule-map-file={directory}/module.modulemap"])
 for mode, name in [] if shared else [
     ("-emit-object", "URL.o"),

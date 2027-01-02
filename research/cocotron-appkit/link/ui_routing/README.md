@@ -39,7 +39,7 @@ To drop the stand-in and use the Foundation from
 [#857's shared build](../swift_foundation/README.md) instead, set
 FOUNDATION_OUTPUT to that build's OUT. Also set FOUNDATION_INCLUDES to the
 Clang module directories its module needs, joined with `:`. For example,
-use `$PWD/link/swift_url/underlying:$PWD/link/swift_date/interop` for
+use `$PWD/link/swift_url:$PWD/link/swift_date/interop` for
 URL, Date and AttributedString.
 
 In this mode no URL.o is built. SwiftUI compiles with `-I OUT` and links
@@ -51,10 +51,20 @@ must be at ordinal 6. The strict client links OUT/Foundation and binds
 URL and Date metadata there. Dropping that provider must break the link
 on both Date names.
 
-`ui_routing/Routing.h` still includes the SDK's NSURL and NSString
-headers, and #862's underlying module redeclares both. Clang rejects
-only a name used from both modules, and SwiftUI no longer uses them.
-The ARM64 replay is the first build of this combination.
+Those interop modules declare their own narrow NSString, NSURL, NSDate
+and other classes and types for #857's minimal sysroot. SwiftUI also sees
+the SDK's AppKit and Foundation headers through ColorKit.h, Bridge.h and
+`ui_routing/Routing.h`, so Clang rejects the two as different definitions.
+`ui_routing/shims.py` therefore copies each FOUNDATION_INCLUDES directory
+and rewrites every header there. The rewritten header imports
+`<Foundation/Foundation.h>` and drops NS-named class interfaces, protocols,
+typedefs, enums and externs. It keeps categories, helpers and module
+names. Module maps named for an SDK module, such as `Foundation`, are
+dropped. The Swift references in Foundation.swiftmodule then resolve to
+the SDK's single definition. `tests/test_foundation_shims.py` compiles
+both forms on Linux. The narrow module reproduces the ARM64 error, and the
+shim builds an object that calls an SDK-only method through the Swift
+module. The ARM64 replay is the first build of this combination.
 
 The Linux client uses Foundation.URL and actual byte payloads keyed by
 media type. It tests action replacement, snapshot independence, handled
